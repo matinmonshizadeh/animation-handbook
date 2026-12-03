@@ -1,17 +1,18 @@
 /* Animation Handbook — shared behaviour for the guided-steps demo pages.
  * Fills in "Your settings", Copy prompt (its text built by pageCopyText, which the home page uses too) and the star ask (the
- * first copy that works marks the star row under the prompt card), the README's
- * "What it is" and "Similar animations", plays the demo on arrival, replays it when a setting changes, runs
- * Pause and CSS slow motion on loop pages, presses Show me on do-it pages (not on arrival
+ * first copy that works marks the star row under the prompt card), plays the demo on arrival, replays it when a setting
+ * changes, runs Pause and CSS slow motion on loop pages, presses Show me on do-it pages (not on arrival
  * when the visitor has already acted in the stage) and tells the page when the visitor
  * takes over ("hb:input"), and follows reduced motion (Loop and Slow motion greyed out,
  * loops start paused).
+ * The README's "What it is" and "Similar animations" are written into each page's HTML by tools/bake-readme.mjs, with
+ * readmeParts (below); a page that has not been written in fetches its README and fills them in itself, with the same helper.
  * On scroll pages Play scrolls the box, Back to top jumps to its top and the visitor's own input stops it.
  * The mode switch (Normal, See inside, Compare) marks the stage with data-hb-mode, shows that mode's note and sends
  * "hb:mode", so the page draws the mode; after See inside or Compare it plays the demo once (Replay or Show me), except under
  * reduced motion. Pages without a prompt get everything but the prompt parts.
  * Opened from disk (file:), the page's links to folders open each folder's index.html instead of its listing.
- * The pure helpers are exported for tests/demo-page.test.js. */
+ * The pure helpers are exported for tests/demo-page.test.js (readmeParts for tools/bake-readme.mjs too). */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
@@ -95,6 +96,22 @@
       var m = /^\s*[-*]\s+\[([^\]]+)\]\(([^)\s]+)\)\s*(?:[—–-]\s*(.*))?$/.exec(l);
       return m ? { name: plain(m[1]), href: m[2], desc: m[3] ? inline(m[3]) : '' } : null;
     }).filter(Boolean);
+  }
+
+  // What a page shows from its README, as HTML: { what, related }. what is "What it is" as paragraphs; related is the
+  // Similar animations cards, one for each "See also" line whose link is safe, its description starting with a capital
+  // letter. A part the README does not have is ''. tools/bake-readme.mjs writes both into the page with this helper, and
+  // loadReadme() below fills a page that has not been written in with it, so the two cannot drift apart.
+  function readmeParts(md) {
+    var s = sections(md);
+    return {
+      what: paragraphs(s['What it is']),
+      related: seeAlso(s['See also']).filter(function (r) { return isSafeHref(r.href); }).map(function (r) {
+        var desc = r.desc.replace(/^[a-z]/, function (c) { return c.toUpperCase(); });
+        return '<a class="hb-rel" href="' + escapeHtml(r.href) + '"><b>' + r.name + '</b>' +
+          (desc ? '<span>' + desc + '</span>' : '') + '</a>';
+      }).join('')
+    };
   }
 
   // [{ label: 'Speed', value: 'Normal' }, ...] as "Speed: Normal, ...", skipping incomplete pairs.
@@ -349,9 +366,10 @@
       });
     }
 
-    // Opened from disk, every link of the page to a folder (the home link, Previous and Next, any other) opens that folder's
-    // index.html instead of its listing. Similar animations is not shown there (the README is not read from disk), so every
-    // link is in place by now.
+    // Opened from disk, every link of the page to a folder (the home link, Previous and Next, the Similar animations cards,
+    // any other) opens that folder's index.html instead of its listing. The Similar animations cards are written into the
+    // page, so they are in place by now like every other link. (A page that has not been written in fetches nothing from
+    // disk, so it gets no cards there.)
     function openFoldersAsPages() {
       Array.prototype.forEach.call(doc.querySelectorAll('a[href]'), function (a) {
         var href = a.getAttribute('href'), fixed = indexHref(href);
@@ -359,25 +377,24 @@
       });
     }
 
-    // What it is and Similar animations from the README. Opened from disk, the README link stays.
+    // What it is and Similar animations are written into the page from its README by tools/bake-readme.mjs, so a page that
+    // holds them fetches nothing and nothing here touches them. A page that has not been written in still holds, in place of
+    // What it is, the line that links README.md: only such a page fetches its README and fills both parts in, with the
+    // helper the tool uses (readmeParts). Opened from disk a page cannot read a file, so there that line stays.
     function loadReadme() {
       var what = page.querySelector('.hb-what-text');
       var related = page.querySelector('.hb-related');
-      if (!what || win.location.protocol === 'file:' || !win.fetch) return;
+      if (!what || !what.querySelector('a[href="README.md"]')) return;
+      if (win.location.protocol === 'file:' || !win.fetch) return;
       win.fetch('README.md').then(function (res) {
         if (!res.ok) throw new Error('README ' + res.status);
         return res.text();
       }).then(function (md) {
-        var s = sections(md);
-        if (s['What it is']) what.innerHTML = paragraphs(s['What it is']);
+        var parts = readmeParts(md);
+        if (parts.what) what.innerHTML = parts.what;
         var list = related && related.querySelector('.hb-rel-list');
-        var cards = seeAlso(s['See also']).filter(function (r) { return isSafeHref(r.href); });
-        if (!list || !cards.length) return;
-        list.innerHTML = cards.map(function (r) {
-          var desc = r.desc.replace(/^[a-z]/, function (c) { return c.toUpperCase(); });
-          return '<a class="hb-rel" href="' + escapeHtml(r.href) + '"><b>' + r.name + '</b>' +
-            (desc ? '<span>' + desc + '</span>' : '') + '</a>';
-        }).join('');
+        if (!list || !parts.related) return;
+        list.innerHTML = parts.related;
         related.hidden = false;
       }).catch(function () {});
     }
@@ -598,8 +615,8 @@
 
   return {
     escapeHtml: escapeHtml, plain: plain, isSafeHref: isSafeHref, indexHref: indexHref, inline: inline, sections: sections,
-    paragraphs: paragraphs, seeAlso: seeAlso, settingsLine: settingsLine, promptWithSettings: promptWithSettings,
-    pageCopyText: pageCopyText, markFill: markFill, shorten: shorten,
+    paragraphs: paragraphs, seeAlso: seeAlso, readmeParts: readmeParts, settingsLine: settingsLine,
+    promptWithSettings: promptWithSettings, pageCopyText: pageCopyText, markFill: markFill, shorten: shorten,
     quoteText: quoteText, motionNote: motionNote, readSettings: readSettings, boot: boot
   };
 });

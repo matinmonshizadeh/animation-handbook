@@ -18,7 +18,7 @@
 
 Here are 176 web animation techniques in one place, each shown working. Every page plays its animation live and gives you a ready-made prompt to paste into your AI assistant, so you can add the animation to your own site without writing the code yourself. Most pages also let you change the animation with a few plain settings, and the prompt you copy lists your choices. Each folder's `README.md` explains how the technique works, the values that matter, and the production gotchas, for anyone who wants to build it by hand.
 
-Everything is plain HTML, CSS, and JavaScript: no build step, no frameworks, no CDN. Open any page's `index.html` from a copy of this repository and its demo runs offline; [Run it locally](#run-it-locally) covers the parts that need a local server. Built to *inspire* and *teach*, not to sell a library.
+Everything is plain HTML, CSS, and JavaScript: no build step, no frameworks, no CDN. Open any page's `index.html` from a copy of this repository and its demo runs offline; [Run it locally](#run-it-locally) covers the one part that needs a local server. Built to *inspire* and *teach*, not to sell a library.
 
 ## How to use it
 
@@ -329,7 +329,7 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Then open http://127.0.0.1:8000/ in your browser. If `python` is not found, as on many macOS and Linux systems, use `python3`.
 
-Without a server you can still open any page's `index.html` straight from the folder: every demo runs, and the links between pages work. Two parts need the server. Each page reads its *What it is* text and its *Similar animations* from its README, so opened from disk it shows a link to the README in place of *What it is* and leaves *Similar animations* out. And on the home page, a card's Copy prompt button turns into "Open to copy" when pressed; pressing it again opens the animation's page at its prompt, where you can copy it.
+Without a server you can still open any page's `index.html` straight from the folder: every demo runs, and the links between pages work. One part needs the server: on the home page, a card's Copy prompt button turns into "Open to copy" when pressed; pressing it again opens the animation's page at its prompt, where you can copy it.
 
 ## Browser support
 

@@ -17,8 +17,9 @@ prompt to paste into an AI assistant, so the site itself shows no code.
 - **No external dependencies in demos.** No CDN GSAP, no jQuery. If a
   technique requires a library in production, mention that in the README
   but demonstrate the principle with vanilla code. A page loads only files
-  from this repository: the two shared files, the site font, the site icons
-  and its own `README.md` (fetched for What it is and Similar animations).
+  from this repository: the two shared files, the site font and the site
+  icons. Its README's What it is and See also are written into its HTML by
+  `node tools/bake-readme.mjs` (below), not fetched.
 - **Keep demos under ~300 lines total.** If it's longer, the explanation
   has failed.
 - **Demos must work offline.** Open the HTML in a browser, it runs (from a
@@ -34,9 +35,12 @@ A page is one HTML file: the demo's own CSS in a `<style>` and JS in a `<script>
 guided-steps page. Copy the closest page of the same kind and change the demo, its settings and its
 texts; the tests pin the Pause, Show me, Reset, Play and Back to top buttons character by character.
 Starting points: `rotate-in` (plays once), `aurora` (loop in CSS), `starfield` (loop in JavaScript),
-`checkmark-draw` (do it), `snap-scrolling` (scroll). The `<head>` has the title `Name — Animation Handbook`,
-the canonical URL, the favicons, and the Open Graph, Twitter and JSON-LD tags that repeat the name and
-description: copy them from a neighbor page and change them together.
+`checkmark-draw` (do it), `snap-scrolling` (scroll). The `<head>` has the title
+`Name: Live Demo and AI Prompt — Animation Handbook` (Name is the page's `<h1>`), the canonical URL, the favicons, and
+the Open Graph, Twitter and JSON-LD tags. The Open Graph and Twitter titles repeat the title; the JSON-LD `headline` and
+`name` are the plain Name. The meta, Open Graph, Twitter and JSON-LD descriptions are the page's one-line description
+followed by "Live demo, how it works and a ready AI prompt." Copy them from a neighbor page and change them together
+(the tests compare each with the `<h1>` and the description).
 
 **Shared files.** Every page links these after its own `<style>`, with one version `N` on every page.
 **When either file changes, bump N on every page in the same change**, or visitors keep a cached copy (a
@@ -54,8 +58,9 @@ The home page links `demo-page.js` too (its cards' Copy prompt builds the text w
    (`rel="prev"`, `rel="next"`; the first and last page have one) and, last, the **Star on GitHub** link (`a.hb-star`).
 2. **Header** (`header.hb-head`): the category line `NN.MM · Category` (its place in the home page's
    All animations list), the `<h1>` and the one-line description (`p.hb-lede`) in plain words, ending
-   "Best for …". That sentence is also the meta, Open Graph, Twitter and JSON-LD description, its card in the
-   `CATS` array of the root `index.html`, and its line in both READMEs.
+   "Best for …". That sentence is also its card in the `CATS` array of the root `index.html` and its line in both
+   READMEs; followed by "Live demo, how it works and a ready AI prompt." it is the meta, Open Graph, Twitter and
+   JSON-LD description, which a search result shows.
 3. **1 · Watch it** (`section.hb-watch`): help line, stage (`div.stage`), player bar (`div.hb-player`); the
    step title and help line are written per page.
 4. **2 · Try it** (`section.hb-try`): one to three settings, the rest under **More options**
@@ -64,9 +69,10 @@ The home page links `demo-page.js` too (its cards' Copy prompt builds the text w
    under the card, the star row (`div.hb-star-row`: a sentence and a **Star on GitHub** button). The star ask: after the
    first copy that works, the shared script marks the row `is-asked` and the button's edge and star turn gold, with one small
    pulse where motion is welcome; nothing scrolls or takes focus.
-6. **About** (`section.hb-about`): **What it is** (from the README) beside **Good for** (3–5 tags) and
-   **Avoid on** (1–3 tags); then **Similar animations** (`section.hb-related`) and the footer, the same on every
-   page (copy it from a neighbor):
+6. **About** (`section.hb-about`): **What it is** (`div.hb-what-text`) beside **Good for** (3–5 tags) and
+   **Avoid on** (1–3 tags); then **Similar animations** (`section.hb-related`, its cards in `div.hb-rel-list`). What it is
+   and the cards are the README's What it is and See also, written into the page by `node tools/bake-readme.mjs` and
+   never by hand (see `README.md` structure). Last comes the footer, the same on every page (copy it from a neighbor):
 
 ```html
 <footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
@@ -179,13 +185,20 @@ Every animation README has exactly these sections:
 6. **See also** — links to related animations in the handbook
 
 The tests require What it is, When to use it, Key parameters and See also; the other two are required by
-convention. The page loads **What it is** and **See also** from the README; What it is and Key parameters
-contain no code. Each See also line is `- [Title](../slug/) — one plain phrase`, Title being the linked
+convention. The page shows **What it is** and **See also** (as Similar animations) from the README; What it is and Key
+parameters contain no code. Each See also line is `- [Title](../slug/) — one plain phrase`, Title being the linked
 page's `<h1>`. Key parameters is a `| Parameter | Default | Effect |` table with one row per setting in Try it, named as
 on the page (a page without Try it lists the technique's own values), no empty cell, and each choice's demo value in
-plain words in Effect ("slow is 500ms, normal 300ms and fast 180ms"). How it works matches the demo's code. Opened from disk (`file://`), the pages
-still link to each other (the shared script points folder links at `index.html`), but What it is and Similar
-animations need a server: a page shows a README link in place of What it is and hides Similar animations.
+plain words in Effect ("slow is 500ms, normal 300ms and fast 180ms"). How it works matches the demo's code.
+
+**What it is and See also are written into the page.** `node tools/bake-readme.mjs` reads every page's README and writes
+its What it is into the page's `div.hb-what-text` and a card for each See also line into `div.hb-rel-list`, so search engines
+and visitors get both with the page's own HTML and nothing is fetched. **Changing What it is or See also in a README
+means running it again** (a test fails until then; a second run changes nothing). The tool and the shared script build
+the HTML with one helper (`readmeParts` in `demo-page.js`). Opened from disk (`file://`), the pages still link to each
+other (the shared script points folder links at `index.html`, the Similar animations cards too) and show What it is and
+Similar animations like the live site. Only a page that has not been written in (its What it is still holds a line
+that links `README.md`) fetches its README and fills both parts in, and from disk such a page keeps that line.
 
 ## Taxonomy (do not invent new top-level categories without asking)
 
@@ -259,13 +272,17 @@ inside an entry's "Production notes" section, never as their own entry.
    Browse all link); the tests compare each with `CATS`. The picture `og-image.png` shows the count in the home page's
    pill: with the repo served, run `node tools/make-social-image.mjs --base http://127.0.0.1:<port>`, which draws it
    again from the home page. The home check needs no edit: it reads its totals from `CATS` and `PLACES`.
-8. Run `node tools/update-sitemap.mjs`: it writes every card into `sitemap.xml`, dated by the last commit to its
-   folder (today for a folder with changes not yet committed), and into the home page's plain list of links (between the
-   two `plain-links` comment lines; a test compares the list with `CATS`). It writes `llms.txt` too: every card under
-   its group, for AI tools that read the site without running its scripts. Run the
+8. Run `node tools/bake-readme.mjs`: it writes each README's What it is and See also into its page's HTML (the new page
+   still holds the ones copied with its neighbor, and a page whose See also now names the new one gets its card; a test
+   compares every page with its README). Run `node tools/update-sitemap.mjs`: it writes every card into `sitemap.xml`,
+   dated by the last commit to its folder (today for a folder with changes not yet committed), and into the home page's
+   plain list of links (between the two `plain-links` comment lines; a test compares the list with `CATS`). It writes
+   `llms.txt` too: every card under its group, for AI tools that read the site without running its scripts. Run the
    tests and the page check on the new folder and on every page you edited. Run the home page check (`home`) too: the
    new card's Copy prompt is compared there.
 
+Changing What it is or See also in a page's README means running `node tools/bake-readme.mjs` again: the page holds both
+in its own HTML, and the tests fail until then.
 Changing anything `llms.txt` or the home page's plain list repeats (a card's name, line or order in `CATS`, or the Famous
 effects page's description) also means running `node tools/update-sitemap.mjs` again: the tests fail until then.
 Changing a preview that the Famous effects page shows (its key in `PV`, its `case` in `pvMarkup()`, its

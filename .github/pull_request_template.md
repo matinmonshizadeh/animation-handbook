@@ -11,6 +11,7 @@
 - [ ] If the change touches the home page, or a page's settings or prompt, the home page check gives six `ok` lines too (`node tools/check-pages.mjs --base http://127.0.0.1:<port> home`)
 - [ ] If the change touches the Famous effects page (`famous/`), its cards or a preview it shows, `node tools/make-famous.mjs` has run and its check gives six `ok` lines too (`node tools/check-pages.mjs --base http://127.0.0.1:<port> famous`)
 - [ ] If a shared file changed (`assets/css/demo-page.css`, `assets/js/demo-page.js`), `?v=N` is bumped on every page and on the home page
+- [ ] If a page's README changed its What it is or See also, `node tools/bake-readme.mjs` has run (it writes both into the page's HTML)
 
 ## A new technique
 
@@ -24,6 +25,7 @@
 - [ ] In the category's `README.md` list and in the root `README.md` catalog, with the name linked to its live page and the same one-line description
 - [ ] The technique count updated where it is written: the root `README.md` (the total and the category's count), the home page (its title and meta tags too), `.github/ISSUE_TEMPLATE/config.yml` and `404.html` (its Browse all link)
 - [ ] `og-image.png` drawn again with the repo served: `node tools/make-social-image.mjs --base http://127.0.0.1:<port>`
+- [ ] The README's What it is and See also written into the page: `node tools/bake-readme.mjs`
 - [ ] `sitemap.xml` written again: `node tools/update-sitemap.mjs`
 - [ ] The page check gives six `ok` lines for the new page and for every page edited, and so does the home page check (`node tools/check-pages.mjs --base http://127.0.0.1:<port> home`)
 

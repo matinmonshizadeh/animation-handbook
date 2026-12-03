@@ -16,7 +16,8 @@ problem goes privately, as [SECURITY.md](SECURITY.md) describes, not into a publ
   animation itself lives in the one HTML file; the page around it comes from two shared
   files (see [The demo page](#the-demo-page)).
 - **No CDN / external requests.** A page loads only files from this repository: the two shared
-  files, the site font, the site icons and its own `README.md`. If a technique needs a library
+  files, the site font and the site icons (its README's *What it is* and *See also* are written
+  into its HTML, not fetched). If a technique needs a library
   in production (GSAP, Three.js), mention it in the README's *Production notes* — but
   demonstrate the principle with vanilla code.
 - **Keep demos under ~300 lines.** If it's longer, the explanation has failed.
@@ -58,15 +59,21 @@ problem goes privately, as [SECURITY.md](SECURITY.md) describes, not into a publ
    6. **See also** — links to related entries
 
    The tests require *What it is*, *When to use it*, *Key parameters* and *See also*; the
-   other two are required by convention. The page loads *What it is* and *See also* from this
-   file, so write *What it is* and *Key parameters* in plain words with no code. Each *See also*
+   other two are required by convention. The page shows *What it is* and *See also* (as
+   *Similar animations*) from this file, so write *What it is* and *Key parameters* in plain
+   words with no code. Each *See also*
    line is `- [Title](../slug/) — one plain phrase`, where Title is the linked page's `<h1>`.
    *Key parameters* is a `| Parameter | Default | Effect |` table with one row per setting in
    Try it, named exactly as on the page, no empty cell, and each choice's demo value in plain
-   words in Effect ("slow is 500ms, normal 300ms and fast 180ms"). Opened
-   from disk (`file://`), the pages still link to each other (the shared script points folder
-   links at `index.html`), but *What it is* and *Similar animations* need a server: a page shows
-   a README link in place of *What it is* and hides *Similar animations*.
+   words in Effect ("slow is 500ms, normal 300ms and fast 180ms").
+
+   Then run `node tools/bake-readme.mjs`. It writes *What it is* and a card for each *See also*
+   line into the page's own HTML, so search engines and visitors get them with the page and
+   nothing is fetched (the page you copied still holds its own until then). Run it again
+   whenever you change either section in a README: a test fails until then, and a second run
+   changes nothing. Opened from disk (`file://`), the pages link to each other (the shared
+   script points folder links at `index.html`) and show *What it is* and *Similar animations*
+   like the live site.
 4. Link it in: the page before it gets a Next link to it and the page after it a Previous link
    to it, each replacing its old one, if any (a page never has two `rel="next"` or two
    `rel="prev"` links); the new page links back to both. A new first or last page has one
@@ -104,7 +111,9 @@ problem goes privately, as [SECURITY.md](SECURITY.md) describes, not into a publ
    `og-image.png` shows the count too, in the home page's pill: with the repo served, run
    `node tools/make-social-image.mjs --base http://127.0.0.1:<port>`, which draws it again from
    the home page. The home check needs no edit: it reads its totals from `CATS` and `PLACES`.
-7. Run `node tools/update-sitemap.mjs`: it writes every card into `sitemap.xml`, dated by the
+7. Run `node tools/bake-readme.mjs` again if a README changed since step 3 (a page whose
+   *See also* now names the new one gets its card).
+   Run `node tools/update-sitemap.mjs`: it writes every card into `sitemap.xml`, dated by the
    last commit to its folder (today for a folder with changes not yet committed). It also
    writes the home page's plain list of links (for visitors and crawlers without JavaScript) and
    `llms.txt` from the cards. Then run the tests and the
@@ -114,7 +123,8 @@ problem goes privately, as [SECURITY.md](SECURITY.md) describes, not into a publ
 
 Changing a card's name, line or order in `CATS`, or the Famous effects page's description, also
 means running `node tools/update-sitemap.mjs` again: `llms.txt` and the home page's plain list
-repeat them, and the tests fail until then.
+repeat them, and the tests fail until then. Changing *What it is* or *See also* in a page's
+README means running `node tools/bake-readme.mjs` again, for the same reason.
 
 ## The demo page
 
@@ -126,7 +136,8 @@ Every demo is one column with three steps, then a short explanation:
 3. **Copy the prompt** — the prompt, the "Your settings" chips and a **Copy prompt** button; under them, a short line and a **Star on GitHub** button.
 
 Then **What it is** (from the README), **Good for** (3–5 short tags) and **Avoid on**
-(1–3 tags), **Similar animations** (from the README's *See also*) and the footer, the same on
+(1–3 tags), **Similar animations** (from the README's *See also*; `node tools/bake-readme.mjs`
+writes both README parts into the page, never edit them by hand) and the footer, the same on
 every page (copy it from a neighbor):
 
 ```html
@@ -135,10 +146,13 @@ every page (copy it from a neighbor):
 
 Above it all sit a top bar (Previous and Next links, then a Star on GitHub link) and a header: the category line, the
 title and a one-line description in plain words that ends "Best for …". That one sentence is
-also the page's meta, Open Graph, Twitter and JSON-LD description, its card on the home page
-and its line in both READMEs. The `<head>` holds the title `Name — Animation Handbook`, the
-canonical URL, the favicons, and the Open Graph, Twitter and JSON-LD tags that repeat the name
-and description; copy them from a neighbor page and change them together.
+also its card on the home page and its line in both READMEs. The `<head>` holds the title
+`Name: Live Demo and AI Prompt — Animation Handbook` (Name is the page's `<h1>`), the
+canonical URL, the favicons, and the Open Graph, Twitter and JSON-LD tags. The Open Graph and
+Twitter titles repeat the title, and the JSON-LD `headline` and `name` are the plain Name. The
+meta, Open Graph, Twitter and JSON-LD descriptions are the one-line description followed by
+"Live demo, how it works and a ready AI prompt." Copy them from a neighbor page and change
+them together; the tests compare each with the `<h1>` and the description.
 
 ### Shared files
 
@@ -151,7 +165,7 @@ Two files draw and run the page around the demo. Every page links them after its
 ```
 
 `assets/css/demo-page.css` holds the layout and the site font; `assets/js/demo-page.js` fills
-in the "Your settings" chips, Copy prompt, What it is and Similar animations, and runs the
+in the "Your settings" chips and Copy prompt, and runs the
 arrival, Pause, Slow motion, Show me, Play and reduced motion. **When either file changes,
 bump `N` on every page in the same change**, so visitors do not keep a cached older copy. A
 test fails when the pages do not all use the same `N`. The home page links
@@ -284,7 +298,8 @@ node --test "tests/*.test.js"
 ```
 
 They check every page (the template's parts, the player bar of its kind, labels, the prompt
-rules, one description across the page, its meta tags and its home card, one `?v=N`), every
+rules, one description across the page, its meta tags and its home card, its title, the README
+parts written into it, one `?v=N`), every
 page's README, the shared stylesheet and the home page. Nothing to install. GitHub Actions
 runs them too, on every push to `main` and every pull request (`.github/workflows/tests.yml`).
 

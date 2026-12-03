@@ -75,6 +75,34 @@ test('seeAlso reads name, link and description', () => {
   ]);
 });
 
+// readmeParts is what tools/bake-readme.mjs writes into a page, and what a page that has not been written in fills itself with.
+test('readmeParts gives What it is as paragraphs and one Similar animations card for each See also line with a safe link', () => {
+  const md = ['# Scale In', '', '[Live demo](https://example.com/scale-in/)', '', '## What it is', 'Grows from **small**', 'to full size.', '',
+    'Uses `scale` & "ease" for $5.', '', '## When to use it', '- Pop-ups', '', '## See also',
+    '- [Blur In](../blur-in/) — comes into focus as it appears',
+    '- [Fade In / Fade Out](../fade-in-out/) - Fades with `opacity` only',
+    '- [Flip <In>](../flip-in/)',
+    '- [Unsafe](javascript:void) — never a card',
+    '- [Elsewhere](//evil.example/x) — never a card',
+    'A line that is not a link', ''].join('\n');
+  const parts = DP.readmeParts(md);
+  assert.deepEqual(parts, {
+    what: '<p>Grows from <strong>small</strong> to full size.</p><p>Uses scale &amp; &quot;ease&quot; for $5.</p>',
+    related: '<a class="hb-rel" href="../blur-in/"><b>Blur In</b><span>Comes into focus as it appears</span></a>' +
+      '<a class="hb-rel" href="../fade-in-out/"><b>Fade In / Fade Out</b><span>Fades with opacity only</span></a>' +
+      '<a class="hb-rel" href="../flip-in/"><b>Flip &lt;In&gt;</b></a>'
+  });
+  // The parts are the README's own sections, read by the helpers above; a README with Windows line endings gives the same.
+  assert.equal(parts.what, DP.paragraphs(DP.sections(md)['What it is']));
+  assert.deepEqual(DP.readmeParts(md.replace(/\n/g, '\r\n')), parts);
+});
+
+test('readmeParts gives an empty part for a section the README does not have', () => {
+  assert.deepEqual(DP.readmeParts('# Title\n\n## When to use it\n- A\n'), { what: '', related: '' });
+  assert.deepEqual(DP.readmeParts('## What it is\nGrows.\n\n## See also\nNothing yet.\n'), { what: '<p>Grows.</p>', related: '' });
+  assert.deepEqual(DP.readmeParts(''), { what: '', related: '' });
+});
+
 test('settingsLine writes "label: value" pairs and skips incomplete ones', () => {
   assert.equal(DP.settingsLine([
     { label: 'Speed', value: 'Normal' }, { label: 'Fades in', value: 'on' },
@@ -128,13 +156,16 @@ test('motionNote says what reduced motion changes in the player bar', () => {
 // `copy` ({ prompt, controls, clipboard }) to add a Copy prompt button, text in the prompt, a Try it step holding `controls` (if
 // any) and the window's clipboard; no other test gets any of them. A link test passes `links` ({ protocol, hrefs }): the page is
 // served over that protocol (http: otherwise) and holds one link for each href.
-// `extra` ({ modes, noPrompt, noStarRow }): modes adds the mode switch (Normal, See inside, Compare) and one note for See inside
-// and one for Compare; noPrompt leaves the prompt out; noStarRow leaves out the star row a page with Copy prompt has under it.
+// `extra` ({ modes, noPrompt, noStarRow, about }): modes adds the mode switch (Normal, See inside, Compare) and one note for See
+// inside and one for Compare; noPrompt leaves the prompt out; noStarRow leaves out the star row a page with Copy prompt has under
+// it. about ({ what, cards, readme }) adds the About part: What it is holding `what` as its HTML, the Similar animations section
+// with its list holding `cards` (hidden when there are none), and a window whose fetch keeps every address it is asked for
+// (`fetched`) and answers with `readme`, a README's text (null: not found).
 // A plays-once page also has Replay and a loop has Pause; `log` keeps, in order, every hb:mode sent and every press of Replay
 // or Show me, and each hb:mode event carries `seen`: the stage's mark, the buttons' aria-pressed and the notes on show then.
 function standInPage(kind, reduced, bodyAttributes, copy, links, extra) {
   const opts = extra || {};
-  const timers = [], sent = [], log = [];
+  const timers = [], sent = [], log = [], fetched = [];
   const node = () => ({
     attrs: {}, handlers: {}, children: [], clicks: 0, textContent: '', innerHTML: '', classList: { add() {}, remove() {}, toggle() {} },
     addEventListener(type, fn) { (this.handlers[type] = this.handlers[type] || []).push(fn); },
@@ -171,12 +202,17 @@ function standInPage(kind, reduced, bodyAttributes, copy, links, extra) {
   // The star row under the prompt card keeps the class names it is given, in order.
   const starRow = copy && Object.assign(node(), { classList: { names: [], add(name) { this.names.push(name); }, remove() {}, toggle() {} } });
   if (copy) prompt.textContent = copy.prompt;
+  // What it is answers the one question the shared script asks of it: does it still hold the line that links README.md?
+  const what = opts.about && Object.assign(node(), { innerHTML: opts.about.what,
+    querySelector(selector) { return selector === 'a[href="README.md"]' && this.innerHTML.includes('<a href="README.md">') ? node() : null; } });
+  const list = opts.about && Object.assign(node(), { innerHTML: opts.about.cards || '' });
+  const related = opts.about && Object.assign(node(), { hidden: !opts.about.cards, querySelector: selector => (selector === '.hb-rel-list' ? list : null) });
   const wanted = { '.hb-prompt': !opts.noPrompt && prompt, '.stage': stage, '.hb-player': player, '[data-hb-demo]': kind === 'do' && demo,
     '[data-hb-replay]': kind === 'once' && replay, '[data-hb-pause]': kind === 'loop' && pause,
     '[data-hb-autoscroll]': kind === 'scroll' && play, '[data-hb-top]': kind === 'scroll' && top, '.hb-copy': button,
     '.hb-try': copy && copy.controls && Object.assign(node(), { querySelectorAll: () => copy.controls }),
     '.hb-star-row': !opts.noStarRow && starRow,
-    '[data-hb-modes]': modes };
+    '[data-hb-modes]': modes, '.hb-what-text': what, '.hb-related': related };
   const page = { querySelector: selector => wanted[selector] || null,
     querySelectorAll: selector => (selector === '[data-hb-for]' ? notes : []) };
   const body = node();
@@ -204,8 +240,15 @@ function standInPage(kind, reduced, bodyAttributes, copy, links, extra) {
     getSelection: () => ({ removeAllRanges() {}, addRange() {} }) });
   // copy.exec: what the old copy command answers (true: it copied; false or left out: it did not), for the pages' fallback
   if (copy) Object.assign(doc, { execCommand: () => !!copy.exec, createRange: () => ({ selectNodeContents() {} }) });
+  if (opts.about) {
+    win.fetch = address => {
+      fetched.push(address);
+      const found = opts.about.readme != null;
+      return Promise.resolve({ ok: found, status: found ? 200 : 404, text: () => Promise.resolve(opts.about.readme) });
+    };
+  }
   DP.boot(doc, win);
-  return { doc, win, stage, player, demo, play, replay, pause, button, starRow, anchors, sent, log, modeButtons, notes,
+  return { doc, win, stage, player, demo, play, replay, pause, button, starRow, anchors, sent, log, modeButtons, notes, what, list, related, fetched,
     runTimers: () => timers.forEach(t => t.fn()), timerDelays: () => timers.map(t => t.ms) };
 }
 const visitor = { isTrusted: true }, script = { isTrusted: false };
@@ -411,6 +454,7 @@ test('a document with no .hb-page, such as the home page, is skipped without tou
 });
 
 // Opened from disk, Chrome shows a folder's listing for a link to the folder, so the links of the page must name index.html there.
+// The Similar animations cards are links of the page like any other: they are written into it, so they are there at boot.
 test('opened from disk, every link of the page to a folder opens its index.html; over http(s) no link changes', () => {
   const hrefs = ['../../../', '../bounce-in/', '../scale-in/', '../blur-in/?from=home#hb-prompt-title', 'README.md', '#top',
     'https://github.com/matinmonshizadeh/animation-handbook'];
@@ -424,6 +468,56 @@ test('opened from disk, every link of the page to a folder opens its index.html;
     const page = standInPage('once', false, {}, null, { protocol, hrefs });
     assert.deepEqual(page.anchors.map(a => a.getAttribute('href')), hrefs, protocol);
   }
+});
+
+// What it is and Similar animations are written into each page by tools/bake-readme.mjs, so a page holds them when it loads.
+// A page that has not been written in still holds, in place of What it is, the line that links README.md: it alone fetches its
+// README and fills both parts in, with the helper the tool uses.
+const README_LINE = '<p>The full explanation is in <a href="README.md">README.md</a>.</p>';
+const A_README = '# Scale In\n\n## What it is\nGrows from small.\n\n## See also\n- [Blur In](../blur-in/) — comes into focus\n';
+const OTHER_README = '# Scale In\n\n## What it is\nSomething else.\n\n## See also\n- [Flip In](../flip-in/) — turns over\n';
+// Every promise the page's fetch started has been answered and handled by then.
+const settled = () => new Promise(resolve => setImmediate(resolve));
+const aboutOf = page => ({ what: page.what.innerHTML, cards: page.list.innerHTML, hidden: page.related.hidden });
+
+test('a page with What it is and Similar animations written in fetches nothing and leaves them as they are', async () => {
+  const parts = DP.readmeParts(A_README);
+  for (const protocol of ['http:', 'https:', 'file:']) {
+    const page = standInPage('once', false, {}, null, { protocol, hrefs: [] }, { about: { what: parts.what, cards: parts.related, readme: OTHER_README } });
+    await settled();
+    assert.deepEqual(page.fetched, [], `${protocol} nothing is fetched`);
+    assert.deepEqual(aboutOf(page), { what: parts.what, cards: parts.related, hidden: false }, protocol);
+  }
+});
+
+test('a page that has not been written in fetches its README once and fills in What it is and Similar animations as the tool would', async () => {
+  const parts = DP.readmeParts(A_README);
+  const page = standInPage('once', false, {}, null, null, { about: { what: README_LINE, readme: A_README } });
+  assert.deepEqual(page.fetched, ['README.md']);
+  await settled();
+  assert.deepEqual(aboutOf(page), { what: parts.what, cards: parts.related, hidden: false });
+  assert.deepEqual(page.fetched, ['README.md'], 'once');
+});
+
+test('a page that has not been written in keeps the README link from disk, without its README or without a What it is in it', async () => {
+  const asItWas = { what: README_LINE, cards: '', hidden: true };
+  // Opened from disk a page cannot read a file: nothing is asked for.
+  const disk = standInPage('once', false, {}, null, { protocol: 'file:', hrefs: [] }, { about: { what: README_LINE, readme: A_README } });
+  await settled();
+  assert.deepEqual(disk.fetched, []);
+  assert.deepEqual(aboutOf(disk), asItWas, 'opened from disk');
+  const missing = standInPage('once', false, {}, null, null, { about: { what: README_LINE, readme: null } });
+  await settled();
+  assert.deepEqual(missing.fetched, ['README.md']);
+  assert.deepEqual(aboutOf(missing), asItWas, 'no README');
+  // A README with See also only: the cards are filled in and shown, and the README link stays in place of What it is.
+  const noWhat = standInPage('once', false, {}, null, null, { about: { what: README_LINE, readme: '## See also\n- [Blur In](../blur-in/) — comes into focus\n' } });
+  await settled();
+  assert.deepEqual(aboutOf(noWhat), { what: README_LINE, cards: DP.readmeParts(A_README).related, hidden: false }, 'no What it is');
+  // A README with What it is only: Similar animations stays empty and hidden.
+  const noSeeAlso = standInPage('once', false, {}, null, null, { about: { what: README_LINE, readme: '## What it is\nGrows from small.\n' } });
+  await settled();
+  assert.deepEqual(aboutOf(noSeeAlso), { what: '<p>Grows from small.</p>', cards: '', hidden: true }, 'no See also');
 });
 
 test('promptWithSettings adds the settings line only when a setting is complete', () => {

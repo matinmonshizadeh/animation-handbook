@@ -155,7 +155,7 @@ const CHECK = `(() => {
   if (chips !== controls) problems.push('chips ' + chips + ' vs settings ' + controls);
   const what = document.querySelector('.hb-what-text');
   if (!what || !what.querySelector('p')) problems.push('What it is is missing');
-  else if (what.querySelector('a[href="README.md"]')) problems.push('What it is did not load from the README');
+  else if (what.querySelector('a[href="README.md"]')) problems.push('What it is is not written into the page (run node tools/bake-readme.mjs) and did not load from the README');
   const loop = document.querySelector('[data-hb-loop]');
   const switches = [...document.querySelectorAll('[data-hb-loop], [data-hb-slowmo]')].map(s =>
     ({ name: s.matches('[data-hb-loop]') ? 'Loop' : 'Slow motion', checked: s.checked, disabled: s.disabled }));

@@ -7,6 +7,9 @@ const path = require('node:path');
 const { sections, table } = require('./helpers/markdown.js');
 const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
+const { pathToFileURL } = require('node:url');
+// The shared script's own helpers: readmeParts is what a page shows from its README, indexHref a link as it is opened from disk.
+const { readmeParts, indexHref } = require('../assets/js/demo-page.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const ANIM = path.join(ROOT, 'animations');
@@ -54,6 +57,15 @@ const tryItOf = html => between(html, '<section class="hb-step hb-try"', '<secti
 // The raw first column of the README's Key parameters table.
 const keyParameters = d => sections(read(path.join(d.dir, 'README.md')))['Key parameters'].split('\n')
   .filter(l => /^\s*\|/.test(l)).slice(2).map(row => (row.split('|')[1] || '').trim()).filter(Boolean);
+
+// What search engines and social sites show for a page: its name with what the page gives, and its lede with the same.
+const headTitle = name => `${name}: Live Demo and AI Prompt — Animation Handbook`;
+const HEAD_MORE = ' Live demo, how it works and a ready AI prompt.';
+// What it is and Similar animations are written into each page from its README by this tool.
+const BAKE = 'node tools/bake-readme.mjs';
+const bakeTool = () => import(pathToFileURL(path.join(ROOT, 'tools', 'bake-readme.mjs')).href);
+// The inside of the page's one `open` element, up to the first </div> after it (undefined when the page does not hold it once).
+const insideOf = (html, open) => (count(html, open) === 1 ? html.slice(html.indexOf(open) + open.length).split('</div>')[0] : undefined);
 
 const ENTRANCE_EXIT = '02-entrance-and-exit';
 // Categories whose demos have all moved to the guided-steps page. A demo here that lost <main class="hb-page">
@@ -267,17 +279,58 @@ for (const d of steps) {
     }
   });
 
-  test(`${d.slug}: the meta, Open Graph, Twitter and JSON-LD descriptions match the lede`, () => {
+  // The README's What it is and See also are in the page's own HTML, as readmeParts() of the shared script gives them, so a
+  // search engine or a visitor gets them with the page and the page fetches nothing. The shared script counts a page as written
+  // in when What it is no longer holds the line that links README.md.
+  test(`${d.slug}: What it is and Similar animations are written into the page from its README`, () => {
+    const html = pageOf(d), parts = readmeParts(read(path.join(d.dir, 'README.md')));
+    const what = insideOf(html, '<div class="hb-what-text">'), list = insideOf(html, '<div class="hb-rel-list">');
+    assert.ok(what !== undefined && list !== undefined, 'the page holds <div class="hb-what-text"> and <div class="hb-rel-list"> once each');
+    assert.ok(parts.what, 'the README has a What it is');
+    assert.equal(what, parts.what, `What it is in the page is not the README's: run ${BAKE}`);
+    assert.ok(!what.includes('href="README.md"'), 'What it is links README.md, which the shared script takes for a page that is not written in yet');
+    assert.equal(list, parts.related, `Similar animations in the page is not the README's See also: run ${BAKE}`);
+    const section = html.match(/<section class="hb-related"([^>]*)>/);
+    const hidden = /\shidden(?=[\s=]|$)/.test(section[1]);
+    assert.equal(hidden, !parts.related, `Similar animations is ${hidden ? 'hidden with cards in it' : 'shown with no card in it'}: run ${BAKE}`);
+    // Each card opens a page of the handbook; opened from disk the shared script points it at that page's index.html.
+    const cards = [...list.matchAll(/<a class="hb-rel" href="([^"]+)">/g)].map(m => m[1]);
+    assert.ok(cards.length > 0, 'Similar animations has cards');
+    for (const href of cards) {
+      assert.ok(isDemoDir(path.resolve(d.dir, href)), `Similar animations link ${href}`);
+      assert.equal(indexHref(href), href + 'index.html', `opened from disk, ${href} opens its index.html`);
+    }
+  });
+
+  test(`${d.slug}: the title, Open Graph and Twitter titles are the name with "Live Demo and AI Prompt"; the JSON-LD keeps the plain name`, () => {
+    const html = pageOf(d), head = between(html, '<head>', '</head>');
+    const h1 = decode(html.match(/<h1>([^<]*)<\/h1>/)[1]);
+    assert.equal(count(head, '<title>'), 1, 'one <title> in the head');
+    const texts = [['<title>', head.match(/<title>([^<]*)<\/title>/)],
+      ...['property="og:title"', 'name="twitter:title"'].map(tag => [`<meta ${tag}>`, head.match(new RegExp(`<meta ${tag} content="([^"]*)">`))])];
+    for (const [where, found] of texts) {
+      assert.ok(found, `${where} is there`);
+      assert.doesNotMatch(found[1], /&(?!(?:amp|lt|gt|quot|#39);)/, `${where}: a bare & (write &amp;)`);
+      assert.equal(decode(found[1]), headTitle(h1), where);
+    }
+    const ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    assert.ok(ld, 'JSON-LD is there');
+    assert.equal(JSON.parse(ld[1]).headline, h1, 'JSON-LD headline');
+    assert.equal(JSON.parse(ld[1]).name, h1, 'JSON-LD name');
+  });
+
+  test(`${d.slug}: the meta, Open Graph, Twitter and JSON-LD descriptions are the lede and "Live demo, how it works and a ready AI prompt."`, () => {
     const html = pageOf(d);
     const lede = decode(html.match(/<p class="hb-lede">([^<]*)<\/p>/)[1]);
     for (const tag of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
       const meta = html.match(new RegExp(`<meta ${tag} content="([^"]*)">`));
       assert.ok(meta, `<meta ${tag}> is there`);
-      assert.equal(decode(meta[1]), lede, tag);
+      assert.doesNotMatch(meta[1], /&(?!(?:amp|lt|gt|quot|#39);)/, `${tag}: a bare & (write &amp;)`);
+      assert.equal(decode(meta[1]), lede + HEAD_MORE, tag);
     }
     const ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     assert.ok(ld, 'JSON-LD is there');
-    assert.equal(JSON.parse(ld[1]).description, lede, 'JSON-LD description');
+    assert.equal(JSON.parse(ld[1]).description, lede + HEAD_MORE, 'JSON-LD description');
   });
 
   test(`${d.slug}: the player switches and every Try it field have autocomplete="off"`, () => {
@@ -306,6 +359,51 @@ for (const d of steps) {
     assert.equal(entry[1].replace(/\\'/g, "'"), lede);
   });
 }
+
+// tools/bake-readme.mjs writes a README's What it is and See also into its page, with the shared script's readmeParts(). The
+// made-up page below holds the three elements the tool writes to, as a page that has not been written in has them.
+const UNBAKED = ['<main class="hb-page">', '  <section class="hb-about" aria-labelledby="hb-what-title">', '    <div class="hb-what">',
+  '      <h2 id="hb-what-title">What it is</h2>', '      <div class="hb-what-text"><p>The full explanation is in <a href="README.md">README.md</a>.</p></div>',
+  '    </div>', '    <div class="hb-fit"><h2>Good for</h2></div>', '  </section>', '',
+  '  <section class="hb-related" aria-labelledby="hb-related-title" hidden>', '    <h2 id="hb-related-title">Similar animations</h2>',
+  '    <div class="hb-rel-list"></div>', '  </section>', '</main>', ''].join('\r\n');
+const BAKED_README = '# Scale In\n\n## What it is\nGrows for $1 & "more": $& $$ $\'.\n\n## See also\n- [Blur In](../blur-in/) — comes into focus\n- [Flip In](../flip-in/) — turns over\n';
+
+test('bake-readme: What it is and the cards are written into the page and Similar animations is shown; nothing else changes, and a second run changes nothing', async () => {
+  const { bakePage, writtenParts } = await bakeTool();
+  const parts = readmeParts(BAKED_README), once = bakePage(UNBAKED, BAKED_README);
+  assert.deepEqual(writtenParts(UNBAKED), { what: '<p>The full explanation is in <a href="README.md">README.md</a>.</p>', related: '', hidden: true });
+  assert.deepEqual(writtenParts(once), { what: parts.what, related: parts.related, hidden: false });
+  // Only the three places change: the rest of the page is as it was, its line endings included, and a "$" stays a "$".
+  assert.equal(once, UNBAKED.replace('<p>The full explanation is in <a href="README.md">README.md</a>.</p>', () => parts.what)
+    .replace('aria-labelledby="hb-related-title" hidden>', 'aria-labelledby="hb-related-title">')
+    .replace('<div class="hb-rel-list"></div>', () => `<div class="hb-rel-list">${parts.related}</div>`));
+  assert.ok(once.includes('<p>Grows for $1 &amp; &quot;more&quot;: $&amp; $$ $\'.</p>'), once);
+  assert.equal(bakePage(once, BAKED_README), once, 'a second run changes nothing');
+  // A README that changed is written over what the page held: with no See also the list is emptied and the section hidden again.
+  const fewer = bakePage(once, '## What it is\nGrows.\n');
+  assert.deepEqual(writtenParts(fewer), { what: '<p>Grows.</p>', related: '', hidden: true });
+  assert.equal(bakePage(fewer, BAKED_README), once, 'and the first README again gives the first page again');
+});
+
+test('bake-readme: a README with no What it is, or a page that does not hold each of the three elements once, stops it', async () => {
+  const { bakePage } = await bakeTool();
+  assert.throws(() => bakePage(UNBAKED, '# Scale In\n\n## See also\n- [Blur In](../blur-in/) — comes into focus\n'), /README\.md has no What it is/);
+  for (const [open, other] of [['<div class="hb-what-text">', '<div class="what-text">'], ['<div class="hb-rel-list">', '<div class="rel-list">'],
+    ['<section class="hb-related"', '<section class="related"']]) {
+    assert.throws(() => bakePage(UNBAKED.replace(open, other), BAKED_README), /the page must hold .+ once/, `no ${open}`);
+  }
+  assert.throws(() => bakePage(UNBAKED + UNBAKED, BAKED_README), /the page must hold .+ once/, 'each element twice');
+  // A <div> inside What it is would be cut in two at its </div>.
+  assert.throws(() => bakePage(UNBAKED.replace('<p>The full', '<div>x</div><p>The full'), BAKED_README), /with no <div> inside it/);
+});
+
+test(`every page is as ${BAKE} writes it from its README now, and the tool writes every page the tests check`, async () => {
+  const { bakePage, pageFolders } = await bakeTool();
+  const stale = steps.filter(d => bakePage(pageOf(d), read(path.join(d.dir, 'README.md'))) !== pageOf(d)).map(d => `${d.cat}/${d.slug}`);
+  assert.deepEqual(stale, [], `pages that are out of date: run ${BAKE}`);
+  assert.deepEqual([...pageFolders(ROOT)].sort(), steps.map(d => `animations/${d.cat}/${d.slug}/`).sort());
+});
 
 // The pages the switch tests cover. FINAL GATE: while the rollout runs these are the pages that have the switch; at integration
 // this line becomes `const SWITCHED = steps;`, so an animation page without the switch fails
