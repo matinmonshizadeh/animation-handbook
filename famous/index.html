@@ -1586,6 +1586,33 @@ html.fx-open{overflow:hidden;padding-right:var(--fx-gap,0px)} /* the page does n
     setTheme(next);try{localStorage.setItem('ah-theme',next);}catch(e){}
     if(document.getAnimations)document.getAnimations().forEach(a=>{if(a instanceof CSSTransition)a.finish();});});})();
 
+// Back to top goes up smoothly: a copy of the shared script's (a test compares the two).
+function glideUp(doc, win) {
+  var frame = 0;
+  function to(y) { win.scrollTo({ top: y, behavior: 'instant' }); }
+  function stop() { win.cancelAnimationFrame(frame); }
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (type) { doc.addEventListener(type, stop, { capture: true, passive: true }); });
+  doc.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !e.target.closest || !e.target.closest('a[href="#top"]')) return;
+    e.preventDefault();
+    doc.body.tabIndex = -1;
+    doc.body.focus({ preventScroll: true });
+    doc.body.removeAttribute('tabindex');
+    stop();
+    if (win.matchMedia('(prefers-reduced-motion:reduce)').matches) { to(0); return; }
+    var from = win.pageYOffset, way = from > 5 * win.innerHeight ? 2 * win.innerHeight : from, time = Math.min(900, 400 + way / 4), past = 0, last = 0;
+    frame = win.requestAnimationFrame(function step(now) {
+      // Past the middle a late picture does not cut the rest short: the way into the top is always shown whole
+      past += last ? Math.min(now - last, past < time / 2 ? 200 : 34) : 0;
+      last = now;
+      var part = Math.min(past / time, 1), done = part < .5 ? 4 * part * part * part : 1 - 4 * Math.pow(1 - part, 3);
+      to((done < .5 ? from : way) - way * done);
+      if (part < 1) frame = win.requestAnimationFrame(step);
+    });
+  });
+}
+glideUp(document,window);
+
 // The pages of the site change softly, and the top bar stays the real one the visitor is pressing. The page under it goes under a
 // plain cover (see "page changes" in the styles), changes there unseen and comes back once it is drawn. Only the
 // cover's opacity and the transform of the bar's gray mark move: a browser draws those two by itself, however busy the page is.

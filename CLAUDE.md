@@ -61,6 +61,10 @@ The mark is a light tint above the letters: letters over something that moves lo
 No view transitions for this: they show pictures of the page, which lose the mouse, stretch the mark and freeze the bar (a test keeps
 them out). An animation page opens under its cover by style alone (`body.hb::after`). Under reduced motion a page changes at once.
 
+**Back to top**, the last link of every footer, goes up smoothly in less than a second (`glideUp` in `demo-page.js`; Famous effects holds a
+copy, a test compares the two). A page longer than five screens leaves out its middle while the way up is fastest; the visitor's own wheel,
+finger, mouse or key stops it, and the keyboard starts from the top again. Under reduced motion the page is at its top at once.
+
 **The page** (one centered column at every size; each part appears once):
 1. **Top bar** (`nav.hb-bar`): the home link, Previous / Next links to the neighbors in the category
    (`rel="prev"`, `rel="next"`; the first and last page have one) and, last, the **Star on GitHub** link (`a.hb-star`).

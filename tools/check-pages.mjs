@@ -1950,6 +1950,30 @@ async function barProblems(url, setup) {
   return problems;
 }
 
+// Back to top in the footer of the page as it stands now: a real press on it goes up smoothly, picture after picture, without bringing the
+// top bar over the page on the way, and ends at the top; under reduced motion the page is there at once.
+async function topLinkProblems(reduce) {
+  const link = `[...document.querySelectorAll('a[href="#top"]')].pop()`;
+  for (let i = 0; i < 3; i++) { // the cards that find their height on the way down make the page longer
+    await evaluate(`scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`);
+    await sleep(250);
+  }
+  const at = await evaluate(`(() => { const a = ${link}; if (!a) return null; const b = a.getBoundingClientRect(); window.__up = { from: Math.round(scrollY), seen: [], bar: false };
+    addEventListener('click', () => { const look = () => { const u = window.__up, y = Math.round(scrollY), bar = document.querySelector('.top'); if (u.seen[u.seen.length - 1] !== y) u.seen.push(y);
+      if (bar && bar.classList.contains('back')) u.bar = true; if (y > 0) requestAnimationFrame(look); }; requestAnimationFrame(look); }, { once: true });
+    return { x: b.left + b.width / 2, y: b.top + b.height / 2, from: scrollY }; })()`);
+  if (!at) return ['no Back to top link in the footer'];
+  if (at.from < 200) return []; // a page this short has nowhere to go
+  for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 });
+  let up = null;
+  for (const end = Date.now() + 5000; Date.now() < end;) { up = await evaluate('window.__up'); if (up.seen[up.seen.length - 1] === 0) break; await sleep(60); }
+  const problems = [];
+  if (up.seen[up.seen.length - 1] !== 0) problems.push(`Back to top, pressed at ${up.from}px, is still at ${up.seen[up.seen.length - 1]}px after 5 s`);
+  if (reduce ? up.seen.length > 1 : up.seen.length < 6) problems.push(`Back to top ${reduce ? 'moves the page under reduced motion' : 'jumps'}: from ${up.from}px it was seen at ${up.seen.slice(0, 8).join(', ')}`);
+  if (up.bar) problems.push('Back to top brings the top bar over the page on the way up');
+  return problems;
+}
+
 // Famous effects: a PNG (base64) of the box of an element (an expression that finds it in the page), where the page is scrolled
 // now.
 async function famousShot(el) {
@@ -2629,6 +2653,7 @@ try {
           if (result.kind === 'do' && (setup.moves || setup.reduce)) problems.push(...await demoProblems(!!setup.reduce));
           if (result.kind === 'scroll' && (setup.moves || setup.reduce)) problems.push(...await scrollProblems(!!setup.reduce));
           problems.push(...await modeProblems(name, setup, result.kind));
+          if (setup.moves || setup.reduce) problems.push(...await topLinkProblems(!!setup.reduce));
         }
         if (home) {
           if (setup.moves) problems.push(...await homeViewProblems());
@@ -2638,12 +2663,14 @@ try {
           problems.push(...await searchProblems(name, setup));
           if (setup.moves) problems.push(...await searchDesktopProblems());
           problems.push(...await barProblems(`${BASE}/?view=all`, setup));
+          problems.push(...await topLinkProblems(!!setup.reduce));
         }
         if (famous) {
           problems.push(...await famousGalleryProblems(setup));
           problems.push(...await famousPopupProblems(setup));
           if (setup.moves) problems.push(...await famousArrivalProblems());
           problems.push(...await barProblems(`${BASE}/famous/`, setup));
+          problems.push(...await topLinkProblems(!!setup.reduce));
         }
       } catch (err) {
         problems.push(`check failed: ${err.message}`);

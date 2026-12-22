@@ -671,6 +671,78 @@ test('a page with no star row still copies', async () => {
   assert.equal(page.button.textContent, 'Copied');
 });
 
+// ---------- Back to top ----------
+// A page `from` pixels down in a window 800 high. `press` clicks a link (Back to top unless told otherwise), `run` draws the pictures that
+// were asked for, one every `ms`, and `seen` holds every place the page was scrolled to.
+function longPage({ from, less = false } = {}) {
+  const on = {}, seen = [], focus = [];
+  let frames = [], id = 0, now = 1000;
+  const body = { tabIndex: 0, focus: how => focus.push([body.tabIndex, how.preventScroll]), removeAttribute: name => focus.push(name) };
+  const doc = { body, addEventListener: (type, fn) => { (on[type] ??= []).push(fn); } };
+  const win = { pageYOffset: from, innerHeight: 800, scrollTo: to => { assert.equal(to.behavior, 'instant'); win.pageYOffset = to.top; seen.push(to.top); }, matchMedia: () => ({ matches: less }),
+    requestAnimationFrame: fn => { frames.push([++id, fn]); return id; }, cancelAnimationFrame: gone => { frames = frames.filter(([n]) => n !== gone); } };
+  DP.glideUp(doc, win);
+  const press = (more = {}, href = '#top') => {
+    const e = { target: { closest: sel => (sel === `a[href="${href}"]` ? {} : null) }, button: 0, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...more };
+    on.click.forEach(fn => fn(e));
+    return e.defaultPrevented;
+  };
+  const run = (pictures = 1000, ms = 1000 / 60) => { let n = 0; for (; n < pictures && frames.length; n++) { now += ms; frames.splice(0).forEach(([, fn]) => fn(now)); } return n; };
+  return { on, seen, focus, press, run };
+}
+
+test('Back to top glides to the top in less than a second, slow at both ends, and keyboard focus starts from the top', () => {
+  const p = longPage({ from: 2400 });
+  assert.equal(p.press(), true, 'the plain link does not jump');
+  assert.deepEqual(p.focus, [[-1, true], 'tabindex'], 'the page itself takes the focus, without a scroll and without staying a stop of its own');
+  const pictures = p.run(), way = [2400, ...p.seen], steps = way.slice(1).map((y, i) => way[i] - y);
+  assert.ok(pictures > 45 && pictures <= 56, `${pictures} pictures`);
+  assert.ok(steps.every(s => s >= 0), 'it only goes up');
+  assert.equal(way[way.length - 1], 0, 'and ends at the top');
+  assert.ok(Math.max(...steps) < 2400 * .07, `no jump: the longest step is ${Math.round(Math.max(...steps))}px`);
+  assert.ok(steps[2] < 3 && steps[steps.length - 2] < 3, 'a soft start and a soft end');
+});
+
+test('Back to top on a very long page shows its last screen and its first one, and leaves out what lies between while it is fastest', () => {
+  const p = longPage({ from: 20000 });
+  p.press();
+  const pictures = p.run(), jumps = p.seen.filter((y, i) => i && p.seen[i - 1] - y > 400);
+  assert.ok(pictures <= 56, `as quick as a short page: ${pictures} pictures`);
+  assert.equal(jumps.length, 1, 'one step over the middle');
+  assert.ok(p.seen.every(y => y > 20000 - 800 || y < 800), 'nothing between is shown');
+  assert.equal(p.seen[p.seen.length - 1], 0);
+  // A slow computer draws the top cards late: the way into the top is still shown whole, not cut short by the time that took.
+  const slow = longPage({ from: 20000 });
+  slow.press();
+  while (slow.seen.every(y => y > 800)) slow.run(1);
+  slow.run(1, 600);
+  assert.ok(slow.seen[slow.seen.length - 1] > 400, `${Math.round(slow.seen[slow.seen.length - 1])}px are left after a wait of 0.6 seconds`);
+});
+
+test('the visitor stops the way to the top; reduced motion goes there at once; other presses and links are left alone', () => {
+  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+    const p = longPage({ from: 2400 });
+    p.press();
+    p.run(20);
+    const at = p.seen.length;
+    p.on[type].forEach(fn => fn({}));
+    assert.equal(p.run(), 0, `${type}: no more pictures`);
+    assert.equal(p.seen.length, at, type);
+    p.press();
+    p.run();
+    assert.equal(p.seen[p.seen.length - 1], 0, `${type}: a new press goes on to the top`);
+  }
+  const less = longPage({ from: 2400, less: true });
+  assert.equal(less.press(), true);
+  assert.deepEqual([less.seen, less.run()], [[0], 0], 'at once');
+  assert.deepEqual(less.focus[0], [-1, true], 'the keyboard starts from the top here too');
+  const other = longPage({ from: 2400 });
+  for (const more of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) assert.equal(other.press(more), false, JSON.stringify(more));
+  assert.equal(other.press({}, '#results'), false, 'another link of the page');
+  assert.equal(other.press({ defaultPrevented: true }), true);
+  assert.deepEqual([other.seen, other.focus, other.run()], [[], [], 0]);
+});
+
 // ---------- From page to page ----------
 // A stand-in for a page of the site: its bar with the three items (or an animation page's bar), a clock the test moves, and what the
 // script does to the cover, the mark and the address.

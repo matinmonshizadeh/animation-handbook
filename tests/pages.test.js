@@ -1350,12 +1350,16 @@ test('the pages change under a cover, never with pictures of the page: the bar t
   assert.ok(!/\.nav\{[^}]*(isolation|will-change|transform|opacity|filter)/.test(css), 'nothing lifts the letters off the page: they would lose their fine edges');
 });
 
-test('Famous effects holds a copy of the shared script\'s page changes, word for word', () => {
-  const own = (text, end) => { const at = text.indexOf('function softPages(doc, win) {'); assert.ok(at >= 0); const body = unix(text.slice(at)); return body.slice(0, body.indexOf(end)); };
-  const copy = own(FAMOUS, '\n}\n'), shared = own(SHARED_JS, '\n  }\n');
-  assert.ok(copy.length > 5000, 'all of it');
-  assert.equal(copy, shared.replace(/\n {2}/g, '\n'));
-  assert.ok(FAMOUS.includes('softPages(document,window);'), 'and runs it');
+test('Famous effects holds a copy of the shared script\'s page changes and of its way back to the top, word for word', () => {
+  for (const [name, least] of [['softPages', 5000], ['glideUp', 1000]]) {
+    const own = (text, end) => { const at = text.indexOf(`function ${name}(doc, win) {`); assert.ok(at >= 0, name); const body = unix(text.slice(at)); return body.slice(0, body.indexOf(end)); };
+    const copy = own(FAMOUS, '\n}\n'), shared = own(SHARED_JS, '\n  }\n');
+    assert.ok(copy.length > least, `all of ${name}`);
+    assert.equal(copy, shared.replace(/\n {2}/g, '\n'));
+    assert.ok(FAMOUS.includes(`${name}(document,window);`), `and runs ${name}`);
+  }
+  assert.ok(SHARED_JS.includes('api.soft = api.softPages(document, root); api.glideUp(document, root); api.boot(document, root);'), 'the shared script runs both on its pages');
+  for (const [html, link] of [[HOME, '<a class="lnk" href="#top">Back to top</a>'], [FAMOUS, '<a class="lnk" href="#top">Back to top</a>']]) assert.equal(count(html, link), 1, 'the footer has the link');
 });
 
 test('coming from another page of the site, the home page and Famous effects open under the cover; not with Back, from elsewhere or under reduced motion', () => {

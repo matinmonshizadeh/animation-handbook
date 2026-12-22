@@ -18,7 +18,7 @@
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.DemoPage = api;
   if (typeof document === 'undefined') return;
-  function start() { api.soft = api.softPages(document, root); api.boot(document, root); }
+  function start() { api.soft = api.softPages(document, root); api.glideUp(document, root); api.boot(document, root); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
@@ -610,6 +610,37 @@
     loadReadme();
   }
 
+  /* ---------- Back to top ---------- */
+
+  // A press on Back to top goes up smoothly, with a soft start and a soft end, in less than a second. A page longer than five screens leaves
+  // out its middle while the way up is fastest, so 176 cards take no longer than a short page and do not rush by. The visitor's wheel,
+  // finger, mouse or key stops it. The keyboard starts from the top again, as after the plain link. Under reduced motion the page is at its
+  // top at once, and without this script the link is a plain link. famous/index.html holds a copy (a test compares them).
+  function glideUp(doc, win) {
+    var frame = 0;
+    function to(y) { win.scrollTo({ top: y, behavior: 'instant' }); }
+    function stop() { win.cancelAnimationFrame(frame); }
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (type) { doc.addEventListener(type, stop, { capture: true, passive: true }); });
+    doc.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !e.target.closest || !e.target.closest('a[href="#top"]')) return;
+      e.preventDefault();
+      doc.body.tabIndex = -1;
+      doc.body.focus({ preventScroll: true });
+      doc.body.removeAttribute('tabindex');
+      stop();
+      if (win.matchMedia('(prefers-reduced-motion:reduce)').matches) { to(0); return; }
+      var from = win.pageYOffset, way = from > 5 * win.innerHeight ? 2 * win.innerHeight : from, time = Math.min(900, 400 + way / 4), past = 0, last = 0;
+      frame = win.requestAnimationFrame(function step(now) {
+        // Past the middle a late picture does not cut the rest short: the way into the top is always shown whole
+        past += last ? Math.min(now - last, past < time / 2 ? 200 : 34) : 0;
+        last = now;
+        var part = Math.min(past / time, 1), done = part < .5 ? 4 * part * part * part : 1 - 4 * Math.pow(1 - part, 3);
+        to((done < .5 ? from : way) - way * done);
+        if (part < 1) frame = win.requestAnimationFrame(step);
+      });
+    });
+  }
+
   /* ---------- From page to page ---------- */
 
   // The pages of the site change softly, and the top bar stays the real one the visitor is pressing. The page under it goes under a
@@ -764,6 +795,6 @@
     escapeHtml: escapeHtml, plain: plain, isSafeHref: isSafeHref, indexHref: indexHref, inline: inline, sections: sections,
     paragraphs: paragraphs, seeAlso: seeAlso, readmeParts: readmeParts, settingsLine: settingsLine,
     promptWithSettings: promptWithSettings, pageCopyText: pageCopyText, markFill: markFill, shorten: shorten,
-    quoteText: quoteText, motionNote: motionNote, readSettings: readSettings, softPages: softPages, boot: boot
+    quoteText: quoteText, motionNote: motionNote, readSettings: readSettings, softPages: softPages, glideUp: glideUp, boot: boot
   };
 });
