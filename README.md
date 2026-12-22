@@ -24,7 +24,7 @@ Everything is plain HTML, CSS, and JavaScript: no build step, no frameworks, no 
 
 ## How to use it
 
-1. **Pick an animation.** On the [home page](https://matinmonshizadeh.github.io/animation-handbook/), describe it in your own words, like "a button that bounces when clicked", or pick the part of your page it goes on: Buttons, Text, Images & cards, Backgrounds, Menus & forms, Loading & alerts, Page intros, Scrolling, or Page changes. Saw one on a website and don't know its name? Answer three short questions in the [finder](https://matinmonshizadeh.github.io/animation-handbook/?view=find): what moved, when, and how.
+1. **Pick an animation.** On the [home page](https://matinmonshizadeh.github.io/animation-handbook/), describe what you saw or want in your own words, like "cards pile up when I scroll": the animations that match play right under the search box as you type, with their names. Or pick the part of your page it goes on: Buttons, Text, Images & cards, Backgrounds, Menus & forms, Loading & alerts, Page intros, Scrolling, or Page changes.
 2. **See it move.** Every animation plays live. Open its page to watch it big and try a few simple settings, such as speed or direction, so you see exactly what you will get. Above the demo, **See inside** shows the parts that make the effect (guides, hidden layers, the numbers made visible), and **Compare** shows it beside a version without its key idea.
 3. **Copy the prompt.** Paste it into your AI assistant. It describes the animation in plain words, with your settings. Every card on the home page has a Copy prompt button too.
 

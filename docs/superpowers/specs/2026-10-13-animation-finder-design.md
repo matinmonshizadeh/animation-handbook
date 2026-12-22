@@ -1,5 +1,10 @@
 # Animation finder: design
 
+**Replaced on 2026-12-22.** Tried with 178 real questions, the finder had a right animation among its first four for 59%; a
+search that knows sixteen everyday descriptions of every animation (`assets/js/said.js`) had it for about 66%, and for 81% when a
+visitor tried a second sentence. The finder is gone, the search box took its place (see "The search box" in `CLAUDE.md`). What
+follows is history.
+
 2026-10-13. The most frequent real need the research found: people see an animation on a website and cannot name it
 ("what is this animation called?": about 110 threads since 2025 in r/css, r/Frontend and r/web_design, most unanswered). The
 owner approved an **Animation finder**: a few button questions (what moved, when, how), then the matching animations with

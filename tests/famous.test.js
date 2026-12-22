@@ -155,7 +155,7 @@ test('famous/index.html: canonical and og:url are its live address, and it share
 
 test('the top bar is the home page\'s, with Famous effects marked as this page', () => {
   const bar = between(PAGE, '<header class="wrap top">', '</header>');
-  for (const part of ['<a class="brand" href="../">', ...[['../?view=all"', 'All animations'], ['../?view=find"', 'Finder'], ['./" aria-current="page"', 'Famous effects']].map(([to, name]) => `<a class="lnk" href="${to}>${name}</a>`),
+  for (const part of ['<a class="brand" href="../">', ...[['../?view=all"', 'All animations'], ['./" aria-current="page"', 'Famous effects']].map(([to, name]) => `<a class="lnk" href="${to}>${name}</a>`),
     '<button type="button" class="icon-btn theme-btn" id="theme-toggle" aria-label="Switch between light and dark">',
     `<a class="gh" id="gh-stars" href="${REPO}" target="_blank" rel="noopener">`]) assert.ok(bar.includes(part), part);
   assert.equal(count(MARKUP, 'aria-current='), 1, 'one current page');
@@ -519,11 +519,9 @@ test('the page holds 10 to 12 entries, and its one pill counts them', () => {
   assert.ok(MARKUP.includes(`<p class="pill">${ENTRIES.length} effects from well-known websites</p>`), 'the pill gives the number of entries');
 });
 
-test('from 601px to 640px the top bar\'s text links are narrower, so the bar fits beside the logo', () => {
-  const band = PAGE.match(/@media\(min-width:601px\) and \(max-width:640px\)\{([^{}]*)\{([^{}]*)\}\}/);
-  assert.ok(band, 'a rule for that band');
-  assert.equal(band[1], '.top .nav .lnk', 'for the text links');
-  assert.match(band[2], /^padding:0 \d+px$/, 'with less padding');
+test('on narrow windows the top bar keeps All animations and makes room for this page\'s item only where it fits, as on the home page', () => {
+  assert.ok(PAGE.includes('@media(min-width:601px) and (max-width:639px){.top .nav .lnk[aria-current]{display:none}}'), 'from 601px to 639px only All animations');
+  assert.ok(PAGE.includes('@media(min-width:640px) and (max-width:679px){.top .nav .lnk{padding:0 8px}}'), 'up to 679px both, a little narrower');
 });
 
 // ---------- Rules the tests did not hold yet (final review B) ----------

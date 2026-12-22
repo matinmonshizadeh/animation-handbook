@@ -6,7 +6,7 @@
 // Usage: node tools/make-social-image.mjs [--base http://127.0.0.1:8731] [--out og-image.png]
 // Run it again when the picture would change: when the top of the home page looks different.
 // The page is laid out 1080 pixels wide and drawn at 1200/1080 of its size, so its words stay readable when a social site
-// shows the picture small. For the picture only, the second line under the title, the Find link and the
+// shows the picture small. For the picture only, the second line under the title and the
 // counts under the tiles are left out (so the tiles fit with room under them), the title is drawn at its full size and the
 // GitHub button shows no star count (the request for it is blocked: a number in the picture would soon be out of date). Every
 // animation is stopped at the same moment of its loop, so every run draws the same picture.
@@ -43,7 +43,7 @@ const SCALE = WIDTH / LAYOUT;
 const MOMENT = 6240;
 // For the picture only (see the top of this file). Two floating shapes sit low on the page; they move up beside the search box.
 const PICTURE_CSS = `
-.pl-count, .gh-c, .home-hero .sub span, .find-cta { display: none }
+.pl-count, .gh-c, .home-hero .sub span { display: none }
 .home-hero { padding-top: 20px }
 .home-hero .h1 { font-size: 58px }
 .home-hero .sub { margin-top: 14px; font-size: 20px }

@@ -6,7 +6,8 @@
 //   node tools/check-pages.mjs home   checks the home page at the same six setups: overflow, small targets on phones,
 //   the search box and the place tiles on the first screen, the tile counts and the eight Start cards. The desktop run
 //   also tries the tiles, the search and Show all and compares Copy prompt with every page's own; the phone run tries a
-//   tile, the slim bar and long words; the reduced-motion run checks that nothing moves.
+//   tile, the slim bar and long words; the reduced-motion run checks that nothing moves. Every run types into the search
+//   box and looks at the matches that play under it.
 //   node tools/check-pages.mjs famous   checks the Famous effects page (famous/), a gallery of tiles whose entries open one at a
 //   time in a pop-up (a native dialog), at the same six setups. Every setup checks overflow, small targets on phones (the top bar,
 //   the tile links, the Seen on links, the suggestion link), one tile for each entry in the entries' order, and the title, the
@@ -255,7 +256,7 @@ const BAR = `(() => {
   const seen = window.__bar = [];
   const look = () => {
     const items = [...document.querySelectorAll('.top .lnk, .top .gh')], at = items.map(a => Math.round(a.getBoundingClientRect().left)).join(' ');
-    if (items.length > 3 && at !== seen[seen.length - 1]) seen.push(at);
+    if (items.length > 2 && at !== seen[seen.length - 1]) seen.push(at);
     if (performance.now() < 1500) requestAnimationFrame(look);
   };
   requestAnimationFrame(look);
@@ -1276,14 +1277,13 @@ async function homeViewProblems() {
   if (v.title !== 'Text' || v.pressed !== 'text' || boxes.join('') !== '') problems.push(`Text tile pressed while the search box has focus: ${JSON.stringify(v)}, the boxes hold ${JSON.stringify(boxes)}`);
   await type('a button that bounces when clicked');
   await sleep(300);
-  // Button Press Scale comes first: a Buttons card with "button" in its name that springs back as you press it, and the
-  // search counts "spring" for "bounce" and "press" for "click". Bounce In, the one name with "bounce", must be on the first
-  // page of results (shown before Show all), not at a set place: each new card named for buttons moves it down a place.
+  // Button Press Scale comes first: a card with "button" in its name that springs back as you press it; Bounce In, the one name with
+  // "bounce", must be on the first page of results (shown before Show all), not at a set place.
   const found = await evaluate(`[...document.querySelectorAll('#cards .card .title a')].map(a => a.textContent)`);
   if (found[0] !== 'Button Press Scale' || !found.includes('Bounce In')) problems.push(`search order: ${found.join(', ')}`);
   if ((v = await view()).pressed) problems.push(`search: a tile stays pressed: ${JSON.stringify(v)}`);
-  // Word endings: "snapping" and "blurred" find their short forms, "ring" is not cut down to "r" (Ambient Ripple Effect
-  // says "Rings"), "scrolling" finds as many as "scroll", and the first letter typed already finds cards.
+  // Word endings: "snapping" and "blurred" find their short forms, "ring" is not cut down to "r", "scrolling" finds as many as
+  // "scroll", and the first letter typed already finds cards.
   for (const [word, name] of [['snapping', 'Snap Scrolling'], ['blurred', 'Blur In'], ['ring', 'Ambient Ripple Effect']]) {
     await type(word);
     await sleep(300);
@@ -1352,14 +1352,12 @@ async function homeViewProblems() {
   const page = () => evaluate(`({ at: location.search, down: Math.round(scrollY), hero: !!document.querySelector('.home-hero').getClientRects().length,
     marked: [...document.querySelectorAll('.top .lnk[aria-current]')].map(a => a.textContent).join(), tab: document.title.split(' — ')[0],
     level: document.getElementById('results-title').getAttribute('aria-level') })`);
-  for (const [selector, at, name, tab] of [['#nav-all', '?view=all', 'All animations', 'All animations'], ['#nav-find', '?view=find', 'Finder', 'Find an animation you saw']]) {
-    await load('');
-    await evaluate(`scrollTo(0, 1500)`);
-    await press(selector);
-    await sleep(400);
-    const p = await page();
-    if (p.at !== at || p.down || p.hero || p.marked !== name || p.tab !== tab || (p.level === '1') !== (name === 'All animations')) problems.push(`${name} in the top bar: ${JSON.stringify(p)}`);
-  }
+  await load('');
+  await evaluate(`scrollTo(0, 1500)`);
+  await press('#nav-all');
+  await sleep(400);
+  const opened = await page();
+  if (opened.at !== '?view=all' || opened.down || opened.hero || opened.marked !== 'All animations' || opened.tab !== 'All animations' || opened.level !== '1') problems.push(`All animations in the top bar: ${JSON.stringify(opened)}`);
   // Real presses while the next page is on its way: the last one counts, the bar keeps the mouse (the item under it stays gray) and the
   // mark ends on the item pressed, with nothing left behind.
   const click = async (selector, rest = 0) => {
@@ -1376,14 +1374,20 @@ async function homeViewProblems() {
     const turning = await evaluate(TURNING), under = await gray('#nav-all');
     if (wait === 50 && !turning) problems.push('All animations pressed: no cover closes');
     if (under !== 'rgb(239, 237, 232)' && under !== 'rgb(31, 31, 34)') problems.push(`All animations pressed, ${wait} ms later: the item under the mouse is ${under}, not gray`);
-    await click('#nav-find');
-    await sleep(900);
-    const q = await page(), after = await evaluate(`({ marks: document.querySelectorAll('.nav-run').length, turning: ${TURNING}, late: document.querySelectorAll('.group.late').length })`);
-    if (q.at !== '?view=find' || q.marked !== 'Finder' || after.marks || after.turning) problems.push(`Finder pressed ${wait} ms after All animations: ${JSON.stringify(q)}, ${JSON.stringify(after)}`);
+    // The other item, on the same mouse: Famous effects opens, marked, with nothing of the change left behind.
+    await click('#nav-famous');
+    let there = false;
+    for (let i = 0; i < 40 && !there; i++) {
+      await sleep(100);
+      there = await evaluate(`location.pathname.endsWith('/famous/') && document.readyState === 'complete'`).catch(() => false);
+    }
+    await sleep(600);
+    const after = await evaluate(`({ at: location.pathname.split('/').slice(-2)[0], marked: [...document.querySelectorAll('.top .lnk[aria-current]')].map(a => a.textContent).join(), marks: document.querySelectorAll('.nav-run').length, turning: ${TURNING} })`);
+    if (!there || after.marked !== 'Famous effects' || after.marks || after.turning) problems.push(`Famous effects pressed ${wait} ms after All animations: ${JSON.stringify(after)}`);
   }
   // From page to page with a real press, to Famous effects and back: every item of the bar stands where it stood, in every frame from the
   // first one drawn. (The star number once came a moment later there and pushed them all aside.)
-  await load('?view=find');
+  await load('');
   const stood = await evaluate(`window.__bar[window.__bar.length - 1]`);
   for (const [selector, path, name] of [['#nav-famous', '/famous/', 'Famous effects'], ['.top .lnk', '/?view=all', 'All animations']]) {
     await click(selector, 300);
@@ -1708,16 +1712,16 @@ async function homeMotionProblems() {
   return problems;
 }
 
-// ── The finder (?view=find) ──
-// Every home setup also opens the finder (finderLayoutProblems). The desktop run works it (finderViewProblems) and the
-// reduced-motion run holds it still (finderMotionProblems). These are the finder's own steps; the home checks above are unchanged.
+// ── The matches under the search box ──
+// Every home setup types a sentence into the search box and looks at the matches that play under it (searchProblems). The desktop run also
+// works them with the keyboard and the mouse, and opens the old addresses of the Finder, whose place the box took (searchDesktopProblems).
 
 // Opens an address of the site as a new visit does; a load that does not finish is a problem of its own.
 async function openHome(query, problems) {
   let onLoad;
   const loaded = new Promise(resolve => { onLoad = msg => { if (msg.method === 'Page.loadEventFired') resolve(); }; listeners.add(onLoad); });
   await send('Page.navigate', { url: `${BASE}/${query}` });
-  try { await withTimeout(loaded, LOAD_TIMEOUT); } catch { problems.push(`finder: ${query || 'the home page'} did not load`); }
+  try { await withTimeout(loaded, LOAD_TIMEOUT); } catch { problems.push(`search: ${query || 'the home page'} did not load`); }
   listeners.delete(onLoad);
   await sleep(300);
 }
@@ -1740,236 +1744,113 @@ async function clickAt(selector) {
   return { covered: '', scrolled: spot.scrolled };
 }
 
-// The finder at every setup. On the start page the Find link sits under the search box (on a phone 44px tall or more).
-// The finder, opened with three answers in the address: the hero and the place tiles give way to it, its
-// cards and the Not here? panel show, nothing overflows sideways, Finder is in the top bar above 600px and the bar's links fit
-// beside the brand, the phone bar stays away and, on phones, every answer, button and link of the finder and its results is at
-// least 44×44. Screenshots of the finder (the window and the whole page) are saved beside the others.
-async function finderLayoutProblems(name, setup) {
-  const problems = [];
+// What the panel shows: the matches with their boxes, how many stand in a row, the one the mouse would press at the middle of each that is
+// on the screen, whether they play, and the first animation of each held at its still moment (reduced motion).
+const HITS = `(() => {
+  const r = el => el.getBoundingClientRect(), panel = document.getElementById('hits'), box = r(document.getElementById('search-form')), all = [...document.querySelectorAll('.hit')], more = document.getElementById('hits-more');
+  const seen = el => { const b = r(el), x = b.left + b.width / 2, y = b.top + b.height / 2; return y < 0 || y > innerHeight || el.contains(document.elementFromPoint(x, y)); };
+  const still = a => { const pv = a.dataset.pv, x = a.querySelector('.pv').getAnimations({ subtree: true }); return !x.length || Math.abs(x[0].currentTime - (STILL[pv] ?? .5) * x[0].effect.getTiming().duration) < 1; };
+  const small = [...all, more].filter(el => el.getClientRects().length).filter(el => r(el).width < 44 || r(el).height < 44).map(el => el.textContent + ' ' + Math.round(r(el).width) + 'x' + Math.round(r(el).height));
+  return { shown: !!panel.getClientRects().length, names: all.map(a => a.querySelector(':scope > b').textContent), row: all.filter(a => r(a).top === r(all[0]).top).length, more: !!more.getClientRects().length,
+    box: Math.round(box.top), under: Math.round(r(panel).top - box.bottom), left: Math.round(r(panel).left), right: Math.round(innerWidth - r(panel).right), firstRow: all.length ? Math.round(r(all[0]).bottom) : 0,
+    covered: all.filter(a => !seen(a)).map(a => a.textContent), playing: all.filter(a => a.classList.contains('playing')).length, still: all.filter(still).length, small,
+    links: all.filter(a => a.href.endsWith('/' + a.dataset.slug + '/')).length, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    typed: document.getElementById('q').value, focus: document.activeElement.id || (all.includes(document.activeElement) ? 'match ' + (all.indexOf(document.activeElement) + 1) : document.activeElement.tagName.toLowerCase()) };
+})()`;
+const SENTENCE = 'cards pile up when i scroll';
+// Types into the search box as a visitor does: a real click on it, then the words, one piece after the other.
+async function typeSearch(text) {
+  await evaluate(`{ const q = document.getElementById('q'); q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); }`);
+  await clickAt('#q');
+  for (const piece of text.match(/\S+\s?/g)) { await send('Input.insertText', { text: piece }); await sleep(60); }
+  await sleep(500);
+}
+
+// At every setup: nothing under the empty box; with the sentence of the box's own example up to eight matches (six on phones), Stacking Cards
+// first, four in a row (two on phones), right under the box, inside the window, each a link of 44px or more that nothing covers, playing (held
+// still under reduced motion). On a phone the box goes to the top, so the first row stays clear of the keyboard; on every other screen the
+// first row is on the first screen. More matches leads to the results; Escape closes the matches and keeps the words. A screenshot is saved.
+async function searchProblems(name, setup) {
+  const problems = [], phone = setup.width <= 600, most = phone ? 6 : 8;
   await openHome('', problems);
-  const cta = await evaluate(`(() => {
-    const a = document.querySelector('.find-cta'), form = document.getElementById('search-form');
-    if (!a || !a.getClientRects().length) return null;
-    const b = a.getBoundingClientRect();
-    return { width: Math.round(b.width), height: Math.round(b.height), under: b.top >= form.getBoundingClientRect().bottom - 1 };
-  })()`);
-  if (!cta) problems.push('finder: no Find link on the start page');
-  else {
-    if (!cta.under) problems.push('finder: the Find link is not under the search box');
-    if (setup.width <= 600 && cta.height < 44) problems.push(`finder: on a phone the Find link is ${cta.width}x${cta.height}`);
-  }
-  await openHome('?view=find&what=text&when=load&how=stagger', problems);
-  await sleep(500);
-  const found = await evaluate(`(() => {
-    const r = el => el.getBoundingClientRect(), shown = el => !!el && !!el.getClientRects().length, out = [];
-    if (shown(document.querySelector('.home-hero')) || shown(document.getElementById('places'))) out.push('the hero or the place tiles show in the finder');
-    if (!shown(document.getElementById('finder'))) out.push('the finder does not show');
-    if (!document.querySelectorAll('#cards .card').length) out.push('no cards for Text or numbers · When the page opened · One after another');
-    if (!shown(document.getElementById('find-not'))) out.push('no Not here? panel');
-    if (document.documentElement.scrollWidth > document.documentElement.clientWidth + 1) out.push('horizontal overflow');
-    if (innerWidth > 600 && !shown(document.getElementById('nav-find'))) out.push('no Finder link in the top bar');
-    const brand = document.querySelector('.top .brand span'), first = [...document.querySelectorAll('.top .nav > *')].find(shown);
-    if (brand && first && r(brand).right > r(first).left - 8) out.push('the top bar links do not fit beside the brand');
-    if (getComputedStyle(document.getElementById('pinbar')).display !== 'none') out.push('the phone bar shows');
-    if (innerWidth <= 600) {
-      const small = [...document.querySelectorAll('#finder .fd-a, #finder button, #find-not a, #find-not button, #cards .card .copy, #more button')]
-        .filter(shown).filter(el => { const b = r(el); return b.width < 44 || b.height < 44; })
-        .map(el => (el.id || el.tagName.toLowerCase() + '.' + (el.getAttribute('class') || '').split(' ')[0]) + ' ' + Math.round(r(el).width) + 'x' + Math.round(r(el).height));
-      if (small.length) out.push('small targets: ' + small.slice(0, 6).join(', ') + (small.length > 6 ? ' and ' + (small.length - 6) + ' more' : ''));
-    }
-    return out;
-  })()`);
-  problems.push(...found.map(p => `finder: ${p}`));
-  const shot = await send('Page.captureScreenshot', { format: 'png' });
-  writeFileSync(join(OUT, `${name}-${setup.name}-finder.png`), Buffer.from(shot.data, 'base64'));
-  const { cssContentSize } = await send('Page.getLayoutMetrics');
-  const full = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true,
-    clip: { x: 0, y: 0, width: setup.width, height: Math.ceil(cssContentSize.height), scale: 1 } });
-  writeFileSync(join(OUT, `${name}-${setup.name}-finder-full.png`), Buffer.from(full.data, 'base64'));
-  return problems;
-}
-
-// The finder, desktop run. ?view=find opens with three questions, nothing chosen, the heading "Your matches", the line asking for
-// an answer and no cards, the tab's title and the Finder link marked as the current page. Real clicks on answers change the cards,
-// replace the address (no history step), never scroll the page and leave keyboard focus on the answer; with A menu or form · When I
-// scrolled · Slid, Hide-on-Scroll Header is among the first six (case 22 of the finder's test set). The Not here? link is the form's
-// address for those answers, in a new tab. See N matches brings the results heading into view with keyboard focus; Start over
-// clears the answers and the cards, goes back to ?view=find, scrolls to the top and puts keyboard focus on the finder's heading.
-// With more than twelve matches Show all shows the rest, only replacing the address, and puts keyboard focus on the thirteenth card.
-// An address opened directly shows the same answers and cards as the clicks. The Find link and the Finder link each enter the
-// finder with one history step and keyboard focus on its heading; after an answer, Back returns to the start in one press, and as
-// the answer that had keyboard focus is hidden there, focus goes to the results heading. Describe it in words goes back to the start
-// with keyboard focus in the search box.
-async function finderViewProblems() {
-  const problems = [];
-  const FIND_TITLE = 'Find an animation you saw — Animation Handbook', ASK = 'Answer a question above, and the animations that match show here.';
-  // See N matches and the results line once something matches, each number with its own word ("See 1 match", "1 best match and
-  // 9 close matches."), never "See 1 matches"; tests/finder.test.js holds both to the page's own lines.
-  const FIND_SEE = /^See (?:1 match|(?!1 )\d+ matches)$/;
-  const FIND_LINE = /^(?:1 best match|(?!1 )\d+ best matches)(?: and (?:1 close match|(?!1 )\d+ close matches))?\.$|^No animation fits all your answers\. These come close\.$/;
-  const look = () => evaluate(`(() => {
-    const $ = id => document.getElementById(id), shown = el => !!el && !!el.getClientRects().length;
-    const links = [...document.querySelectorAll('#cards .card .title a')], a = document.activeElement;
-    return { hero: shown(document.querySelector('.home-hero')), tiles: shown($('places')), finder: shown($('finder')),
-      questions: document.querySelectorAll('#finder fieldset').length,
-      checked: [...document.querySelectorAll('#finder .fd-r:checked')].map(r => r.name.slice(3) + '=' + r.value).join('&'),
-      title: $('results-title').textContent, sub: $('results-sub').textContent, names: links.map(l => l.textContent),
-      more: $('more').hidden ? '' : $('more-label').textContent, search: location.search, steps: history.length, tab: document.title,
-      current: $('nav-find') ? $('nav-find').getAttribute('aria-current') : 'no Finder link',
-      see: shown($('find-see')) ? $('find-see').textContent : '', notHere: shown($('find-not')),
-      focus: a.id || (links.includes(a) ? 'card link ' + (links.indexOf(a) + 1) : a.tagName.toLowerCase()), scrolled: Math.round(scrollY) };
-  })()`);
-  const press = selector => evaluate(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (el) { el.focus(); el.click(); } return !!el; })()`);
-  const answer = (question, key) => `#finder .fd-a:has(.fd-r[name="fd-${question}"][value="${key}"])`;
-  const still = () => evaluate(`new Promise(done => { let last = scrollY, same = 0;
-    const tick = () => { same = scrollY === last && !(${TURNING}) ? same + 1 : 0; last = scrollY; if (same >= 3) done(); else setTimeout(tick, 100); };
-    setTimeout(tick, 100); })`);
-  // A real click on an answer: then the line has been written (400 ms), the page must not have scrolled and keyboard focus must be
-  // where the click put it, on the answer.
-  const pick = async (question, key) => {
-    const spot = await clickAt(answer(question, key));
-    if (spot.covered) { problems.push(`finder: the answer ${question}=${key} is covered by ${spot.covered}`); return; }
-    await sleep(700);
-    const y = await evaluate('Math.round(scrollY)');
-    if (Math.abs(y - spot.scrolled) > 1) problems.push(`finder: picking ${question}=${key} scrolled the page from ${spot.scrolled}px to ${y}px`);
-    const on = await evaluate(`(() => { const a = document.activeElement; return a.matches('.fd-r') ? a.name.slice(3) + '=' + a.value : a.id || a.tagName.toLowerCase(); })()`);
-    if (on !== `${question}=${key}`) problems.push(`finder: picking ${question}=${key} moved keyboard focus away from the answer, to ${on}`);
-  };
-
-  // History steps are counted from a cleared history: Chrome keeps 50 entries at most (the run's own page loads have filled them, and a
-  // step then adds nothing to history.length), and a step taken after Back drops the entries ahead of the current one (so it adds nothing
-  // either). Page.resetNavigationHistory leaves the page being shown as the only entry.
-  const clearHistory = () => send('Page.resetNavigationHistory');
-  await clearHistory();
-  await openHome('?view=find', problems);
-  let s = await look();
-  if (s.hero || s.tiles || !s.finder || s.questions !== 3 || s.checked || s.names.length || s.title !== 'Your matches' || s.sub !== ASK ||
-    s.tab !== FIND_TITLE || s.current !== 'page' || s.see || s.notHere) problems.push(`finder, ?view=find: ${JSON.stringify(s)}`);
-  const steps = s.steps;
-  for (const [question, key] of [['what', 'menu'], ['when', 'scroll'], ['how', 'slide']]) await pick(question, key);
-  s = await look();
-  if (s.checked !== 'what=menu&when=scroll&how=slide' || s.search !== '?view=find&what=menu&when=scroll&how=slide' || s.steps !== steps) {
-    problems.push(`finder, three answers: chosen ${s.checked}, the address ${s.search}, ${s.steps - steps} history steps added`);
-  }
-  if (!s.names.slice(0, 6).includes('Hide-on-Scroll Header')) problems.push(`finder: A menu or form · When I scrolled · Slid shows ${s.names.slice(0, 6).join(', ') || 'no cards'} first, not Hide-on-Scroll Header`);
-  if (!FIND_SEE.test(s.see) || !s.notHere) problems.push(`finder: See N matches reads "${s.see}", Not here? is ${s.notHere ? 'shown' : 'hidden'}`);
-  if (!FIND_LINE.test(s.sub)) problems.push(`finder: the results line "${s.sub}"`);
-  const link = await evaluate(`(() => { const a = document.getElementById('find-gh');
-    return a ? { href: new URL(a.href).href, want: new URL(findIssueURL({ what: 'menu', when: 'scroll', how: 'slide' })).href, target: a.target, rel: a.rel } : null; })()`);
-  if (!link || link.href !== link.want || !link.href.startsWith('https://github.com/matinmonshizadeh/animation-handbook/issues/new?template=animation_not_here.yml&') ||
-    link.target !== '_blank' || link.rel !== 'noopener') problems.push(`finder: the Not here? link ${JSON.stringify(link)}`);
-  const picked = s.names;
-  await press('#find-see');
-  await still();
-  const seen = await evaluate(`(() => { const t = document.getElementById('results-title'), top = Math.round(t.getBoundingClientRect().top);
-    return { top, shown: top >= 0 && top <= innerHeight * .6, focus: document.activeElement === t }; })()`);
-  if (!seen.shown || !seen.focus) problems.push(`finder: after See N matches the results heading is at ${seen.top}px${seen.focus ? '' : ', without keyboard focus'}`);
-  await press('#find-reset');
-  await still();
-  await sleep(500);
-  s = await look();
-  if (s.checked || s.names.length || s.search !== '?view=find' || s.sub !== ASK || s.focus !== 'find-title' || s.see || s.notHere || s.steps !== steps || s.scrolled > 1) {
-    problems.push(`finder, Start over: ${JSON.stringify(s)}${s.scrolled > 1 ? ` (the page is ${s.scrolled}px down, not at the top)` : ''}`);
-  }
-  // More than twelve matches: twelve cards, then Show all shows every one and puts keyboard focus on the thirteenth.
-  await openHome('?view=find&what=background', problems);
-  s = await look();
-  const total = Number((s.more.match(/^Show all (\d+) matches$/) || [])[1]);
-  if (!(total > 12) || s.names.length !== 12) problems.push(`finder, The background: ${s.names.length} cards and the button "${s.more}" (twelve cards, then Show all for the rest)`);
-  else {
-    const opened = s.steps;
-    await press('#more-btn');
-    await sleep(400);
-    s = await look();
-    if (s.names.length !== total || s.search !== '?view=find&what=background&all=1' || s.focus !== 'card link 13' || s.more || s.steps !== opened) {
-      problems.push(`finder, Show all: ${s.names.length} of ${total} cards, the address ${s.search}, keyboard focus on ${s.focus}, ${s.steps - opened} history steps added (it only replaces the address), ${s.more ? `the button still reads "${s.more}"` : 'the button is gone'}`);
-    }
-  }
-  // An address opened directly shows the same answers and cards as the clicks did.
-  await openHome('?view=find&what=menu&when=scroll&how=slide', problems);
-  s = await look();
-  if (s.checked !== 'what=menu&when=scroll&how=slide' || s.names.join() !== picked.join()) problems.push(`finder, the address opened directly: chosen ${s.checked}, cards ${s.names.join(', ')}; after the clicks: ${picked.join(', ')}`);
-  // The ways in: one history step, keyboard focus on the finder's heading; after an answer, Back returns to the start in one press.
-  for (const [what, selector] of [['Find link', '.find-cta'], ['Finder link', '#nav-find']]) {
-    await openHome('', problems);
-    await clearHistory();
-    const before = await evaluate('history.length');
-    if (!(await press(selector))) { problems.push(`finder: no ${what}`); continue; }
-    await still();
-    s = await look();
-    if (s.search !== '?view=find' || s.steps !== before + 1 || s.focus !== 'find-title' || s.hero || !s.finder) problems.push(`finder, the ${what}: ${JSON.stringify(s)}`);
-    await pick('what', 'text');
-    await evaluate('history.back()');
-    await sleep(700);
-    s = await look();
-    if (s.search !== '' || !s.hero || s.finder || s.title !== 'Good places to start' || s.tab === FIND_TITLE || s.current !== null || s.focus !== 'results-title') {
-      problems.push(`finder, Back after the ${what} and an answer: ${JSON.stringify(s)}${s.focus !== 'results-title' ? ` (keyboard focus is on ${s.focus}, not on the results heading)` : ''}`);
-    }
-  }
-  // Describe it in words: back to the start, one history step, keyboard focus in the search box.
-  await openHome('?view=find&what=text', problems);
-  await clearHistory();
-  const before = await evaluate('history.length');
-  if (!(await press('#find-words'))) problems.push('finder: no Describe it in words');
-  else {
-    await still();
-    s = await look();
-    if (s.search !== '' || !s.hero || s.focus !== 'q' || s.steps !== before + 1) problems.push(`finder, Describe it in words: ${JSON.stringify(s)}`);
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  try {
+    await clickAt('#q');
+    await sleep(1200); // the descriptions arrive
+    let h = await evaluate(HITS);
+    if (h.shown || h.focus !== 'q') problems.push(`search: an empty box: ${JSON.stringify(h)}`);
+    const said = await evaluate(`typeof SAID === 'object' && Object.keys(SAID).length === ALL.length`);
+    if (!said) problems.push('search: the descriptions (said.js) did not arrive');
+    await typeSearch(SENTENCE);
+    if (phone) await sleep(600); // the box goes to the top
+    h = await evaluate(HITS);
+    const found = await evaluate(`search(${JSON.stringify(SENTENCE)}).map(e => e.name)`);
+    if (h.names.join() !== found.slice(0, most).join() || h.names[0] !== 'Stacking Cards') problems.push(`search "${SENTENCE}": the matches are ${h.names.join(', ') || 'none'}, not ${found.slice(0, most).join(', ')}`);
+    if (h.row !== (phone ? 2 : 4)) problems.push(`search: ${h.row} matches in a row`);
+    if (h.under < 0 || h.under > 16 || h.left < 0 || h.right < 0 || h.wide) problems.push(`search: the matches lie ${h.under}px under the box, ${h.left}px from the left and ${h.right}px from the right edge${h.wide ? ', and the page is wider than the window' : ''}`);
+    if (h.covered.length || h.links !== h.names.length || h.small.length) problems.push(`search: ${h.covered.length} matches are covered (${h.covered.join(', ')}), ${h.names.length - h.links} lead nowhere, small: ${h.small.join(', ') || 'none'}`);
+    if (phone ? h.box < 0 || h.box > 24 || h.firstRow > setup.height * .55 : h.firstRow > setup.height) problems.push(`search: the box is at ${h.box}px and the first row ends at ${h.firstRow}px of ${setup.height}px`);
+    const running = await evaluate(`document.getElementById('hits').getAnimations({ subtree: true }).filter(a => a.playState === 'running').length`);
+    if (h.playing !== h.names.length || (setup.reduce ? running || h.still !== h.names.length : !running)) problems.push(`search: ${h.playing} of ${h.names.length} matches play, ${running} animations run${setup.reduce ? ` under reduced motion, ${h.still} hold their still moment` : ''}`);
+    const shot = await send('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(join(OUT, `${name}-${setup.name}-search.png`), Buffer.from(shot.data, 'base64'));
+    await famousKey('Escape', 'Escape', 27);
+    await sleep(100);
+    h = await evaluate(HITS);
+    if (h.shown || h.typed !== SENTENCE || h.focus !== 'q') problems.push(`search, Escape: ${JSON.stringify(h)}`);
+    await typeSearch('button');
+    h = await evaluate(HITS);
+    if (h.names.length !== most || !h.more) problems.push(`search "button": ${h.names.length} matches${h.more ? '' : ' and no More matches'}`);
+    await clickAt('#hits-more');
+    await sleep(setup.reduce ? 200 : 1200);
+    h = await evaluate(HITS);
+    const top = await evaluate(`Math.round(document.getElementById('results-title').getBoundingClientRect().top)`);
+    if (h.shown || h.focus !== 'results-title' || top < 0 || top > setup.height / 2) problems.push(`search, More matches: ${h.shown ? 'the panel stays, ' : ''}keyboard focus on ${h.focus}, the results heading at ${top}px`);
+  } finally {
+    await send('Emulation.setFocusEmulationEnabled', { enabled: false });
   }
   return problems;
 }
 
-// How much two captures of the same box differ: the share of pixels that differ by more than 48 (red, green and blue summed), and
-// the shares of the box's width and height that the rectangle around them takes, as in the home page's reduced-motion check.
-async function pictureChange(drawn, bare) {
-  return evaluate(`new Promise(done => {
-    const load = src => new Promise(resolve => { const img = new Image(); img.onload = () => resolve(img); img.src = 'data:image/png;base64,' + src; });
-    Promise.all([load(${JSON.stringify(drawn)}), load(${JSON.stringify(bare)})]).then(([x, y]) => {
-      const read = img => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; };
-      const p = read(x), q = read(y), w = x.width, h = x.height;
-      let changed = 0, left = w, right = -1, top = h, bottom = -1;
-      for (let i = 0; i < p.length; i += 4) {
-        if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) <= 48) continue;
-        const px = (i / 4) % w, py = Math.floor(i / 4 / w);
-        changed++; left = Math.min(left, px); right = Math.max(right, px); top = Math.min(top, py); bottom = Math.max(bottom, py);
-      }
-      done({ share: changed / (w * h), wide: changed ? (right - left + 1) / w : 0, tall: changed ? (bottom - top + 1) / h : 0 });
-    });
-  })`);
-}
-
-// The finder under reduced motion: nothing runs in it, with or without cards (no animation in the page is running, on
-// pseudo-elements too), and every How picture holds a still that shows something: captured with its parts and again with them
-// hidden (its dark square stays), the pixels that change are at least 0.3% of the picture and the box around them at least 1%.
-async function finderMotionProblems() {
-  const problems = [];
-  for (const query of ['?view=find', '?view=find&what=background']) {
-    await openHome(query, problems);
-    await sleep(500);
-    const running = await evaluate(`document.getAnimations().filter(a => a.playState === 'running').map(a => {
-      const t = a.effect && a.effect.target, cls = t && t.getAttribute && t.getAttribute('class');
-      return (a.animationName || a.transitionProperty || 'an animation') + ' on ' + (t ? t.tagName.toLowerCase() + (cls ? '.' + cls.split(' ').join('.') : '') : 'the page') + ((a.effect && a.effect.pseudoElement) || '');
-    })`);
-    if (running.length) problems.push(`finder, reduced motion, ${query}: ${running.length} animations run (${[...new Set(running)].slice(0, 6).join(', ')})`);
+// Desktop: the arrow keys go into the matches and back, Enter opens one, a press beside them closes them, a real click opens one; an address
+// with a search shows its matches at once; the old addresses of the Finder open the start page with the search box ready.
+async function searchDesktopProblems() {
+  const problems = [], at = () => evaluate(`location.pathname.split('/').slice(-2)[0] + location.search`);
+  const gone = async slug => { for (let i = 0; i < 40; i++) { await sleep(100); if ((await at().catch(() => '')) === slug) return true; } return false; };
+  await openHome('', problems);
+  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  try {
+    await sleep(1000);
+    await typeSearch('fade');
+    const slugs = await evaluate(`[...document.querySelectorAll('.hit')].map(a => a.dataset.slug)`), way = [];
+    for (const name of ['Down', 'Right', 'Down', 'Up', 'Up', 'Down', 'Right']) {
+      await famousKey('Arrow' + name, 'Arrow' + name, { Left: 37, Up: 38, Right: 39, Down: 40 }[name]);
+      way.push((await evaluate(HITS)).focus);
+    }
+    if (way.join() !== 'match 1,match 2,match 6,match 2,q,match 1,match 2') problems.push(`search, the arrow keys: ${way.join(', ')}`);
+    await famousKey('Enter', 'Enter', 13, '\r');
+    if (!await gone(slugs[1])) problems.push(`search, Enter on the second match: ${await at()}, not ${slugs[1]}`);
+    await openHome('?q=fade', problems);
+    await sleep(900);
+    let h = await evaluate(HITS);
+    if (!h.shown || h.names.length !== 8 || h.focus !== 'body') problems.push(`search, ?q=fade opened: ${JSON.stringify(h)}`);
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 20, y: 300, button: 'left', clickCount: 1 });
+    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 20, y: 300, button: 'left', clickCount: 1 });
+    await sleep(100);
+    h = await evaluate(HITS);
+    if (h.shown || h.typed !== 'fade') problems.push(`search, a press beside the matches: ${JSON.stringify(h)}`);
+    await clickAt('#q');
+    await sleep(300);
+    await clickAt('.hit');
+    if (!await gone(slugs[0])) problems.push(`search, a click on the first match: ${await at()}, not ${slugs[0]}`);
+    for (const query of ['?view=find', '?view=find&what=text&when=scroll&how=draw&all=1']) {
+      await openHome(query, problems);
+      const s = await evaluate(`({ search: location.search, focus: document.activeElement.id, hero: !!document.querySelector('.home-hero').getClientRects().length, title: document.getElementById('results-title').textContent, down: Math.round(scrollY) })`);
+      if (s.search || s.focus !== 'q' || !s.hero || s.title !== 'Good places to start' || s.down) problems.push(`the Finder's old address ${query}: ${JSON.stringify(s)}`);
+    }
+  } finally {
+    await send('Emulation.setFocusEmulationEnabled', { enabled: false });
   }
-  const pics = await evaluate(`typeof FIND_Q === 'undefined' ? [] : FIND_Q.find(q => q.key === 'how').answers.map(a => a.pic)`);
-  if (!pics.length) problems.push('finder, reduced motion: the page has no How answers');
-  const frames = 'new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))';
-  const empty = [];
-  for (const pic of pics) {
-    const box = await evaluate(`(async () => { const p = document.querySelector('#finder .${pic}'); if (!p || !p.getClientRects().length) return null;
-      p.scrollIntoView({ block: 'center' }); await ${frames};
-      const b = p.getBoundingClientRect(); return { x: b.left + scrollX, y: b.top + scrollY, width: b.width, height: b.height }; })()`);
-    if (!box || !box.width || !box.height) { empty.push(`${pic} (no picture)`); continue; }
-    const drawn = (await send('Page.captureScreenshot', { format: 'png', clip: { ...box, scale: 1 } })).data;
-    await evaluate(`(async () => { for (const el of document.querySelector('#finder .${pic}').children) el.style.visibility = 'hidden'; await ${frames}; })()`);
-    const bare = (await send('Page.captureScreenshot', { format: 'png', clip: { ...box, scale: 1 } })).data;
-    await evaluate(`{ for (const el of document.querySelector('#finder .${pic}').children) el.style.visibility = ''; }`);
-    const seen = await pictureChange(drawn, bare);
-    if (seen.share < .003 || seen.wide * seen.tall < .01) empty.push(`${pic} (${(seen.share * 100).toFixed(2)}% of the picture)`);
-  }
-  if (empty.length) problems.push(`finder, reduced motion: ${empty.length} How pictures show nothing: ${empty.join(', ')}`);
   return problems;
 }
 
@@ -2754,10 +2635,8 @@ try {
           if (setup.name === 'phone') problems.push(...await homePhoneProblems());
           if (setup.name === 'phone-reduced') problems.push(...await homeMotionProblems());
           if (setup.moves) problems.push(...await homeCopyProblems());
-          // The finder (?view=find): opened at every setup; the desktop run works it and the reduced-motion run holds it still.
-          problems.push(...await finderLayoutProblems(name, setup));
-          if (setup.moves) problems.push(...await finderViewProblems());
-          if (setup.reduce) problems.push(...await finderMotionProblems());
+          problems.push(...await searchProblems(name, setup));
+          if (setup.moves) problems.push(...await searchDesktopProblems());
           problems.push(...await barProblems(`${BASE}/?view=all`, setup));
         }
         if (famous) {

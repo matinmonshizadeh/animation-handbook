@@ -692,7 +692,7 @@
       item.style.transition = 'color .2s ease';
       win.setTimeout(function () { item.style.transition = ''; }, 250);
     }
-    // A page that lives in this one (All animations, the finder): change() draws it, unseen. Pressed again before that, only the last press counts.
+    // A page that lives in this one (All animations): change() draws it, unseen. Pressed again before that, only the last press counts.
     function turn(change, to) {
       if (less()) { change(); there(); return; }
       var n = ++turns, bar = barEnd();

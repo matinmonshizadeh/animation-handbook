@@ -687,7 +687,7 @@ function sitePage({ less = false, hb = false, at = 'https://a.test/hand/', theme
   const bar = element(hb ? 'hb-bar' : 'top', 0, 1000), nav = element('nav', 500, 500), links = {}, html = element('', 0, 1000), body = element(hb ? 'hb' : '', 0, 1000);
   const link = (cls, href, left, width) => { const a = element(cls, left, width, { href: new URL(href, at).href, target: '' }); a.closest = sel => (sel === '.top' ? (hb ? null : bar) : sel === 'a[href]' ? a : null); a.parentNode = nav; return a; };
   links.home = link(hb ? 'hb-home' : 'brand', hb ? '../../../' : at.includes('famous') ? '../' : './', 0, 100);
-  if (items) Object.assign(links, { all: link('lnk', '?view=all', 500, 130), find: link('lnk', '?view=find', 640, 74), famous: link('lnk', 'famous/', 720, 138) });
+  if (items) Object.assign(links, { all: link('lnk', '?view=all', 500, 130), other: link('lnk', '?view=other', 640, 74), famous: link('lnk', 'famous/', 720, 138) });
   links.next = link('', '../next/', 800, 90); links.page = link('', 'animations/02-entrance-and-exit/slide-in/', 0, 90);
   const dialog = popup ? element('', 0, 900) : null;
   const current = () => Object.values(links).find(a => 'aria-current' in a.attrs) || null;
@@ -707,8 +707,8 @@ function sitePage({ less = false, hb = false, at = 'https://a.test/hand/', theme
 test('a page that lives in the home page changes under the cover: the mark leaves at once, the change comes when the cover has closed, and the page shows when it is drawn', () => {
   const p = sitePage(), done = [];
   p.links.all.attrs['aria-current'] = 'page';
-  p.soft.turn(() => done.push('changed'), p.links.find);
-  assert.equal(p.current(), p.links.find, 'the pressed item is the current one');
+  p.soft.turn(() => done.push('changed'), p.links.other);
+  assert.equal(p.current(), p.links.other, 'the pressed item is the current one');
   assert.deepEqual(p.seen, [['animate', 'translateX(-140px)', 220], ['animate', `translateX(-140px) scaleX(${88 / 32})`, 220], ['animate', 'translateX(-84px)', 220]], 'the mark starts on the old item: its two ends move, its middle stretches');
   assert.deepEqual([p.cover(), done, p.soft.busy()], [['page-cover on', '76px', ''], [], true], 'the cover closes under the bar; nothing has changed yet');
   p.run(110);
@@ -721,27 +721,27 @@ test('a page that lives in the home page changes under the cover: the mark leave
 
 test('the mark never adds its gray to the gray of the item under the mouse, and that item is gray again in the moment the mark is gone', () => {
   const marked = p => p.nav.childNodes.filter(c => c.className.startsWith('nav-run') && !c.gone).map(c => c.className);
-  const start = options => { const p = sitePage(options); p.links.all.attrs['aria-current'] = 'page'; p.under.item = p.links.find; return p; };
+  const start = options => { const p = sitePage(options); p.links.all.attrs['aria-current'] = 'page'; p.under.item = p.links.other; return p; };
   const p = start();
-  p.soft.turn(() => {}, p.links.find);
+  p.soft.turn(() => {}, p.links.other);
   assert.deepEqual(marked(p), ['nav-run gray'], 'the tint shows the gray of the item under the mouse too, while its own is off (see the style)');
   p.run(110); p.draw();
-  assert.equal(p.links.find.style.transition, undefined, 'the mark is still on its way');
+  assert.equal(p.links.other.style.transition, undefined, 'the mark is still on its way');
   p.run(260);
-  assert.deepEqual([marked(p), p.links.find.style.transition], [[], 'color .2s ease'], 'its own gray is back at once: it does not fade in');
+  assert.deepEqual([marked(p), p.links.other.style.transition], [[], 'color .2s ease'], 'its own gray is back at once: it does not fade in');
   p.run(250);
-  assert.equal(p.links.find.style.transition, '', 'and later it fades under the mouse as before');
+  assert.equal(p.links.other.style.transition, '', 'and later it fades under the mouse as before');
   const keys = start(); keys.under.item = null;
-  keys.soft.turn(() => {}, keys.links.find);
+  keys.soft.turn(() => {}, keys.links.other);
   assert.deepEqual(marked(keys), ['nav-run'], 'from the keyboard, the item has no gray before the mark is there');
   const finger = start({ mouse: false });
-  finger.soft.turn(() => {}, finger.links.find);
+  finger.soft.turn(() => {}, finger.links.other);
   assert.deepEqual(marked(finger), ['nav-run'], 'nor under a finger');
   const twice = start();
-  twice.soft.turn(() => {}, twice.links.find);
+  twice.soft.turn(() => {}, twice.links.other);
   twice.under.item = twice.links.famous;
   twice.soft.turn(() => {}, twice.links.famous);
-  assert.deepEqual([marked(twice), twice.links.find.style.transition], [['nav-run gray'], 'color .2s ease'], 'pressed again on the way: one mark, and the item it left lets go at once');
+  assert.deepEqual([marked(twice), twice.links.other.style.transition], [['nav-run gray'], 'color .2s ease'], 'pressed again on the way: one mark, and the item it left lets go at once');
 });
 
 test('pressed from further down, where the bar is out of view, the cover takes all of the page, and the bar comes back with it', () => {
@@ -760,9 +760,9 @@ test('pressed from further down, where the bar is out of view, the cover takes a
 test('pressed twice in a row, only the last page opens; under reduced motion a page changes at once', () => {
   const p = sitePage(), done = [];
   p.soft.turn(() => done.push('all'), p.links.all);
-  p.soft.turn(() => done.push('find'), p.links.find);
+  p.soft.turn(() => done.push('other'), p.links.other);
   p.run(110);
-  assert.deepEqual([done, p.current()], [['find'], p.links.find]);
+  assert.deepEqual([done, p.current()], [['other'], p.links.other]);
   const still = sitePage({ less: true });
   still.soft.turn(() => done.push('at once'), still.links.all);
   assert.deepEqual([done.at(-1), still.cover(), still.seen], ['at once', null, [['event', 'hb:there']]]);
@@ -781,12 +781,12 @@ test('a link to another page of the site closes the cover first, in the color of
 });
 
 test('back to the home page by the name of the site, the mark fades out at once instead of vanishing with the page', () => {
-  const p = sitePage({ at: 'https://a.test/hand/?view=find' });
-  p.links.find.attrs['aria-current'] = 'page';
+  const p = sitePage({ at: 'https://a.test/hand/?view=other' });
+  p.links.other.attrs['aria-current'] = 'page';
   assert.equal(p.press(p.links.home), true);
   assert.deepEqual([p.current(), p.nav.childNodes.length, p.cover()], [null, 0, ['page-cover on', '76px', '']], 'no item is marked and nothing slides; the bar stays');
   p.on.pageshow.forEach(fn => fn({ persisted: true }));
-  assert.equal(p.current(), p.links.find, 'with Back it is marked again');
+  assert.equal(p.current(), p.links.other, 'with Back it is marked again');
 });
 
 test('the next page hears whether the bar was in view: if not, it comes with the page instead of jumping in first', () => {

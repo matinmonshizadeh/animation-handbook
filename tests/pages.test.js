@@ -1077,7 +1077,7 @@ test('the 404 page sends a mistyped address where it belongs and never off the s
   for (const [where, rest, want] of cases) assert.deepEqual({ ...whereTo(where, rest) }, want, where + rest);
 });
 
-test('the 404 page sends /finder and /find to the finder, keeping only its answers, and offers it as a way back', () => {
+test('the 404 page sends the old addresses of the Finder, /finder and /find, to the home page with its search box ready', () => {
   const html = read(path.join(ROOT, '404.html'));
   const start = html.indexOf('function whereTo(');
   assert.ok(start >= 0, 'whereTo in 404.html');
@@ -1087,15 +1087,13 @@ test('the 404 page sends /finder and /find to the finder, keeping only its answe
   const cases = [
     ['/animation-handbook/finder', '', { go: '/animation-handbook/?view=find' }],
     ['/animation-handbook/find/', '', { go: '/animation-handbook/?view=find' }],
-    ['/animation-handbook/Finder/', '?what=text&when=scroll&how=draw#top', { go: '/animation-handbook/?view=find&what=text&when=scroll&how=draw' }],
-    ['/animation-handbook/FIND', '?q=fade&how=fade&utm_source=x', { go: '/animation-handbook/?view=find&how=fade' }],
-    ['/animation-handbook/finder', '?what=%3Cb%3E', { go: '/animation-handbook/?view=find' }],
-    ['/animation-handbook/finder', '?view=find&all=1&xwhat=a&what=a%2Fb&how=fade', { go: '/animation-handbook/?view=find&how=fade' }],
+    ['/animation-handbook/Finder/', '?what=text&when=scroll&how=draw#top', { go: '/animation-handbook/?view=find' }],
     ['/animation-handbook/finders', '', { words: 'finders' }],
     ['/animation-handbook/animations/finder/', '', { words: 'finder' }]
   ];
   for (const [where, rest, want] of cases) assert.deepEqual({ ...whereTo(where, rest) }, want, where + rest);
-  assert.ok(html.includes('<a class="way" href="/animation-handbook/?view=find">Find an animation by what you saw</a>'), 'the third way back');
+  assert.deepEqual([...html.matchAll(/<a class="way" href="([^"]*)">/g)].map(m => m[1]), ['/animation-handbook/', '/animation-handbook/?view=all'], 'the ways back under the search box');
+  assert.ok(html.includes('<form class="search" role="search" action="/animation-handbook/" method="get">'), 'its search opens the home page with the matches under the box');
 });
 
 // Where the bracket that opens at HOME[from] ('[' or '{') is closed. It steps over strings and // comments, so a quote or bracket
@@ -1120,12 +1118,6 @@ function homeConst(name) {
   const from = start + `const ${name}=`.length;
   // vm builds the value in its own realm; the JSON copy is made of ordinary arrays and objects that deepEqual accepts.
   return JSON.parse(JSON.stringify(vm.runInNewContext('(' + HOME.slice(from, blockEnd(from) + 1) + ')')));
-}
-// A function of the home page's script, `function NAME(…){…}`, read with vm so a test can call it.
-function homeFunction(name) {
-  const start = HOME.indexOf(`function ${name}(`);
-  assert.ok(start >= 0, `function ${name} in index.html`);
-  return vm.runInNewContext('(' + HOME.slice(start, blockEnd(HOME.indexOf('{', start)) + 1) + ')');
 }
 const PLACE_KEYS = ['btn', 'text', 'imgcard', 'bg', 'menu', 'load', 'intro', 'scroll', 'page'];
 
@@ -1152,167 +1144,9 @@ test('the eight Start cards are on the home page', () => {
   for (const slug of picks) assert.ok(slugs.has(slug), slug);
 });
 
-test('a typed word loses its ending by the rule in the spec', () => {
-  const stem = homeFunction('stem');
-  // "ring", "string" and "spring" keep "ing" (what is left is too short or has no vowel) and "ss" keeps its s; after "ing" or
-  // "ed" a doubled last letter goes too while three letters stay, but not l, s, f or z ("scrolling", and "added" keeps three).
-  // A short word in "eed" keeps its "ed" ("speed" cut to "spe" would find "spectrum"); a longer one loses it as before, so
-  // "succeed" still finds "success".
-  const want = { ring: 'ring', string: 'string', spring: 'spring', uses: 'use', galleries: 'galler', press: 'press', glass: 'glass',
-    snapping: 'snap', blurred: 'blur', dragging: 'drag', scrolling: 'scroll', added: 'add', flipping: 'flip', tapping: 'tap',
-    pinned: 'pin', clipping: 'clip', scrubbing: 'scrub', fades: 'fad', cards: 'card', boxes: 'box',
-    speed: 'speed', need: 'need', agreed: 'agreed', speeds: 'speed', succeed: 'succe' };
-  assert.deepEqual(Object.fromEntries(Object.keys(want).map(word => [word, stem(word)])), want);
-});
-
-// The home page's search as the page runs it: the cards and their word lists built by the page's own code (from PLACE_LIST
-// up to BY_SLUG), then its search functions, in one context with the page's CATS, PLACES, WORDS and SAME. `cards` is the page's
-// own list of cards (ALL), each with its word lists.
-function homeSearch() {
-  const at = marker => { const i = HOME.indexOf(marker); assert.ok(i >= 0, `${marker} in index.html`); return i; };
-  const context = vm.createContext({ CATS: homeConst('CATS'), PLACES: homeConst('PLACES'), WORDS: homeConst('WORDS'), SAME: homeConst('SAME') });
-  vm.runInContext(HOME.slice(at('const PLACE_LIST=['), at('const BY_SLUG=')), context);
-  context.cards = vm.runInContext('ALL', context);
-  for (const name of ['stem', 'queryWords', 'score', 'search', 'askURL']) {
-    const start = at(`function ${name}(`);
-    vm.runInContext(HOME.slice(start, blockEnd(HOME.indexOf('{', start)) + 1), context);
-  }
-  return context;
-}
-
-test('the search finds what a visitor describes, and each suggestion keeps its first result', () => {
-  const page = homeSearch(), names = text => page.search(text).map(e => e.name);
-  const shown = Number(HOME.match(/const PAGE=(\d+);/)[1]);
-  // The search box's own example: a button that springs back as it is pressed comes first, and Bounce In is on the first page.
-  const example = HOME.match(/<input id="q"[^>]* placeholder="For example: ([^"]+)">/)[1];
-  const found = names(example);
-  assert.equal(found[0], 'Button Press Scale', `"${example}": ${found.slice(0, shown).join(', ')}`);
-  assert.ok(found.slice(0, shown).includes('Bounce In'), `"${example}" shows Bounce In on the first page: ${found.slice(0, shown).join(', ')}`);
-  const first = { 'text that types itself': 'Typewriter Effect', 'loading spinner': 'Loading Spinner', 'background with moving stars': 'Starfield / Space Particles',
-    'confetti when done': 'Success Confetti', 'menu that slides in': 'Drawer / Panel Slide', fade: 'Fade In / Fade Out' };
-  for (const [text, name] of Object.entries(first)) assert.equal(names(text)[0], name, `"${text}": ${names(text).slice(0, 5).join(', ')}`);
-  // A Parallax card first, and the two cards that fake depth without the word parallax come too.
-  const parallax = names('parallax');
-  assert.match(parallax[0], /Parallax/, `"parallax": ${parallax.join(', ')}`);
-  for (const name of ['2.5D / Pseudo-3D', 'Depth-Map Photo']) assert.ok(parallax.includes(name), `"parallax" finds ${name}: ${parallax.join(', ')}`);
-  const change = page.search('page change animation')[0];
-  assert.equal(change.cat.name, 'Page Transitions', `"page change animation": ${change.name} first`);
-  // The suggestions in the Nothing-found panel, each with the first result it had before the groups.
-  const popular = { 'fade in': 'Fade In / Fade Out', 'typing text': 'Kinetic Typography', 'loading spinner': 'Loading Spinner', parallax: 'Parallax Depth-of-Field',
-    confetti: 'Success Confetti' };
-  assert.deepEqual([...between(HOME, '<div class="empty" id="empty"', '</div>').matchAll(/data-q="([^"]*)"/g)].map(m => m[1]), Object.keys(popular), 'the suggestions');
-  for (const [text, name] of Object.entries(popular)) assert.equal(names(text)[0], name, `"${text}": ${names(text).slice(0, 5).join(', ')}`);
-});
-
-test('a typed word also finds the cards that use another word of its group, after every card that has the word itself', () => {
-  const page = homeSearch(), names = text => page.search(text).map(e => e.name);
-  // Words a visitor may type that no card uses.
-  for (const [text, name] of [['wobble', 'Error Shake'], ['popup', 'Modal Expand'], ['mouse', 'Cursor Follower'], ['loader', 'Loading Spinner'],
-    ['scrolltrigger', 'Scroll-Triggered Animation'], ['gsap scrolltrigger', 'Scroll-Triggered Animation']]) {
-    assert.ok(names(text).includes(name), `"${text}" finds ${name}: ${names(text).join(', ')}`);
-  }
-  // Each word of every group, typed alone: the cards with the typed word itself come first, then the ones found through the group.
-  for (const text of homeConst('SAME').flat()) {
-    const [word] = page.queryWords(text), has = e => [...e.nameW, ...e.placeW, ...e.moreW, ...e.descW].some(x => x.startsWith(word));
-    const found = page.search(text), others = found.findIndex(e => !has(e));
-    assert.ok(others < 0 || found.slice(others).every(e => !has(e)), `"${text}": ${found.map(e => e.name + (has(e) ? '' : ' (group)')).join(', ')}`);
-  }
-  for (const [text, name] of [['tap', 'Click / Tap Ripple'], ['click', 'Click / Tap Ripple'], ['elastic', 'Elastic Transition'], ['springy', 'Bounce In']]) {
-    assert.equal(names(text)[0], name, `"${text}": ${names(text).join(', ')}`);
-  }
-});
-
-// WORDS: everyday words a visitor may type for a card that the card's own texts do not say (another name for the effect, the
-// part of a page it is, a common misspelling). They count 2, between a place name and the description.
-test('every extra search word belongs to a card, in home order, and says something the card does not say already', () => {
-  const words = homeConst('WORDS'), page = homeSearch();
-  const slugs = homeConst('CATS').flatMap(cat => cat.entries.map(entry => entry[0]));
-  for (const slug of Object.keys(words)) assert.ok(slugs.includes(slug), `${slug} is not a card`);
-  assert.deepEqual(Object.keys(words), slugs.filter(slug => slug in words), 'WORDS is in the same order as CATS');
-  const stop = new Set(vm.runInContext('[...STOP]', page));
-  for (const e of page.cards) {
-    const list = (words[e.slug] || '').split(' ').filter(Boolean);
-    assert.deepEqual([...e.moreW], list, `${e.slug}: the card's extra words are the ones in WORDS`);
-    if (e.slug in words) assert.ok(list.length, `${e.slug} has no words: leave it out`);
-    assert.equal(new Set(list).size, list.length, `${e.slug} names a word twice`);
-    for (const word of list) {
-      assert.match(word, /^[a-z0-9]+$/, `${e.slug}: "${word}" is one lowercase word`);
-      assert.ok(!stop.has(word), `${e.slug}: "${word}" is a word the search leaves out`);
-      const typed = page.stem(word);
-      assert.ok(![...e.nameW, ...e.placeW, ...e.descW].some(x => x.startsWith(typed)), `${e.slug}: "${word}" already finds this card`);
-    }
-  }
-});
-
-test('everyday words that no card says find the card a visitor means', () => {
-  const page = homeSearch(), names = text => page.search(text).map(e => e.name);
-  const first = { shine: 'Shimmer Effect', aos: 'Reveal on Scroll', sidebar: 'Drawer / Panel Slide', lightbox: 'Modal Expand',
-    snackbar: 'Toast Notification', alert: 'Toast Notification', mask: 'Clip-Path Reveal', thinking: 'Typing Indicator',
-    stepper: 'Progress Animation', filter: 'FLIP Technique', tabs: 'Segmented Control', accordian: 'Accordion Open/Close',
-    skelton: 'Skeleton Loader', countup: 'Counter Animation', kenburns: 'Ken Burns Effect', darkmode: 'Theme Toggle Morph',
-    offcanvas: 'Drawer / Panel Slide', colour: 'Scroll-Driven Background Color', 'shiny card': 'Holographic Card', hint: 'Tooltip Reveal' };
-  for (const [text, name] of Object.entries(first)) assert.equal(names(text)[0], name, `"${text}": ${names(text).slice(0, 5).join(', ')}`);
-  const among = { sparkle: ['Shimmer Effect', 'Holographic Card'], navbar: ['Hide-on-Scroll Header', 'Hamburger Menu Toggle', 'Scrollspy Navigation'],
-    carousel: ['3D Carousel', 'Snap Scrolling', 'Rotate Word Carousel'], gallery: ['3D Carousel', 'Horizontal Scroll'], grey: ['Skeleton Loader'] };
-  for (const [text, wanted] of Object.entries(among)) for (const name of wanted) assert.ok(names(text).includes(name), `"${text}" finds ${name}: ${names(text).join(', ')}`);
-  // A misspelled "parallax" finds the Parallax cards.
-  for (const text of ['paralax', 'parallex']) assert.match(names(text)[0] || '', /Parallax/, `"${text}": ${names(text).slice(0, 5).join(', ')}`);
-  // "speed" keeps its ending, so it does not find the Audio Visualizer's "spectrum".
-  assert.ok(!names('speed').includes('Audio Visualizer'), `"speed": ${names('speed').slice(0, 5).join(', ')}`);
-});
-
-// The handbook has no card for these yet, and an honest empty result offers Ask for it. When one of them gets its card, take it
-// out of this list.
-test('a word for something the handbook does not have finds nothing', () => {
-  const page = homeSearch();
-  for (const text of ['dock', 'chart', 'checkbox']) assert.equal(page.search(text).map(e => e.name).join(', '), '', `"${text}"`);
-});
-
-// A typed word finds a card's own words by their start ("scroll" finds "scrolling"). An extra word is another name, so it counts
-// only when all of it is typed, or all but its ending: otherwise "page" would find Page Curl's "pageturn" in every search for a
-// page transition, and "bar" the View Transitions API's "barba".
-test('an extra word counts only when all of it, or all but its ending, is typed', () => {
-  const page = homeSearch(), names = text => page.search(text).map(e => e.name);
-  for (const text of ['page transition', 'page transitions', 'transition between pages']) {
-    assert.equal(names(text)[0], 'View Transitions API', `"${text}": ${names(text).slice(0, 5).join(', ')}`);
-  }
-  for (const text of ['bar', 'progress bar', 'search bar', 'tab bar']) {
-    assert.ok(!names(text).includes('View Transitions API'), `"${text}" finds the View Transitions API: ${names(text).slice(0, 5).join(', ')}`);
-  }
-  assert.ok(!names('water').includes('Ink Spread Reveal'), `"water" is not "watercolor": ${names('water').slice(0, 5).join(', ')}`);
-  // The whole word, or the word without its ending, still finds its card.
-  for (const [text, name] of [['pageturn', 'Page Curl'], ['barba', 'View Transitions API'], ['tabs', 'Segmented Control'],
-    ['celebrating', 'Success Confetti'], ['snowflake', 'Snow / Rain'], ['watercolor', 'Ink Spread Reveal']]) {
-    assert.equal(names(text)[0], name, `"${text}": ${names(text).slice(0, 5).join(', ')}`);
-  }
-});
-
-// First results that an extra word must not take away from the card that has the typed word in its own name.
-test('the extra words leave these first results as they were', () => {
-  const page = homeSearch(), names = text => page.search(text).map(e => e.name);
-  const first = { succeed: 'Success Confetti', 'text highlight': 'Highlighter Sweep', 'lava lamp': 'Morphing Blob', drop: 'Ink Spread Reveal',
-    'card flip': '3D Flip Card', 'image zoom': 'Zoom Into Image', 'button hover': 'Hover State Animation', stroke: 'Handwriting Draw' };
-  for (const [text, name] of Object.entries(first)) assert.equal(names(text)[0], name, `"${text}": ${names(text).slice(0, 5).join(', ')}`);
-});
-
-test('of two cards with the same score, the one that has more of the typed words comes first', () => {
-  const page = homeSearch(), names = text => page.search(text).map(e => e.name);
-  // Zoom Into Image has "zoom" and "scroll"; Parallax Scrolling says "scroll" three times and comes earlier on the home page.
-  assert.equal(names('zoom on scroll')[0], 'Zoom Into Image', names('zoom on scroll').slice(0, 5).join(', '));
-});
-
-test('Nothing matches offers Ask for it: a link to the GitHub form with the typed words filled in', () => {
-  const panel = between(HOME, '<div class="empty" id="empty" hidden>', '</div>');
-  assert.ok(panel.includes('<p class="empty-ask">Not in the handbook yet? <a class="pillbtn" id="empty-gh" href="https://github.com/matinmonshizadeh/animation-handbook/issues/new?template=animation_not_here.yml" target="_blank" rel="noopener">Ask for it on GitHub</a></p>'), panel);
-  const url = new URL(homeSearch().askURL('dock that grows & shrinks #1'));
-  assert.equal(url.origin + url.pathname, 'https://github.com/matinmonshizadeh/animation-handbook/issues/new');
-  assert.deepEqual([...url.searchParams.keys()], ['template', 'title', 'answers']);
-  assert.equal(url.searchParams.get('template'), 'animation_not_here.yml');
-  assert.equal(url.searchParams.get('title'), '[not here] dock that grows & shrinks #1');
-  assert.equal(url.searchParams.get('answers'), 'Searched for “dock that grows & shrinks #1” — https://matinmonshizadeh.github.io/animation-handbook/?q=dock%20that%20grows%20%26%20shrinks%20%231');
-  // Only fields the form has are filled.
-  const form = read(path.join(ROOT, '.github', 'ISSUE_TEMPLATE', 'animation_not_here.yml'));
-  assert.match(form, /^\s+id: answers\r?$/m);
+test('no @keyframes name is used twice on the home page', () => {
+  const names = [...HOME.matchAll(/@keyframes\s+([\w-]+)/g)].map(m => m[1]);
+  assert.deepEqual(names.filter((name, i) => names.indexOf(name) !== i), []);
 });
 
 test('the star ask: a marked star row turns its button gold and pulses it once, with transform only and only where motion is welcome', () => {
@@ -1392,7 +1226,7 @@ function homeAddress(search) {
   const start = HOME.indexOf('function fromURL(');
   assert.ok(start >= 0, 'function fromURL in index.html');
   const code = `${line('const slugify=')}\n${line('const CAT=')}\n${HOME.slice(start, blockEnd(HOME.indexOf('{', start)) + 1)}\nfromURL()`;
-  const next = vm.runInNewContext(code, { CATS: homeConst('CATS'), PLACE_LIST: homeConst('PLACE_LIST'), FIND_Q: [], URLSearchParams, location: { search } });
+  const next = vm.runInNewContext(code, { CATS: homeConst('CATS'), PLACE_LIST: homeConst('PLACE_LIST'), URLSearchParams, location: { search } });
   return JSON.parse(JSON.stringify(next));
 }
 
@@ -1416,13 +1250,13 @@ test('an address with ?cat= opens that group; a search or a place wins over it, 
 });
 
 test('the home page shows a group by the same paging, heading and address rules as a place', () => {
-  const script = HOME.slice(HOME.indexOf('const state={'), HOME.indexOf('// ---------- The finder (?view=find) ----------'));
-  assert.ok(script.includes("const state={q:'',place:'',cat:'',view:'',all:false,what:'',when:'',how:''};"), 'the view names its group (cat)');
+  const script = HOME.slice(HOME.indexOf('const state={'), HOME.indexOf('// ---------- The matches under the search box ----------'));
+  assert.ok(script.includes("const state={q:'',place:'',cat:'',view:'',all:false};"), 'the view names its group (cat)');
   assert.ok(script.includes('const isFiltered=()=>!!(state.q||state.place||state.cat||state.view);'), 'a group counts as a picked view (Clear shows, the first eight cards)');
   assert.ok(script.includes("list=ALL.filter(e=>e.cat===CAT[state.cat]);title=CAT[state.cat].name;sub=list.length+' animations';"), 'its cards, its name as the heading, its count');
-  assert.ok(script.includes('spotsEl.hidden=!!(state.q||state.place||finding);'), 'the chips show at Start, on All animations and on a group');
+  assert.ok(script.includes('spotsEl.hidden=!!(state.q||state.place);'), 'the chips show at Start, on All animations and on a group');
   assert.ok(script.includes("else if(state.cat)p.push('cat='+state.cat);"), 'the address names the group');
-  assert.ok(script.includes("if(state.all&&(state.q||state.place||state.cat||state.view==='find'))p.push('all=1');"), 'and Show all adds all=1');
+  assert.ok(script.includes("if(state.all&&(state.q||state.place||state.cat))p.push('all=1');"), 'and Show all adds all=1');
   // Every place that sets the whole view names cat, so a view never keeps the group of the one before it.
   assert.equal(count(script, "place:'',cat:'',view:''"), 4, 'the view at boot, from the address, in go() and while typing');
   assert.equal(count(script, "place:'',view:''"), 0, 'no view is written without its group');
@@ -1442,8 +1276,8 @@ test('the home page keeps its GitHub button on phones as a round star, and leave
   assert.ok(has('.gh', ['width:44px', 'padding:0']), 'from 879px down the GitHub button is a 44px round star');
   assert.ok(has('.gh-t', ['position:absolute', 'width:1px', 'height:1px', 'overflow:hidden']), 'its word is hidden from sight and still read out');
   assert.ok(has('.gh-c', ['display:none']), 'and the star count goes');
-  assert.ok(cssRules(between(css, '@media(min-width:601px) and (max-width:620px){', '}}') + '}').some(rule => rule.selector === '.top .nav .lnk'),
-    'from 601px to 620px the two text links make room for it');
+  assert.equal(count(HOME, '@media(min-width:601px) and (max-width:639px){.top .nav #nav-famous{display:none}}'), 1, 'from 601px to 639px only All animations fits beside the name');
+  assert.equal(count(HOME, '@media(min-width:640px) and (max-width:679px){.top .nav .lnk{padding:0 8px}}'), 1, 'and up to 679px the two links are a little narrower');
 });
 
 // The Famous effects page (famous/) is reached from the home page's footer until the tab pass adds it to the top bar

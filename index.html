@@ -51,14 +51,14 @@
 // throws, and the system's setting must still count. The browser's bar (theme-color) takes the page's background of the theme.
 function setTheme(t){document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#0e0e11':'#f8f7f4';}
 (function(){var t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';try{t=localStorage.getItem('ah-theme')||t;}catch(e){}setTheme(t);})();
-// An address that opens the finder (?view=find, and no ?q= or ?place=, which win) shows only the top bar until the page's script
-// has drawn the finder, so the start page is not painted first. Once the page is read the class goes in any case: if the script
-// failed, the start page still shows.
-(function(){var p=new URLSearchParams(location.search),v=p.get('view');if(v!=='find'&&v!=='all'||(p.get('q')||'').trim()||p.get('place'))return;var h=document.documentElement;h.classList.add('fd-direct');addEventListener('DOMContentLoaded',function(){h.classList.remove('fd-direct');});})();
+// An address that opens All animations (?view=all, and no ?q= or ?place=, which win) shows only the top bar until the page's script
+// has drawn it, so the start page is not painted first. Once the page is read the class goes in any case: if the script failed,
+// the start page still shows.
+(function(){var p=new URLSearchParams(location.search),v=p.get('view');if(v!=='all'||(p.get('q')||'').trim()||p.get('place'))return;var h=document.documentElement;h.classList.add('direct');addEventListener('DOMContentLoaded',function(){h.classList.remove('direct');});})();
 // Coming from another page of the site, this one opens under its cover and shows once it is drawn (see "page changes" in the style).
 // Not with Back, which returns to a place further down, and never for long: whatever happens, the page shows after 1.2 s.
 (function(){var n=performance.getEntriesByType('navigation')[0];if((document.referrer||'').indexOf(location.origin+'/')!==0||!n||n.type!=='navigate'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;var h=document.documentElement;h.classList.add('cover');try{if(sessionStorage.getItem('ah-cover')==='all')h.classList.add('cover-all');}catch(e){}addEventListener('DOMContentLoaded',function(){setTimeout(function(){h.classList.remove('cover');},1200);});})();</script>
-<script src="assets/js/demo-page.js?v=14" defer></script>
+<script src="assets/js/demo-page.js?v=15" defer></script>
 <style>
 @font-face{font-family:'Schibsted Grotesk';src:url('assets/fonts/schibsted-latin-ext.woff2') format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Schibsted Grotesk';src:url('assets/fonts/schibsted-latin.woff2') format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -127,7 +127,8 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
 .home-hero .h1 span{display:block} /* the title on two lines */
 @media(min-width:600px){.home-hero .sub span{display:block}} /* one sentence a line */
 @media(min-width:1025px){.home-hero .h1{font-size:min(4.7vw,7.2vh,64px)}}
-.search{display:flex;align-items:center;width:min(720px,100%);margin-top:calc(clamp(22px,3vw,36px) + var(--air)*.3);padding:8px 8px 8px 24px;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.ask{position:relative;z-index:25;width:min(720px,100%);margin-top:calc(clamp(22px,3vw,36px) + var(--air)*.3)} /* the search box and its matches, above the tiles */
+.search{position:relative;z-index:2;display:flex;align-items:center;padding:8px 8px 8px 24px;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
 .search:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent),var(--shadow)}
 .search>.i{width:22px;height:22px;color:var(--muted)}
 #q{flex:1;min-width:0;min-height:48px;margin-left:12px;border:0;background:none;font-size:17px;outline:none;-webkit-appearance:none;appearance:none}
@@ -205,7 +206,7 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
 /* results */
 .results{margin-top:calc(clamp(40px,6vw,72px) + var(--air)*.4);scroll-margin-top:12px}
 .pinbar{display:none}
-/* All animations is a page of its own, like the finder and Famous effects: its heading in the middle at the top instead of the hero, the group chips under it */
+/* All animations is a page of its own, like Famous effects: its heading in the middle at the top instead of the hero, the group chips under it */
 .results.own{margin-top:0;padding-top:clamp(16px,4vw,56px)}
 .own .rhead{flex-direction:column;align-items:center;gap:0;margin-bottom:clamp(20px,2.6vw,32px);text-align:center}
 .own .rtitle{font-size:clamp(34px,5.2vw,64px);line-height:1.04;letter-spacing:-.035em}
@@ -217,7 +218,7 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
 .rsub{margin-top:6px;font-size:16px;color:var(--muted)}
 .pillbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:600;cursor:pointer}
 /* the group chips under the heading: All (Start) and the seven groups, each with its group's color (the deep end of its cards' gradient) as a dot.
-   They show at Start and on a group; a search, a place, the finder and All animations hide them. */
+   They show at Start and on a group; a search, a place and All animations hide them. */
 .spots{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 24px}
 .spot{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:40px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;cursor:pointer}
 .spot i{width:8px;height:8px;flex:none;border-radius:50%;background:var(--g2)}
@@ -382,9 +383,8 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
 
 /* beyond the design: widths and places it does not show */
 @media(max-width:879px){.gh{position:relative;width:44px;padding:0;justify-content:center;gap:0}.gh-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.gh-c{display:none}} /* from 879px down the GitHub button is a round star (with Famous effects in the bar, the word and the count fit from 880px) beside the dark-mode button: the word is still read out, the count goes */
-@media(min-width:601px) and (max-width:620px){.top .nav .lnk{padding:0 11px}}
-@media(min-width:601px) and (max-width:739px){.top .nav #nav-famous{display:none}} /* below 740px Famous effects leaves the bar (it is in the footer): All animations and Finder keep their room beside the brand (up to 620px with a little less padding) */
-@media(min-width:740px) and (max-width:799px){.top .nav .lnk{padding:0 11px}} /* all three are back at 740px, with a little less padding up to 799px */
+@media(min-width:601px) and (max-width:639px){.top .nav #nav-famous{display:none}} /* below 640px only All animations fits beside the name (Famous effects is further down the page and in the footer) */
+@media(min-width:640px) and (max-width:679px){.top .nav .lnk{padding:0 8px}} /* both, with a little less padding up to 679px */
 @media(max-width:359px){.gh{display:none}} /* below 360px it is left out: it would still fit down to about 330px, not at 320px, so 360px keeps a margin */
 @media(max-width:1238px){.fl2,.fl5{display:none}} /* the two shapes that would crowd the 720px search box below 1239px */
 .acts{flex-wrap:wrap} /* a narrow card puts Try it under Copy prompt */
@@ -397,50 +397,20 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
   .tag{left:5px;top:5px;max-width:calc(100% - 10px);padding:3px 6px;font-size:10px}
 }
 
-/* ── finder ── */
-/* The finder (?view=find) takes the place of the hero and the place tiles: its heading and line, three questions of answers and,
-   under them, See N matches and Start over; its matches show in the results below, as Best matches and Close matches. Each answer
-   is a label around a radio hidden from sight but keeping keyboard focus: the label shows the site's focus ring, and a chosen
-   answer a dark ring and a tick. What and When answers have a still icon beside their words, How answers a small moving picture
-   above them (drawn at the end of this stylesheet). */
-.finder{display:flex;flex-direction:column;align-items:center;padding-top:clamp(16px,4vw,56px);text-align:center}
-.fd-direct main,.fd-direct .foot{visibility:hidden} /* an address that opens the finder or All animations: the head script's class shows only the top bar until the script has drawn it; the start page under it keeps its room, so the bar does not shift */
-.fd-h{margin-top:0}
-.fd-qs{display:flex;flex-direction:column;gap:clamp(28px,4vw,44px);width:min(1080px,100%);margin-top:clamp(24px,4vw,44px);text-align:left}
-.fd-q{min-width:0;border:0}
-.fd-q legend{display:flex;align-items:center;gap:12px;padding:0;font-size:clamp(20px,2.2vw,26px);font-weight:800;letter-spacing:-.015em;line-height:1.2}
-.fd-n{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;background:var(--ink);color:var(--bg);font-size:17px;font-weight:800}
-.fd-hint{margin-top:6px;font-size:16px;color:var(--ink-2)}
-.fd-as{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:16px}
-.fd-how .fd-as{grid-template-columns:repeat(6,minmax(0,1fr))}
-.fd-a{position:relative;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:600;line-height:1.25;cursor:pointer}
-.fd-how .fd-a{flex-direction:column;justify-content:flex-start;gap:8px;padding:10px 8px 12px;text-align:center}
-.fd-icon{width:24px;height:24px;color:var(--ink-2)}
-.fd-r{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
-.fd-a:has(.fd-r:focus-visible){outline:3px solid var(--brand);outline-offset:3px}
-.fd-a:has(.fd-r:checked){border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
-.fd-a:has(.fd-r:checked)::before{content:"";position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:var(--ink)}
-.fd-a:has(.fd-r:checked)::after{content:"";position:absolute;top:-5px;right:-1px;width:6px;height:11px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
-.fd-unsure,.fd-how .fd-unsure{justify-content:center;border-style:dashed;border-color:color-mix(in srgb,var(--muted) 80%,var(--bg));background:none;color:var(--ink-2);font-weight:500} /* the dashed outline is the only edge Not sure has: 3.5:1 against the page in light, 4.9:1 in dark */
-.fd-go{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:clamp(24px,4vw,40px)}
-.fd-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}
-.finder .pillbtn{min-height:52px;padding:0 24px;font-size:16px;justify-content:center} /* Start over keeps its words in the middle when a phone stretches it */
-.fd-gline{margin:-12px 0 18px;font-size:15px;color:var(--muted)}
-@media(hover:hover){.fd-a:hover{border-color:var(--ink)}}
-@media(max-width:1024px){.fd-as{grid-template-columns:repeat(4,minmax(0,1fr))}.fd-how .fd-as{grid-template-columns:repeat(5,minmax(0,1fr))}} /* How keeps one column more than What and When at every width */
-@media(max-width:760px){.fd-as{grid-template-columns:repeat(3,minmax(0,1fr))}.fd-how .fd-as{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:600px){
-  .fd-as{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .fd-how .fd-as{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .fd-a{min-height:52px;padding:8px 10px;font-size:14px}
-  .fd-how .fd-a{padding:8px 4px 10px;font-size:13px}
-  .fd-go{flex-direction:column;align-self:stretch}
-  #finder:not([hidden])~.results{scroll-margin-top:12px} /* See N matches leaves the results heading 12px below the top, as on larger screens: the phone bar, which phones keep room for, never shows in the finder */
-}
-/* The ways into the finder: a link under the search box and Finder in the top bar. The bar has the same three items on the home
-   page and on Famous effects, each opens a page of its own at its top and is marked there as the current page. Phones show no
-   top-bar links: there the link is the way into the finder and Browse all, under the cards, the way to All animations. */
-.find-cta{display:inline-flex;align-items:center;min-height:44px;margin-top:calc(12px + var(--air)*.2);color:var(--ink);font-size:16px;font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 30%,transparent);text-underline-offset:6px}
+.direct main,.direct .foot{visibility:hidden} /* an address that opens All animations: the head script's class shows only the top bar until the page is drawn */
+/* ── the matches under the search box ──
+   While someone types, the best matches play right under the box, as wide as a tall window has room for, four in a row (two on phones). */
+.hits{position:absolute;z-index:1;left:50%;top:calc(100% + 10px);--w:min(clamp(720px,110vh - 200px,960px),100vw - 2*var(--gut) - 16px);width:var(--w);margin-left:calc(var(--w)/-2);padding:10px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-2);text-align:left}
+.hits ul{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.hit{display:block;height:100%;padding:8px;border-radius:16px;color:inherit;text-decoration:none}
+.hit .stage{content-visibility:visible}
+.hit>b{display:block;margin:8px 2px 0;font-size:15px;line-height:1.3;font-weight:700}
+.hits-more{display:block;width:100%;min-height:44px;margin-top:2px;border:0;border-radius:14px;background:none;color:var(--ink-2);font-size:15px;font-weight:600;cursor:pointer}
+.hit:not(.playing) .pv .anim,.hit:not(.playing) .pv .anim::before,.hit:not(.playing) .pv .anim::after{animation-play-state:paused!important}
+@media(hover:hover){.hit:hover,.hits-more:hover{background:var(--line-2)}}
+@media(max-width:600px){.hits{--w:100%;left:0;margin-left:0;padding:8px;border-radius:20px}.hits ul{grid-template-columns:repeat(2,minmax(0,1fr))}.hit{padding:6px}.hit>b{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.hits{animation:hits-in .16s ease-out}}
+@keyframes hits-in{from{opacity:0;transform:translateY(-6px)}}
 /* ── page changes: the same rules on the home page and on Famous effects ──
    The bar stays the real one: its gray mark slides to the item pressed, and the page under it goes under a plain cover, changes there
    and comes back (softPages in the shared script). The cover is not quite solid, so the browser draws what lies under it before it goes. */
@@ -474,17 +444,6 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
 .top.back::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);transition:opacity .15s ease} /* the line lies inside: a shadow outside would cost its letters their fine edges */
 .top.back.near::after{opacity:0}
 /* ── end of page changes ── */
-@media(hover:hover){.find-cta:hover{text-decoration-color:currentColor}}
-/* Not here?, under the finder's cards whenever an answer is picked */
-.fd-not{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:40px;padding:clamp(28px,4vw,44px) 24px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow);text-align:center}
-.fd-not-t{font-size:22px;font-weight:800}
-.fd-not-s{max-width:560px;font-size:16px;color:var(--ink-2)}
-.fd-not-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:4px}
-.fd-fine{font-size:14px;color:var(--muted)}
-.fd-not-s,.fd-fine{text-wrap:balance} /* lines of even length, so no word is left alone on a last line and "Not sure" stays whole (measured from 320 to 1920px) */
-.fd-not .pillbtn{min-height:52px;padding:0 24px;font-size:16px;justify-content:center} /* Describe it in words, as Start over: as tall as the dark button beside it, its words in the middle when a phone stretches it */
-@media(max-width:600px){.fd-not-acts{flex-direction:column;align-self:stretch}}
-
 /* ── preview library ── */
 /* The hint names the transform only: opacity in will-change flattens CSS 3D in Chrome (a cube draws as one flat face) */
 .pv *{will-change:transform}
@@ -3036,131 +2995,6 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
   .toast{transform:translate(-50%,0);transition:opacity .25s} /* the message fades in place, it does not slide */
 }
 
-/* ── finder pictures ── */
-/* "How did it move?": each answer's small dark square (64px) plays its movement on a loop, drawn by up to four <i>; its keyframes
-   are named fd-<answer>. With reduced motion every picture holds its resting frame (the styles below, which show the movement at
-   a glance) with a small arrow for the way it goes. Shapes use the category colors; only transform and opacity move. */
-.fd-pic{position:relative;display:block;width:64px;height:64px;flex:none;border-radius:12px;background:#0b0b0f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);overflow:hidden}
-.fd-pic i{position:absolute;display:none}
-/* Faded or blurred: a square comes out of a blur, holds, and fades away */
-.fd-fade i:nth-child(-n+2){display:block;left:18px;top:18px;width:28px;height:28px;border-radius:6px;background:var(--c1)}
-.fd-fade i:nth-child(1){filter:blur(5px);opacity:0;animation:fd-fade-blur 3s ease-in-out infinite}
-.fd-fade i:nth-child(2){animation:fd-fade 3s ease-in-out infinite}
-@keyframes fd-fade{0%,25%{opacity:0}55%,85%{opacity:1}100%{opacity:0}}
-@keyframes fd-fade-blur{0%{opacity:0}25%{opacity:.9}55%,100%{opacity:0}}
-/* Slid: a square slides in from the left, holds, and slides out to the right */
-.fd-slide i:nth-child(1){display:block;left:18px;top:18px;width:28px;height:28px;border-radius:6px;background:var(--c6);animation:fd-slide 2.8s cubic-bezier(.22,1,.36,1) infinite}
-@keyframes fd-slide{0%{transform:translateX(-48px)}35%,70%{transform:none}100%{transform:translateX(48px)}}
-/* Grew or shrank: a square grows from small, holds, and shrinks away */
-.fd-grow i:nth-child(1){display:block;left:16px;top:16px;width:32px;height:32px;border-radius:7px;background:var(--c2);animation:fd-grow 2.8s cubic-bezier(.22,1,.36,1) infinite}
-@keyframes fd-grow{0%{transform:scale(.15);opacity:0}12%{opacity:1}45%,70%{transform:none;opacity:1}100%{transform:scale(.15);opacity:0}}
-/* Turned or flipped: a card turns over, purple front then light back */
-.fd-turn{perspective:160px}
-.fd-turn i:nth-child(-n+2){display:block;left:20px;top:14px;width:24px;height:36px;border-radius:5px;backface-visibility:hidden}
-.fd-turn i:nth-child(1){background:var(--c3);transform:rotateY(-35deg);animation:fd-turn 3s cubic-bezier(.65,0,.35,1) infinite}
-.fd-turn i:nth-child(2){background:#f4f4f2;transform:rotateY(-215deg);animation:fd-turn-back 3s cubic-bezier(.65,0,.35,1) infinite}
-@keyframes fd-turn{0%,10%{transform:rotateY(0)}40%,70%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
-@keyframes fd-turn-back{0%,10%{transform:rotateY(-180deg)}40%,70%{transform:rotateY(0)}100%{transform:rotateY(180deg)}}
-/* Bounced or shook: a ball drops onto a floor and bounces back up */
-.fd-bounce i:nth-child(1){display:block;left:26px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--c4);transform:translateY(14px);animation:fd-bounce 1.4s infinite}
-.fd-bounce i:nth-child(2){display:block;left:14px;right:14px;bottom:9px;height:2px;border-radius:1px;background:rgba(255,255,255,.35)}
-@keyframes fd-bounce{0%,100%{transform:translateY(0);animation-timing-function:cubic-bezier(.5,0,1,.5)}50%{transform:translateY(31px);animation-timing-function:cubic-bezier(0,.5,.5,1)}}
-/* One after another: three lines appear in turn */
-.fd-stagger i:nth-child(-n+3){display:block;left:14px;height:7px;border-radius:3px;background:#f4f4f2;animation:fd-stagger 2.8s cubic-bezier(.22,1,.36,1) infinite both}
-.fd-stagger i:nth-child(1){top:17px;width:30px}
-.fd-stagger i:nth-child(2){top:28px;width:24px;opacity:.6;animation-delay:.3s}
-.fd-stagger i:nth-child(3){top:39px;width:28px;opacity:.3;animation-delay:.6s}
-@keyframes fd-stagger{0%{opacity:0;transform:translateY(7px)}20%,70%{opacity:1;transform:none}85%,100%{opacity:0;transform:none}}
-/* Broke into pieces: a square splits into four that fly apart and fade, then it is whole again */
-.fd-pieces i{display:block;width:14px;height:14px;background:var(--c5);transform:translate(calc(var(--x) * .35),calc(var(--y) * .35)) rotate(calc(var(--r) * .3));animation:fd-pieces 2.8s cubic-bezier(.22,1,.36,1) infinite}
-.fd-pieces i:nth-child(1){left:18px;top:18px;--x:-16px;--y:-16px;--r:-40deg;border-radius:4px 0 0 0}
-.fd-pieces i:nth-child(2){left:32px;top:18px;--x:16px;--y:-16px;--r:35deg;border-radius:0 4px 0 0}
-.fd-pieces i:nth-child(3){left:18px;top:32px;--x:-16px;--y:16px;--r:30deg;border-radius:0 0 0 4px}
-.fd-pieces i:nth-child(4){left:32px;top:32px;--x:16px;--y:16px;--r:-35deg;border-radius:0 0 4px 0}
-@keyframes fd-pieces{0%,46%{transform:none;opacity:1}75%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}76%{transform:none;opacity:0}100%{transform:none;opacity:1}}
-/* Followed my pointer: a pointer moves around and a dot trails behind it */
-.fd-follow i:nth-child(-n+2){display:block;left:0;top:0;animation:fd-follow 3.2s ease-in-out infinite}
-.fd-follow i:nth-child(1){width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--c6);opacity:.85;transform:translate(24px,38px)}
-.fd-follow i:nth-child(2){width:13px;height:18px;background:#f4f4f2;clip-path:polygon(0 0,100% 64%,58% 64%,76% 100%,56% 100%,40% 68%,0 88%);transform:translate(36px,26px);animation-delay:-.4s}
-@keyframes fd-follow{0%,100%{transform:translate(16px,18px)}33%{transform:translate(28px,46px)}66%{transform:translate(46px,24px)}}
-/* Changed color or glowed: a band of colors runs through a rounded bar */
-.fd-color i:nth-child(1){display:block;left:10px;top:20px;width:44px;height:24px;border-radius:12px;overflow:hidden;box-shadow:0 0 14px rgba(185,140,255,.45)}
-.fd-color i:nth-child(1)::before{content:"";position:absolute;left:-96px;top:0;width:192px;height:100%;background:linear-gradient(90deg,var(--c1),var(--c3),var(--c5),var(--c7),var(--c1)) 0 0/96px 100% repeat-x;animation:fd-color 3s linear infinite}
-@keyframes fd-color{to{transform:translateX(96px)}}
-/* Changed into something else: a circle turns into a square and back */
-.fd-morph i:nth-child(-n+2){display:block;left:18px;top:18px;width:28px;height:28px;background:var(--c7)}
-.fd-morph i:nth-child(1){border-radius:50%;animation:fd-morph 3s ease-in-out infinite}
-.fd-morph i:nth-child(2){border-radius:5px;opacity:0;animation:fd-morph-square 3s ease-in-out infinite}
-@keyframes fd-morph{0%,25%{opacity:1;transform:none}50%,75%{opacity:0;transform:rotate(45deg) scale(.85)}100%{opacity:1;transform:none}}
-@keyframes fd-morph-square{0%,25%{opacity:0;transform:rotate(-45deg) scale(.85)}50%,75%{opacity:1;transform:none}100%{opacity:0;transform:rotate(-45deg) scale(.85)}}
-/* Drew or typed itself: a line draws itself from left to right behind a pen tip */
-.fd-draw i:nth-child(1){display:block;left:10px;top:30px;width:44px;height:4px;border-radius:2px;background:var(--c1);transform-origin:left;transform:scaleX(.65);animation:fd-draw 2.6s ease-in-out infinite}
-.fd-draw i:nth-child(2){display:block;left:7px;top:27px;width:10px;height:10px;border-radius:50%;background:#f4f4f2;transform:translateX(29px);animation:fd-draw-pen 2.6s ease-in-out infinite}
-@keyframes fd-draw{0%{transform:scaleX(0)}60%,85%{transform:none;opacity:1}100%{transform:none;opacity:0}}
-@keyframes fd-draw-pen{0%{transform:translateX(0)}60%,85%{transform:translateX(44px);opacity:1}100%{transform:translateX(44px);opacity:0}}
-/* Got uncovered: a colored panel slides off a little landscape, then covers it again */
-.fd-reveal i:nth-child(1){display:block;inset:0;background:linear-gradient(#9fb8ff,#dfe7ff)}
-.fd-reveal i:nth-child(2){display:block;right:12px;top:12px;width:10px;height:10px;border-radius:50%;background:#ffb020}
-.fd-reveal i:nth-child(3){display:block;left:-12px;right:-12px;bottom:-30px;height:52px;border-radius:50%;background:#2b9a4a}
-.fd-reveal i:nth-child(4){display:block;inset:0;background:var(--c5);transform:translateX(55%);animation:fd-reveal 2.8s cubic-bezier(.65,0,.35,1) infinite}
-@keyframes fd-reveal{0%,10%{transform:none}45%,85%{transform:translateX(100%)}100%{transform:none}}
-/* Moved in layers: three bands of dashes slide sideways, the near ones faster (each moves one dash pattern per loop) */
-.fd-layers i:nth-child(-n+3){display:block;left:-64px;width:128px;border-radius:2px;animation:fd-layers 2.4s linear infinite}
-.fd-layers i:nth-child(1){top:14px;height:6px;background:repeating-linear-gradient(90deg,rgba(110,168,255,.55) 0 8px,transparent 8px 16px);--d:16px}
-.fd-layers i:nth-child(2){top:28px;height:8px;background:repeating-linear-gradient(90deg,rgba(185,140,255,.8) 0 16px,transparent 16px 32px);--d:32px}
-.fd-layers i:nth-child(3){top:44px;height:10px;background:repeating-linear-gradient(90deg,var(--c6) 0 32px,transparent 32px 64px);--d:64px}
-@keyframes fd-layers{to{transform:translateX(var(--d))}}
-/* Stayed in place while I scrolled: lines pass upward behind a box that holds still */
-.fd-pin i:nth-child(1){display:block;left:10px;right:10px;top:0;height:128px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.3) 0 3px,transparent 3px 14px);animation:fd-pin 1.4s linear infinite}
-.fd-pin i:nth-child(2){display:block;left:18px;top:22px;width:28px;height:20px;border-radius:4px;background:var(--c7);box-shadow:0 0 0 4px #0b0b0f}
-@keyframes fd-pin{to{transform:translateY(-14px)}}
-/* Drifted or floated: four dots drift slowly, each on its own path */
-.fd-drift i{display:block;width:8px;height:8px;border-radius:50%;background:#f4f4f2;animation:fd-drift 3.6s ease-in-out infinite alternate}
-.fd-drift i:nth-child(1){left:12px;top:14px;--dx:10px;--dy:6px}
-.fd-drift i:nth-child(2){left:40px;top:10px;width:6px;height:6px;opacity:.7;--dx:-8px;--dy:10px;animation-duration:4.2s}
-.fd-drift i:nth-child(3){left:22px;top:40px;width:6px;height:6px;opacity:.6;--dx:8px;--dy:-8px;animation-duration:4.8s}
-.fd-drift i:nth-child(4){left:46px;top:42px;--dx:-10px;--dy:-6px;animation-duration:3.9s}
-@keyframes fd-drift{to{transform:translate(var(--dx),var(--dy))}}
-/* Rippled or waved: rings spread from the middle, one after another */
-.fd-wave i:nth-child(-n+3){display:block;left:12px;top:12px;width:40px;height:40px;border-radius:50%;border:2px solid var(--c6);animation:fd-wave 2.4s ease-out infinite}
-.fd-wave i:nth-child(1){transform:scale(.35)}
-.fd-wave i:nth-child(2){transform:scale(.7);opacity:.75;animation-delay:-.8s}
-.fd-wave i:nth-child(3){transform:scale(1.05);opacity:.5;animation-delay:-1.6s}
-@keyframes fd-wave{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.7);opacity:0}}
-/* Glitched or flickered: a bar jumps while red and blue copies of it jitter beside it */
-.fd-glitch i:nth-child(-n+3){display:block;left:14px;top:26px;width:36px;height:12px;border-radius:2px}
-.fd-glitch i:nth-child(1){background:#ff3b5c;opacity:.85;transform:translateX(-2px);animation:fd-glitch-red 1.6s steps(1) infinite}
-.fd-glitch i:nth-child(2){background:#2fd8ff;opacity:.85;transform:translateX(2px);animation:fd-glitch-blue 1.6s steps(1) infinite}
-.fd-glitch i:nth-child(3){background:#f4f4f2;animation:fd-glitch 1.6s steps(1) infinite}
-@keyframes fd-glitch{0%,100%{transform:none}30%{transform:translateX(3px)}34%{transform:translateX(-2px) scaleY(.7)}38%,82%{transform:none}86%{transform:translateX(-3px)}90%{transform:none}}
-@keyframes fd-glitch-red{0%,100%{transform:translateX(-2px)}30%{transform:translateX(-6px)}38%{transform:translateX(-2px)}86%{transform:translateX(4px)}90%{transform:translateX(-2px)}}
-@keyframes fd-glitch-blue{0%,100%{transform:translateX(2px)}30%{transform:translateX(6px)}38%{transform:translateX(2px)}86%{transform:translateX(-4px)}90%{transform:translateX(2px)}}
-@media(prefers-reduced-motion:reduce){
-  .fd-pic *,.fd-pic *::before,.fd-pic *::after{animation:none!important}
-  /* still frames where the resting styles above do not show the movement: the blur beside the sharp square, the circle beside
-     the square, the small square beside the big one */
-  .fd-fade i:nth-child(1){opacity:.8;transform:translateX(-16px) scale(.6)}
-  .fd-fade i:nth-child(2){transform:translateX(16px) scale(.6)}
-  .fd-morph i:nth-child(1){transform:translateX(-16px) scale(.6)}
-  .fd-morph i:nth-child(2){opacity:1;transform:translateX(16px) scale(.6)}
-  .fd-grow i:nth-child(1){transform:translateX(-21px) scale(.4)}
-  .fd-grow i:nth-child(2){display:block;left:16px;top:16px;width:32px;height:32px;border-radius:7px;background:var(--c2);transform:translateX(16px) scale(.75)}
-  /* the small arrow: which way it moves (a curved one for turning, a double one for glitching, a dark one on the pink panel) */
-  .fd-pic::after{content:"";position:absolute;left:var(--ax,44px);top:var(--ay,4px);width:var(--as,16px);height:var(--as,16px);transform:rotate(var(--ar,0deg));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4f4f2' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
-  .fd-fade,.fd-morph{--ax:25px;--ay:25px;--as:14px}
-  .fd-slide,.fd-reveal{--ax:47px;--ay:24px}
-  .fd-grow{--ax:20px;--ay:25px;--as:14px}
-  .fd-pieces,.fd-wave{--ax:49px;--ay:1px;--as:14px;--ar:-45deg}
-  .fd-bounce,.fd-stagger{--ax:46px;--ay:24px;--ar:90deg}
-  .fd-follow{--ax:4px;--ay:44px;--ar:-40deg}
-  .fd-color,.fd-draw,.fd-glitch{--ax:26px;--ay:49px}
-  .fd-layers{--ax:25px;--ay:0px;--as:14px} /* above the bands, clear of them all */
-  .fd-pin{--ax:49px;--ay:44px;--ar:-90deg}
-  .fd-drift{--ax:24px;--ay:24px;--ar:-30deg}
-  .fd-turn::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4f4f2' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5'/%3E%3C/svg%3E")}
-  .fd-glitch::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4f4f2' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4'/%3E%3C/svg%3E")}
-  .fd-reveal::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b0b0f' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E")}
-}
 </style>
 </head>
 <body>
@@ -3170,13 +3004,12 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
   <a class="brand" href="./"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="ring" cx="11.16" cy="20.84" r="6.1"/><circle class="ring" cx="15.12" cy="16.88" r="6.1"/><circle class="ring" cx="18.51" cy="13.49" r="6.1"/><circle class="ball" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
   <nav class="nav" aria-label="Site">
     <a class="lnk" id="nav-all" href="?view=all">All animations</a>
-    <a class="lnk" id="nav-find" href="?view=find">Finder</a>
     <a class="lnk" id="nav-famous" href="famous/">Famous effects</a>
     <button type="button" class="icon-btn theme-btn" id="theme-toggle" aria-label="Switch between light and dark">
       <svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     </button>
-    <a class="gh" id="gh-stars" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span class="gh-t">GitHub</span> <span class="gh-c" id="gh-star-count">★ 244</span></a>
+    <a class="gh" id="gh-stars" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span class="gh-t">GitHub</span> <span class="gh-c" id="gh-star-count">★ 245</span></a>
   </nav>
   <script>
   // The star number stands in the bar before the bar is drawn: one that comes later pushes every item aside. So the page holds the last one
@@ -3201,14 +3034,16 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
     <span class="float fl4" aria-hidden="true"></span><span class="float fl5" aria-hidden="true"></span><span class="float fl6" aria-hidden="true"></span>
     <h1 class="h1" id="hero-title">The complete visual handbook <span>of web animation</span></h1>
     <p class="sub">Watch each animation, play with it, learn its name and see how it is built. <span>Then make it your own and use it on your website, for free.</span></p>
+    <div class="ask" id="ask">
     <form class="search" id="search-form" role="search" action="./" method="get">
-      <label class="sr" for="q">Describe the animation you want</label>
+      <label class="sr" for="q">Describe the animation you saw or want</label>
       <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="q" name="q" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="For example: a button that bounces when clicked">
+      <input id="q" name="q" type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Describe what you saw: cards pile up when I scroll">
       <button type="button" class="clear" id="q-clear" aria-label="Clear the search" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button type="submit" class="go"><span class="go-l">Search</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </form>
-    <a class="find-cta" href="?view=find">Don't know the name? Find it</a>
+    <div class="hits" id="hits" hidden><ul id="hits-list" aria-label="Best matches"></ul><button type="button" class="hits-more" id="hits-more">More matches</button></div>
+    </div>
   </section>
 
   <section class="wrap" aria-labelledby="places-title">
@@ -3224,13 +3059,6 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
       <button type="button" class="place p-scroll" data-place="scroll" aria-pressed="false"><span class="art" aria-hidden="true"><span class="as"><span class="as-in"></span><span class="as-bar"></span></span></span><span class="pl-name">Scrolling</span><span class="pl-count" data-count="scroll"></span></button>
       <button type="button" class="place p-page" data-place="page" aria-pressed="false"><span class="art" aria-hidden="true"><span class="ax"><span class="pa"></span><span class="pb"></span></span></span><span class="pl-name">Page changes</span><span class="pl-count" data-count="page"></span></button>
     </div>
-  </section>
-
-  <section class="wrap finder" id="finder" aria-labelledby="find-title" hidden>
-    <h1 class="h1 fd-h" id="find-title" tabindex="-1">Find an animation you saw</h1>
-    <p class="sub">Saw an animation on a website and don't know its name? Answer three short questions. The animations that match play below, with their names.</p>
-    <div class="fd-qs" id="find-qs"></div>
-    <div class="fd-go"><button type="button" class="fd-btn" id="find-see" hidden>See 0 matches</button><button type="button" class="pillbtn" id="find-reset">Start over</button></div>
   </section>
 
   <section class="wrap results" id="results" aria-labelledby="results-title">
@@ -3274,12 +3102,6 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
       <p class="empty-ask">Not in the handbook yet? <a class="pillbtn" id="empty-gh" href="https://github.com/matinmonshizadeh/animation-handbook/issues/new?template=animation_not_here.yml" target="_blank" rel="noopener">Ask for it on GitHub</a></p>
     </div>
     <div class="more" id="more"><button type="button" class="bigbtn" id="more-btn"><span id="more-label">Browse all 176 animations</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>
-    <div class="fd-not" id="find-not" hidden>
-      <h3 class="fd-not-t">Not here?</h3>
-      <p class="fd-not-s" id="find-not-s">Tell us what you saw. We use it to add the animation or to fix the finder.</p>
-      <p class="fd-not-acts"><a class="fd-btn" id="find-gh" href="https://github.com/matinmonshizadeh/animation-handbook/issues/new?template=animation_not_here.yml" target="_blank" rel="noopener">Tell us on GitHub</a><button type="button" class="pillbtn" id="find-words">Describe it in words</button></p>
-      <p class="fd-fine">The form is on GitHub and needs a free account.</p>
-    </div>
     <noscript><p class="noscript">This page shows its animations with JavaScript. All 176 are still easy to reach: see the <a href="https://github.com/matinmonshizadeh/animation-handbook#categories">category list on GitHub</a> or the <a href="sitemap.xml">full sitemap</a>. Each demo is a page of its own under <code>/animations/&lt;category&gt;/&lt;name&gt;/</code>.</p>
     <div class="plain">
 <!-- plain-links: written by tools/update-sitemap.mjs from the cards; not by hand -->
@@ -3498,7 +3320,7 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
     <div class="wrap">
       <div class="how-head"><h2 class="rtitle" id="how-title">How it works</h2><p class="rsub">Three steps, and no code to read.</p></div>
       <ol class="steps">
-        <li class="step"><span class="step-n" aria-hidden="true">1</span><div><h3 class="step-t">Pick an animation</h3><p class="step-p">Start from a few words, a part of your page, or three short questions.</p></div></li>
+        <li class="step"><span class="step-n" aria-hidden="true">1</span><div><h3 class="step-t">Pick an animation</h3><p class="step-p">Describe it in a few words, or pick a part of your page.</p></div></li>
         <li class="step"><span class="step-n" aria-hidden="true">2</span><div><h3 class="step-t">See it move</h3><p class="step-p">Every animation plays live. Open its page to watch it big and try a few simple settings.</p></div></li>
         <li class="step"><span class="step-n" aria-hidden="true">3</span><div><h3 class="step-t">Copy the prompt</h3><p class="step-p">Paste it into your AI assistant. It describes the animation in plain words.</p></div></li>
       </ol>
@@ -3979,201 +3801,16 @@ const PLACES={
   'fire-effect':['bg'],
   'lightning':['bg','intro']
 };
-// What moved, when and how: the finder's answers for each card, the main one first.
-const FIND={
-  // 01
-  'parallax-depth-of-field':['background card','scroll','layers fade'],
-  'parallax-scrolling':['background card','scroll','layers'],
-  'reverse-scrolling-columns':['card','scroll','layers slide'],
-  'cover-card-to-fixed-header':['menu card text','scroll','grow morph fade pin'],
-  'fly-in-fly-out-contact-list':['card text','scroll','fade slide grow'],
-  'stacking-cards':['card','scroll','pin slide grow'],
-  'scroll-trigger':['text shape card','scroll','fade turn pin color'],
-  'scrub-animation':['shape card','scroll','draw slide'],
-  'pin-animation':['card text','scroll','pin morph'],
-  'snap-scrolling':['page card','scroll drag','slide'],
-  'scrollytelling':['card text','scroll','pin color morph'],
-  'reveal-on-scroll':['card text','scroll','fade slide grow reveal'],
-  'stagger-reveal':['card text menu','scroll load click','stagger fade slide'],
-  'horizontal-scroll':['card page','scroll','slide pin'],
-  'sticky-section':['text card','scroll','pin fade morph'],
-  'counter-animation':['text loader','scroll load','grow morph stagger'],
-  'progress-bar':['loader shape','scroll','grow draw'],
-  'section-wipe':['page card','scroll','slide pin grow'],
-  'zoom-into-image':['card','scroll','grow reveal pin'],
-  'scroll-image-sequence':['shape card','scroll','turn pin grow'],
-  'smooth-scroll':['page','scroll drag','slide drift'],
-  'text-fill-on-scroll':['text','scroll','color stagger pin'],
-  'scroll-velocity-skew':['card','scroll','turn bounce'],
-  'svg-line-draw':['shape','scroll','draw'],
-  'scrollspy-nav':['menu','scroll click','color slide'],
-  'scroll-background-color':['background page','scroll','color'],
-  'hide-on-scroll-header':['menu','scroll','slide fade grow'],
-  // 02
-  'fade-in-out':['card text loader','load scroll click','fade'],
-  'slide-in':['card menu loader','load click scroll','slide fade'],
-  'slide-up-reveal':['text','load scroll','slide reveal stagger'],
-  'scale-in':['card menu button','click load scroll','grow fade'],
-  'clip-path-reveal':['card text page','scroll load click','reveal grow'],
-  'curtain-reveal':['page text card','load newpage scroll','reveal slide'],
-  'split-text-reveal':['text','load scroll','stagger fade slide'],
-  'letter-by-letter-stagger':['text','load scroll','stagger draw fade'],
-  'word-by-word-reveal':['text','load scroll','stagger fade draw'],
-  'blur-in':['card text','load scroll click','fade'],
-  'flip-in':['card','load scroll click','turn'],
-  'bounce-in':['card loader button','click load scroll','bounce grow'],
-  'rotate-in':['button shape','load click scroll','turn grow'],
-  'shatter-effect':['card page','click load newpage','pieces'],
-  'ink-spread-reveal':['card page','load scroll click','reveal grow'],
-  // 03
-  'view-transitions-api':['page','newpage click','fade slide grow'],
-  'shared-element-transition':['card page','newpage click','grow morph slide'],
-  'morph-transition':['shape button page','newpage click','morph'],
-  'crossfade':['page card','newpage click loop','fade'],
-  'slide-transition':['page card','newpage click drag','slide'],
-  'zoom-transition':['page card','newpage click','grow fade'],
-  'flash-transition':['page','newpage click','color fade glitch'],
-  'blur-transition':['page card','newpage click','fade'],
-  'elastic-transition':['page','newpage click drag','bounce slide'],
-  'portal-zoom':['page button shape','newpage click','grow reveal'],
-  'dissolve':['page card','newpage click','pieces fade stagger'],
-  'flip-technique':['card','click drag newpage','slide'],
-  'circle-reveal':['page background button','newpage click','reveal grow'],
-  'overlay-wipe':['page shape','newpage click','reveal slide'],
-  'page-curl':['page card','newpage click drag','turn reveal'],
-  'cube-transition':['page card','newpage click drag','turn slide'],
-  'pixelate-transition':['page card','newpage click','pieces glitch'],
-  // 04
-  'hover-state':['card button text','hover','color grow slide draw'],
-  'click-ripple':['button menu','click','wave grow fade'],
-  'focus-ring':['menu button shape','click','grow color fade'],
-  'button-press-scale':['button','click','grow bounce'],
-  'magnetic-button':['button','hover','follow slide'],
-  'toggle-switch':['button menu','click','slide color bounce'],
-  'heart-burst':['button particles','click','pieces grow color bounce'],
-  'success-confetti':['particles button','click load','pieces drift'],
-  'skeleton-loader':['loader card','load loop','fade color'],
-  'shimmer-effect':['loader card','load loop','color slide'],
-  'loading-spinner':['loader','load loop','turn bounce grow'],
-  'progress-animation':['loader shape','load click','draw grow color stagger'],
-  'checkmark-draw':['shape loader button','click load','draw color'],
-  'form-field-morph':['menu text','click','slide color draw grow'],
-  'badge-pulse':['button loader','loop load','grow wave'],
-  'tooltip-reveal':['text loader button','hover click','fade grow'],
-  'drawer-slide':['menu card','click drag','slide fade'],
-  'modal-expand':['card button menu','click','grow fade morph'],
-  'accordion':['menu text','click','grow slide reveal'],
-  'cursor-follower':['shape particles','hover','follow color grow'],
-  'error-shake':['menu card','click','bounce color'],
-  'swipe-to-dismiss':['card loader','drag','slide fade reveal'],
-  'hamburger-menu-toggle':['button menu','click','morph turn'],
-  'theme-toggle-morph':['button page background','click','morph color turn'],
-  'copy-to-clipboard':['button text loader','click','morph color fade'],
-  'star-rating':['button menu shape','click hover','color grow bounce'],
-  'toast-notification':['loader card','click load','slide fade grow'],
-  'segmented-control':['menu button shape','click','slide color bounce'],
-  'pull-to-refresh':['loader page card','drag scroll','slide turn bounce'],
-  'gradient-border':['card button shape','loop hover','color turn'],
-  'spotlight-hover':['card background','hover','follow color'],
-  'add-to-cart-fly':['card button','click','slide grow bounce'],
-  'drag-to-reorder':['card menu','drag','slide follow'],
-  'rolling-numbers':['text','click scroll load','slide stagger turn morph'],
-  'typing-indicator':['loader particles','loop','bounce stagger wave fade'],
-  'hold-to-confirm':['button','click','grow color draw bounce'],
-  'expanding-search':['menu button','click','grow morph slide'],
-  'button-loading-states':['button loader','click','morph turn grow color'],
-  'image-trail':['card','hover','follow grow fade stagger'],
-  'gooey-menu':['button menu','click','morph pieces slide bounce'],
-  'dynamic-island':['loader card shape','click load loop','grow morph bounce fade'],
-  'before-after-slider':['card','drag','reveal slide'],
-  'magnifier-lens':['card','hover drag','follow grow'],
-  'card-deck-swipe':['card','drag click','slide turn'],
-  // 05
-  'kinetic-typography':['text','load scroll loop','grow slide fade stagger'],
-  'typewriter-effect':['text','load loop scroll','draw stagger'],
-  'scramble-text':['text loader','load hover scroll','glitch morph stagger'],
-  'variable-font-morph':['text','loop hover','grow morph'],
-  'text-clip-path-reveal':['text','load scroll','reveal stagger'],
-  'marquee-ticker':['text card','loop scroll','slide layers'],
-  'text-morphing':['text','loop hover click','morph slide stagger'],
-  'text-gradient-animation':['text','loop hover','color'],
-  'outline-to-fill':['text','load scroll hover','color reveal fade'],
-  'enter-exit-typography':['text','load loop scroll','slide fade grow stagger'],
-  'rotate-word-carousel':['text','loop','slide morph turn'],
-  'glitch-text':['text','loop hover load','glitch pieces bounce'],
-  'text-on-path':['text','loop scroll','slide wave turn'],
-  'wavy-text':['text loader','loop hover','wave bounce stagger'],
-  'highlighter-sweep':['text','scroll load hover','draw color stagger'],
-  'split-flap-board':['text','load loop scroll','turn stagger morph'],
-  'neon-flicker':['text background shape','loop load hover','glitch color'],
-  'handwriting-draw':['text shape','load scroll','draw'],
-  'text-particles':['text particles','hover drag','pieces follow bounce'],
-  // 06
-  '3d-model-orbit':['shape card','loop hover drag','turn follow'],
-  'scroll-driven-3d-rotation':['shape card','scroll','turn pin grow'],
-  'parallax-3d-tilt':['card','hover drag','turn follow color'],
-  'canvas-particle-effect':['particles background','loop hover','drift follow'],
-  'fluid-simulation':['shape background','loop hover','morph drift follow'],
-  'glassmorphism-animated':['card background menu','loop scroll','fade drift color'],
-  'webgl-shader-animation':['background','loop hover','color wave morph'],
-  'noise-based-motion':['particles background shape','loop','wave drift morph'],
-  'svg-path-animation':['shape button text','load scroll hover','draw stagger'],
-  'chromatic-aberration':['text card','loop hover scroll','glitch color'],
-  '2-5d-pseudo-3d':['background card','hover scroll drag','layers follow'],
-  'ray-marching-sdf':['shape background','loop','turn morph'],
-  'gpgpu-particle-system':['particles background','loop','drift wave'],
-  'image-distortion-hover':['card background','hover drag','wave follow glitch'],
-  'cloth-simulation':['card shape','loop drag','wave follow'],
-  'volumetric-smoke':['background','loop','drift fade'],
-  'morphing-blob':['shape background','loop hover','morph follow drift'],
-  'flip-card-3d':['card','click hover','turn'],
-  'carousel-3d':['card','drag click loop','turn slide'],
-  'depth-map-photo':['card background','hover drag scroll','layers follow'],
-  'flocking':['particles background','loop hover','drift follow'],
-  'ascii-halftone':['card background text','loop hover','glitch drift morph'],
-  'physics-2d':['shape particles','click drag load','bounce'],
-  'liquid-glass':['card menu button','drag click scroll','wave follow bounce slide'],
-  'holographic-card':['card','hover drag','color turn follow'],
-  'infinite-zoom':['card background page','loop scroll load','grow'],
-  'water-ripple':['background card','drag click hover','wave'],
-  'audio-visualizer':['shape background','loop','bounce grow'],
-  // 07
-  'animated-gradient-background':['background','loop','color drift'],
-  'mesh-gradient':['background','loop','color drift morph'],
-  'aurora':['background','loop','color wave drift'],
-  'grain-overlay':['background page card','loop','glitch'],
-  'scanline':['background page shape','loop','slide color glitch'],
-  'light-leak':['background card','loop','color fade'],
-  'starfield':['particles background','loop','drift grow layers'],
-  'breathing-glow':['background button loader','loop','grow color fade'],
-  'ambient-ripple':['background shape','loop','wave grow fade'],
-  'floating-elements':['shape background particles','loop hover','drift turn follow'],
-  'grid-dot-pattern-parallax':['background particles','hover loop drag','follow layers drift'],
-  'abstract-geometric-motion':['shape background','loop','turn wave slide'],
-  'particle-constellation':['particles background','loop hover','drift follow'],
-  'flow-field':['particles background shape','loop','drift draw'],
-  'synthwave-grid':['background shape','loop','slide layers drift'],
-  'matrix-rain':['text background','loop','drift draw'],
-  'plasma':['background','loop','color wave morph'],
-  'wave-layers':['background shape','loop','wave layers drift'],
-  'snow-rain':['particles background','loop','drift'],
-  'fireworks':['particles background','loop load click','pieces drift fade'],
-  'topographic-lines':['shape background','loop','morph wave drift'],
-  'light-rays':['background','loop','color drift fade'],
-  'game-of-life':['particles background shape','loop click drag','morph grow glitch'],
-  'ken-burns':['card background','loop load','grow slide fade'],
-  'fire-effect':['background','loop','glitch color drift'],
-  'lightning':['background shape','loop click','glitch color']
-};
 // Everyday words a visitor may type for a card that its name, places and description do not say: another name for the effect
 // (lightbox, snackbar), the part of a page it is (navbar, tabs), a code library people name the technique by (aos, lenis) or a
 // common misspelling (accordian). Only words that truly mean the card, never the name of a company or of something it sells,
 // and none the card says already (a test checks that). A word for something the handbook does not have gets no card: the empty
-// result then offers Ask for it. An extra word counts only when (nearly) all of it is typed: see score().
+// result then offers Ask for it.
 const WORDS={
   // 01
   'parallax-depth-of-field':'bokeh',
   'cover-card-to-fixed-header':'sticky',
+  'scroll-trigger':'scrolltrigger',
   'snap-scrolling':'carousel',
   'scrollytelling':'storytelling',
   'reveal-on-scroll':'aos',
@@ -4192,7 +3829,6 @@ const WORDS={
   'clip-path-reveal':'mask clippath',
   'curtain-reveal':'shutter',
   'split-text-reveal':'splittext',
-  'letter-by-letter-stagger':'character',
   'blur-in':'unblur',
   'bounce-in':'overshoot',
   'shatter-effect':'explode explosion shards',
@@ -4246,7 +3882,7 @@ const WORDS={
   'scramble-text':'decode decrypt',
   'variable-font-morph':'weight',
   'text-clip-path-reveal':'mask',
-  'marquee-ticker':'infinite crawl',
+  'marquee-ticker':'crawl',
   'rotate-word-carousel':'rotator cycle',
   'glitch-text':'glich rgb',
   'text-on-path':'curve circular',
@@ -4254,7 +3890,6 @@ const WORDS={
   'handwriting-draw':'cursive calligraphy',
   'text-particles':'disperse',
   // 06
-  '3d-model-orbit':'viewer',
   'parallax-3d-tilt':'vanillatilt',
   'canvas-particle-effect':'plexus',
   'glassmorphism-animated':'glassmorphisim translucent',
@@ -4262,7 +3897,6 @@ const WORDS={
   'noise-based-motion':'perlin simplex',
   'svg-path-animation':'dashoffset lineart',
   'chromatic-aberration':'rgb',
-  '2-5d-pseudo-3d':'fake',
   'ray-marching-sdf':'raymarching',
   'gpgpu-particle-system':'gpu',
   'image-distortion-hover':'warp displacement',
@@ -4280,11 +3914,11 @@ const WORDS={
   // 07
   'mesh-gradient':'orbs',
   'aurora':'borealis',
-  'grain-overlay':'grainy vintage texture',
+  'grain-overlay':'vintage texture',
   'scanline':'crt vhs',
   'light-leak':'flare filmburn',
   'starfield':'galaxy warp hyperspace',
-  'breathing-glow':'pulse heartbeat',
+  'breathing-glow':'heartbeat',
   'ambient-ripple':'water droplets',
   'abstract-geometric-motion':'geometry',
   'particle-constellation':'plexus network',
@@ -4301,51 +3935,6 @@ const WORDS={
   'fire-effect':'burn campfire',
   'lightning':'thunder storm electric'
 };
-// The finder's three questions in order (spec, section 2): each answer's key (in the address and in FIND), its words (which name
-// it) and its picture: a still icon in the site's 24px line style for What and When, the class of a small moving picture for How
-// (drawn at the end of the stylesheet). weight is what a question counts for in findScore. Not sure, at the end of each
-// question, is no answer.
-const FIND_Q=[
-  {key:'what',title:'What moved?',weight:2,answers:[
-    {key:'text',words:'Text or numbers',icon:'<path d="M5 7V4h14v3M12 4v16M9 20h6"/>'},
-    {key:'card',words:'A picture or card',icon:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="15.5" cy="9.5" r="1.5"/><path d="m3 16 5-5 4 4 3-3 6 6"/>'},
-    {key:'button',words:'A button or icon',icon:'<rect x="3" y="7" width="18" height="10" rx="5"/><path d="M9 12h6"/>'},
-    {key:'menu',words:'A menu or form',icon:'<path d="M4 6h16M4 12h16M4 18h10"/>'},
-    {key:'loader',words:'A loading sign or message',icon:'<path d="M12 3a9 9 0 1 0 9 9"/>'},
-    {key:'shape',words:'A line or shape',icon:'<circle cx="7.5" cy="7.5" r="3.5"/><path d="m13 20 4-7 4 7z"/><path d="M3 20 9 14"/>'},
-    {key:'particles',words:'Dots or particles',icon:'<circle cx="6" cy="7" r="1.5" fill="currentColor"/><circle cx="17" cy="5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="5" cy="18" r="1.5" fill="currentColor"/><circle cx="18" cy="17" r="1.5" fill="currentColor"/>'},
-    {key:'background',words:'The background',icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 12 8-8M3 20 19 4M11 20l10-10"/>'},
-    {key:'page',words:'The whole page',icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9.5 6.5h.01"/>'}
-  ]},
-  {key:'when',title:'When did it move?',weight:1,answers:[
-    {key:'scroll',words:'When I scrolled',icon:'<rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v4"/>'},
-    {key:'hover',words:'When I pointed at it',icon:'<path d="m5 3 14 7-6 2-2 6z"/>'},
-    {key:'click',words:'When I clicked or tapped',icon:'<path d="m9 9 11 4.5-4.5 1.5-1.5 4.5z"/><path d="m4 4 2 2M9 3v2M3 9h2"/>'},
-    {key:'drag',words:'When I dragged or swiped',icon:'<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>'},
-    {key:'load',words:'When the page opened',icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M12 12v5M9.5 14.5h5"/>'},
-    {key:'newpage',words:'When I went to another page',icon:'<rect x="3" y="5" width="10" height="14" rx="1.5"/><path d="M15 12h6M18 9l3 3-3 3"/>'},
-    {key:'loop',words:'By itself, again and again',icon:'<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>'}
-  ]},
-  {key:'how',title:'How did it move?',hint:'Pick the picture closest to what you saw.',weight:3,answers:[
-    {key:'fade',words:'Faded or blurred',pic:'fd-fade'},
-    {key:'slide',words:'Slid',pic:'fd-slide'},
-    {key:'grow',words:'Grew or shrank',pic:'fd-grow'},
-    {key:'turn',words:'Turned or flipped',pic:'fd-turn'},
-    {key:'bounce',words:'Bounced or shook',pic:'fd-bounce'},
-    {key:'stagger',words:'One after another',pic:'fd-stagger'},
-    {key:'pieces',words:'Broke into pieces',pic:'fd-pieces'},
-    {key:'follow',words:'Followed my pointer',pic:'fd-follow'},
-    {key:'color',words:'Changed color or glowed',pic:'fd-color'},
-    {key:'morph',words:'Changed into something else',pic:'fd-morph'},
-    {key:'draw',words:'Drew or typed itself',pic:'fd-draw'},
-    {key:'reveal',words:'Got uncovered',pic:'fd-reveal'},
-    {key:'layers',words:'Moved in layers',pic:'fd-layers'},
-    {key:'pin',words:'Stayed in place while I scrolled',pic:'fd-pin'},
-    {key:'drift',words:'Drifted or floated',pic:'fd-drift'},
-    {key:'wave',words:'Rippled or waved',pic:'fd-wave'},
-    {key:'glitch',words:'Glitched or flickered',pic:'fd-glitch'}
-  ]}
-];
 // The eight cards of "Good places to start", in this order.
 const PICKS=['click-ripple','typewriter-effect','flip-card-3d','aurora','hamburger-menu-toggle','loading-spinner','parallax-scrolling','slide-up-reveal'];
 
@@ -4721,13 +4310,13 @@ function flowEngine(pv){
 const engines={starfield,scramble,counter,particles:pv=>particlesFactory(pv,46,true),gpgpu:pv=>particlesFactory(pv,150,false),flow:flowEngine};
 
 // ---------- Home page: places and cards ----------
-const PLACE_LIST=[ // words: what the search reads instead of the name, so "messages" finds them and "alert" finds the toast first
+const PLACE_LIST=[
   {key:'btn',name:'Buttons',url:'buttons'},
   {key:'text',name:'Text',url:'text'},
   {key:'imgcard',name:'Images & cards',url:'images-and-cards'},
   {key:'bg',name:'Backgrounds',url:'backgrounds'},
   {key:'menu',name:'Menus & forms',url:'menus-and-forms'},
-  {key:'load',name:'Loading & alerts',words:'loading messages',url:'loading-and-messages'},
+  {key:'load',name:'Loading & alerts',url:'loading-and-messages'},
   {key:'intro',name:'Page intros',url:'page-intros'},
   {key:'scroll',name:'Scrolling',url:'scrolling'},
   {key:'page',name:'Page changes',url:'page-changes'}
@@ -4736,18 +4325,9 @@ const PLACE=Object.fromEntries(PLACE_LIST.map(p=>[p.key,p]));
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const slugify=x=>x.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const CAT=Object.fromEntries(CATS.map(c=>[slugify(c.name),c])); // the seven groups by the key their chip and the address (?cat=) use: the name as a slug
-const wordsOf=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
-// Small words that say nothing about an animation, left out of what is typed and of the cards' own words. "best" is one: every
-// description ends "Best for …", so it (like "for") would match every card, and a first "b" or "f" would find them all.
-const STOP=new Set(['a','an','and','the','that','this','to','for','with','when','on','in','of','my','it','i','want','make','some','best']);
-const keyWords=s=>wordsOf(s).filter(w=>!STOP.has(w));
-// Every animation in home order, with the words search looks at.
+// Every animation in home order.
 const ALL=[];
-CATS.forEach(cat=>cat.entries.forEach(([slug,name,desc])=>{
-  const places=PLACES[slug]||[];
-  ALL.push({slug,name,desc,cat,places,order:ALL.length,url:`${cat.folder}/${slug}/`,
-    nameW:keyWords(name),placeW:keyWords(places.map(k=>PLACE[k].words||PLACE[k].name).join(' ')),moreW:keyWords(WORDS[slug]||''),descW:keyWords(desc+' '+cat.name)});
-}));
+CATS.forEach(cat=>cat.entries.forEach(([slug,name,desc])=>ALL.push({slug,name,desc,cat,places:PLACES[slug]||[],order:ALL.length,url:`${cat.folder}/${slug}/`})));
 const BY_SLUG=Object.fromEntries(ALL.map(e=>[e.slug,e]));
 const ICON_COPY='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
 const ICON_DONE='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -4916,16 +4496,23 @@ function showCards(list){
   cardsBox.replaceChildren(grid);
   place(cards);
 }
-// Famous effects: three of our own previews, fanned like cards on a table. They play while on screen, as the cards do.
-['mesh-gradient','page-curl','stacking-cards'].forEach(slug=>{
-  const e=BY_SLUG[slug],pv=PV[slug]||'sig'+parseInt(e.cat.n,10),el=document.createElement('div');
-  el.className='fam-card '+e.cat.cat.replace('-cat','');
-  el.dataset.slug=slug;el.dataset.pv=pv;
-  el.innerHTML=`<div class="stage"><div class="pv pv-${pv}">${pvMarkup(pv)}</div></div>`;
+// A small card for one animation outside the results: its preview alone, which plays or holds still as a card's does.
+function smallCard(el,e){
+  const pv=PV[e.slug]||'sig'+parseInt(e.cat.n,10);
+  el.classList.add(e.cat.cat.replace('-cat',''));
+  el.dataset.slug=e.slug;el.dataset.pv=pv;
+  el.innerHTML=`<div class="stage"><div class="pv pv-${pv}" aria-hidden="true">${pvMarkup(pv)}</div></div>`;
   if(reduce)el.querySelectorAll('animate').forEach(a=>a.remove());
   const eng=engines[pv]?engines[pv](el.querySelector('.pv')):null;
+  el._canvas=!!el.querySelector('canvas');
   el._play=()=>{el.classList.add('playing');eng&&eng.play();};
   el._pause=()=>{el.classList.remove('playing');eng&&eng.pause();};
+  return el;
+}
+// Famous effects: three of our own previews, fanned like cards on a table. They play while on screen, as the cards do.
+['mesh-gradient','page-curl','stacking-cards'].forEach(slug=>{
+  const el=document.createElement('div');el.className='fam-card';
+  smallCard(el,BY_SLUG[slug]);
   $('fam-art').appendChild(el);
   if(io)io.observe(el);else el._play();
   if(reduce)hold(el);
@@ -4936,7 +4523,6 @@ document.querySelectorAll('[data-count]').forEach(el=>{
 });
 // ---------- Views, search and the address ----------
 const PAGE=8;
-const FIND_PAGE=12; // the finder shows twelve cards before Show all
 // A typed word drops the first of these endings that leaves at least three letters with a vowel ("ring" stays whole), never
 // the s of "ss"; after "ing" or "ed" a doubled last letter other than l, s, f or z goes too while at least three stay
 // (snapping → snap, added → add). A short word in "eed" keeps its "ed" (speed, not "spe", which would find "spectrum"); a
@@ -4950,87 +4536,70 @@ function stem(w){
   }
   return w;
 }
-function queryWords(text){return [...new Set(keyWords(text).map(stem))];}
-// Everyday words that mean the same here, each written as the start of its words (bounc: bounce, bouncy, bouncing). A typed
-// word that starts with one of them also finds the cards that use another word of its group, so "a button that bounces when
-// clicked" finds Button Press Scale, which "springs back" as you "press" it.
-const SAME=[['bounc','spring','elastic'],['click','press','tap'],['parallax','paralax','parallex','depth'],['mouse','pointer'],
-  ['shin','shimmer','spark','glitter','gleam','glint'],['color','colour'],['gray','grey'],
-  ['shak','wobbl','wiggl','jiggl'],['loader','loading'],['popup','modal','dialog'],['scrolltrigger','trigger']];
-// A word counts 3 in the name, 2 in a place name or among the card's extra words (WORDS), 1 in the description or category; each
-// is matched by the start of a word. Of two cards with the same score, the one that has more of the typed words comes first (hit).
-// A card without the typed word but with another word of its group gets a third of that, once, where it counts most, so for
-// one word it never passes a card that has the word itself. The score is kept in thirds, so it stays a whole number; own is
-// the score of the typed words alone, and breaks ties.
-function score(e,words){
-  const lists=[[e.nameW,3],[e.placeW,2],[e.moreW,2],[e.descW,1]];
-  // An extra word is another name for the card, so it counts only when all of it is typed, or all but its ending: the typed
-  // word may be one letter short of it, or two when it has four letters or more, and the extra word is tried with its own
-  // ending cut as well. "tab" finds "tabs", "think" finds "thinking" and "celebrat" finds "celebrate", but "page" does not
-  // find "pageturn" and "bar" does not find "barba".
-  const near=(x,w)=>x.startsWith(w)&&(x.length-w.length<2||(x.length-w.length===2&&w.length>3));
-  const has=(list,w)=>list.some(x=>list===e.moreW?near(x,w)||near(stem(x),w):x.startsWith(w));
-  let s=0,own=0,hit=0;
-  for(const w of words){
-    const word=lists.reduce((n,[list,k])=>n+(has(list,w)?k:0),0);
-    const group=SAME.filter(g=>g.some(start=>w.startsWith(start))).flat();
-    const add=word?3*word:Math.max(0,...lists.map(([list,k])=>list.some(x=>group.some(start=>x.startsWith(start)))?k:0));
-    s+=add;own+=word;if(add)hit++;
-  }
-  return {s,own,hit};
+// ---------- The search ----------
+// People describe what they saw ("cards pile up when I scroll"). Besides a card's name, its line and its extra words (WORDS) the search
+// therefore knows sixteen ways people describe it (SAID, in assets/js/said.js). It compares words by their stems, leaves out the small ones
+// that say nothing about an animation (SKIP) and takes words that mean the same here as one (SAME).
+const SKIP=new Set(('a an and the that this these those to for with when while on in of my your you me it its i im want make made some best is are was were be been being as at by from or so if then than there their they them he she his her we us our '+
+  'effect effects animation animations animated animate website websites site sites web webpage thing things something kind sort type called name what whats which how does do did done can could would should have has had get gets getting got go goes going '+
+  'like looks look looking see seen saw show shows showing cool nice modern fancy really very just also only up down out off into onto over about where who whose why not no yes any all each every one ones user users people someone please help find').split(' '));
+const SAME=[['cursor','mouse','pointer'],['image','picture','pic','photo','img'],['letter','character'],['color','colour'],['gray','grey'],['click','tap','press','touch'],
+  ['modal','popup'],['rotate','spin','turn'],['headline','title'],['drag','swipe'],['endless','forever','infinite','nonstop','continuous','continuously','loop'],['parallax','paralax','parallex']];
+const ENDLESS=/\b(never|not|doesnt|dont|without|non)[ -]?(ever )?(stop|end|finish)(s|ing|ping)?\b/g; // never stops, without end
+const plain=text=>text.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const root=w=>{const base=stem(w);return base.replace(/(er|ly|y|e)$/,end=>base.length-end.length>2?'':end);}; // slower, slowly and slow; bouncy and bounce
+const ALIKE=new Map(SAME.flatMap(([one,...rest])=>rest.map(w=>[root(w),root(one)])));
+// What the search compares of a text. Words that are all small ones stay ("type" alone may be the start of typewriter).
+function terms(text){
+  const all=plain(text.toLowerCase().replace(/['’]/g,'').replace(ENDLESS,'endless')).split(' ').filter(Boolean),telling=all.filter(w=>!SKIP.has(w));
+  return (telling.length?telling:all).map(w=>{const r=root(w);return ALIKE.get(r)||r;});
 }
+// One typing slip apart: a letter too many, too few, wrong, or two swapped.
+function slip(a,b){
+  if(Math.abs(a.length-b.length)>1)return false;
+  let i=0;while(i<a.length&&a[i]===b[i])i++;
+  const x=a.slice(i),y=b.slice(i);
+  return x.slice(1)===y||y.slice(1)===x||x.slice(1)===y.slice(1)||x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2);
+}
+// What the search looks at: each card's stems with their weight (the name 3, an extra word 2, the line 1.2 without its "Best for …", each
+// description 1), and how many cards know a stem: a rare word says more than a common one. Made once, and again when SAID has arrived.
+let index=null;
+function makeIndex(){
+  const said=window.SAID||{},known=new Map();
+  const cards=ALL.map(e=>{
+    const bag=new Map(),add=(list,w)=>list.forEach(t=>bag.set(t,(bag.get(t)||0)+w)),name=terms(e.name);
+    add(name,3);add(terms(e.desc.replace(/Best for[^.]*\./,'')),1.2);add(terms(WORDS[e.slug]||''),2);
+    (said[e.slug]||'').split('|').forEach(way=>add([...new Set(terms(way))],1));
+    bag.forEach((w,t)=>known.set(t,(known.get(t)||0)+1));
+    return {e,bag,name,size:[...bag.values()].reduce((n,w)=>n+w,0)};
+  });
+  const usual=cards.reduce((n,c)=>n+c.size,0)/cards.length;
+  return {cards,known,usual,all:[...known.keys()],rare:t=>Math.log(1+(cards.length-known.get(t)+.5)/(known.get(t)+.5))};
+}
+// The cards that fit the typed words, best first. A word no card knows counts a little for the words it starts, or is one slip away from.
+// Each word adds by how rare it is and how much the card is about it; a card with more of the words, or with all of them in its name, gains.
+// What scores far below the best is left out, but the best four always show. Up to three letters may be the start of a name: the cards whose
+// name has a word that starts so come first.
 function search(text){
-  const words=queryWords(text);
-  if(!words.length)return [];
-  return ALL.map(e=>({e,...score(e,words)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s||b.hit-a.hit||b.own-a.own||a.e.order-b.e.order).map(x=>x.e);
+  const ix=index||(index=makeIndex()),whole=plain(text),typed=[...new Set(terms(text))].map(t=>ix.known.has(t)?[[t,1]]:
+    ix.all.filter(k=>t.length>3&&k.startsWith(t)||k.length>3&&t.startsWith(k)||t.length>4&&slip(t,k)).slice(0,6).map(k=>[k,.6]));
+  const found=ix.cards.map(c=>{
+    let sum=0,hit=0;
+    for(const ways of typed){
+      const best=Math.max(0,...ways.map(([t,w])=>{const n=c.bag.get(t);return n?w*ix.rare(t)*n*2.2/(n+1.2*(.4+.6*c.size/ix.usual)):0;}));
+      if(best){sum+=best;hit++;}
+    }
+    const named=typed.length>1&&typed.every(ways=>ways.some(([t])=>c.name.includes(t)));
+    return {e:c.e,score:sum*(1+.15*hit)*(plain(c.e.name)===whole?9:named?1.25:1)}; // a name typed as it is comes first
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.e.order-b.e.order);
+  const starts=whole&&whole.length<4?ALL.filter(e=>(' '+plain(e.name)).includes(' '+whole)):[];
+  return [...new Set([...starts,...found.filter((x,i)=>i<4||x.score>found[0].score*.28).map(x=>x.e)])];
 }
-// Ask for it, under Nothing matches: GitHub's form animation_not_here.yml with its title and its answers field filled in (as the
-// finder's Not here? link does): the typed words, then the address that searches for them. Nothing personal.
+// Ask for it, under Nothing matches: GitHub's form animation_not_here.yml with its title and its answers field filled in: the typed words,
+// then the address that searches for them. Nothing personal.
 function askURL(text){
   return 'https://github.com/matinmonshizadeh/animation-handbook/issues/new?template=animation_not_here.yml&title='+encodeURIComponent('[not here] '+text)+
     '&answers='+encodeURIComponent('Searched for “'+text+'” — https://matinmonshizadeh.github.io/animation-handbook/?q='+encodeURIComponent(text));
-}
-// ---------- The finder's matching ----------
-// The finder's part of an address: ?view=find, then what, when and how for each question answered (nothing, Not sure or an
-// unknown key leaves the question out).
-function findQuery(answers){
-  return '?view=find'+FIND_Q.map(q=>q.answers.some(a=>a.key===answers[q.key])?'&'+q.key+'='+answers[q.key]:'').join('');
-}
-// The answers in words, Not sure for a question left out: "Text or numbers · When I scrolled · Drew or typed itself".
-function findWords(answers){
-  return FIND_Q.map(q=>{const a=q.answers.find(x=>x.key===answers[q.key]);return a?a.words:'Not sure';}).join(' · ');
-}
-// How one card fits the answers: for each question answered, the card's main (first) answer earns twice the question's weight
-// (How 3, What 2, When 1), another of its answers once, and no answer of it is a miss. size counts all the card's answers.
-function findScore(slug,answers){
-  const lists=(FIND[slug]||['','','']).map(s=>s.split(' ').filter(Boolean));
-  let points=0,misses=0;
-  FIND_Q.forEach((q,i)=>{
-    if(!q.answers.some(a=>a.key===answers[q.key]))return;
-    const at=lists[i].indexOf(answers[q.key]);
-    if(at<0)misses++;else points+=(at?1:2)*q.weight;
-  });
-  return {points,misses,size:lists.reduce((n,l)=>n+l.length,0)};
-}
-// The finder's matches as {best, close}; it never touches the page. Best fits every answer; Close misses exactly one, and only
-// when two or more questions are answered. Each is ordered by points, then fewer answers in all (a card made for just this comes
-// first), then home order. Nothing answered, or only Not sure: no cards.
-function findMatches(answers){
-  const asked=FIND_Q.filter(q=>q.answers.some(a=>a.key===answers[q.key])).length,best=[],close=[];
-  if(!asked)return {best,close};
-  for(const e of ALL){
-    const s=findScore(e.slug,answers);
-    if(!s.misses)best.push({e,...s});else if(s.misses===1&&asked>1)close.push({e,...s});
-  }
-  const order=(a,b)=>b.points-a.points||a.size-b.size||a.e.order-b.e.order;
-  return {best:best.sort(order).map(x=>x.e),close:close.sort(order).map(x=>x.e)};
-}
-// The Not here? link: GitHub's form animation_not_here.yml with its title and its answers field filled in (GitHub fills an issue
-// form's field from the address by its id): the answers in words, then the finder's live address with them. Nothing personal.
-function findIssueURL(answers){
-  const words=findWords(answers);
-  return 'https://github.com/matinmonshizadeh/animation-handbook/issues/new?template=animation_not_here.yml&title='+encodeURIComponent('[not here] '+words)+
-    '&answers='+encodeURIComponent(words+' — https://matinmonshizadeh.github.io/animation-handbook/'+findQuery(answers));
 }
 // All animations: a plain section per group, headed by an h3 (a section with no name adds no landmark). The card titles are
 // h3 too, so here they are set a level below the group headings; showCards() takes that away again.
@@ -5056,26 +4625,25 @@ function showGroups(){
   cardsBox.replaceChildren(...boxes);
   place(cards);
 }
-const state={q:'',place:'',cat:'',view:'',all:false,what:'',when:'',how:''};
+const state={q:'',place:'',cat:'',view:'',all:false};
 const isFiltered=()=>!!(state.q||state.place||state.cat||state.view);
 const q=$('q'),q2=$('q2'),qClear=$('q-clear'),titleEl=$('results-title'),subEl=$('results-sub'),clearBtn=$('clear-view'),
   emptyEl=$('empty'),emptyTitle=$('empty-title'),emptyGh=$('empty-gh'),moreBox=$('more'),moreLabel=$('more-label');
 let moreAction='all';
-// All animations has a page of its own: the hero and the tiles give way to it, as to the finder, and stay away while the visitor
-// searches or picks a place or a group from there. Start and the finder end it; the history entry keeps it for Back and a reload.
+// All animations has a page of its own: the hero and the tiles give way to it, and stay away while the visitor picks a place or a group
+// from there. Start ends it; the history entry keeps it for Back and a reload.
 let allPage=!!(history.state&&history.state.own);
 const startView=()=>allPage?{view:'all'}:{}; // where a view that is taken back leads
 const pinbar=$('pinbar'),spotsEl=$('spots');
-// The phone bar is there while a search, a place or All animations is open and while its own search box has focus, so emptying the box does not take the box away; never in the finder, and not on a group, whose chips stay under the heading.
-const syncBar=()=>resultsEl.classList.toggle('filtered',state.view!=='find'&&(!!(state.q||state.place||state.view)||!state.cat&&document.activeElement===q2));
+// The phone bar is there while a search, a place or All animations is open and while its own search box has focus, so emptying the box does not take the box away; not on a group, whose chips stay under the heading.
+const syncBar=()=>resultsEl.classList.toggle('filtered',!!(state.q||state.place||state.view)||!state.cat&&document.activeElement===q2);
 // A pressed button that goes away with the view hands keyboard focus to the results heading. No scrolling: the callers that move the page scroll it themselves.
 const toTitle=()=>titleEl.focus({preventScroll:true});
 const gone=el=>!el.getClientRects().length;
-// answered: the render follows an answer in the finder, so the results line waits (say).
-function render(answered){
-  const filtered=isFiltered(),finding=state.view==='find';
-  if(state.view==='all')allPage=true;else if(!filtered||finding)allPage=false;
-  let list=null,title,sub,tags=true,found=null;
+function render(){
+  const filtered=isFiltered();
+  if(state.view==='all')allPage=true;else if(!filtered)allPage=false;
+  let list=null,title,sub,tags=true;
   if(state.q){
     list=search(state.q);title='Results for “'+state.q+'”';
     sub=list.length===1?'1 animation matches.':list.length+' animations match.';
@@ -5083,29 +4651,27 @@ function render(answered){
     list=ALL.filter(e=>e.places.includes(state.place));title=PLACE[state.place].name;sub=list.length+' animations';tags=false;
   }else if(state.cat){
     list=ALL.filter(e=>e.cat===CAT[state.cat]);title=CAT[state.cat].name;sub=list.length+' animations';
-  }else if(finding){
-    found=findMatches(state);title='Your matches';sub=findLine(found);
   }else if(state.view==='all'){
     title='All animations';sub=ALL.length+' animations in '+CATS.length+' groups.';
   }else{
     list=PICKS.map(s=>BY_SLUG[s]);title='Good places to start';sub='Eight favorites to try first. Type above, or pick a group.';
   }
-  titleEl.textContent=title;say(sub,finding&&answered);
-  showFinder(finding,found);
-  showNotHere(finding,found);
+  titleEl.textContent=title;subEl.textContent=sub;
+  heroEl.hidden=placesSec.hidden=allPage;
+  document.title=allPage?ALL_TITLE:HOME_TITLE;
+  if(allPage)navAll.setAttribute('aria-current','page');else navAll.removeAttribute('aria-current');
   syncBar();
   resultsEl.classList.toggle('no-tags',!tags);
   resultsEl.classList.toggle('grouped',!!state.cat);
   resultsEl.classList.toggle('own',allPage);
   if(allPage)titleEl.setAttribute('aria-level','1');else titleEl.removeAttribute('aria-level'); // the page's main heading while the hero is away
-  clearBtn.hidden=!filtered||finding||allPage;
-  spotsEl.hidden=!!(state.q||state.place||finding);
-  if(found)showFound(found);else if(list)showCards(state.all||!filtered?list:list.slice(0,PAGE));else showGroups();
-  const empty=!!list&&!list.length,matched=found?found.best.length+found.close.length:0;
+  clearBtn.hidden=!filtered||allPage;
+  spotsEl.hidden=!!(state.q||state.place);
+  if(list)showCards(state.all||!filtered?list:list.slice(0,PAGE));else showGroups();
+  const empty=!!list&&!list.length;
   emptyEl.hidden=!empty;
   if(empty){emptyTitle.textContent='Nothing matches “'+state.q+'” yet';emptyGh.href=askURL(state.q);}
-  if(finding){moreAction='expand';moreLabel.textContent='Show all '+matched+' matches';moreBox.hidden=state.all||matched<=FIND_PAGE;}
-  else if(!filtered||empty){moreAction='all';moreLabel.textContent='Browse all '+ALL.length+' animations';moreBox.hidden=false;}
+  if(!filtered||empty){moreAction='all';moreLabel.textContent='Browse all '+ALL.length+' animations';moreBox.hidden=false;}
   else if(list&&!state.all&&list.length>PAGE){moreAction='expand';moreLabel.textContent='Show all '+list.length;moreBox.hidden=false;}
   else moreBox.hidden=true;
   document.querySelectorAll('[data-place]').forEach(b=>b.setAttribute('aria-pressed',String(!state.q&&b.dataset.place===state.place)));
@@ -5133,9 +4699,8 @@ function writeURL(push){
   if(state.q)p.push('q='+encodeURIComponent(state.q));
   else if(state.place)p.push('place='+PLACE[state.place].url);
   else if(state.cat)p.push('cat='+state.cat);
-  else if(state.view==='find')p.push(findQuery(state).slice(1));
   else if(state.view)p.push('view=all');
-  if(state.all&&(state.q||state.place||state.cat||state.view==='find'))p.push('all=1');
+  if(state.all&&(state.q||state.place||state.cat))p.push('all=1');
   const query=p.length?'?'+p.join('&'):'';
   const moved=String(new URLSearchParams(query))!==String(new URLSearchParams(location.search));
   try{history[push&&moved?'pushState':'replaceState'](allPage?{own:1}:null,'',query||location.pathname);}catch(e){}
@@ -5144,9 +4709,8 @@ function writeURL(push){
 // no group opens All animations, as every ?cat= link once did.
 function fromURL(){
   const p=new URLSearchParams(location.search),found=PLACE_LIST.find(x=>x.url===p.get('place')),cat=p.get('cat')||'';
-  const next={q:(p.get('q')||'').trim(),place:'',cat:'',view:'',all:p.get('all')==='1',what:'',when:'',how:''};
+  const next={q:(p.get('q')||'').trim(),place:'',cat:'',view:'',all:p.get('all')==='1'};
   if(!next.q&&found)next.place=found.key;
-  else if(!next.q&&p.get('view')==='find'){next.view='find';FIND_Q.forEach(qu=>{if(qu.answers.some(a=>a.key===p.get(qu.key)))next[qu.key]=p.get(qu.key);});}
   else if(!next.q&&Object.prototype.hasOwnProperty.call(CAT,cat))next.cat=cat;
   else if(!next.q&&(p.get('view')==='all'||cat))next.view='all';
   return next;
@@ -5154,7 +4718,7 @@ function fromURL(){
 // Takes the view from the address.
 function readURL(){Object.assign(state,fromURL());q.value=q2.value=state.q;}
 // go() never runs while typing, so both boxes take the new view's words even when one keeps focus (a tap on iOS leaves it there).
-function go(next,push){Object.assign(state,{q:'',place:'',cat:'',view:'',all:false,what:'',when:'',how:''},next);q.value=q2.value=state.q;render();writeURL(push);}
+function go(next,push){Object.assign(state,{q:'',place:'',cat:'',view:'',all:false},next);q.value=q2.value=state.q;render();writeURL(push);}
 const toResults=()=>resultsEl.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
 // A picked place, group or suggestion brings the results into view at every width, unless their heading already shows in the
 // top 60% of the window (below the phone bar). When the page scrolls, the heading takes keyboard focus, so focus never stays on
@@ -5186,7 +4750,7 @@ document.addEventListener('click',e=>{
 function typed(input){
   (input===q?q2:q).value=input.value;
   const words=input.value.trim();
-  Object.assign(state,{q:words,place:'',cat:'',view:'',all:false,what:'',when:'',how:''},words?{}:startView());
+  Object.assign(state,{q:words,place:'',cat:'',view:'',all:false},words?{}:startView());
   render();writeURL(false);
 }
 q.addEventListener('input',()=>typed(q));
@@ -5195,18 +4759,18 @@ q2.addEventListener('input',()=>typed(q2));
 pinbar.addEventListener('focusout',e=>{if(!pinbar.contains(e.relatedTarget))syncBar();});
 // The Search button, or the keyboard's Search key in either box: the results come into view and keyboard focus goes to their
 // heading, out of the box, so a phone's keyboard closes instead of covering them. The bar stays while a search or place is shown.
-const submitted=e=>{e.preventDefault();toResults();toTitle();};
+const submitted=e=>{e.preventDefault();closeHits();toResults();toTitle();};
 $('search-form').addEventListener('submit',submitted);
 $('pin-form').addEventListener('submit',submitted);
-qClear.addEventListener('click',()=>{q.value='';typed(q);q.focus();});
+qClear.addEventListener('click',()=>{q.value='';typed(q);closeHits();q.focus();});
 clearBtn.addEventListener('click',()=>{go({},true);toTitle();});
 // The arrow goes away with the bar, and the page goes back to the top, where the first place tile takes keyboard focus.
 $('pin-back').addEventListener('click',()=>{go({},true);scrollTo({top:0,behavior:reduce?'auto':'smooth'});$('places').querySelector('.place').focus({preventScroll:true});});
 $('more-btn').addEventListener('click',()=>{
   if(moreAction==='all')enterAll();
-  else{state.all=true;render();writeURL(false);(cardsBox.querySelectorAll('.card .title a')[state.view==='find'?FIND_PAGE:PAGE]||titleEl).focus();} // the first new card
+  else{state.all=true;render();writeURL(false);(cardsBox.querySelectorAll('.card .title a')[PAGE]||titleEl).focus();} // the first new card
 });
-// All animations and the finder open softly, as every page of the site does: the shared script slides the bar's mark to `to`, covers the
+// All animations opens softly, as every page of the site does: the shared script slides the bar's mark to `to`, covers the
 // page, runs the change and shows it. Without that script the change is all there is.
 function turn(change,to){
   const soft=window.DemoPage&&DemoPage.soft;
@@ -5222,103 +4786,84 @@ function enterAll(){
 // A click with Ctrl, Cmd, Shift or Alt, or with another button, is left to the browser (a new tab or window).
 $('nav-all').addEventListener('click',e=>{if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();enterAll();});
 // A step that changes only the fragment (the skip link, Back to top), and Back and Forward over one, leave the
-// view, the finder's answers and keyboard focus as they are: Not sure, which the address never holds, counts as no answer there.
-// A view they change can take away the control that had keyboard focus (the ninth card after Show all): the heading gets it,
-// the finder's heading in the finder.
+// view and keyboard focus as they are. A view they change can take away the control that had keyboard focus (the ninth card after Show
+// all): the results heading gets it.
 addEventListener('popstate',()=>{
   const next=fromURL();
-  if(Object.keys(next).every(k=>next[k]===state[k]||next[k]===''&&state[k]==='unsure'))return;
-  allPage=!!(history.state&&history.state.own);readURL();render();const a=document.activeElement;
-  if(!a||a===document.body||gone(a)){if(state.view==='find')findTitle.focus({preventScroll:true});else toTitle();}
+  if(Object.keys(next).every(k=>next[k]===state[k]))return;
+  allPage=!!(history.state&&history.state.own);readURL();render();closeHits();const a=document.activeElement;
+  if(!a||a===document.body||gone(a))toTitle();
 });
-// "/" goes to the search box; in the finder the box is hidden, so the key is left to the browser (its own quick find).
+// "/" goes to the search box; on All animations the box is hidden, so the key is left to the browser (its own quick find). Escape first closes
+// the matches under the box, then empties it.
 addEventListener('keydown',e=>{
   const el=document.activeElement,t=el&&el.tagName;
   if(e.key==='/'&&t!=='INPUT'&&t!=='TEXTAREA'&&!gone(q)){e.preventDefault();q.focus();}
+  else if(e.key==='Escape'&&hits.length&&askEl.contains(el)){e.preventDefault();q.focus({preventScroll:true});closeHits();} // focus opens them, so they close last
   else if(e.key==='Escape'&&(el===q||el===q2)){if(el.value){el.value='';typed(el);}el.blur();} // an empty box is only left: a picked place stays
 });
-// ---------- The finder (?view=find) ----------
-// The three questions, built from FIND_Q: a fieldset each, its answers as radios (one Tab stop per question; the arrow keys
-// choose), each in a label with its picture (hidden from screen readers) and its words, which name it. Not sure ends each one.
-const finderEl=$('finder'),findTitle=$('find-title'),findSee=$('find-see'),heroEl=document.querySelector('.home-hero'),
-  placesSec=$('places').closest('section'),navFind=$('nav-find'),navAll=$('nav-all');
-$('find-qs').innerHTML=FIND_Q.map((qu,n)=>`<fieldset class="fd-q fd-${qu.key}"><legend><span class="fd-n" aria-hidden="true">${n+1}</span><span>${esc(qu.title)}</span></legend>`+
-  (qu.hint?`<p class="fd-hint">${esc(qu.hint)}</p>`:'')+'<div class="fd-as">'+
-  [...qu.answers,{key:'unsure',words:'Not sure'}].map(a=>`<label class="fd-a${a.key==='unsure'?' fd-unsure':''}"><input class="fd-r" type="radio" name="fd-${qu.key}" value="${a.key}" autocomplete="off">`+
-    (a.pic?`<span class="fd-pic ${a.pic}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`:a.icon?`<svg class="i fd-icon" viewBox="0 0 24 24" aria-hidden="true">${a.icon}</svg>`:'')+
-    `<span class="fd-w">${esc(a.words)}</span></label>`).join('')+'</div></fieldset>').join('');
-// The results line is a polite live region. In the finder an answer writes it 400 ms after the last change, so arrowing through
-// the answers announces only the final count; every other change writes it at once.
-let sayTimer=0;
-function say(text,later){clearTimeout(sayTimer);if(later)sayTimer=setTimeout(()=>{subEl.textContent=text;},400);else subEl.textContent=text;}
-const answeredAny=()=>FIND_Q.some(qu=>qu.answers.some(a=>a.key===state[qu.key]));
-// The finder's results line: how many fit, or why none do.
-function findLine(found){
-  const b=found.best.length,c=found.close.length,n=(k,one)=>k+' '+one+(k===1?'':'es');
-  if(!answeredAny())return 'Answer a question above, and the animations that match show here.';
-  if(b)return n(b,'best match')+(c?' and '+n(c,'close match'):'')+'.';
-  return c?'No animation fits all your answers. These come close.':'No animation fits these answers yet.';
+// ---------- The matches under the search box ----------
+// While someone types, the best matches play right under the box, so nobody has to scroll to see that they were understood. Each is a link to
+// its page. The whole list stands in the results further down; Search and More matches lead there.
+const askEl=$('ask'),hitsEl=$('hits'),hitsList=$('hits-list'),narrow=matchMedia('(max-width:600px)');
+let hits=[],hitsTimer=0;
+function closeHits(){
+  clearTimeout(hitsTimer);
+  hits.forEach(h=>h._pause());hits=[];
+  hitsEl.hidden=true;hitsList.replaceChildren();
 }
-// The finder in place of the hero and the place tiles, with the tab's own title, the radios as the state says (after an address,
-// Back, Forward or Start over) and See N matches (hidden while nothing matches).
-const HOME_TITLE=document.title,FIND_TITLE='Find an animation you saw — Animation Handbook',ALL_TITLE='All animations — Animation Handbook';
-function showFinder(finding,found){
-  heroEl.hidden=placesSec.hidden=finding||allPage;finderEl.hidden=!finding;
-  document.title=finding?FIND_TITLE:allPage?ALL_TITLE:HOME_TITLE;
-  [[navFind,finding],[navAll,allPage]].forEach(([a,on])=>{if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  FIND_Q.forEach(qu=>finderEl.querySelectorAll('.fd-r[name="fd-'+qu.key+'"]').forEach(r=>{r.checked=r.value===state[qu.key];}));
-  const matched=found?found.best.length+found.close.length:0;
-  findSee.hidden=!matched;findSee.textContent='See '+matched+(matched===1?' match':' matches');
-}
-// The finder's matches: Best matches, then Close matches, each a group headed like those of All animations (an h3 with its count,
-// the card titles a level below), the first twelve cards until Show all.
-function showFound(found){
-  const boxes=[],cards=[];let left=state.all?Infinity:FIND_PAGE;
-  [['Best matches',found.best,''],['Close matches',found.close,'They fit all but one of your answers.']].forEach(([name,list,line])=>{
-    if(!list.length||left<=0)return;
-    const box=document.createElement('section');box.className='group fd-group';
-    box.innerHTML=`<h3 class="ghead"><span class="gname">${name}</span><span class="gcount">${list.length===1?'1 animation':list.length+' animations'}</span></h3>`+(line?`<p class="fd-gline">${line}</p>`:'');
-    const grid=document.createElement('div');grid.className='grid';
-    list.slice(0,left).forEach(e=>{const c=CARD[e.slug];c.querySelector('.title').setAttribute('aria-level','4');grid.appendChild(c);cards.push(c);});
-    left-=list.length;box.appendChild(grid);boxes.push(box);
+function openHits(){
+  clearTimeout(hitsTimer);
+  const found=gone(q)?[]:search(q.value),best=found.slice(0,narrow.matches?6:8);
+  if(!best.length){closeHits();return;}
+  $('hits-more').hidden=found.length===best.length;
+  if(best.map(e=>e.slug).join()===hits.map(h=>h.dataset.slug).join())return;
+  const first=!hits.length;
+  hits.forEach(h=>h._pause());
+  hits=best.map(e=>{
+    const a=document.createElement('a');a.className='hit';a.href=pageHref(e.url);
+    smallCard(a,e).insertAdjacentHTML('beforeend',`<b>${esc(e.name)}</b>`);
+    return a;
   });
-  cardsBox.replaceChildren(...boxes);
-  place(cards);
+  hitsList.replaceChildren(...hits.map(a=>{const li=document.createElement('li');li.appendChild(a);return li;}));
+  hitsEl.hidden=false;
+  hits.forEach(h=>{h._play();if(reduce)hold(h);});
+  if(hits.some(h=>h._canvas))dispatchEvent(new Event('resize')); // a canvas measures its place
+  if(first&&narrow.matches&&document.activeElement===q)scrollTo({top:askEl.getBoundingClientRect().top+scrollY-12,behavior:reduce?'auto':'smooth'}); // on a phone the keyboard takes half the screen
 }
-// An answer changes the cards at once and only replaces the address; nothing scrolls. See N matches brings the results heading
-// into view with keyboard focus, as Search does. Start over clears the answers and the cards (the address goes back to
-// ?view=find) and puts keyboard focus on the finder's heading, at the top of the page.
-finderEl.addEventListener('change',e=>{
-  const r=e.target;if(!r.classList.contains('fd-r'))return;
-  state[r.name.slice(3)]=r.value;state.all=false;
-  render(true);writeURL(false);
-});
-findSee.addEventListener('click',()=>{toResults();toTitle();});
-$('find-reset').addEventListener('click',()=>{go({view:'find'},false);scrollTo({top:0,behavior:reduce?'auto':'smooth'});findTitle.focus({preventScroll:true});});
-// The ways in: the Find link under the search and Finder in the top bar open the finder with one history step, at the top of
-// the page with keyboard focus on its heading (the Find link goes away with the hero). A click with Ctrl, Cmd, Shift or Alt,
-// or with another button, is left to the browser, as for All animations.
-function enterFind(e){
-  if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+q.addEventListener('input',()=>{clearTimeout(hitsTimer);hitsTimer=setTimeout(openHits,90);});
+q.addEventListener('focus',()=>{readSaid();openHits();});
+q2.addEventListener('focus',readSaid);
+$('hits-more').addEventListener('click',()=>{closeHits();toResults();toTitle();});
+// They close when the visitor goes elsewhere: a press outside, or the keyboard leaving the box and its matches.
+addEventListener('pointerdown',e=>{if(hits.length&&!askEl.contains(e.target))closeHits();});
+askEl.addEventListener('focusout',e=>{if(e.relatedTarget&&!askEl.contains(e.relatedTarget))closeHits();});
+// The arrow keys go from the box into the matches and between them, as they lie: up from the first row leads back to the box.
+askEl.addEventListener('keydown',e=>{
+  const at=hits.indexOf(document.activeElement),row=narrow.matches?2:4,step={ArrowRight:1,ArrowLeft:-1,ArrowDown:row,ArrowUp:-row}[e.key];
+  if(!hits.length||!step||at<0&&(e.key!=='ArrowDown'||document.activeElement!==q))return;
   e.preventDefault();
-  const arrive=()=>{scrollTo({top:0});findTitle.focus({preventScroll:true});};
-  if(state.view==='find'&&!covered())arrive();else turn(()=>{if(state.view!=='find')go({view:'find'},true);arrive();},navFind);
+  const to=at<0?0:at+step;
+  if(to<0)q.focus();else if(hits[to])hits[to].focus();
+});
+// The descriptions (said.js) are read when a search box is first used, or once the page has nothing else to do. Until then the search knows the
+// cards' own words.
+let asked=false;
+function readSaid(){
+  if(asked)return;
+  asked=true;
+  const file=document.createElement('script');file.src='assets/js/said.js?v=055010aa';
+  file.onload=()=>{index=null;if(state.q)render();if(hits.length||document.activeElement===q)openHits();};
+  document.head.appendChild(file);
 }
-document.querySelectorAll('.find-cta,#nav-find').forEach(a=>a.addEventListener('click',enterFind));
-// Not here?, under the cards whenever an answer is picked: its link opens the GitHub form with the answers filled in; when nothing
-// fits, its line says so and suggests Not sure on one question. Describe it in words goes back to the start, search box focused.
-const findNot=$('find-not'),findNotLine=$('find-not-s'),findGh=$('find-gh');
-function showNotHere(finding,found){
-  const answered=finding&&answeredAny();
-  findNot.hidden=!answered;
-  if(!answered)return;
-  findNotLine.textContent=found.best.length+found.close.length?'Tell us what you saw. We use it to add the animation or to fix the finder.':'Nothing fits these answers yet. Try Not sure on one question, or tell us what you saw.';
-  findGh.href=findIssueURL(state);
-}
-$('find-words').addEventListener('click',()=>{go({},true);scrollTo({top:0,behavior:reduce?'auto':'smooth'});q.focus({preventScroll:true});});
+if(!(navigator.connection&&navigator.connection.saveData))addEventListener('load',()=>(window.requestIdleCallback||setTimeout)(readSaid));
+const heroEl=document.querySelector('.home-hero'),placesSec=$('places').closest('section'),navAll=$('nav-all'),
+  HOME_TITLE=document.title,ALL_TITLE='All animations — Animation Handbook';
 readURL();
 render();
-document.documentElement.classList.remove('fd-direct'); // the view is drawn: the page under the top bar shows
+if(state.q){readSaid();if(!location.hash)openHits();} // an address with a search shows its matches at once
+if(new URLSearchParams(location.search).get('view')==='find'){writeURL(false);q.focus({preventScroll:true});} // the Finder page is gone: its old address opens the box that took its place
+document.documentElement.classList.remove('direct'); // the view is drawn: the page under the top bar shows
 if(state.cat&&!allPage)resultsEl.scrollIntoView(); // an address that names a group opens at that group: nothing above the results shows which one it is
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(showChips);
 hurry=false; // from here on only a page change (turn) draws the first group alone

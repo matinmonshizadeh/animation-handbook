@@ -222,8 +222,15 @@ The home page calls them groups and shows the seven as chips under Good places t
 in the page's markup in `CATS` order; a test compares them). A chip shows its group's cards, and the address is `?cat=` and
 the group's name as a slug (`?cat=micro-interactions`).
 
-The home page and the Famous effects page share one top bar with three items: All animations (`?view=all`), Finder
-(`?view=find`) and Famous effects (`famous/`). Each opens a page of its own at its top, with its title in the middle and its
+**The search box** is how visitors find an animation they cannot name: they describe what they saw. While they type, the best
+matches play right under the box with their names (`div.hits`: up to eight, six on phones); the whole list stands in the results
+below. `search()` compares the typed words with each card's name, line, extra words (`WORDS`) and its sixteen everyday
+descriptions in `assets/js/said.js`, which the page reads when the box is first used or once it has nothing else to do; until then
+the first three are enough. A miss is fixed by better descriptions, never by a rule for one word; `tests/search.test.js` holds 131
+real descriptions and how many must be found.
+
+The home page and the Famous effects page share one top bar with two items: All animations (`?view=all`) and Famous effects
+(`famous/`). Each opens a page of its own at its top, with its title in the middle and its
 item marked in the bar; no item scrolls to a part of a page (a test compares the two bars). Nothing in the bar may arrive late, or every
 item jumps aside: the star number is written in both pages (the last one known), and the script right after the bar puts the saved one in
 its place before anything is drawn. When you push a change to these two pages, write today's number in both.
@@ -269,20 +276,19 @@ inside an entry's "Production notes" section, never as their own entry.
    opacity, no new canvas engine, inside its 16:10 stage), its markup as a `case` in `pvMarkup()`, and a
    `STILL` point when the middle of its loop is not a clear frame (reduced motion holds every preview
    there). Without one the card shows the category's generic picture.
-   Give it its finder answers in `FIND` too, a row right after `PLACES` in `CATS` order:
-   `'slug':['what','when','how']`, each a space-separated list of answer keys from `FIND_Q`, the main one first. What takes 1–3
-   (the main one is what the demo moves), When 1–3 (every trigger the effect is commonly used with, the most common first) and
-   How 1–4 (the most visible movement first, then the ones a visitor might name instead). Tag what a visitor sees and would say,
-   not how it is built; a page transition answers `newpage`, a loop page `loop`, a Scroll-Based or scroll page `scroll`.
-   `tests/finder.test.js` checks the row and runs the finder's test set.
-   Give it extra search words in `WORDS` too, a row right after `FIND` in `CATS` order, when a visitor would type a word that
-   its name, places and description do not say: another everyday name for the effect (lightbox, snackbar), the part of a page
-   it is (navbar, tabs), a code library people name the technique by (aos) or a common misspelling: `'slug':'word word'`,
-   lowercase single words. Only words that truly mean the card, never the name of a company or of something it sells; a card
-   that needs none is left out. An extra word counts only when all of it is typed, or all but its ending, so it cannot take
-   over a search for a shorter word. A word used by many cards belongs in a `SAME` group instead (words that mean the same, as
-   word starts). `tests/pages.test.js` checks the rows; when the new card is one of the things that test lists as finding
-   nothing (dock, chart, checkbox), take it out there.
+   Give it sixteen everyday descriptions in `assets/js/said.js` too, a row in `CATS` order: `'slug':"way|way|…"`. They are what the
+   search finds it by when a visitor does not know its name ("cards pile up when i scroll"). Write what people would type, in
+   small letters and at most ten words each, every one from another side: what it looks like, what starts it, what it is like in
+   daily life, where on a page it stands, and the wrong words they use for it. Never the name of a company or a product. The home
+   page names the file with the start of its hash (`said.js?v=…`); `tests/search.test.js` checks the row, says the new hash and
+   runs the search's test set.
+   Give it extra search words in `WORDS` too, a row right after `PLACES` in `CATS` order, when the effect has another name that
+   its own name and description do not say: another everyday name (lightbox, snackbar), the part of a page it is (navbar, tabs), a
+   code library people name the technique by (aos) or a common misspelling: `'slug':'word word'`, lowercase single words. Such a
+   word counts almost as much as the name. Only words that truly mean the card, never the name of a company or of something it
+   sells; a card that needs none is left out. Two words that mean the same for every card belong in `SAME` instead.
+   `tests/search.test.js` checks the rows; when the new card is one of the things that test lists as finding nothing (dock), take
+   it out there.
 7. Update `animations/<category>/README.md` (its list of pages, and any other table there that names pages, such
    as 07's Implementation summary) and the root `README.md` catalog (the card's name, linked to its live page
    `https://matinmonshizadeh.github.io/animation-handbook/animations/<category>/<slug>/`, and its one-line
@@ -398,8 +404,9 @@ Run both before calling a page done. They need Node 22 or later (the `--test` gl
 - **Home page:** `node tools/check-pages.mjs --base http://127.0.0.1:<port> home` checks the home page at the same
   six setups (six `ok` lines). Its desktop run also tries the tiles, the group chips, the search and Show all, and compares
   Copy prompt on the home page with every page's own; its phone run tries a tile, the slim bar and a group chip, and its
-  reduced-motion run checks that nothing moves. Every setup also opens the finder (`?view=find`): its desktop run works the answers, See N matches,
-  Start over, Show all, the Not here? link and the ways in, and its reduced-motion run checks that every How picture holds a still.
+  reduced-motion run checks that nothing moves. Every setup also types in the search box and looks at the matches under it
+  (how many, their room, that they play or hold still, Escape, More matches); the desktop run tries the arrow keys and the old
+  addresses of the Finder too.
   Run it after changing any page's settings or prompt.
 - **Famous effects:** `node tools/check-pages.mjs --base http://127.0.0.1:<port> famous` checks `famous/` at the same six
   setups (six `ok` lines): the first screen, overflow and touch targets, and one pop-up opened by the keyboard (focus,
