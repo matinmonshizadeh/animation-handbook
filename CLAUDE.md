@@ -242,7 +242,7 @@ inside an entry's "Production notes" section, never as their own entry.
    `CATS` array (slug, name, the page's one-line description); `sitemap.xml` and the home page's plain list of links (in its
    `<noscript>`, for visitors and crawlers without JavaScript) are written from `CATS` (step 8). Give it
    one or more places in `PLACES` (right after `PV` in the same script): `btn` Buttons, `text` Text,
-   `imgcard` Images & cards, `bg` Backgrounds, `menu` Menus & forms, `load` Loading & messages,
+   `imgcard` Images & cards, `bg` Backgrounds, `menu` Menus & forms, `load` Loading & alerts,
    `intro` Page intros, `scroll` Scrolling, `page` Page changes; the first one labels its card. Keep
    `PLACES` in the same order as `CATS` (a test checks it). Give the card its own preview too: its key in
    `PV`, its CSS at the end of the category's `/* ── bespoke: … ── */` block (light: CSS with transform and

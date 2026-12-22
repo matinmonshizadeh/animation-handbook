@@ -83,7 +83,7 @@ problem goes privately, as [SECURITY.md](SECURITY.md) describes, not into a publ
 5. Register the entry in the root `index.html` `CATS` array (slug, name, one-line description),
    give it one or more places in `PLACES`, which sits right after `PV` in the same script (the
    home page's tiles: `btn` Buttons, `text` Text, `imgcard` Images & cards, `bg` Backgrounds,
-   `menu` Menus & forms, `load` Loading & messages, `intro` Page intros, `scroll` Scrolling,
+   `menu` Menus & forms, `load` Loading & alerts, `intro` Page intros, `scroll` Scrolling,
    `page` Page changes; the first labels its card). `sitemap.xml` is written from `CATS`
    (step 7). The description is the page's one-line description, word for word. The entry
    goes at the same position in `PLACES` as in `CATS` (both lists follow home page order; a
