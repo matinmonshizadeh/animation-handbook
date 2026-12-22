@@ -243,11 +243,12 @@ test('up to three letters may be the start of a name: those cards come first', (
   assert.ok(FULL.names('type').includes('Typewriter Effect'), 'a small word alone is searched as it is');
 });
 
-test('one typing slip still finds the card, and words for never stopping mean endless', () => {
+test('one typing slip still finds the card; words for never stopping mean endless, and one by one keeps its meaning', () => {
   for (const [text, name] of [['typewritter', 'Typewriter Effect'], ['confeti', 'Success Confetti'], ['acordion', 'Accordion Open/Close'], ['magnetc button', 'Magnetic Button']]) {
     assert.equal(FULL.names(text)[0], name, `"${text}": ${FULL.names(text).slice(0, 4).join(', ')}`);
   }
   for (const text of ['logos that never stop moving', 'logos moving without end', "logos that don't stop"]) assert.equal(FULL.names(text)[0], 'Marquee / Ticker', `"${text}": ${FULL.names(text).slice(0, 4).join(', ')}`);
+  for (const [text, name] of [['elements appear one by one', 'Stagger Reveal'], ['letters appear one after another', 'Letter-by-Letter Stagger']]) assert.equal(FULL.names(text)[0], name, `"${text}": ${FULL.names(text).slice(0, 4).join(', ')}`);
 });
 
 // The handbook has no card for these yet, and an honest empty result offers Ask for it. When one of them gets its card, take it

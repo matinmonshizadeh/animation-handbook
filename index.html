@@ -4545,13 +4545,14 @@ const SKIP=new Set(('a an and the that this these those to for with when while o
   'like looks look looking see seen saw show shows showing cool nice modern fancy really very just also only up down out off into onto over about where who whose why not no yes any all each every one ones user users people someone please help find').split(' '));
 const SAME=[['cursor','mouse','pointer'],['image','picture','pic','photo','img'],['letter','character'],['color','colour'],['gray','grey'],['click','tap','press','touch'],
   ['modal','popup'],['rotate','spin','turn'],['headline','title'],['drag','swipe'],['endless','forever','infinite','nonstop','continuous','continuously','loop'],['parallax','paralax','parallex']];
-const ENDLESS=/\b(never|not|doesnt|dont|without|non)[ -]?(ever )?(stop|end|finish)(s|ing|ping)?\b/g; // never stops, without end
+const ENDLESS=/\b(never|not|doesnt|dont|without|non)[ -]?(ever )?(stop|end|finish)(s|ing|ping)?\b/g, // never stops, without end
+  IN_TURN=/\bone (by|after|behind) (one|another|the other|the next)\b|\bone at a time\b/g; // small words that say a lot together
 const plain=text=>text.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const root=w=>{const base=stem(w);return base.replace(/(er|ly|y|e)$/,end=>base.length-end.length>2?'':end);}; // slower, slowly and slow; bouncy and bounce
 const ALIKE=new Map(SAME.flatMap(([one,...rest])=>rest.map(w=>[root(w),root(one)])));
 // What the search compares of a text. Words that are all small ones stay ("type" alone may be the start of typewriter).
 function terms(text){
-  const all=plain(text.toLowerCase().replace(/['’]/g,'').replace(ENDLESS,'endless')).split(' ').filter(Boolean),telling=all.filter(w=>!SKIP.has(w));
+  const all=plain(text.toLowerCase().replace(/['’]/g,'').replace(ENDLESS,'endless').replace(IN_TURN,'onebyone')).split(' ').filter(Boolean),telling=all.filter(w=>!SKIP.has(w));
   return (telling.length?telling:all).map(w=>{const r=root(w);return ALIKE.get(r)||r;});
 }
 // One typing slip apart: a letter too many, too few, wrong, or two swapped.
@@ -4852,7 +4853,7 @@ let asked=false;
 function readSaid(){
   if(asked)return;
   asked=true;
-  const file=document.createElement('script');file.src='assets/js/said.js?v=055010aa';
+  const file=document.createElement('script');file.src='assets/js/said.js?v=90971562';
   file.onload=()=>{index=null;if(state.q)render();if(hits.length||document.activeElement===q)openHits();};
   document.head.appendChild(file);
 }
