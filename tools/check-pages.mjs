@@ -122,6 +122,9 @@ if (!pages.length) {
 mkdirSync(OUT, { recursive: true });
 console.log(`Screenshots go to ${OUT}`);
 
+// True in the page while it turns into the next one (a view transition): then the browser shows pictures, which take no press.
+const TURNING = `document.getAnimations().some(a => a.effect && (a.effect.pseudoElement || '').startsWith('::view-transition'))`;
+
 const SETUPS = [
   { name: 'desktop', width: 1280, height: 800, full: true, moves: true, firstScreen: true },
   { name: 'laptop', width: 1366, height: 657 },
@@ -1144,7 +1147,8 @@ async function homeCopyProblems() {
 // adds no history step, an address opened directly shows its view, "/" puts keyboard focus in the search box and Escape on
 // the empty box keeps the picked place, a tile press brings the results heading into view with
 // keyboard focus (the picked tile pressed again does not scroll), and the old ?q= and ?cat= links still work. A group chip
-// under the heading shows its group with the chip pressed, its first eight cards, Show all and its own address (?cat=); the
+// under the heading shows its group with the chip pressed, its first eight cards, Show all and its own address (?cat=); each
+// item of the top bar opens its page at the top, marked, without the hero; the
 // picked chip pressed again and All go back to Start; a place hides the chips and Clear brings them back. Keyboard
 // focus is not dropped or left behind when a pressed button hides or the page scrolls away: Show all puts it on the first
 // new card; Clear, a suggestion in the Nothing-found panel, Browse all (the button and the link) and Back after Show all
@@ -1327,10 +1331,50 @@ async function homeViewProblems() {
     steps: history.length, level4: document.querySelectorAll('#cards .card .title[aria-level="4"]').length, named: document.querySelectorAll('#cards .group[aria-labelledby]').length,
     pressed: document.querySelectorAll('#places .place[aria-pressed="true"]').length })`);
   if (all.groups !== total.groups || all.cards !== total.cards || all.search !== '?view=all' || all.pressed) problems.push(`All animations: ${JSON.stringify(all)}`);
-  if (all.steps !== stepsBefore) problems.push('Browse all pressed in All animations adds a history step');
+  if (all.steps !== stepsBefore) problems.push('All animations pressed on All animations adds a history step');
   if (all.level4 !== total.cards || all.named) problems.push(`All animations: ${all.level4} card titles at level 4, not ${total.cards}, and ${all.named} group sections named, not 0`);
   on = await focused();
-  if (on !== 'results-title') problems.push(`Browse all link: keyboard focus is on ${on}, not on the results heading`);
+  if (on !== 'results-title') problems.push(`All animations link: keyboard focus is on ${on}, not on the results heading`);
+  // Every item of the top bar opens a page: at its top, with the hero away and that item marked. A group picked on All animations
+  // stays on that page, and its All chip leads back to it; Back returns to the start page as it was.
+  const page = () => evaluate(`({ at: location.search, down: Math.round(scrollY), hero: !!document.querySelector('.home-hero').getClientRects().length,
+    marked: [...document.querySelectorAll('.top .lnk[aria-current]')].map(a => a.textContent).join(), tab: document.title.split(' — ')[0],
+    level: document.getElementById('results-title').getAttribute('aria-level') })`);
+  for (const [selector, at, name, tab] of [['#nav-all', '?view=all', 'All animations', 'All animations'], ['#nav-find', '?view=find', 'Finder', 'Find an animation you saw']]) {
+    await load('');
+    await evaluate(`scrollTo(0, 1500)`);
+    await press(selector);
+    await sleep(400);
+    const p = await page();
+    if (p.at !== at || p.down || p.hero || p.marked !== name || p.tab !== tab || (p.level === '1') !== (name === 'All animations')) problems.push(`${name} in the top bar: ${JSON.stringify(p)}`);
+  }
+  // A real press while one page turns into the next is not lost: it ends the change and goes where it was meant.
+  const click = async selector => {
+    const at = await evaluate(`(() => { const b = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
+    for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 });
+  };
+  await load('');
+  await click('#nav-all');
+  await sleep(150);
+  const turning = await evaluate(TURNING);
+  await click('#nav-find');
+  await sleep(900);
+  let q = await page();
+  if (!turning || q.at !== '?view=find' || q.marked !== 'Finder') problems.push(`a press while the page turns: ${turning ? '' : 'nothing turned, '}${JSON.stringify(q)}`);
+  await load('?view=all');
+  await press(`.spot[data-cat="${group.key}"]`);
+  await sleep(400);
+  let p = await page();
+  v = await view();
+  if (p.at !== `?cat=${group.key}` || p.down || p.hero || p.marked !== 'All animations' || v.title !== group.name) problems.push(`a group on All animations: ${JSON.stringify(p)}, ${v.title}`);
+  await press('.spot[data-cat=""]');
+  await sleep(400);
+  p = await page();
+  if (p.at !== '?view=all' || p.hero) problems.push(`All on All animations: ${JSON.stringify(p)}`);
+  await evaluate(`history.back()`);
+  await sleep(500);
+  p = await page();
+  if (p.at !== `?cat=${group.key}` || p.hero || p.marked !== 'All animations') problems.push(`Back to a group on All animations: ${JSON.stringify(p)}`);
   await type('fade');
   await sleep(300);
   const levels = await evaluate(`document.querySelectorAll('#cards .card .title[aria-level]').length`);
@@ -1381,7 +1425,7 @@ async function homeViewProblems() {
   // pressed again goes back to Start where the page is, without scrolling. Each reading waits for the page to hold still
   // (the scroll is smooth).
   const still = () => evaluate(`new Promise(done => { let last = scrollY, same = 0;
-    const tick = () => { same = scrollY === last ? same + 1 : 0; last = scrollY; if (same >= 3) done(); else setTimeout(tick, 100); };
+    const tick = () => { same = scrollY === last && !(${TURNING}) ? same + 1 : 0; last = scrollY; if (same >= 3) done(); else setTimeout(tick, 100); };
     setTimeout(tick, 100); })`);
   const heading = () => evaluate(`(() => { const t = document.getElementById('results-title'), top = Math.round(t.getBoundingClientRect().top);
     return { title: t.textContent, top, shown: top >= 0 && top <= innerHeight * .6, focus: document.activeElement === t, scrolled: Math.round(scrollY) }; })()`);
@@ -1744,7 +1788,7 @@ async function finderViewProblems() {
   const press = selector => evaluate(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (el) { el.focus(); el.click(); } return !!el; })()`);
   const answer = (question, key) => `#finder .fd-a:has(.fd-r[name="fd-${question}"][value="${key}"])`;
   const still = () => evaluate(`new Promise(done => { let last = scrollY, same = 0;
-    const tick = () => { same = scrollY === last ? same + 1 : 0; last = scrollY; if (same >= 3) done(); else setTimeout(tick, 100); };
+    const tick = () => { same = scrollY === last && !(${TURNING}) ? same + 1 : 0; last = scrollY; if (same >= 3) done(); else setTimeout(tick, 100); };
     setTimeout(tick, 100); })`);
   // A real click on an answer: then the line has been written (400 ms), the page must not have scrolled and keyboard focus must be
   // where the click put it, on the answer.

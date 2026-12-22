@@ -18,6 +18,7 @@
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.DemoPage = api;
   if (typeof document === 'undefined') return;
+  api.pressThrough(document, root);
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { api.boot(document, root); });
   } else {
@@ -613,10 +614,43 @@
     loadReadme();
   }
 
+  // While one page of the site turns into the next (a view transition) the browser shows pictures of the two, and a picture takes
+  // no press: it lands on the root element. Such a press ends the change at once and goes on to what lies there in the page itself.
+  // On an animation page only a page change counts (its type, hb-page), never a transition of the demo's own.
+  function pressThrough(doc, win) {
+    var rootEl = doc.documentElement, held = false;
+    function turning() {
+      if (!doc.getAnimations) return [];
+      if (doc.body && doc.body.classList.contains('hb')) {
+        try { if (!rootEl.matches(':active-view-transition-type(hb-page)')) return []; } catch (e) { return []; }
+      }
+      return doc.getAnimations().filter(function (a) {
+        return a.effect && String(a.effect.pseudoElement || '').indexOf('::view-transition') === 0;
+      });
+    }
+    win.addEventListener('pointerdown', function (e) {
+      var moving = e.target === rootEl ? turning() : [];
+      held = moving.length > 0;
+      moving.forEach(function (a) { a.finish(); });
+    }, true);
+    win.addEventListener('click', function (e) {
+      if (!held || e.target !== rootEl) return;
+      held = false;
+      (function pass(tries) {
+        var el = doc.elementFromPoint(e.clientX, e.clientY);
+        if (!el || el === rootEl) { if (tries < 20) win.requestAnimationFrame(function () { pass(tries + 1); }); return; } // the change ends within a frame or two
+        var control = el.closest('a,button,input,textarea,select,summary,[tabindex]');
+        if (control) control.focus({ preventScroll: true, focusVisible: false });
+        el.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true, view: win, detail: 1, clientX: e.clientX, clientY: e.clientY,
+          ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, altKey: e.altKey }));
+      })(0);
+    }, true);
+  }
+
   return {
     escapeHtml: escapeHtml, plain: plain, isSafeHref: isSafeHref, indexHref: indexHref, inline: inline, sections: sections,
     paragraphs: paragraphs, seeAlso: seeAlso, readmeParts: readmeParts, settingsLine: settingsLine,
     promptWithSettings: promptWithSettings, pageCopyText: pageCopyText, markFill: markFill, shorten: shorten,
-    quoteText: quoteText, motionNote: motionNote, readSettings: readSettings, boot: boot
+    quoteText: quoteText, motionNote: motionNote, readSettings: readSettings, pressThrough: pressThrough, boot: boot
   };
 });

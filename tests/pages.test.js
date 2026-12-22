@@ -1066,8 +1066,8 @@ test('the 404 page sends a mistyped address where it belongs and never off the s
   const whereTo = vm.runInNewContext('(' + html.slice(start, end + 1) + ')');
   const cases = [
     ['/animation-handbook/animations/02-entrance-and-exit/Rotate-In/', '?x=1#y', { go: '/animation-handbook/animations/02-entrance-and-exit/rotate-in/?x=1#y' }],
-    ['/animation-handbook/animations/', '', { go: '/animation-handbook/?view=all#results' }],
-    ['/animation-handbook/animations/02-entrance-and-exit/', '', { go: '/animation-handbook/?view=all#results' }],
+    ['/animation-handbook/animations/', '', { go: '/animation-handbook/?view=all' }],
+    ['/animation-handbook/animations/02-entrance-and-exit/', '', { go: '/animation-handbook/?view=all' }],
     ['/animation-handbook/animations/02-entrance-and-exit/rotate-inn/', '', { words: 'rotate inn' }],
     ['/animation-handbook/animations%2F02-entrance-and-exit%2Frotate-in/', '', { words: 'rotate in' }],
     ['/animation-handbook/12345', '', { words: '' }],
@@ -1420,7 +1420,7 @@ test('the home page shows a group by the same paging, heading and address rules 
   assert.ok(script.includes("const state={q:'',place:'',cat:'',view:'',all:false,what:'',when:'',how:''};"), 'the view names its group (cat)');
   assert.ok(script.includes('const isFiltered=()=>!!(state.q||state.place||state.cat||state.view);'), 'a group counts as a picked view (Clear shows, the first eight cards)');
   assert.ok(script.includes("list=ALL.filter(e=>e.cat===CAT[state.cat]);title=CAT[state.cat].name;sub=list.length+' animations';"), 'its cards, its name as the heading, its count');
-  assert.ok(script.includes('spotsEl.hidden=!!(state.q||state.place||state.view);'), 'the chips show at Start and on a group only');
+  assert.ok(script.includes('spotsEl.hidden=!!(state.q||state.place||finding);'), 'the chips show at Start, on All animations and on a group');
   assert.ok(script.includes("else if(state.cat)p.push('cat='+state.cat);"), 'the address names the group');
   assert.ok(script.includes("if(state.all&&(state.q||state.place||state.cat||state.view==='find'))p.push('all=1');"), 'and Show all adds all=1');
   // Every place that sets the whole view names cat, so a view never keeps the group of the one before it.
@@ -1456,4 +1456,34 @@ test('the home page footer links the Famous effects page', () => {
     'opened from disk, the link opens famous/index.html');
   assert.ok(cssRules(between(HOME, '<style>', '</style>')).some(rule => rule.selector === '.foot .nav' && /(^|;)\s*flex-wrap:\s*wrap/.test(rule.body)),
     'the footer links wrap on the narrowest phones');
+});
+
+// ---------- The soft change between the pages of the site ----------
+test('every page asks for the soft page change in the first line of its style, only where motion is allowed, and one style draws it for each kind of page', () => {
+  const famous = read(path.join(ROOT, 'famous', 'index.html')), shared = read(path.join(ROOT, 'assets', 'css', 'demo-page.css'));
+  const first = html => html.slice(html.indexOf('<style>') + 7).trimStart().split(/\r?\n/)[0];
+  // First: a page whose shared style is still on its way would lose the change. An animation page names the change (hb-page), so a
+  // demo that makes view transitions of its own keeps them.
+  for (const d of demos) assert.ok(first(pageOf(d)).startsWith('@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto;types:hb-page}}'), `${d.cat}/${d.slug}`);
+  for (const html of [HOME, famous]) assert.ok(first(html).startsWith('@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}'));
+  const rules = html => between(html, '/* ── page changes:', '/* ── end of page changes ── */').replace(/\r/g, '');
+  assert.equal(rules(HOME), rules(famous), 'the home page and Famous effects hold the same rules');
+  for (const name of ['old(root)', 'new(root)', 'group(hb-bar)']) assert.ok(shared.includes(`:root:active-view-transition-type(hb-page)::view-transition-${name}{`), `the shared style: ${name}, for a page change only`);
+  assert.ok(!/(^|\})\s*::view-transition/m.test(shared), 'and nothing for other transitions');
+});
+
+test('coming from another page of the site, the home page shows only once it is drawn, and its previews off the screen are not drawn', () => {
+  const at = HOME.indexOf("(function(){if((document.referrer||'').indexOf(location.origin+'/')!==0)return;"), line = HOME.slice(at, HOME.indexOf('</script>', at));
+  assert.ok(at >= 0 && at < HOME.indexOf('</head>'), 'the line runs in the head');
+  const run = referrer => { const added = []; vm.runInNewContext(line, { location: { origin: 'https://a.test' }, document: { referrer, head: { appendChild: el => added.push(el) },
+    createElement: tag => ({ tag, attrs: {}, setAttribute(name, value) { this.attrs[name] = value; } }) } }); return added.map(l => [l.tag, l.rel, l.href, l.attrs.blocking]); };
+  assert.deepEqual(JSON.parse(JSON.stringify(run('https://a.test/famous/'))), [['link', 'expect', '#drawn', 'render']], 'from the site');
+  for (const other of ['', 'https://a.test.evil/', 'https://b.test/']) assert.deepEqual(run(other).length, 0, `from ${other || 'nowhere'}: painted as it comes`);
+  assert.match(HOME, /<\/script>\s*<span id="drawn" hidden><\/span>\s*<\/body>/, 'the mark comes after the page\'s script');
+  assert.ok(HOME.includes('@media(prefers-reduced-motion:no-preference){.stage{content-visibility:auto}}'), 'not under reduced motion, where each preview is held at its frame');
+  // All animations opens with its first group; the others keep their room and follow when the page is there, at the latest after 1.5 s.
+  assert.match(HOME, /\.group\.late\{content-visibility:hidden;contain-intrinsic-size:auto \d+px\}/, 'a group still to come keeps its room');
+  assert.ok(HOME.includes("box.className=hurry&&i?'group late':'group';"), 'only while the page changes, never the first group');
+  assert.match(HOME, /t\.finished\.then\(settle,settle\);/, 'after a change in the page');
+  assert.match(HOME, /else settle\(\);\}\);setTimeout\(settle,1500\);\}/, 'after a change between two pages, or without one');
 });

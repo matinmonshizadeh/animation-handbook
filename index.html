@@ -54,9 +54,13 @@ function setTheme(t){document.documentElement.dataset.theme=t;document.querySele
 // An address that opens the finder (?view=find, and no ?q= or ?place=, which win) shows only the top bar until the page's script
 // has drawn the finder, so the start page is not painted first. Once the page is read the class goes in any case: if the script
 // failed, the start page still shows.
-(function(){var p=new URLSearchParams(location.search);if(p.get('view')!=='find'||(p.get('q')||'').trim()||p.get('place'))return;var h=document.documentElement;h.classList.add('fd-direct');addEventListener('DOMContentLoaded',function(){h.classList.remove('fd-direct');});})();</script>
-<script src="assets/js/demo-page.js?v=12" defer></script>
+(function(){var p=new URLSearchParams(location.search),v=p.get('view');if(v!=='find'&&v!=='all'||(p.get('q')||'').trim()||p.get('place'))return;var h=document.documentElement;h.classList.add('fd-direct');addEventListener('DOMContentLoaded',function(){h.classList.remove('fd-direct');});})();
+// Coming from another page of the site, the first paint waits for the drawn page (the mark "drawn" at its end), so the soft
+// change between the two shows the finished one. A browser that does not know this wait paints as it always did.
+(function(){if((document.referrer||'').indexOf(location.origin+'/')!==0)return;var l=document.createElement('link');l.rel='expect';l.href='#drawn';l.setAttribute('blocking','render');document.head.appendChild(l);})();</script>
+<script src="assets/js/demo-page.js?v=13" defer></script>
 <style>
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}} /* the soft page change (see "page changes"): first, so it is there however late the rest comes */
 @font-face{font-family:'Schibsted Grotesk';src:url('assets/fonts/schibsted-latin-ext.woff2') format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Schibsted Grotesk';src:url('assets/fonts/schibsted-latin.woff2') format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
@@ -202,6 +206,13 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
 /* results */
 .results{margin-top:calc(clamp(40px,6vw,72px) + var(--air)*.4);scroll-margin-top:12px}
 .pinbar{display:none}
+/* All animations is a page of its own, like the finder and Famous effects: its heading in the middle at the top instead of the hero, the group chips under it */
+.results.own{margin-top:0;padding-top:clamp(16px,4vw,56px)}
+.own .rhead{flex-direction:column;align-items:center;gap:0;margin-bottom:clamp(20px,2.6vw,32px);text-align:center}
+.own .rtitle{font-size:clamp(34px,5.2vw,64px);line-height:1.04;letter-spacing:-.035em}
+.own .rsub{margin-top:18px;font-size:clamp(16px,1.4vw,19px);line-height:1.55;color:var(--ink-2)}
+@media(min-width:601px){.own .spots{justify-content:center;margin:0 0 clamp(28px,4vw,44px)}}
+@media(max-width:600px){.results.own.filtered{padding-top:0}} /* the slim bar comes first there */
 .rhead{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px 24px;margin-bottom:24px}
 .rtitle{font-size:clamp(24px,2.6vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .rsub{margin-top:6px;font-size:16px;color:var(--muted)}
@@ -215,6 +226,7 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
 @media(hover:hover){.spot:hover{border-color:var(--ink)}}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
 .group+.group{margin-top:56px}
+.group.late{content-visibility:hidden;contain-intrinsic-size:auto 2300px} /* while the page changes, the groups further down only keep their room: 176 cards at once would make the change stutter */
 .ghead{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin-bottom:20px;font-weight:800}
 .gnum{font-size:26px;color:var(--muted);font-variant-numeric:tabular-nums}
 .gname{font-size:22px;letter-spacing:-.015em}
@@ -224,6 +236,7 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
 .card{position:relative;display:flex;flex-direction:column;padding:10px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow);transition:transform .35s var(--ease)}
 .card:has(.title a:focus-visible){outline:3px solid var(--brand);outline-offset:3px}
 .stage{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:#08080a}
+@media(prefers-reduced-motion:no-preference){.stage{content-visibility:auto}} /* a preview off the screen is not drawn until it comes near, so 176 cards open five times faster; its box has a fixed shape, so nothing moves (reduced motion holds each preview at its frame, which needs it drawn) */
 .pv{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;container-type:size;transition:transform .6s var(--ease);background:radial-gradient(ellipse 22% 35% at 90% 99%,rgba(255,255,255,.12) 98%,transparent 100%),radial-gradient(75% 95% at 12% -5%,rgba(255,255,255,.42),transparent 58%),linear-gradient(150deg,var(--g1),var(--g2));--cp-ease:cubic-bezier(.22,1,.36,1);--cp-inout:cubic-bezier(.65,0,.35,1);--cp-spring:cubic-bezier(.34,1.56,.64,1);--cp-ink:#1c1a24;--cp-lip:color-mix(in srgb,var(--g2) 26%,#e9e5f0);--cp-sh:color-mix(in srgb,var(--g2) 55%,#1a0830);--cp-lift:0 1.3cqh 0 var(--cp-lip),0 3.6cqh 6cqh color-mix(in srgb,var(--cp-sh) 40%,transparent);--cp-word:0 .9cqh 0 color-mix(in srgb,var(--g2) 62%,#000 38%);--cp-tip:0 0 0 .9cqh #fff,0 1.6cqh 2.8cqh color-mix(in srgb,var(--cp-sh) 60%,transparent);--cp-dusk:linear-gradient(180deg,color-mix(in srgb,var(--g2) 30%,#2b1050),color-mix(in srgb,var(--g2) 68%,#3a1250) 58%,var(--g2))} /* the Color pop stage and its kit (docs/superpowers/specs/2026-11-03-color-pop-previews-design.md); 1cqw and 1cqh are 1% of the stage */
 .tag{position:absolute;z-index:1;left:10px;top:10px;max-width:calc(100% - 20px);padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.94);color:#16161b;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .results.no-tags .tag{display:none}
@@ -371,7 +384,8 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
 /* beyond the design: widths and places it does not show */
 @media(max-width:879px){.gh{position:relative;width:44px;padding:0;justify-content:center;gap:0}.gh-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.gh-c{display:none}} /* from 879px down the GitHub button is a round star (with Famous effects in the bar, the word and the count fit from 880px) beside the dark-mode button: the word is still read out, the count goes */
 @media(min-width:601px) and (max-width:620px){.top .nav .lnk{padding:0 11px}}
-@media(min-width:601px) and (max-width:739px){.top .nav #nav-famous{display:none}} /* below 740px Famous effects leaves the bar (it is in the footer): Finder and Browse all keep their room beside the brand */ /* at 601px "Finder" and "Browse all" are there too: a little less padding leaves more room beside the brand (the star fits either way) */
+@media(min-width:601px) and (max-width:739px){.top .nav #nav-famous{display:none}} /* below 740px Famous effects leaves the bar (it is in the footer): All animations and Finder keep their room beside the brand (up to 620px with a little less padding) */
+@media(min-width:740px) and (max-width:799px){.top .nav .lnk{padding:0 11px}} /* all three are back at 740px, with a little less padding up to 799px */
 @media(max-width:359px){.gh{display:none}} /* below 360px it is left out: it would still fit down to about 330px, not at 320px, so 360px keeps a margin */
 @media(max-width:1238px){.fl2,.fl5{display:none}} /* the two shapes that would crowd the 720px search box below 1239px */
 .acts{flex-wrap:wrap} /* a narrow card puts Try it under Copy prompt */
@@ -391,7 +405,9 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
    answer a dark ring and a tick. What and When answers have a still icon beside their words, How answers a small moving picture
    above them (drawn at the end of this stylesheet). */
 .finder{display:flex;flex-direction:column;align-items:center;padding-top:clamp(16px,4vw,56px);text-align:center}
-.fd-direct main,.fd-direct .foot{visibility:hidden} /* an address that opens the finder: the head script's class shows only the top bar until the script has drawn the finder; the start page under it keeps its room, so the bar does not shift */
+.fd-direct main,.fd-direct .foot{opacity:0}
+@media(prefers-reduced-motion:no-preference){main,.foot{transition:opacity .4s ease}} /* where the first paint does not wait, the drawn page fades in */
+.fd-direct main,.fd-direct .foot{visibility:hidden} /* an address that opens the finder or All animations: the head script's class shows only the top bar until the script has drawn it; the start page under it keeps its room, so the bar does not shift */
 .fd-h{margin-top:0}
 .fd-qs{display:flex;flex-direction:column;gap:clamp(28px,4vw,44px);width:min(1080px,100%);margin-top:clamp(24px,4vw,44px);text-align:left}
 .fd-q{min-width:0;border:0}
@@ -424,13 +440,31 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
   .fd-go{flex-direction:column;align-self:stretch}
   #finder:not([hidden])~.results{scroll-margin-top:12px} /* See N matches leaves the results heading 12px below the top, as on larger screens: the phone bar, which phones keep room for, never shows in the finder */
 }
-/* The ways into the finder: a link under the search box and Finder in the top bar, marked as
-   the current page in the finder. Below 870px (measured) Finder, Browse all and How it works no longer all fit beside the brand,
-   so How it works leaves the bar; its band stays on the page. Phones show no top-bar links: there the link is the way in. */
+/* The ways into the finder: a link under the search box and Finder in the top bar. The bar has the same three items on the home
+   page and on Famous effects, each opens a page of its own at its top and is marked there as the current page. Phones show no
+   top-bar links: there the link is the way into the finder and Browse all, under the cards, the way to All animations. */
 .find-cta{display:inline-flex;align-items:center;min-height:44px;margin-top:calc(12px + var(--air)*.2);color:var(--ink);font-size:16px;font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--ink) 30%,transparent);text-underline-offset:6px}
-.lnk[aria-current="page"]{color:var(--ink);background:var(--line-2)}
+.lnk{position:relative;isolation:isolate}
+.lnk[aria-current="page"]{color:var(--ink)}
+/* ── page changes: the same rules on the home page and on Famous effects ──
+   The bar stays still, the gray mark slides to the item pressed, and under the bar the old page fades while the new one rises into
+   place. The browser draws it (a view transition); one that cannot, and a visitor who asks for less motion, get the page at once. */
+.top{view-transition-name:top}
+.nav-mark{display:none;position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--line-2);view-transition-name:nav-mark}
+.lnk[aria-current="page"] .nav-mark{display:block}
+@media(prefers-reduced-motion:no-preference){
+  ::view-transition{background:var(--bg);pointer-events:none}
+  :root:active-view-transition main *,:root:active-view-transition main *::before,:root:active-view-transition main *::after{animation-play-state:paused!important} /* the small previews wait until the page is there: moving pictures would make the change stutter */
+  ::view-transition-group(nav-mark){z-index:1;animation-duration:.5s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  ::view-transition-group(top){z-index:2;animation:none}
+  ::view-transition-old(root){animation:turn-out .16s ease-in both;mix-blend-mode:normal} /* gone before the new page shows, so their words never lie on each other */
+  ::view-transition-new(root){animation:turn-in .38s ease-out .15s both,turn-rise .5s cubic-bezier(.22,1,.36,1) .15s both;mix-blend-mode:normal}
+}
+@keyframes turn-out{to{opacity:0}}
+@keyframes turn-in{from{opacity:0}}
+@keyframes turn-rise{from{transform:translateY(24px)}}
+/* ── end of page changes ── */
 @media(hover:hover){.find-cta:hover{text-decoration-color:currentColor}}
-@media(max-width:999px){.top .nav .lnk[href="#how"]{display:none}}
 /* Not here?, under the finder's cards whenever an answer is picked */
 .fd-not{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:40px;padding:clamp(28px,4vw,44px) 24px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow);text-align:center}
 .fd-not-t{font-size:22px;font-weight:800}
@@ -3124,10 +3158,9 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
 <header class="wrap top" id="top">
   <a class="brand" href="./"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="ring" cx="11.16" cy="20.84" r="6.1"/><circle class="ring" cx="15.12" cy="16.88" r="6.1"/><circle class="ring" cx="18.51" cy="13.49" r="6.1"/><circle class="ball" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
   <nav class="nav" aria-label="Site">
-    <a class="lnk" id="nav-find" href="?view=find">Finder</a>
-    <a class="lnk" id="nav-all" href="?view=all">Browse all</a>
-    <a class="lnk" id="nav-famous" href="famous/">Famous effects</a>
-    <a class="lnk" href="#how">How it works</a>
+    <a class="lnk" id="nav-all" href="?view=all">All animations<span class="nav-mark" aria-hidden="true"></span></a>
+    <a class="lnk" id="nav-find" href="?view=find">Finder<span class="nav-mark" aria-hidden="true"></span></a>
+    <a class="lnk" id="nav-famous" href="famous/">Famous effects<span class="nav-mark" aria-hidden="true"></span></a>
     <button type="button" class="icon-btn theme-btn" id="theme-toggle" aria-label="Switch between light and dark">
       <svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -4984,11 +5017,19 @@ function findIssueURL(answers){
 }
 // All animations: a plain section per group, headed by an h3 (a section with no name adds no landmark). The card titles are
 // h3 too, so here they are set a level below the group headings; showCards() takes that away again.
+// While All animations opens softly only its first group is drawn; the others follow one a frame as soon as the page is there (at
+// the latest after 1.5 s, should the browser never say so). From another page of the site it opens the same way, not with Back.
+let hurry=!reduce&&'onpagereveal' in window&&(document.referrer||'').indexOf(location.origin+'/')===0&&!!window.navigation&&!!navigation.activation&&navigation.activation.navigationType!=='traverse';
+function settle(){
+  const late=[...cardsBox.querySelectorAll('.group.late')];
+  (function next(){const box=late.shift();if(box){box.classList.remove('late');requestAnimationFrame(next);}})();
+}
+if(hurry){addEventListener('pagereveal',e=>{if(e.viewTransition)e.viewTransition.finished.then(settle,settle);else settle();});setTimeout(settle,1500);}
 function showGroups(){
   const boxes=[],cards=[];
-  CATS.forEach(cat=>{
+  CATS.forEach((cat,i)=>{
     const list=ALL.filter(e=>e.cat===cat),box=document.createElement('section');
-    box.className='group';
+    box.className=hurry&&i?'group late':'group';
     box.innerHTML=`<h3 class="ghead"><span class="gnum">${cat.n}</span><span class="gname">${esc(cat.name)}</span><span class="gcount">${list.length} animations</span></h3>`;
     const grid=document.createElement('div');grid.className='grid';
     list.forEach(e=>{const c=CARD[e.slug];c.querySelector('.title').setAttribute('aria-level','4');grid.appendChild(c);cards.push(c);});
@@ -5002,6 +5043,10 @@ const isFiltered=()=>!!(state.q||state.place||state.cat||state.view);
 const q=$('q'),q2=$('q2'),qClear=$('q-clear'),titleEl=$('results-title'),subEl=$('results-sub'),clearBtn=$('clear-view'),
   emptyEl=$('empty'),emptyTitle=$('empty-title'),emptyGh=$('empty-gh'),moreBox=$('more'),moreLabel=$('more-label');
 let moreAction='all';
+// All animations has a page of its own: the hero and the tiles give way to it, as to the finder, and stay away while the visitor
+// searches or picks a place or a group from there. Start and the finder end it; the history entry keeps it for Back and a reload.
+let allPage=!!(history.state&&history.state.own);
+const startView=()=>allPage?{view:'all'}:{}; // where a view that is taken back leads
 const pinbar=$('pinbar'),spotsEl=$('spots');
 // The phone bar is there while a search, a place or All animations is open and while its own search box has focus, so emptying the box does not take the box away; never in the finder, and not on a group, whose chips stay under the heading.
 const syncBar=()=>resultsEl.classList.toggle('filtered',state.view!=='find'&&(!!(state.q||state.place||state.view)||!state.cat&&document.activeElement===q2));
@@ -5011,6 +5056,7 @@ const gone=el=>!el.getClientRects().length;
 // answered: the render follows an answer in the finder, so the results line waits (say).
 function render(answered){
   const filtered=isFiltered(),finding=state.view==='find';
+  if(state.view==='all')allPage=true;else if(!filtered||finding)allPage=false;
   let list=null,title,sub,tags=true,found=null;
   if(state.q){
     list=search(state.q);title='Results for “'+state.q+'”';
@@ -5032,8 +5078,10 @@ function render(answered){
   syncBar();
   resultsEl.classList.toggle('no-tags',!tags);
   resultsEl.classList.toggle('grouped',!!state.cat);
-  clearBtn.hidden=!filtered||finding;
-  spotsEl.hidden=!!(state.q||state.place||state.view);
+  resultsEl.classList.toggle('own',allPage);
+  if(allPage)titleEl.setAttribute('aria-level','1');else titleEl.removeAttribute('aria-level'); // the page's main heading while the hero is away
+  clearBtn.hidden=!filtered||finding||allPage;
+  spotsEl.hidden=!!(state.q||state.place||finding);
   if(found)showFound(found);else if(list)showCards(state.all||!filtered?list:list.slice(0,PAGE));else showGroups();
   const empty=!!list&&!list.length,matched=found?found.best.length+found.close.length:0;
   emptyEl.hidden=!empty;
@@ -5043,7 +5091,7 @@ function render(answered){
   else if(list&&!state.all&&list.length>PAGE){moreAction='expand';moreLabel.textContent='Show all '+list.length;moreBox.hidden=false;}
   else moreBox.hidden=true;
   document.querySelectorAll('[data-place]').forEach(b=>b.setAttribute('aria-pressed',String(!state.q&&b.dataset.place===state.place)));
-  // A group's chip is pressed on its group, All at Start (the chips are hidden everywhere else).
+  // A group's chip is pressed on its group, All at Start and on All animations (the chips are hidden everywhere else).
   document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',String(!spotsEl.hidden&&b.dataset.cat===state.cat)));
   showChips();
   [q,q2].forEach(input=>{if(input!==document.activeElement&&input.value!==state.q)input.value=state.q;});
@@ -5072,7 +5120,7 @@ function writeURL(push){
   if(state.all&&(state.q||state.place||state.cat||state.view==='find'))p.push('all=1');
   const query=p.length?'?'+p.join('&'):'';
   const moved=String(new URLSearchParams(query))!==String(new URLSearchParams(location.search));
-  try{history[push&&moved?'pushState':'replaceState'](null,'',query||location.pathname);}catch(e){}
+  try{history[push&&moved?'pushState':'replaceState'](allPage?{own:1}:null,'',query||location.pathname);}catch(e){}
 }
 // The view the address shows. ?cat= names a group (its name as a slug) and opens that group; an old ?cat= link whose name is
 // no group opens All animations, as every ?cat= link once did.
@@ -5103,14 +5151,14 @@ document.addEventListener('click',e=>{
   const tile=e.target.closest('[data-place]');
   if(tile){
     const key=tile.dataset.place;
-    go(!state.q&&state.place===key?{}:{place:key},true); // the picked one pressed again goes back to Start, where the page is
+    go(!state.q&&state.place===key?startView():{place:key},true); // the picked one pressed again goes back to Start (or All animations), where the page is
     if(!(state.place&&showResults())&&gone(tile))toTitle();
     return;
   }
   const chip=e.target.closest('[data-cat]');
   if(chip){
     const key=chip.dataset.cat;
-    go(state.cat===key?{}:{cat:key},true); // the picked group pressed again, and All, go back to Start, where the page is
+    go(state.cat===key||!key?startView():{cat:key},true); // the picked group pressed again, and All, go back to Start (or All animations), where the page is
     if(state.cat)showResults(true);
     return;
   }
@@ -5119,7 +5167,8 @@ document.addEventListener('click',e=>{
 });
 function typed(input){
   (input===q?q2:q).value=input.value;
-  Object.assign(state,{q:input.value.trim(),place:'',cat:'',view:'',all:false,what:'',when:'',how:''});
+  const words=input.value.trim();
+  Object.assign(state,{q:words,place:'',cat:'',view:'',all:false,what:'',when:'',how:''},words?{}:startView());
   render();writeURL(false);
 }
 q.addEventListener('input',()=>typed(q));
@@ -5136,19 +5185,32 @@ clearBtn.addEventListener('click',()=>{go({},true);toTitle();});
 // The arrow goes away with the bar, and the page goes back to the top, where the first place tile takes keyboard focus.
 $('pin-back').addEventListener('click',()=>{go({},true);scrollTo({top:0,behavior:reduce?'auto':'smooth'});$('places').querySelector('.place').focus({preventScroll:true});});
 $('more-btn').addEventListener('click',()=>{
-  if(moreAction==='all'){go({view:'all'},true);toResults();toTitle();}
+  if(moreAction==='all')enterAll();
   else{state.all=true;render();writeURL(false);(cardsBox.querySelectorAll('.card .title a')[state.view==='find'?FIND_PAGE:PAGE]||titleEl).focus();} // the first new card
 });
+// A page of its own opens softly (see "page changes" in the style): the browser takes a picture of the old page, runs the change
+// and moves from one to the other. Without that, or when less motion is asked for, the change is all there is.
+function turn(change){
+  if(reduce||!document.startViewTransition){change();return;}
+  const t=document.startViewTransition(()=>{hurry=true;try{change();}finally{hurry=false;}});
+  t.ready.catch(()=>{}); // cut short by the next press: nothing to say
+  t.finished.then(settle,settle);
+}
+// All animations opens like a page of its own: one history step, at the top, with keyboard focus on its heading.
+function enterAll(){
+  const arrive=()=>{scrollTo({top:0});toTitle();};
+  if(state.view==='all')arrive();else turn(()=>{go({view:'all'},true);arrive();});
+}
 // A click with Ctrl, Cmd, Shift or Alt, or with another button, is left to the browser (a new tab or window).
-$('nav-all').addEventListener('click',e=>{if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();go({view:'all'},true);toResults();toTitle();});
-// A step that changes only the fragment (the skip link, How it works, Back to top), and Back and Forward over one, leave the
+$('nav-all').addEventListener('click',e=>{if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();enterAll();});
+// A step that changes only the fragment (the skip link, Back to top), and Back and Forward over one, leave the
 // view, the finder's answers and keyboard focus as they are: Not sure, which the address never holds, counts as no answer there.
 // A view they change can take away the control that had keyboard focus (the ninth card after Show all): the heading gets it,
 // the finder's heading in the finder.
 addEventListener('popstate',()=>{
   const next=fromURL();
   if(Object.keys(next).every(k=>next[k]===state[k]||next[k]===''&&state[k]==='unsure'))return;
-  readURL();render();const a=document.activeElement;
+  allPage=!!(history.state&&history.state.own);readURL();render();const a=document.activeElement;
   if(!a||a===document.body||gone(a)){if(state.view==='find')findTitle.focus({preventScroll:true});else toTitle();}
 });
 // "/" goes to the search box; in the finder the box is hidden, so the key is left to the browser (its own quick find).
@@ -5161,7 +5223,7 @@ addEventListener('keydown',e=>{
 // The three questions, built from FIND_Q: a fieldset each, its answers as radios (one Tab stop per question; the arrow keys
 // choose), each in a label with its picture (hidden from screen readers) and its words, which name it. Not sure ends each one.
 const finderEl=$('finder'),findTitle=$('find-title'),findSee=$('find-see'),heroEl=document.querySelector('.home-hero'),
-  placesSec=$('places').closest('section'),navFind=$('nav-find');
+  placesSec=$('places').closest('section'),navFind=$('nav-find'),navAll=$('nav-all');
 $('find-qs').innerHTML=FIND_Q.map((qu,n)=>`<fieldset class="fd-q fd-${qu.key}"><legend><span class="fd-n" aria-hidden="true">${n+1}</span><span>${esc(qu.title)}</span></legend>`+
   (qu.hint?`<p class="fd-hint">${esc(qu.hint)}</p>`:'')+'<div class="fd-as">'+
   [...qu.answers,{key:'unsure',words:'Not sure'}].map(a=>`<label class="fd-a${a.key==='unsure'?' fd-unsure':''}"><input class="fd-r" type="radio" name="fd-${qu.key}" value="${a.key}" autocomplete="off">`+
@@ -5181,11 +5243,11 @@ function findLine(found){
 }
 // The finder in place of the hero and the place tiles, with the tab's own title, the radios as the state says (after an address,
 // Back, Forward or Start over) and See N matches (hidden while nothing matches).
-const HOME_TITLE=document.title,FIND_TITLE='Find an animation you saw — Animation Handbook';
+const HOME_TITLE=document.title,FIND_TITLE='Find an animation you saw — Animation Handbook',ALL_TITLE='All animations — Animation Handbook';
 function showFinder(finding,found){
-  heroEl.hidden=placesSec.hidden=finding;finderEl.hidden=!finding;
-  document.title=finding?FIND_TITLE:HOME_TITLE;
-  if(finding)navFind.setAttribute('aria-current','page');else navFind.removeAttribute('aria-current');
+  heroEl.hidden=placesSec.hidden=finding||allPage;finderEl.hidden=!finding;
+  document.title=finding?FIND_TITLE:allPage?ALL_TITLE:HOME_TITLE;
+  [[navFind,finding],[navAll,allPage]].forEach(([a,on])=>{if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   FIND_Q.forEach(qu=>finderEl.querySelectorAll('.fd-r[name="fd-'+qu.key+'"]').forEach(r=>{r.checked=r.value===state[qu.key];}));
   const matched=found?found.best.length+found.close.length:0;
   findSee.hidden=!matched;findSee.textContent='See '+matched+(matched===1?' match':' matches');
@@ -5217,12 +5279,12 @@ findSee.addEventListener('click',()=>{toResults();toTitle();});
 $('find-reset').addEventListener('click',()=>{go({view:'find'},false);scrollTo({top:0,behavior:reduce?'auto':'smooth'});findTitle.focus({preventScroll:true});});
 // The ways in: the Find link under the search and Finder in the top bar open the finder with one history step, at the top of
 // the page with keyboard focus on its heading (the Find link goes away with the hero). A click with Ctrl, Cmd, Shift or Alt,
-// or with another button, is left to the browser, as for Browse all.
+// or with another button, is left to the browser, as for All animations.
 function enterFind(e){
   if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   e.preventDefault();
-  if(state.view!=='find')go({view:'find'},true);
-  scrollTo({top:0,behavior:reduce?'auto':'smooth'});findTitle.focus({preventScroll:true});
+  const arrive=()=>{scrollTo({top:0});findTitle.focus({preventScroll:true});};
+  if(state.view==='find')arrive();else turn(()=>{go({view:'find'},true);arrive();});
 }
 document.querySelectorAll('.find-cta,#nav-find').forEach(a=>a.addEventListener('click',enterFind));
 // Not here?, under the cards whenever an answer is picked: its link opens the GitHub form with the answers filled in; when nothing
@@ -5239,8 +5301,9 @@ $('find-words').addEventListener('click',()=>{go({},true);scrollTo({top:0,behavi
 readURL();
 render();
 document.documentElement.classList.remove('fd-direct'); // the view is drawn: the page under the top bar shows
-if(state.cat)resultsEl.scrollIntoView(); // an address that names a group opens at that group: nothing above the results shows which one it is
+if(state.cat&&!allPage)resultsEl.scrollIntoView(); // an address that names a group opens at that group: nothing above the results shows which one it is
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(showChips);
+hurry=false; // from here on only a page change (turn) draws the first group alone
 
 (function(){const btn=$('theme-toggle');if(!btn)return;
   btn.addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
@@ -5322,5 +5385,6 @@ const warm=e=>{const card=e.target.closest&&e.target.closest('.card');if(!card)r
 cardsBox.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')warm(e);});
 cardsBox.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))warm(e);});
 </script>
+<span id="drawn" hidden></span>
 </body>
 </html>

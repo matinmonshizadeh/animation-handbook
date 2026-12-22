@@ -670,3 +670,23 @@ test('a page with no star row still copies', async () => {
   await accepted;
   assert.equal(page.button.textContent, 'Copied');
 });
+
+test('a press while one page turns into the next ends the change and goes on to what lies there; any other press is left alone', () => {
+  const run = ({ parts = [], hb = false, type = true } = {}) => {
+    const seen = [], on = {}, button = { closest: () => button, focus: () => seen.push('focus'), dispatchEvent: e => seen.push(`${e.type} ${e.init.clientX},${e.init.clientY}${e.init.ctrlKey ? ' ctrl' : ''}`) };
+    const rootEl = { matches: () => type };
+    let under = [rootEl, button]; // the first look still meets the picture
+    const doc = { documentElement: rootEl, body: { classList: { contains: () => hb } }, elementFromPoint: () => (under.length > 1 ? under.shift() : under[0]),
+      getAnimations: () => parts.map(pseudoElement => ({ effect: { pseudoElement }, finish: () => seen.push('ended') })) };
+    const win = { addEventListener: (name, fn) => { on[name] = fn; }, requestAnimationFrame: fn => fn(), MouseEvent: class { constructor(name, init) { this.type = name; this.init = init; } } };
+    DP.pressThrough(doc, win);
+    return { seen, press: (target = rootEl, more = {}) => { on.pointerdown({ target }); on.click({ target, clientX: 10, clientY: 20, ...more }); return seen.splice(0); } };
+  };
+  const turning = { parts: ['::view-transition-old(root)', '::view-transition-new(root)', undefined] };
+  assert.deepEqual(run(turning).press(), ['ended', 'ended', 'focus', 'click 10,20'], 'ended at once, then the press goes on');
+  assert.deepEqual(run(turning).press(undefined, { ctrlKey: true }), ['ended', 'ended', 'focus', 'click 10,20 ctrl'], 'with its keys');
+  assert.deepEqual(run(turning).press({}), [], 'a press that already met its control');
+  assert.deepEqual(run().press(), [], 'nothing turns');
+  assert.deepEqual(run({ ...turning, hb: true }).press(), ['ended', 'ended', 'focus', 'click 10,20'], 'an animation page, during a page change');
+  assert.deepEqual(run({ ...turning, hb: true, type: false }).press(), [], "a transition of the demo's own is left alone");
+});

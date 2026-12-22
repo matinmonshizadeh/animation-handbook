@@ -48,7 +48,7 @@ const source = name => { const start = at(`function ${name}(`); return HOME.slic
 // search tests build them), with FIND_Q, FIND and the finder's functions in one context. `data` adds to the context or replaces
 // CATS, PLACES or FIND with test data.
 function finder(data = {}) {
-  const context = vm.createContext({ CATS: homeConst('CATS'), PLACES: homeConst('PLACES'), WORDS: homeConst('WORDS'), FIND_Q: homeConst('FIND_Q'), FIND: homeConst('FIND'), ...data });
+  const context = vm.createContext({ CATS: homeConst('CATS'), PLACES: homeConst('PLACES'), WORDS: homeConst('WORDS'), FIND_Q: homeConst('FIND_Q'), FIND: homeConst('FIND'), allPage: false, history: {}, hurry: false, settle: () => {}, ...data });
   vm.runInContext(HOME.slice(at('const PLACE_LIST=['), at('const BY_SLUG=')), context);
   for (const name of ['findQuery', 'findWords', 'findScore', 'findMatches', 'findIssueURL']) vm.runInContext(source(name), context);
   return context;
@@ -254,7 +254,7 @@ test('the address keeps the finder and its answers: ?view=find, then what, when 
   assert.deepEqual(calls.pop(), ['replace', '?view=find&what=text&when=scroll&how=draw&all=1'], 'answers and Show all only replace the address');
 });
 
-test("a step that changes only the fragment (How it works, Back to top, the skip link) leaves the finder's answers as they are, Not sure included; a step to another address reads it", () => {
+test("a step that changes only the fragment (Back to top, the skip link) leaves the finder's answers as they are, Not sure included; a step to another address reads it", () => {
   const calls = [];
   const page = finder({ URLSearchParams, location: { search: '', pathname: '/animation-handbook/' }, q: { value: '' }, q2: { value: '' },
     document: { body: {}, activeElement: {} }, gone: () => false, render: () => calls.push('render'), toTitle: () => calls.push('toTitle'),
@@ -274,15 +274,51 @@ test("a step that changes only the fragment (How it works, Back to top, the skip
   assert.deepEqual(calls, ['render'], 'the view is drawn again');
 });
 
-test('the ways into the finder: the Find link under the search box, Finder right before Browse all, both left out of the social picture', () => {
+test('the ways into the finder: the Find link under the search box, left out of the social picture, and Finder in the top bar', () => {
   assert.equal(count(HOME, `<a class="find-cta" href="?view=find">Don't know the name? Find it</a>`), 1, 'one Find link');
   assert.match(between(HOME, '<section class="wrap home-hero"', '</section>'),
     /<\/form>\s*<a class="find-cta" href="\?view=find">Don't know the name\? Find it<\/a>\s*$/, 'the Find link ends the hero, right under the search box');
-  assert.match(between(HOME, '<nav class="nav" aria-label="Site">', '</nav>'),
-    /<a class="lnk" id="nav-find" href="\?view=find">Finder<\/a>\s*<a class="lnk" id="nav-all" href="\?view=all">Browse all<\/a>/, 'Finder right before Browse all');
-  const css = [...HOME.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
-  assert.ok(css.includes('@media(max-width:999px){.top .nav .lnk[href="#how"]{display:none}}'), 'How it works leaves the bar where the four links no longer fit');
-  assert.ok(read(path.join(ROOT, 'tools', 'make-social-image.mjs')).includes('.find-cta, #nav-find { display: none }'), 'the social picture leaves both out');
+  assert.equal(count(between(HOME, '<nav class="nav" aria-label="Site">', '</nav>'), '<a class="lnk" id="nav-find" href="?view=find">Finder<span class="nav-mark" aria-hidden="true"></span></a>'), 1, 'Finder in the top bar');
+  assert.ok(read(path.join(ROOT, 'tools', 'make-social-image.mjs')).includes('.find-cta { display: none }'), 'the social picture leaves the link out');
+});
+
+test('the top bar has the same three items on the home page and on Famous effects, and each opens a page, none a place further down', () => {
+  const items = (html, base) => [...between(html, '<nav class="nav" aria-label="Site">', '</nav>').matchAll(/<a class="lnk"[^>]*href="([^"]*)"[^>]*>([^<]*)<span class="nav-mark" aria-hidden="true"><\/span><\/a>/g)]
+    .map(m => [m[2], new URL(m[1], base).pathname + new URL(m[1], base).search + new URL(m[1], base).hash]);
+  const site = 'https://matinmonshizadeh.github.io/animation-handbook/';
+  const want = [['All animations', '/animation-handbook/?view=all'], ['Finder', '/animation-handbook/?view=find'], ['Famous effects', '/animation-handbook/famous/']];
+  assert.deepEqual(items(HOME, site), want, 'the home page');
+  assert.deepEqual(items(read(path.join(ROOT, 'famous', 'index.html')), site + 'famous/'), want, 'Famous effects');
+});
+
+test('All animations is a page of its own: it opens at the top with one history step, marked in the bar, without the hero and the tiles, and a search or a group picked there leads back to it', () => {
+  const { page, els, calls } = finderView();
+  vm.runInContext(source('enterAll'), page);
+  page.state = { ...NONE };
+  page.enterAll();
+  assert.deepEqual(calls, [['render', undefined], ['push', '?view=all'], ['scrollTo', 0], ['toTitle']], 'one history step, the top of the page, keyboard focus on its heading');
+  calls.length = 0;
+  page.location.search = '?view=all';
+  page.enterAll();
+  assert.deepEqual(calls, [['scrollTo', 0], ['toTitle']], 'pressed there again: no second step');
+  const bar = () => [els.hero.hidden, els.placesSection.hidden, els.finder.hidden, page.document.title, els['nav-all'].attrs['aria-current'], els['nav-find'].attrs['aria-current']];
+  page.allPage = true;
+  page.showFinder(false, null);
+  assert.deepEqual(bar(), [true, true, true, 'All animations — Animation Handbook', 'page', undefined]);
+  page.allPage = false;
+  page.showFinder(false, null);
+  assert.deepEqual(bar(), [false, false, true, 'Animation Handbook', undefined, undefined], 'the start page: nothing is marked');
+  const render = source('render');
+  assert.ok(render.includes("if(state.view==='all')allPage=true;else if(!filtered||finding)allPage=false;"), 'Start and the finder end it; a search, a place or a group keeps it');
+  assert.ok(render.includes("resultsEl.classList.toggle('own',allPage);"), 'its look');
+  assert.match(source('writeURL'), /\(allPage\?\{own:1\}:null,/, 'the history entry keeps it');
+  assert.ok(HOME.includes('let allPage=!!(history.state&&history.state.own);') && HOME.includes('allPage=!!(history.state&&history.state.own);readURL();render();'), 'for a reload, and for Back and Forward');
+  const own = vm.createContext({ allPage: true });
+  assert.deepEqual(plain(vm.runInContext(statement('const startView=').replace('const startView=', '').replace(/;$/, ''), own)()), { view: 'all' }, 'a view taken back there leads to it');
+  own.allPage = false;
+  assert.deepEqual(plain(vm.runInContext(statement('const startView=').replace('const startView=', '').replace(/;$/, ''), own)()), {}, 'elsewhere to Start');
+  assert.ok(source('typed').includes("words?{}:startView()"), 'an emptied search box too');
+  assert.ok(HOME.includes("if(moreAction==='all')enterAll();"), 'Browse all, under the cards, opens the same page');
 });
 
 // The fields of a GitHub issue form, in order: each item of its body that has an id, with its type, label, whether it keeps its
@@ -363,10 +399,10 @@ function finderView() {
   const page = finder({ URLSearchParams, location: { search: '', pathname: '/animation-handbook/' }, $, CARD, cardsBox: $('cards'), q: $('q'), q2: $('q2'), reduce: false,
     history: { pushState: (s, t, url) => calls.push(['push', url]), replaceState: (s, t, url) => calls.push(['replace', url]) },
     document: { title: 'Animation Handbook', activeElement: null, createElement: tag => fakeEl({ tag }), querySelector: s => (s === '.home-hero' ? (els.hero ??= fakeEl()) : null) },
-    render: answered => calls.push(['render', answered]), place: cards => calls.push(['place', cards.length]), scrollTo: to => calls.push(['scrollTo', to.top]),
+    toTitle: () => calls.push(['toTitle']), render: answered => calls.push(['render', answered]), place: cards => calls.push(['place', cards.length]), scrollTo: to => calls.push(['scrollTo', to.top]),
     addEventListener: (type, fn) => { listeners[type] = fn; } });
   for (const from of ['const FIND_PAGE=', 'const gone=', 'const answeredAny=', 'const finderEl=', 'const HOME_TITLE=', 'const findNot=']) vm.runInContext(statement(from), page);
-  for (const name of ['findLine', 'showFinder', 'showFound', 'showNotHere', 'enterFind', 'go', 'writeURL']) vm.runInContext(source(name), page);
+  for (const name of ['findLine', 'showFinder', 'showFound', 'showNotHere', 'turn', 'enterFind', 'go', 'writeURL']) vm.runInContext(source(name), page);
   for (const from of ["finderEl.addEventListener('change',", "addEventListener('keydown',"]) vm.runInContext(listener(from), page);
   return { page, els, calls, listeners, radios };
 }
@@ -460,6 +496,22 @@ test('the Find link and the Finder link open the finder with one history step, a
   assert.deepEqual(calls, []);
 });
 
+test('a page of the top bar opens softly where the browser can draw it, and at once elsewhere or when less motion is asked for', () => {
+  const { page } = finderView(), seen = [];
+  const change = () => seen.push('changed');
+  page.turn(change);
+  assert.deepEqual(seen, ['changed'], 'a browser without view transitions: the change alone');
+  page.document.startViewTransition = fn => { seen.push('picture'); fn(); return { ready: Promise.reject(new Error('cut short')), finished: { then: (yes, no) => seen.push(yes === no && yes === page.settle ? 'the rest follows' : 'nothing follows') } }; };
+  page.turn(() => seen.push(page.hurry ? 'changed, the first group alone' : 'changed'));
+  assert.deepEqual(seen, ['changed', 'picture', 'changed, the first group alone', 'the rest follows'], 'the browser takes its picture first, then the page changes; a change cut short says nothing');
+  assert.equal(page.hurry, false);
+  seen.length = 1;
+  page.reduce = true;
+  page.turn(change);
+  assert.deepEqual(seen, ['changed', 'changed'], 'less motion: the change alone');
+  for (const name of ['enterAll', 'enterFind']) assert.match(source(name), /if\(state\.view==='(all|find)'\)arrive\(\);else turn\(\(\)=>\{go\(\{view:'\1'\},true\);arrive\(\);\}\);/, `${name}: pressed on its own page it only goes to the top`);
+});
+
 test('an answer drops Show all and only replaces the address, and in the finder the "/" key is left to the browser', () => {
   const { page, els, calls, listeners, radios } = finderView();
   page.state = { ...NONE, view: 'find', what: 'background', all: true };
@@ -480,8 +532,8 @@ test('an answer drops Show all and only replaces the address, and in the finder 
   assert.deepEqual([e.prevented, els.q.focused], [true, {}], 'elsewhere');
 });
 
-test('an address that opens the finder shows only the top bar from the first paint until the script has drawn the view, and the page once it is read even if the script failed', () => {
-  const head = between(HOME, '(function(){var p=new URLSearchParams(location.search);', '</script>');
+test('an address that opens the finder or All animations shows only the top bar from the first paint until the script has drawn the view, and the page once it is read even if the script failed', () => {
+  const head = between(HOME, '(function(){var p=new URLSearchParams(location.search),v=', '</script>');
   assert.ok(head && at(head) < at('</head>'), 'the line runs in the head');
   const page = finder({ URLSearchParams, location: { search: '' } });
   vm.runInContext(source('fromURL'), page);
@@ -491,7 +543,7 @@ test('an address that opens the finder shows only the top bar from the first pai
       document: { documentElement: { classList: { add: name => added.push(name), remove: name => removed.push(name) } } } });
     page.location.search = search;
     const where = search || 'the start page';
-    assert.deepEqual(added, page.fromURL().view === 'find' ? ['fd-direct'] : [], `${where}: as the page reads the address`);
+    assert.deepEqual(added, ['find', 'all'].includes(page.fromURL().view) ? ['fd-direct'] : [], `${where}: as the page reads the address`);
     read.forEach(fn => fn());
     assert.deepEqual(removed, added, `${where}: the class goes once the page is read, so a script that failed still leaves the page to see`);
   }
@@ -543,9 +595,10 @@ test('the phone bar never shows in the finder, even while its own search box has
 
 test('a group chip opens its group and leaves keyboard focus on the chip; the picked chip pressed again, and All, go back to Start', () => {
   const calls = [];
-  const page = vm.createContext({ document: { addEventListener: (type, fn) => { if (type === 'click') page.click = fn; } },
+  const page = vm.createContext({ allPage: false, document: { addEventListener: (type, fn) => { if (type === 'click') page.click = fn; } },
     go: (next, push) => { calls.push(['go', JSON.stringify(next), push]); Object.assign(page.state, NONE, next); },
     showResults: stay => { calls.push(['showResults', stay]); return true; }, gone: () => false, toTitle: () => calls.push(['toTitle']) });
+  vm.runInContext(statement('const startView='), page);
   vm.runInContext(listener("document.addEventListener('click',e=>{"), page);
   // A press on a control that carries the attribute named (and no other)
   const press = (attr, value) => { calls.length = 0; page.click({ target: { closest: sel => (sel === `[${attr}]` ? { dataset: { [attr.replace('data-', '')]: value } } : null) } }); return calls.map(c => c.join(' ')); };
@@ -554,11 +607,17 @@ test('a group chip opens its group and leaves keyboard focus on the chip; the pi
   assert.deepEqual(press('data-cat', 'text-typography'), ['go {} true'], 'the picked chip again: Start, and the page stays where it is');
   page.state = { ...NONE, cat: 'text-typography' };
   assert.deepEqual(press('data-cat', '3d-advanced'), ['go {"cat":"3d-advanced"} true', 'showResults true'], 'another chip: that group');
-  assert.deepEqual(press('data-cat', ''), ['go {"cat":""} true'], 'All: Start');
+  assert.deepEqual(press('data-cat', ''), ['go {} true'], 'All: Start');
   assert.deepEqual(press('data-cat', ''), ['go {} true'], 'All at Start: still Start');
   // The place tiles work as before: a press opens the place and brings the results into view with keyboard focus on the heading.
   page.state = { ...NONE, cat: '3d-advanced' };
   assert.deepEqual(press('data-place', 'btn'), ['go {"place":"btn"} true', 'showResults '], 'a tile on a group: the place');
+  // On All animations the picked chip pressed again, and All, lead back to All animations.
+  page.allPage = true;
+  page.state = { ...NONE, cat: 'text-typography' };
+  assert.deepEqual(press('data-cat', 'text-typography'), ['go {"view":"all"} true'], 'the picked chip again: All animations');
+  page.state = { ...NONE, cat: 'text-typography' };
+  assert.deepEqual(press('data-cat', ''), ['go {"view":"all"} true'], 'All: All animations');
 });
 
 test('a group has room above its heading on phones, opens at its results when its address is opened, and its chip is put in its row again once the font is in', () => {
@@ -566,7 +625,7 @@ test('a group has room above its heading on phones, opens at its results when it
   assert.ok(phone.includes('.results{scroll-margin-top:0}\n  .results.grouped{scroll-margin-top:12px}') || phone.includes('.results{scroll-margin-top:0}\r\n  .results.grouped{scroll-margin-top:12px}'),
     'on phones the results stop 12px below the top on a group (no slim bar there), 0 elsewhere');
   assert.ok(HOME.includes("resultsEl.classList.toggle('grouped',!!state.cat);"), 'the results carry the class grouped on a group');
-  assert.match(HOME, /\nreadURL\(\);\r?\nrender\(\);\r?\ndocument\.documentElement\.classList\.remove\('fd-direct'\);[^\n]*\r?\nif\(state\.cat\)resultsEl\.scrollIntoView\(\);[^\n]*\r?\nif\(document\.fonts&&document\.fonts\.ready\)document\.fonts\.ready\.then\(showChips\);/,
+  assert.match(HOME, /\nreadURL\(\);\r?\nrender\(\);\r?\ndocument\.documentElement\.classList\.remove\('fd-direct'\);[^\n]*\r?\nif\(state\.cat&&!allPage\)resultsEl\.scrollIntoView\(\);[^\n]*\r?\nif\(document\.fonts&&document\.fonts\.ready\)document\.fonts\.ready\.then\(showChips\);/,
     'after the first render: a group address scrolls to its results, and the picked chip is placed again when the font has loaded');
   assert.ok(HOME.includes("function showResults(stay){") && HOME.includes('toResults();if(!stay)toTitle();return true;'), 'showResults(stay) scrolls without moving keyboard focus');
 });

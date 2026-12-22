@@ -53,6 +53,12 @@ The home page links `demo-page.js` too (its cards' Copy prompt builds the text w
 <script src="../../../assets/js/demo-page.js?v=N" defer></script>
 ```
 
+**Soft page changes.** From one page of the site to another the old page fades and the new one rises into place (the browser's
+view transitions). The first line of every page's `<style>` asks for it (`@view-transition`, copy it from a neighbor; a test
+checks it) and `demo-page.css` draws it for the animation pages, only for a real page change, so a demo's own transitions stay as
+they are. The home page and Famous effects hold the same rules in their own style (a test compares them); the pages of the top bar
+that live in the home page change through `turn()`. Under reduced motion, and in a browser that cannot, the page just changes.
+
 **The page** (one centered column at every size; each part appears once):
 1. **Top bar** (`nav.hb-bar`): the home link, Previous / Next links to the neighbors in the category
    (`rel="prev"`, `rel="next"`; the first and last page have one) and, last, the **Star on GitHub** link (`a.hb-star`).
@@ -213,6 +219,10 @@ that links `README.md`) fetches its README and fills both parts in, and from dis
 The home page calls them groups and shows the seven as chips under Good places to start (All, then one chip a group, written
 in the page's markup in `CATS` order; a test compares them). A chip shows its group's cards, and the address is `?cat=` and
 the group's name as a slug (`?cat=micro-interactions`).
+
+The home page and the Famous effects page share one top bar with three items: All animations (`?view=all`), Finder
+(`?view=find`) and Famous effects (`famous/`). Each opens a page of its own at its top, with its title in the middle and its
+item marked in the bar; no item scrolls to a part of a page (a test compares the two bars).
 
 ## Distinction: technique vs tool
 This handbook catalogs **techniques**, not libraries. GSAP, Framer Motion,
