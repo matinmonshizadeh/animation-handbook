@@ -515,7 +515,7 @@ test('an address that opens All animations shows only the top bar from the first
     assert.deepEqual(removed, added, `${where}: the class goes once the page is read, so a script that failed still leaves the page to see`);
   }
   const main = between(HOME, '<main>', '</main>');
-  for (const part of ['<section class="wrap home-hero"', '<section class="wrap" aria-labelledby="places-title">', '<section class="wrap results" id="results"', '<section class="how" id="how"']) assert.ok(main.includes(part), `${part}… sits in <main>`);
+  for (const part of ['<section class="wrap home-hero"', '<section class="wrap" aria-labelledby="places-title">', '<section class="wrap results" id="results"', '<section class="miss" id="missing"']) assert.ok(main.includes(part), `${part}… sits in <main>`);
   assert.ok(STYLE.includes('.direct main,.direct .foot{visibility:hidden}'), 'the class hides everything under the top bar and keeps its room');
   assert.ok(at('\nrender();') < at("document.documentElement.classList.remove('direct');"), 'the first render takes the class away');
 });

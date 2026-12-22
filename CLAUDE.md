@@ -241,6 +241,11 @@ keeps the page still. A scroll the page makes by itself, after a press or a key,
 it, and under reduced motion it fades. Its line lies inside it: a shadow outside would cost its letters their fine edges. An animation
 page's own bar always stays.
 
+The home page ends with one question and one button: "176 so far. Which one is missing?" and Tell me, which opens the GitHub issue that
+asks it. Between them a wall of previews goes by in two rows (`WALL` in the script; `.wall` says how many cards a window needs). It takes
+only previews that move by transform and opacity alone and never stand empty: one that has to be drawn again in every frame costs the whole
+wall its smooth way, so measure a new one, on a phone too. Under reduced motion the wall stands still.
+
 ## Distinction: technique vs tool
 This handbook catalogs **techniques**, not libraries. GSAP, Framer Motion,
 Lottie, Three.js are tools that *implement* techniques. They get mentioned
@@ -294,7 +299,7 @@ inside an entry's "Production notes" section, never as their own entry.
    `https://matinmonshizadeh.github.io/animation-handbook/animations/<category>/<slug>/`, and its one-line
    description, in home page order); the page's own README has `[Live demo](<that address>)` on the line under its
    title. Update the technique count wherever it is written: the root `README.md` (the total and the category's
-   count), the home page (its title and meta tags too), `.github/ISSUE_TEMPLATE/config.yml` and `404.html` (its
+   count), the home page (its title and meta tags and the question at its end too), `.github/ISSUE_TEMPLATE/config.yml` and `404.html` (its
    Browse all link); the tests compare each with `CATS`. The picture `og-image.png` shows the top of the home page
    (no count): when that changes, with the repo served, run `node tools/make-social-image.mjs --base http://127.0.0.1:<port>`,
    which draws it again from the home page. The home check needs no edit: it reads its totals from `CATS` and `PLACES`.

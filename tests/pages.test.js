@@ -898,7 +898,7 @@ const numberIn = (text, pattern) => { const m = String(text).match(pattern); ret
 test('the counts written on the home page match its cards', () => {
   const cards = totalCards();
   assert.ok(HOME.includes(`<span id="more-label">Browse all ${cards} animations</span>`), 'Browse all button');
-  assert.ok(HOME.includes(`<p class="foot-t">${cards} web animations with live demos and copyable prompts.</p>`), 'footer');
+  assert.ok(HOME.includes(`<h2 class="rtitle miss-h" id="miss-title">${cards} so far. <span>Which one is missing?</span></h2>`), 'the question at the end');
   assert.ok(between(HOME, '<noscript>', '</noscript>').includes(`All ${cards} are still easy to reach`), 'no-JavaScript note');
   // The head: what search engines and social sites show.
   const head = between(HOME, '<head>', '</head>');
@@ -917,6 +917,36 @@ test('the counts written on the home page match its cards', () => {
     assert.ok(text, `the home page has its ${where}`);
     assert.equal(numberIn(text, /(\d+) web animation techniques/i), cards, `${where}: ${text}`);
   }
+});
+
+// The home page ends with one question and one button, and between them a wall of previews goes by in two rows (WALL). Every card travels
+// alone from one side of the window to the other and starts again out of sight, so the cards of a row must reach one step past the window.
+test('the home page ends with a question, a wall of previews and one button to the GitHub issue that asks it', () => {
+  const end = between(HOME, '<section class="miss" id="missing" aria-labelledby="miss-title">', '</section>');
+  assert.equal(count(end, '<a ') + count(end, '<button'), 1, 'one thing to press');
+  assert.ok(end.includes('<a class="miss-btn" href="https://github.com/matinmonshizadeh/animation-handbook/issues/2" target="_blank" rel="noopener" aria-label="Tell me which animation is missing, on GitHub">Tell me</a>'), 'Tell me');
+  assert.ok(end.includes('<div class="wall" id="wall" aria-hidden="true"></div>'), 'the wall is a picture: nothing in it is read out');
+  assert.ok(between(HOME, '<footer class="wrap foot">', '</footer>').includes('<p class="foot-t">Free and open source. No sign-up.</p>'), 'the line of the footer');
+  assert.ok(!HOME.includes('How it works'), 'the three steps it replaced are gone');
+
+  const rows = homeConst('WALL'), pv = homeConst('PV'), slugs = rows.flat();
+  assert.equal(new Set(slugs).size, slugs.length, 'no animation is in the wall twice');
+  const engines = HOME.match(/^const engines=\{(.*)\};$/m)[1];
+  for (const slug of slugs) {
+    assert.ok(pv[slug], `${slug} is a card with a preview`);
+    assert.ok(!new RegExp(`(^|,)${pv[slug]}(,|:|$)`).test(engines), `${slug}: its preview needs the script while it plays; the wall only takes previews that play by style alone`);
+  }
+  // --n cards a row, --step from one to the next: by the window's width, and the cards after the first --n left out.
+  const style = between(HOME, '<style>', '</style>');
+  const [, most, least, share] = style.match(/\.wall\{--n:(\d+);--step:max\((\d+)px,([\d.]+)vw\);/) || [];
+  const [, upTo, mid, midRest] = style.match(/@media\(max-width:(\d+)px\)\{\.wall\{--n:(\d+)\}\.wall-card:nth-child\(n\+(\d+)\)\{display:none\}\}/) || [];
+  const [, few, step, fewRest] = style.match(/\.wall\{--n:(\d+);--step:(\d+)px;[^}]*\}\s*\.wall-card:nth-child\(n\+(\d+)\)\{display:none\}/) || [];
+  assert.deepEqual(rows.map(r => r.length), [+most, +most], 'every row has --n cards');
+  assert.ok((most - 1) * share >= 100, 'a wide window is covered');
+  assert.ok((mid - 1) * least >= +upTo, `a window of ${upTo}px is covered by ${mid} cards`);
+  assert.ok((few - 1) * step >= 600, `a phone of 600px is covered by ${few} cards`);
+  assert.deepEqual([+midRest, +fewRest], [+mid + 1, +few + 1], 'the cards after the first --n are left out');
+  assert.match(style.slice(style.lastIndexOf('@media(prefers-reduced-motion:reduce){')), /\n  \.wall-card\{left:50%;animation:none;/, 'under reduced motion the wall stands still');
 });
 
 // The Full catalog of the root README lists every card of the home page once, in the order of CATS and under its category's
