@@ -218,7 +218,7 @@ test('with reduced motion the How pictures hold still', () => {
 });
 
 // ── The finder view, its ways in and Not here? ──
-// The finder's markup and address, the Find button and the Finder link, and the Not here? panel with its GitHub form.
+// The finder's markup and address, the Find link and the Finder link, and the Not here? panel with its GitHub form.
 
 test('the finder takes the place of the hero and the tiles: its section, heading, line, questions box and buttons', () => {
   const section = between(HOME, '<section class="wrap finder" id="finder"', '</section>');
@@ -274,10 +274,10 @@ test("a step that changes only the fragment (How it works, Back to top, the skip
   assert.deepEqual(calls, ['render'], 'the view is drawn again');
 });
 
-test('the ways into the finder: the Find button under the Popular line, Finder right before Browse all, both left out of the social picture', () => {
-  assert.equal(count(HOME, `<a class="find-cta" href="?view=find">Don't know the name? Find it</a>`), 1, 'one Find button');
+test('the ways into the finder: the Find link under the search box, Finder right before Browse all, both left out of the social picture', () => {
+  assert.equal(count(HOME, `<a class="find-cta" href="?view=find">Don't know the name? Find it</a>`), 1, 'one Find link');
   assert.match(between(HOME, '<section class="wrap home-hero"', '</section>'),
-    /<p class="pop"><span>Popular:<\/span>.*<\/p>\s*<a class="find-cta" href="\?view=find">Don't know the name\? Find it<\/a>\s*$/, 'the Find button ends the hero, right under the Popular line');
+    /<\/form>\s*<a class="find-cta" href="\?view=find">Don't know the name\? Find it<\/a>\s*$/, 'the Find link ends the hero, right under the search box');
   assert.match(between(HOME, '<nav class="nav" aria-label="Site">', '</nav>'),
     /<a class="lnk" id="nav-find" href="\?view=find">Finder<\/a>\s*<a class="lnk" id="nav-all" href="\?view=all">Browse all<\/a>/, 'Finder right before Browse all');
   const css = [...HOME.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
@@ -432,7 +432,7 @@ test("the finder's results line, See N matches, the Best and Close groups and No
   assert.equal(els['find-not'].hidden, true, 'hidden outside the finder');
 });
 
-test('the Find button and the Finder link open the finder with one history step, at the top, with keyboard focus on its heading', () => {
+test('the Find link and the Finder link open the finder with one history step, at the top, with keyboard focus on its heading', () => {
   assert.ok(HOME.includes("document.querySelectorAll('.find-cta,#nav-find').forEach(a=>a.addEventListener('click',enterFind));"), 'both ways in');
   const { page, els, calls } = finderView();
   const click = (more = {}) => ({ button: 0, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, prevented: false, preventDefault() { this.prevented = true; }, ...more });

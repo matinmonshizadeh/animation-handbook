@@ -1,16 +1,15 @@
 #!/usr/bin/env node
 // Draws og-image.png, the picture that social sites show for every page and the README shows at its top: the top of the
-// light home page (the "N free animations" pill, the question, the search box and the nine place tiles) at 1200×630.
+// light home page (the title, the first line under it, the search box and the nine place tiles) at 1200×630.
 // A development tool, not part of the site. Needs the local Chrome and a static server for the repo
 // (python -m http.server 8731 --bind 127.0.0.1).
 // Usage: node tools/make-social-image.mjs [--base http://127.0.0.1:8731] [--out og-image.png]
-// Run it again when the picture would change: a new animation changes the count in the pill.
+// Run it again when the picture would change: when the top of the home page looks different.
 // The page is laid out 1080 pixels wide and drawn at 1200/1080 of its size, so its words stay readable when a social site
-// shows the picture small. For the picture only, the line under the question, the Popular suggestions, the finder's Find button
-// and Finder link and the counts under the tiles are left out (so the tiles fit with room under them, as before the finder), the
-// question is drawn at its full size and the GitHub button shows no star count (the request for it is blocked: a number in the
-// picture would soon be out of date). Every animation is stopped at the same moment of its loop, so every run draws the same
-// picture.
+// shows the picture small. For the picture only, the second line under the title, the finder's Find link and Finder link and
+// the counts under the tiles are left out (so the tiles fit with room under them), the title is drawn at its full size and the
+// GitHub button shows no star count (the request for it is blocked: a number in the picture would soon be out of date). Every
+// animation is stopped at the same moment of its loop, so every run draws the same picture.
 // The temporary Chrome profile (hb-social-* in the temp folder) is removed when the run ends, trying again for up to 10 s
 // while Chrome lets go of its files; one that stays is named in the output. Exit code 1 on any problem.
 import { execFileSync, spawn } from 'node:child_process';
@@ -42,12 +41,15 @@ const SCALE = WIDTH / LAYOUT;
 // The moment every animation is stopped at, in ms from the start of its loop: the Buttons tile shows its press ring,
 // the Menus & forms tile three lines and the Page intros tile its whole page.
 const MOMENT = 6240;
-// For the picture only (see the top of this file). Two floating shapes sat beside the lines that are left out; they move
-// up beside the search box.
+// For the picture only (see the top of this file). Two floating shapes sit low on the page; they move up beside the search box.
 const PICTURE_CSS = `
-.home-hero .sub, .home-hero .pop, .pl-count, .gh-c:empty, .find-cta, #nav-find { display: none }
-.home-hero { padding-top: 32px }
-.h1 { font-size: 64px }
+.pl-count, .gh-c:empty, .home-hero .sub span, .find-cta, #nav-find { display: none }
+.home-hero { padding-top: 20px }
+.home-hero .h1 { font-size: 58px }
+.home-hero .sub { margin-top: 14px; font-size: 20px }
+.search { margin-top: 28px }
+.pl-name { margin-top: 12px }
+.fl1, .fl4 { display: none }
 .fl3 { top: 206px }
 .fl6 { top: 222px }`;
 
@@ -138,7 +140,7 @@ const PREPARE = `(async () => {
   return {
     theme: document.documentElement.dataset.theme,
     font: document.fonts.check('800 64px "Schibsted Grotesk"'),
-    pill: (document.querySelector('.home-hero .pill') || {}).textContent || '',
+    title: (document.getElementById('hero-title') || {}).textContent || '',
     tiles: tiles.length,
     bottom: Math.max(...tiles.map(t => t.getBoundingClientRect().bottom)),
     height: innerHeight
@@ -172,7 +174,7 @@ try {
   const problems = [];
   if (page.theme !== 'light') problems.push(`the page is in the ${page.theme} theme, not the light one`);
   if (!page.font) problems.push('the site font did not load');
-  if (!/^\d+ free animations/.test(page.pill.trim())) problems.push(`the pill reads "${page.pill.trim()}"`);
+  if (!page.title.trim()) problems.push('the page has no title');
   if (page.tiles !== 9) problems.push(`${page.tiles} place tiles, not 9`);
   else if (page.bottom > page.height - 8) problems.push(`the tiles end at ${Math.round(page.bottom)} of ${page.height} pixels: they do not fit`);
   if (problems.length) throw new Error(`Not drawn: ${problems.join('; ')}`);
@@ -181,7 +183,7 @@ try {
   const size = { width: png.readUInt32BE(16), height: png.readUInt32BE(20) }; // from the PNG's header
   if (size.width !== WIDTH || size.height !== HEIGHT) throw new Error(`Chrome drew ${size.width}×${size.height}, not ${WIDTH}×${HEIGHT}`);
   writeFileSync(OUT, png);
-  console.log(`Wrote ${OUT}: ${WIDTH}×${HEIGHT}, ${Math.round(png.length / 1024)} KB, the pill reads "${page.pill.trim()}"`);
+  console.log(`Wrote ${OUT}: ${WIDTH}×${HEIGHT}, ${Math.round(png.length / 1024)} KB, the title reads "${page.title.trim()}"`);
 } catch (err) {
   console.error(err.message);
   failed = true;

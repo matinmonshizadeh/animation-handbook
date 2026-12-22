@@ -880,12 +880,12 @@ test('while the learning path waits, no tracked page links into learn/ and the s
   for (const name of ['hb-lesson', 'hb-why', 'hb-seen', 'hb-learn', 'hb-path']) assert.ok(!css.includes(name), `no ${name} rule`);
 });
 
-test('the home page uses Schibsted Grotesk and asks what to animate', () => {
+test('the home page uses Schibsted Grotesk and says what the handbook is', () => {
   assert.ok(HOME.includes("url('assets/fonts/schibsted-latin.woff2')"), 'Latin font file');
   assert.ok(HOME.includes("url('assets/fonts/schibsted-latin-ext.woff2')"), 'Latin Extended font file');
   for (const old of ['Bricolage', 'PlexMono', 'var(--mono)', '--mono:']) assert.ok(!HOME.includes(old), `still uses ${old}`);
-  assert.ok(HOME.includes('<h1 class="h1" id="hero-title">What do you want to animate?</h1>'), 'heading');
-  assert.ok(HOME.includes('Pick a place, or describe it in your own words. Every animation plays live, and each one comes with a ready-made prompt for your AI assistant.'), 'intro line');
+  assert.ok(HOME.includes('<h1 class="h1" id="hero-title">The complete visual handbook <span>of web animation</span></h1>'), 'heading');
+  assert.ok(HOME.includes('Watch each animation, play with it, learn its name and see how it is built. <span>Then make it your own and use it on your website, for free.</span>'), 'intro line');
 });
 
 // Every place the number of animations is written is compared with the cards in CATS: the home page (its head too), the root
@@ -897,7 +897,6 @@ const numberIn = (text, pattern) => { const m = String(text).match(pattern); ret
 
 test('the counts written on the home page match its cards', () => {
   const cards = totalCards();
-  assert.ok(HOME.includes(`${cards} free animations · no coding needed`), 'hero pill');
   assert.ok(HOME.includes(`<span id="more-label">Browse all ${cards} animations</span>`), 'Browse all button');
   assert.ok(HOME.includes(`<p class="foot-t">${cards} web animations with live demos and copyable prompts.</p>`), 'footer');
   assert.ok(between(HOME, '<noscript>', '</noscript>').includes(`All ${cards} are still easy to reach`), 'no-JavaScript note');
@@ -1181,7 +1180,7 @@ function homeSearch() {
   return context;
 }
 
-test('the search finds what a visitor describes, and each Popular suggestion keeps its first result', () => {
+test('the search finds what a visitor describes, and each suggestion keeps its first result', () => {
   const page = homeSearch(), names = text => page.search(text).map(e => e.name);
   const shown = Number(HOME.match(/const PAGE=(\d+);/)[1]);
   // The search box's own example: a button that springs back as it is pressed comes first, and Bounce In is on the first page.
@@ -1198,12 +1197,10 @@ test('the search finds what a visitor describes, and each Popular suggestion kee
   for (const name of ['2.5D / Pseudo-3D', 'Depth-Map Photo']) assert.ok(parallax.includes(name), `"parallax" finds ${name}: ${parallax.join(', ')}`);
   const change = page.search('page change animation')[0];
   assert.equal(change.cat.name, 'Page Transitions', `"page change animation": ${change.name} first`);
-  // The Popular suggestions, in the hero and in the Nothing-found panel, each with the first result it had before the groups.
+  // The suggestions in the Nothing-found panel, each with the first result it had before the groups.
   const popular = { 'fade in': 'Fade In / Fade Out', 'typing text': 'Kinetic Typography', 'loading spinner': 'Loading Spinner', parallax: 'Parallax Depth-of-Field',
     confetti: 'Success Confetti' };
-  for (const panel of [between(HOME, '<p class="pop"><span>Popular:</span>', '</p>'), between(HOME, '<div class="empty" id="empty"', '</div>')]) {
-    assert.deepEqual([...panel.matchAll(/data-q="([^"]*)"/g)].map(m => m[1]), Object.keys(popular), 'the Popular suggestions');
-  }
+  assert.deepEqual([...between(HOME, '<div class="empty" id="empty"', '</div>').matchAll(/data-q="([^"]*)"/g)].map(m => m[1]), Object.keys(popular), 'the suggestions');
   for (const [text, name] of Object.entries(popular)) assert.equal(names(text)[0], name, `"${text}": ${names(text).slice(0, 5).join(', ')}`);
 });
 

@@ -1142,7 +1142,7 @@ async function homeCopyProblems() {
 // typed "best" is left out), typing only replaces the address (spaces as %20), a word with no match says so, All
 // animations lists every card under its group headings with the card titles a level below them, Browse all pressed there
 // adds no history step, an address opened directly shows its view, "/" puts keyboard focus in the search box and Escape on
-// the empty box keeps the picked place, a tile or Popular suggestion press brings the results heading into view with
+// the empty box keeps the picked place, a tile press brings the results heading into view with
 // keyboard focus (the picked tile pressed again does not scroll), and the old ?q= and ?cat= links still work. A group chip
 // under the heading shows its group with the chip pressed, its first eight cards, Show all and its own address (?cat=); the
 // picked chip pressed again and All go back to Start; a place hides the chips and Clear brings them back. Keyboard
@@ -1376,16 +1376,16 @@ async function homeViewProblems() {
   await sleep(500);
   v = await view(); c = await chips();
   if (v.title !== group.name || c.pressed !== group.key) problems.push(`Forward to ${group.name}: ${JSON.stringify(v)}, chips ${JSON.stringify(c)}`);
-  // The results come into view at every width: a tile press that picks a place and a Popular suggestion press bring the
-  // results heading into the top 60% of the window and give it keyboard focus, so focus is not left on a control that
-  // scrolled away. The picked tile pressed again goes back to Start where the page is, without scrolling. Each reading
-  // waits for the page to hold still (the scroll is smooth).
+  // The results come into view at every width: a tile press that picks a place brings the results heading into the top 60%
+  // of the window and gives it keyboard focus, so focus is not left on a control that scrolled away. The picked tile
+  // pressed again goes back to Start where the page is, without scrolling. Each reading waits for the page to hold still
+  // (the scroll is smooth).
   const still = () => evaluate(`new Promise(done => { let last = scrollY, same = 0;
     const tick = () => { same = scrollY === last ? same + 1 : 0; last = scrollY; if (same >= 3) done(); else setTimeout(tick, 100); };
     setTimeout(tick, 100); })`);
   const heading = () => evaluate(`(() => { const t = document.getElementById('results-title'), top = Math.round(t.getBoundingClientRect().top);
     return { title: t.textContent, top, shown: top >= 0 && top <= innerHeight * .6, focus: document.activeElement === t, scrolled: Math.round(scrollY) }; })()`);
-  for (const [what, selector] of [['a tile press', '.place[data-place="btn"]'], ['a Popular suggestion press', '.home-hero [data-q]']]) {
+  for (const [what, selector] of [['a tile press', '.place[data-place="btn"]']]) {
     await load('');
     await evaluate(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); el.focus({ preventScroll: true }); el.click(); })()`);
     await still();
@@ -1661,8 +1661,8 @@ async function clickAt(selector) {
   return { covered: '', scrolled: spot.scrolled };
 }
 
-// The finder at every setup. On the start page the Find button sits under the Popular line (on a phone 44px tall or more and as
-// wide as the column). The finder, opened with three answers in the address: the hero and the place tiles give way to it, its
+// The finder at every setup. On the start page the Find link sits under the search box (on a phone 44px tall or more).
+// The finder, opened with three answers in the address: the hero and the place tiles give way to it, its
 // cards and the Not here? panel show, nothing overflows sideways, Finder is in the top bar above 600px and the bar's links fit
 // beside the brand, the phone bar stays away and, on phones, every answer, button and link of the finder and its results is at
 // least 44×44. Screenshots of the finder (the window and the whole page) are saved beside the others.
@@ -1670,16 +1670,15 @@ async function finderLayoutProblems(name, setup) {
   const problems = [];
   await openHome('', problems);
   const cta = await evaluate(`(() => {
-    const a = document.querySelector('.find-cta'), pop = document.querySelector('.home-hero .pop'), hero = document.querySelector('.home-hero');
+    const a = document.querySelector('.find-cta'), form = document.getElementById('search-form');
     if (!a || !a.getClientRects().length) return null;
     const b = a.getBoundingClientRect();
-    return { width: Math.round(b.width), height: Math.round(b.height), under: !!pop && b.top >= pop.getBoundingClientRect().bottom - 1,
-      full: Math.abs(b.width - hero.getBoundingClientRect().width) <= 1 };
+    return { width: Math.round(b.width), height: Math.round(b.height), under: b.top >= form.getBoundingClientRect().bottom - 1 };
   })()`);
-  if (!cta) problems.push('finder: no Find button on the start page');
+  if (!cta) problems.push('finder: no Find link on the start page');
   else {
-    if (!cta.under) problems.push('finder: the Find button is not under the Popular line');
-    if (setup.width <= 600 && (cta.height < 44 || !cta.full)) problems.push(`finder: on a phone the Find button is ${cta.width}x${cta.height}${cta.full ? '' : ', not as wide as the column'}`);
+    if (!cta.under) problems.push('finder: the Find link is not under the search box');
+    if (setup.width <= 600 && cta.height < 44) problems.push(`finder: on a phone the Find link is ${cta.width}x${cta.height}`);
   }
   await openHome('?view=find&what=text&when=load&how=stagger', problems);
   await sleep(500);
@@ -1719,7 +1718,7 @@ async function finderLayoutProblems(name, setup) {
 // address for those answers, in a new tab. See N matches brings the results heading into view with keyboard focus; Start over
 // clears the answers and the cards, goes back to ?view=find, scrolls to the top and puts keyboard focus on the finder's heading.
 // With more than twelve matches Show all shows the rest, only replacing the address, and puts keyboard focus on the thirteenth card.
-// An address opened directly shows the same answers and cards as the clicks. The Find button and the Finder link each enter the
+// An address opened directly shows the same answers and cards as the clicks. The Find link and the Finder link each enter the
 // finder with one history step and keyboard focus on its heading; after an answer, Back returns to the start in one press, and as
 // the answer that had keyboard focus is hidden there, focus goes to the results heading. Describe it in words goes back to the start
 // with keyboard focus in the search box.
@@ -1813,7 +1812,7 @@ async function finderViewProblems() {
   s = await look();
   if (s.checked !== 'what=menu&when=scroll&how=slide' || s.names.join() !== picked.join()) problems.push(`finder, the address opened directly: chosen ${s.checked}, cards ${s.names.join(', ')}; after the clicks: ${picked.join(', ')}`);
   // The ways in: one history step, keyboard focus on the finder's heading; after an answer, Back returns to the start in one press.
-  for (const [what, selector] of [['Find button', '.find-cta'], ['Finder link', '#nav-find']]) {
+  for (const [what, selector] of [['Find link', '.find-cta'], ['Finder link', '#nav-find']]) {
     await openHome('', problems);
     await clearHistory();
     const before = await evaluate('history.length');

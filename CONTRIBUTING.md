@@ -108,9 +108,9 @@ problem goes privately, as [SECURITY.md](SECURITY.md) describes, not into a publ
    the technique count where it is written: the root `README.md` (the total and the category's
    count), the home page (its title and meta tags too), `.github/ISSUE_TEMPLATE/config.yml` and
    `404.html` (its Browse all link); the tests compare each with `CATS`. The picture
-   `og-image.png` shows the count too, in the home page's pill: with the repo served, run
-   `node tools/make-social-image.mjs --base http://127.0.0.1:<port>`, which draws it again from
-   the home page. The home check needs no edit: it reads its totals from `CATS` and `PLACES`.
+   `og-image.png` shows the top of the home page (no count): when that changes, with the repo
+   served, run `node tools/make-social-image.mjs --base http://127.0.0.1:<port>`, which draws it
+   again from the home page. The home check needs no edit: it reads its totals from `CATS` and `PLACES`.
 7. Run `node tools/bake-readme.mjs` again if a README changed since step 3 (a page whose
    *See also* now names the new one gets its card).
    Run `node tools/update-sitemap.mjs`: it writes every card into `sitemap.xml`, dated by the

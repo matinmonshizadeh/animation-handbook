@@ -269,9 +269,9 @@ inside an entry's "Production notes" section, never as their own entry.
    description, in home page order); the page's own README has `[Live demo](<that address>)` on the line under its
    title. Update the technique count wherever it is written: the root `README.md` (the total and the category's
    count), the home page (its title and meta tags too), `.github/ISSUE_TEMPLATE/config.yml` and `404.html` (its
-   Browse all link); the tests compare each with `CATS`. The picture `og-image.png` shows the count in the home page's
-   pill: with the repo served, run `node tools/make-social-image.mjs --base http://127.0.0.1:<port>`, which draws it
-   again from the home page. The home check needs no edit: it reads its totals from `CATS` and `PLACES`.
+   Browse all link); the tests compare each with `CATS`. The picture `og-image.png` shows the top of the home page
+   (no count): when that changes, with the repo served, run `node tools/make-social-image.mjs --base http://127.0.0.1:<port>`,
+   which draws it again from the home page. The home check needs no edit: it reads its totals from `CATS` and `PLACES`.
 8. Run `node tools/bake-readme.mjs`: it writes each README's What it is and See also into its page's HTML (the new page
    still holds the ones copied with its neighbor, and a page whose See also now names the new one gets its card; a test
    compares every page with its README). Run `node tools/update-sitemap.mjs`: it writes every card into `sitemap.xml`,
