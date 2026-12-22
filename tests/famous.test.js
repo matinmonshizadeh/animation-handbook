@@ -154,8 +154,8 @@ test('famous/index.html: canonical and og:url are its live address, and it share
 });
 
 test('the top bar is the home page\'s, with Famous effects marked as this page', () => {
-  const bar = between(PAGE, '<header class="wrap top" id="top">', '</header>');
-  for (const part of ['<a class="brand" href="../">', ...[['../?view=all"', 'All animations'], ['../?view=find"', 'Finder'], ['./" aria-current="page"', 'Famous effects']].map(([to, name]) => `<a class="lnk" href="${to}>${name}<span class="nav-mark" aria-hidden="true"></span></a>`),
+  const bar = between(PAGE, '<header class="wrap top">', '</header>');
+  for (const part of ['<a class="brand" href="../">', ...[['../?view=all"', 'All animations'], ['../?view=find"', 'Finder'], ['./" aria-current="page"', 'Famous effects']].map(([to, name]) => `<a class="lnk" href="${to}>${name}</a>`),
     '<button type="button" class="icon-btn theme-btn" id="theme-toggle" aria-label="Switch between light and dark">',
     `<a class="gh" id="gh-stars" href="${REPO}" target="_blank" rel="noopener">`]) assert.ok(bar.includes(part), part);
   assert.equal(count(MARKUP, 'aria-current='), 1, 'one current page');

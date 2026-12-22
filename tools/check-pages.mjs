@@ -122,8 +122,8 @@ if (!pages.length) {
 mkdirSync(OUT, { recursive: true });
 console.log(`Screenshots go to ${OUT}`);
 
-// True in the page while it turns into the next one (a view transition): then the browser shows pictures, which take no press.
-const TURNING = `document.getAnimations().some(a => a.effect && (a.effect.pseudoElement || '').startsWith('::view-transition'))`;
+// True in the page while the next one is on its way, under the cover (softPages in assets/js/demo-page.js).
+const TURNING = `(!!document.querySelector('.page-cover.on') || document.documentElement.classList.contains('cover'))`;
 
 const SETUPS = [
   { name: 'desktop', width: 1280, height: 800, full: true, moves: true, firstScreen: true },
@@ -247,6 +247,18 @@ const RECORD = `(() => {
 // console error, which would fail every setup. The four digits give the button the width of a well-known repository's count.
 const STARS = `(() => {
   try { localStorage.setItem('gh-star-count', JSON.stringify({ count: 1234, ts: Date.now() })); } catch {}
+})()`;
+
+// Runs at the start of every document of those two pages as well: notes where the items of the top bar stand in every frame while the page
+// opens, each new place once (window.__bar). A bar that stands still has one.
+const BAR = `(() => {
+  const seen = window.__bar = [];
+  const look = () => {
+    const items = [...document.querySelectorAll('.top .lnk, .top .gh')], at = items.map(a => Math.round(a.getBoundingClientRect().left)).join(' ');
+    if (items.length > 3 && at !== seen[seen.length - 1]) seen.push(at);
+    if (performance.now() < 1500) requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
 })()`;
 
 // Runs at the start of every document, before the page's own scripts: keeps count of the page's timers that are still waiting
@@ -1348,19 +1360,42 @@ async function homeViewProblems() {
     const p = await page();
     if (p.at !== at || p.down || p.hero || p.marked !== name || p.tab !== tab || (p.level === '1') !== (name === 'All animations')) problems.push(`${name} in the top bar: ${JSON.stringify(p)}`);
   }
-  // A real press while one page turns into the next is not lost: it ends the change and goes where it was meant.
-  const click = async selector => {
+  // Real presses while the next page is on its way: the last one counts, the bar keeps the mouse (the item under it stays gray) and the
+  // mark ends on the item pressed, with nothing left behind.
+  const click = async (selector, rest = 0) => {
     const at = await evaluate(`(() => { const b = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...at });
+    await sleep(rest);
     for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 });
   };
-  await load('');
-  await click('#nav-all');
-  await sleep(150);
-  const turning = await evaluate(TURNING);
-  await click('#nav-find');
-  await sleep(900);
-  let q = await page();
-  if (!turning || q.at !== '?view=find' || q.marked !== 'Finder') problems.push(`a press while the page turns: ${turning ? '' : 'nothing turned, '}${JSON.stringify(q)}`);
+  const gray = selector => evaluate(`(() => { const a = document.querySelector(${JSON.stringify(selector)}); return a.matches(':hover') && getComputedStyle(a).backgroundColor; })()`);
+  for (const wait of [50, 400]) {
+    await load('');
+    await click('#nav-all', 300);
+    await sleep(wait);
+    const turning = await evaluate(TURNING), under = await gray('#nav-all');
+    if (wait === 50 && !turning) problems.push('All animations pressed: no cover closes');
+    if (under !== 'rgb(239, 237, 232)' && under !== 'rgb(31, 31, 34)') problems.push(`All animations pressed, ${wait} ms later: the item under the mouse is ${under}, not gray`);
+    await click('#nav-find');
+    await sleep(900);
+    const q = await page(), after = await evaluate(`({ marks: document.querySelectorAll('.nav-run').length, turning: ${TURNING}, late: document.querySelectorAll('.group.late').length })`);
+    if (q.at !== '?view=find' || q.marked !== 'Finder' || after.marks || after.turning) problems.push(`Finder pressed ${wait} ms after All animations: ${JSON.stringify(q)}, ${JSON.stringify(after)}`);
+  }
+  // From page to page with a real press, to Famous effects and back: every item of the bar stands where it stood, in every frame from the
+  // first one drawn. (The star number once came a moment later there and pushed them all aside.)
+  await load('?view=find');
+  const stood = await evaluate(`window.__bar[window.__bar.length - 1]`);
+  for (const [selector, path, name] of [['#nav-famous', '/famous/', 'Famous effects'], ['.top .lnk', '/?view=all', 'All animations']]) {
+    await click(selector, 300);
+    let there = false;
+    for (let i = 0; i < 40 && !there; i++) {
+      await sleep(100);
+      there = await evaluate(`(location.pathname + location.search).endsWith(${JSON.stringify(path)}) && document.readyState === 'complete'`).catch(() => false);
+    }
+    await sleep(600);
+    const seen = there ? await evaluate(`window.__bar`) : [];
+    if (seen.length !== 1 || seen[0] !== stood) problems.push(`${name} pressed: the items of the top bar stood at ${stood}, then at ${seen.join(', then at ') || 'nothing: the page did not open'}`);
+  }
   await load('?view=all');
   await press(`.spot[data-cat="${group.key}"]`);
   await sleep(400);
@@ -1968,6 +2003,70 @@ async function famousLoad(url) {
   const loaded = new Promise(resolve => { onLoad = msg => { if (msg.method === 'Page.loadEventFired') resolve(); }; listeners.add(onLoad); });
   await send('Page.navigate', { url });
   try { await withTimeout(loaded, LOAD_TIMEOUT); return true; } catch { return false; } finally { listeners.delete(onLoad); }
+}
+
+// The top bar of the home page and of Famous effects while a real wheel scrolls the page. On the way down it leaves with the page. The first
+// turn up brings it back over the page, with every item where it stood and nothing lying on it; the next one down takes it away again, and at
+// the top it stands in its own place. A scroll the page makes by itself after a press never brings it, a phone never gets it (it would take
+// height from the page), and under reduced motion it never moves over the page.
+async function barProblems(url, setup) {
+  const problems = [], x = setup.width / 2, y = setup.height / 2;
+  const say = (when, seen) => problems.push(`the top bar, ${when}: ${JSON.stringify(seen)}`);
+  const open = async () => { const there = await famousLoad(url); await sleep(900); await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }); return there; };
+  const wheel = async by => {
+    for (let left = Math.abs(by); left > 0; left -= 100) {
+      await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY: Math.sign(by) * Math.min(left, 100) });
+      await sleep(30);
+    }
+    await sleep(700);
+  };
+  const look = () => evaluate(`(() => {
+    const bar = document.querySelector('.top'), r = bar.getBoundingClientRect(), items = [...bar.querySelectorAll('.brand, .lnk, .icon-btn, .gh')].filter(a => a.offsetWidth);
+    const box = a => a.getBoundingClientRect(), onIt = a => { const b = box(a), hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!hit && a.contains(hit); };
+    return { scrolled: Math.round(scrollY), top: Math.round(r.top), bottom: Math.round(r.bottom), back: bar.classList.contains('back'), solid: !/(^transparent$|, 0\\))/.test(getComputedStyle(bar).backgroundColor),
+      items: items.map(a => box(a).left.toFixed(1)).join(' '), covered: items.filter(a => !onIt(a)).length };
+  })()`);
+  const away = seen => !seen.back && seen.bottom <= 0;
+  if (!await open()) return [`the top bar: ${url} did not load`];
+  const first = await look();
+  await wheel(900);
+  let seen = await look();
+  if (seen.scrolled < 600) return [`the top bar: the wheel scrolls the page only to ${seen.scrolled}`];
+  if (!away(seen)) say('scrolled down, did not leave with the page', seen);
+  await wheel(-100);
+  seen = await look();
+  if (setup.width <= 600) {
+    if (!away(seen)) say('scrolled up on a phone, takes height from the page', seen);
+  } else {
+    const stands = now => now.back && now.top === 0 && now.solid && !now.covered && now.items === first.items;
+    if (!stands(seen)) say(`scrolled up, does not stand over the page with its items at ${first.items}`, seen);
+    await wheel(200);
+    seen = await look();
+    if (!away(seen)) say('scrolled down again, did not leave', seen);
+    await evaluate(`document.body.click(); scrollBy(0, -200)`);
+    await sleep(500);
+    seen = await look();
+    if (!away(seen)) say('came back when the page scrolled by itself after a press', seen);
+    await sleep(700);
+    await wheel(-100);
+    seen = await look();
+    if (!stands(seen)) say('scrolled up after that, did not come back', seen);
+  }
+  await wheel(-1500);
+  seen = await look();
+  if (seen.scrolled || seen.back || seen.top !== first.top || seen.items !== first.items) say(`at the top again, is not as it was (${JSON.stringify(first)})`, seen);
+  if (setup.moves) {
+    const motion = value => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] });
+    await motion('reduce');
+    await open();
+    await wheel(900);
+    await evaluate(`(() => { const seen = window.__tops = []; const go = () => { const bar = document.querySelector('.top'); if (bar.classList.contains('back')) seen.push(Math.round(bar.getBoundingClientRect().top)); requestAnimationFrame(go); }; go(); })()`);
+    await wheel(-100);
+    const tops = await evaluate(`[...new Set(window.__tops)]`);
+    if (tops.join() !== '0') say('under reduced motion, does not just stand there: it was seen at', tops);
+    await motion('no-preference');
+  }
+  return problems;
 }
 
 // Famous effects: a PNG (base64) of the box of an element (an expression that finds it in the page), where the page is scrolled
@@ -2599,7 +2698,7 @@ try {
   await send('Log.enable');
   await send('Page.addScriptToEvaluateOnNewDocument', { source: TIMERS });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: RECORD });
-  if (pages.includes('home') || pages.includes('famous/')) await send('Page.addScriptToEvaluateOnNewDocument', { source: STARS });
+  if (pages.includes('home') || pages.includes('famous/')) for (const source of [STARS, BAR]) await send('Page.addScriptToEvaluateOnNewDocument', { source });
 
   for (const page of pages) {
     const parts = page.replace(/\/$/, '').split('/');
@@ -2659,11 +2758,13 @@ try {
           problems.push(...await finderLayoutProblems(name, setup));
           if (setup.moves) problems.push(...await finderViewProblems());
           if (setup.reduce) problems.push(...await finderMotionProblems());
+          problems.push(...await barProblems(`${BASE}/?view=all`, setup));
         }
         if (famous) {
           problems.push(...await famousGalleryProblems(setup));
           problems.push(...await famousPopupProblems(setup));
           if (setup.moves) problems.push(...await famousArrivalProblems());
+          problems.push(...await barProblems(`${BASE}/famous/`, setup));
         }
       } catch (err) {
         problems.push(`check failed: ${err.message}`);

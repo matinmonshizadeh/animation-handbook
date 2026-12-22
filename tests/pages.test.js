@@ -1429,7 +1429,7 @@ test('the home page shows a group by the same paging, heading and address rules 
 });
 
 test('the home page keeps its GitHub button on phones as a round star, and leaves it out only below 360px', () => {
-  assert.equal(count(HOME, '</svg><span class="gh-t">GitHub</span> <span class="gh-c" id="gh-star-count"></span></a>'), 1,
+  assert.equal(count(HOME, '</svg><span class="gh-t">GitHub</span> <span class="gh-c" id="gh-star-count">'), 1,
     'the word GitHub has a span of its own, so small screens can hide it from sight and still read it out');
   const css = [...HOME.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
   const hiding = cssRules(css).filter(rule => rule.selector.split(',').some(part => part.trim() === '.gh') &&
@@ -1459,31 +1459,180 @@ test('the home page footer links the Famous effects page', () => {
 });
 
 // ---------- The soft change between the pages of the site ----------
-test('every page asks for the soft page change in the first line of its style, only where motion is allowed, and one style draws it for each kind of page', () => {
-  const famous = read(path.join(ROOT, 'famous', 'index.html')), shared = read(path.join(ROOT, 'assets', 'css', 'demo-page.css'));
-  const first = html => html.slice(html.indexOf('<style>') + 7).trimStart().split(/\r?\n/)[0];
-  // First: a page whose shared style is still on its way would lose the change. An animation page names the change (hb-page), so a
-  // demo that makes view transitions of its own keeps them.
-  for (const d of demos) assert.ok(first(pageOf(d)).startsWith('@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto;types:hb-page}}'), `${d.cat}/${d.slug}`);
-  for (const html of [HOME, famous]) assert.ok(first(html).startsWith('@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}'));
-  const rules = html => between(html, '/* ── page changes:', '/* ── end of page changes ── */').replace(/\r/g, '');
-  assert.equal(rules(HOME), rules(famous), 'the home page and Famous effects hold the same rules');
-  for (const name of ['old(root)', 'new(root)', 'group(hb-bar)']) assert.ok(shared.includes(`:root:active-view-transition-type(hb-page)::view-transition-${name}{`), `the shared style: ${name}, for a page change only`);
-  assert.ok(!/(^|\})\s*::view-transition/m.test(shared), 'and nothing for other transitions');
+const FAMOUS = read(path.join(ROOT, 'famous', 'index.html')), SHARED_CSS = read(path.join(ROOT, 'assets', 'css', 'demo-page.css')), SHARED_JS = read(path.join(ROOT, 'assets', 'js', 'demo-page.js'));
+const unix = text => text.replace(/\r/g, '');
+
+const rulesOf = html => unix(between(html, '/* ── page changes:', '/* ── end of page changes ── */'));
+
+test('the pages change under a cover, never with pictures of the page: the bar the visitor presses stays the real one', () => {
+  for (const [name, text] of [['the home page', HOME], ['Famous effects', FAMOUS], ['the shared style', SHARED_CSS], ['the shared script', SHARED_JS]])
+    assert.ok(!/@view-transition|::view-transition|startViewTransition/.test(text), `${name}: a view transition would freeze the bar, lose the mouse and stretch the mark`);
+  const rules = rulesOf;
+  assert.equal(rules(HOME), rules(FAMOUS), 'the home page and Famous effects hold the same rules');
+  // Only the cover's opacity moves, only where motion is allowed, and the cover never takes a press.
+  for (const [name, css] of [['the home page', rules(HOME)], ['the shared style', unix(SHARED_CSS)]]) {
+    const motion = css.slice(css.indexOf('@media(prefers-reduced-motion:no-preference){'));
+    assert.match(motion, /\.page-cover,body(\.hb)?::after\{position:fixed;inset:0;z-index:999999;[^}]*pointer-events:none;visibility:hidden;opacity:0;transition:opacity \.3s ease,visibility 0s \.3s\}/, `${name}: the cover`);
+    assert.match(motion, /\.page-cover\.on\{visibility:visible;opacity:\.995;transition:opacity \.12s ease\}/, `${name}: it closes, not quite solid, so what lies under it is drawn`);
+  }
+  // The mark: a tint above the letters. Tint over page gives the item's own gray, to the last step of 255, in both themes.
+  const css = rules(HOME), page = [[248, 247, 244], [14, 14, 17]], themes = [...css.matchAll(/\{--mark:(#[0-9a-f]{6});--tint:(#[0-9a-f]{3,6});--tint-o:(\.\d+)\}/g)];
+  const rgb = hex => (hex.length === 4 ? [...hex.slice(1)].map(c => c + c) : hex.slice(1).match(/../g)).map(c => parseInt(c, 16));
+  assert.equal(themes.length, 2, 'light and dark');
+  themes.forEach(([, mark, tint, o], i) => assert.deepEqual(rgb(tint).map((c, k) => Math.round(page[i][k] * (1 - o) + c * o)), rgb(mark), mark));
+  assert.match(css, /\.nav-run\{[^}]*z-index:1;[^}]*opacity:var\(--tint-o\);pointer-events:none\}/, 'it slides above the letters');
+  assert.ok(css.includes('.nav-run~.lnk[aria-current]{background:none;transition:color .2s ease}'), 'and the item it goes to lends it its gray');
+  assert.ok(!/mix-blend-mode/.test(css), 'without blending, which makes the browser build the layers of the whole page again');
+  assert.ok(!/\.nav\{[^}]*(isolation|will-change|transform|opacity|filter)/.test(css), 'nothing lifts the letters off the page: they would lose their fine edges');
 });
 
-test('coming from another page of the site, the home page shows only once it is drawn, and its previews off the screen are not drawn', () => {
-  const at = HOME.indexOf("(function(){if((document.referrer||'').indexOf(location.origin+'/')!==0)return;"), line = HOME.slice(at, HOME.indexOf('</script>', at));
-  assert.ok(at >= 0 && at < HOME.indexOf('</head>'), 'the line runs in the head');
-  const run = referrer => { const added = []; vm.runInNewContext(line, { location: { origin: 'https://a.test' }, document: { referrer, head: { appendChild: el => added.push(el) },
-    createElement: tag => ({ tag, attrs: {}, setAttribute(name, value) { this.attrs[name] = value; } }) } }); return added.map(l => [l.tag, l.rel, l.href, l.attrs.blocking]); };
-  assert.deepEqual(JSON.parse(JSON.stringify(run('https://a.test/famous/'))), [['link', 'expect', '#drawn', 'render']], 'from the site');
-  for (const other of ['', 'https://a.test.evil/', 'https://b.test/']) assert.deepEqual(run(other).length, 0, `from ${other || 'nowhere'}: painted as it comes`);
-  assert.match(HOME, /<\/script>\s*<span id="drawn" hidden><\/span>\s*<\/body>/, 'the mark comes after the page\'s script');
+test('Famous effects holds a copy of the shared script\'s page changes, word for word', () => {
+  const own = (text, end) => { const at = text.indexOf('function softPages(doc, win) {'); assert.ok(at >= 0); const body = unix(text.slice(at)); return body.slice(0, body.indexOf(end)); };
+  const copy = own(FAMOUS, '\n}\n'), shared = own(SHARED_JS, '\n  }\n');
+  assert.ok(copy.length > 5000, 'all of it');
+  assert.equal(copy, shared.replace(/\n {2}/g, '\n'));
+  assert.ok(FAMOUS.includes('softPages(document,window);'), 'and runs it');
+});
+
+test('coming from another page of the site, the home page and Famous effects open under the cover; not with Back, from elsewhere or under reduced motion', () => {
+  const lineOf = html => { const at = html.indexOf("(function(){var n=performance.getEntriesByType('navigation')[0];"); assert.ok(at >= 0 && at < html.indexOf('</head>'), 'in the head'); return html.slice(at, html.indexOf('</script>', at)); };
+  assert.equal(lineOf(HOME), lineOf(FAMOUS), 'the same line on both');
+  const run = (referrer, type = 'navigate', less = false, told = 'page') => {
+    const added = [], later = [];
+    vm.runInNewContext(lineOf(HOME), { performance: { getEntriesByType: () => [{ type }] }, location: { origin: 'https://a.test' }, matchMedia: () => ({ matches: less }), sessionStorage: { getItem: key => (key === 'ah-cover' ? told : null) }, setTimeout: fn => fn(),
+      addEventListener: (name, fn) => later.push(fn), document: { referrer, documentElement: { classList: { add: name => added.push('+' + name), remove: name => added.push('-' + name) } } } });
+    later.forEach(fn => fn());
+    return added.join(' ');
+  };
+  assert.equal(run('https://a.test/famous/'), '+cover -cover', 'covered, and never for good');
+  assert.equal(run('https://a.test/famous/', 'navigate', false, 'all'), '+cover +cover-all -cover', 'the bar too, when it was out of view before; until the end, so it does not jump in');
+  assert.ok(rulesOf(HOME).includes('.cover-all body::after{top:0}'));
+  assert.equal(run('https://a.test/famous/', 'back_forward'), '', 'Back returns to a place further down');
+  assert.equal(run('https://a.test/famous/', 'navigate', true), '', 'reduced motion');
+  for (const other of ['', 'https://a.test.evil/', 'https://b.test/']) assert.equal(run(other), '', `from ${other || 'nowhere'}`);
+  assert.match(unix(SHARED_CSS), /body\.hb::after\{content:"";top:var\(--hb-bar\);animation:hb-show \.34s ease-out\}/, 'an animation page opens under its cover by style alone');
+});
+
+test('the star number stands in the bar before the bar is drawn, so no item of the bar moves while a page opens', async () => {
+  const bar = html => unix(between(html, '<header class="wrap top">', '</header>'));
+  const known = html => bar(html).match(/<span class="gh-c" id="gh-star-count">★ ([\d,]+)<\/span><\/a>\n {2}<\/nav>\n {2}<script>\n([\s\S]*?)<\/script>\n$/);
+  for (const [name, html] of [['the home page', HOME], ['Famous effects', FAMOUS]]) {
+    assert.ok(known(html), `${name} holds the last number known, and its script follows the bar at once`);
+    assert.ok(html.includes('.gh-c{color:var(--muted);font-variant-numeric:tabular-nums}'), `${name}: a new number only changes digits`);
+    assert.equal(count(html, 'api.github.com'), 1, `${name} asks in one place`);
+  }
+  assert.deepEqual([known(HOME)[1], known(HOME)[2]], [known(FAMOUS)[1], known(FAMOUS)[2]], 'the same number and the same script on both');
+  const open = async (saved, answer, broken) => {
+    const el = { textContent: 'the number in the page' }, store = saved ? { 'gh-star-count': JSON.stringify(saved) } : {}, asked = [];
+    vm.runInNewContext(known(HOME)[2], { document: { getElementById: () => el }, Date, JSON, Number, Promise,
+      localStorage: { getItem: key => { if (broken) throw new Error('blocked'); return store[key] ?? null; }, setItem: (key, value) => { if (broken) throw new Error('blocked'); store[key] = value; } },
+      fetch: url => { asked.push(url); return Promise.resolve({ ok: !!answer, json: () => ({ stargazers_count: answer }) }); } });
+    const atOnce = el.textContent;
+    await new Promise(done => setTimeout(done, 5));
+    return [atOnce, el.textContent, asked.length, store['gh-star-count'] ? JSON.parse(store['gh-star-count']).count : null];
+  };
+  const minutes = n => Date.now() - n * 60 * 1000;
+  assert.deepEqual(await open({ count: 250, ts: minutes(1) }, 999), ['★ 250', '★ 250', 0, 250], 'saved a minute ago: shown at once, and GitHub is not asked');
+  assert.deepEqual(await open({ count: 250, ts: minutes(60) }, 1251), ['★ 250', '★ 1,251', 1, 1251], 'saved an hour ago: shown at once too, then the fresh one');
+  assert.deepEqual(await open({ count: 250, ts: minutes(60) }, 0), ['★ 250', '★ 250', 1, 250], 'GitHub refuses: the saved one stays');
+  assert.deepEqual(await open(null, 251), ['the number in the page', '★ 251', 1, 251], 'a first visit');
+  assert.deepEqual(await open(null, 251, true), ['the number in the page', '★ 251', 1, null], 'a browser that saves nothing');
+});
+
+// The bar that comes back when the visitor scrolls up: its script, run with a stand-in for the page.
+const BAR_SCRIPT = html => { const code = unix(html), at = code.indexOf('// The bar leaves with the page when'); assert.ok(at > 0); return code.slice(at, code.indexOf('\n})();\n', at) + 7); };
+function scrollingPage({ phone = false, less = false, y = 0 } = {}) {
+  const on = {}, cls = new Set(), timers = [], made = [];
+  const bar = { classList: { toggle: (c, want) => { if (want) cls.add(c); else cls.delete(c); }, add: c => cls.add(c) }, contains: el => el === bar,
+    animate: (steps, how) => { const m = { steps, how, rate: 1, currentTime: 0, reverse() { m.rate = -m.rate; }, cancel() { m.gone = true; } }; made.push(m); return m; } };
+  const media = q => ({ matches: q.includes('reduce') ? less : !phone, addEventListener: (type, fn) => { on.room = fn; } });
+  const page = { now: 5000, scrollY: y, innerHeight: 900, document: { querySelector: () => bar, documentElement: { scrollHeight: 20900 } }, matchMedia: media, performance: { now: () => page.now },
+    addEventListener: (type, fn) => { (on[type] ??= []).push(fn); }, setTimeout: (fn, ms) => { timers.push({ fn, ms, at: page.now + ms }); return timers.length; }, clearTimeout: id => { if (id) timers[id - 1].fn = () => {}; } };
+  vm.runInNewContext(BAR_SCRIPT(HOME), page);
+  const fire = (type, event = {}) => on[type].forEach(fn => fn(event));
+  const arrive = () => { const m = made.at(-1); if (m && !m.gone) m.onfinish(); };
+  return { cls, made, fire, arrive, page, media: on, to: (to, by = 'wheel') => { if (by === 'wheel') fire('wheel', { deltaY: to - page.scrollY }); page.scrollY = to; page.now += 16; fire('scroll'); }, back: () => cls.has('back'),
+    pass: ms => { page.now += ms; timers.forEach(t => { if (t.at <= page.now) { t.fn(); t.fn = () => {}; } }); } };
+}
+
+test('the bar comes back when the visitor scrolls up, leaves on the way down and takes its own place at the top, on both pages', () => {
+  assert.equal(BAR_SCRIPT(HOME), BAR_SCRIPT(FAMOUS), 'the same script on both');
+  for (const html of [HOME, FAMOUS]) assert.ok(unix(html).includes('<div class="bar" id="top">\n<header class="wrap top">') && unix(html).includes('</header>\n</div>\n'), 'its room holds the page in place, and Back to top leads there');
+  const p = scrollingPage();
+  p.to(400); p.to(900);
+  assert.equal(p.made.length, 0, 'down: it left with the page');
+  p.to(894);
+  assert.equal(p.back(), false, 'a shaky finger');
+  p.to(884);
+  assert.ok(p.back(), 'up, and it is back');
+  assert.deepEqual([Array.from(p.made[0].steps, s => s.transform), p.made[0].how.duration], [['translateY(-100%)', 'none'], 220]);
+  p.arrive();
+  p.to(500); p.to(620);
+  assert.deepEqual([p.made.length, p.made[1].currentTime, p.made[1].rate], [2, 220, -1], 'down: it leaves from where it stands');
+  p.to(560);
+  assert.deepEqual([p.made.length, p.made[1].rate], [2, 1], 'turned round on the way: the same slide goes back');
+  p.arrive();
+  p.to(60);
+  assert.ok(p.back() && p.cls.has('near'), 'almost at the top its line fades');
+  p.to(90); p.to(70);
+  p.to(0);
+  assert.ok(p.back(), 'at the top it stands where its own place is');
+  p.pass(300);
+  assert.equal(p.back(), false, 'and takes it');
+  p.to(50); p.to(30);
+  assert.equal(p.back(), false, 'there it only moves with the page');
+});
+
+test('a scroll the page makes by itself never brings the bar, a phone keeps its height, and under reduced motion the bar fades', () => {
+  const p = scrollingPage();
+  p.to(2000);
+  p.fire('click'); p.to(1200, 'the page');
+  assert.equal(p.made.length, 0, 'after a press');
+  p.pass(1200); p.to(1100, 'the scroll bar');
+  assert.ok(p.back(), 'the scroll bar is the visitor');
+  p.arrive();
+  p.fire('keydown', { key: 'a', target: { tagName: 'INPUT' } }); p.to(800, 'the page');
+  assert.equal(p.made.at(-1).rate, -1, 'after a key in the search box a bar that stands there leaves, or it would cover the results');
+  p.arrive();
+  p.fire('keydown', { key: ' ', target: { tagName: 'BUTTON' } }); p.to(700, 'the page');
+  assert.equal(p.back(), false, 'Space on a button is a press');
+  p.fire('keydown', { key: 'PageUp', target: { tagName: 'A' } }); p.to(400, 'the key');
+  assert.ok(p.back(), 'Page Up is the visitor, wherever the keyboard is');
+  p.arrive();
+  const focus = (top, popup = null) => p.fire('focusin', { target: { closest: () => popup, getBoundingClientRect: () => ({ top }) } });
+  focus(200); focus(20, 'a pop-up over the bar');
+  assert.ok(p.made.at(-1).gone && p.back(), 'the bar stays');
+  focus(20);
+  assert.equal(p.made.at(-1).rate, -1, 'the keyboard went to something under it: it steps aside');
+  const down = scrollingPage(); down.to(900); down.page.scrollY = 700; down.fire('scroll');
+  assert.equal(down.made.length, 0, 'on the way down the page may move up a little by itself');
+  const phone = scrollingPage({ phone: true }); phone.to(900); phone.to(500);
+  assert.equal(phone.back(), false);
+  const less = scrollingPage({ less: true }); less.to(900); less.to(800);
+  assert.deepEqual(Array.from(less.made[0].steps, s => [s.opacity, s.transform]), [[0, undefined], [1, undefined]]);
+  assert.match(rulesOf(HOME), /\.top\.back\{position:fixed;[^}]*background:var\(--bg\)\}/);
+  assert.ok(!/\.top\.back\{[^}]*box-shadow/.test(rulesOf(HOME)), 'a shadow outside the bar would cost its letters their fine edges');
+});
+
+test('the sun and moon button changes all of the page at once: no color that fades under the mouse stays behind in the old theme', () => {
+  for (const [name, html] of [['the home page', HOME], ['Famous effects', FAMOUS]]) {
+    const code = unix(html), at = code.search(/\(function\(\)\{const btn=[^;]*theme-toggle'\);/);
+    assert.ok(at >= 0, name);
+    class CSSTransition { finish() { seen.push('finished in ' + root.dataset.theme); } }
+    const seen = [], root = { dataset: { theme: 'light' } }, btn = { addEventListener: (type, fn) => { btn.press = fn; } }, loop = { finish() { seen.push('a preview stopped'); } };
+    const page = { document: { documentElement: root, getElementById: () => btn, getAnimations: () => [new CSSTransition(), loop] }, $: () => btn, CSSTransition, localStorage: { setItem: (key, value) => seen.push(value) }, setTheme: t => { root.dataset.theme = t; } };
+    vm.runInNewContext(code.slice(at, code.indexOf('})();', at) + 5), page);
+    btn.press();
+    assert.deepEqual(seen, ['dark', 'finished in dark'], `${name}: the fades the change itself starts end at once, the previews play on`);
+    delete page.document.getAnimations;
+    btn.press();
+    assert.equal(root.dataset.theme, 'light', `${name}: an old browser changes too`);
+  }
+});
+
+test('the home page does not draw previews off the screen, and All animations opens with its first group', () => {
   assert.ok(HOME.includes('@media(prefers-reduced-motion:no-preference){.stage{content-visibility:auto}}'), 'not under reduced motion, where each preview is held at its frame');
-  // All animations opens with its first group; the others keep their room and follow when the page is there, at the latest after 1.5 s.
   assert.match(HOME, /\.group\.late\{content-visibility:hidden;contain-intrinsic-size:auto \d+px\}/, 'a group still to come keeps its room');
   assert.ok(HOME.includes("box.className=hurry&&i?'group late':'group';"), 'only while the page changes, never the first group');
-  assert.match(HOME, /t\.finished\.then\(settle,settle\);/, 'after a change in the page');
-  assert.match(HOME, /else settle\(\);\}\);setTimeout\(settle,1500\);\}/, 'after a change between two pages, or without one');
+  assert.ok(HOME.includes("document.addEventListener('hb:there',settle);") && HOME.includes('if(hurry)setTimeout(settle,1500);'), 'the others follow when the page stands, at the latest after 1.5 s');
 });

@@ -43,7 +43,7 @@ const SCALE = WIDTH / LAYOUT;
 const MOMENT = 6240;
 // For the picture only (see the top of this file). Two floating shapes sit low on the page; they move up beside the search box.
 const PICTURE_CSS = `
-.pl-count, .gh-c:empty, .home-hero .sub span, .find-cta { display: none }
+.pl-count, .gh-c, .home-hero .sub span, .find-cta { display: none }
 .home-hero { padding-top: 20px }
 .home-hero .h1 { font-size: 58px }
 .home-hero .sub { margin-top: 14px; font-size: 20px }

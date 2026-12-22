@@ -329,23 +329,20 @@ textarea.hb-text{min-height:88px;padding:10px 12px;resize:vertical}
   .hb-foot{justify-content:space-between}
   .hb-foot>span{flex-basis:100%}
 }
-/* Page changes. Coming from another page of the site, the old page fades and this one rises into place; between two animation
-   pages the top bar stays still. The browser draws it (a view transition), only for a real page change (its type, hb-page), so a
-   demo that makes transitions of its own keeps them. Each page asks for it in the first line of its own style: a page whose shared
-   style is still on its way would lose it. A browser that cannot, and a visitor who asks for less motion, get the page at once.
-   The home page and Famous effects hold the same change in their own style. */
-.hb-bar{view-transition-name:hb-bar}
-:root:active-view-transition-type(hb-page)::view-transition{background:var(--hb-bg);pointer-events:none}
-:root:active-view-transition-type(hb-page)::view-transition-group(hb-bar){z-index:2;animation:none}
-:root:active-view-transition-type(hb-page)::view-transition-old(root){animation:hb-out .2s ease-in both;mix-blend-mode:normal}
-:root:active-view-transition-type(hb-page)::view-transition-new(root){animation:hb-in .38s ease-out .19s both,hb-rise .5s cubic-bezier(.22,1,.36,1) .19s both;mix-blend-mode:normal}
-@keyframes hb-out{to{opacity:0}}
-@keyframes hb-in{from{opacity:0}}
-@keyframes hb-rise{from{transform:translateY(24px)}}
-
 @media(prefers-reduced-motion:no-preference){
   .hb-star-row.is-asked .hb-star-btn{animation:hb-ask .7s ease-out}
 }
 @media(prefers-reduced-motion:reduce){
   .hb-page .seg button,.hb-options>summary .hb-ic{transition:none}
 }
+
+/* Page changes (softPages in demo-page.js). Every page opens under a plain cover in the page's own color, which fades away (body::after);
+   a press on a link to another page of the site brings a cover back (.page-cover), in the color of the page to come. The top bar stays above it between two animation
+   pages. The cover is not quite solid, so the browser draws what lies under it before it goes. */
+@media(prefers-reduced-motion:no-preference){
+  body.hb .page-cover,body.hb::after{position:fixed;inset:0;z-index:999999;background:var(--hb-bg);pointer-events:none;visibility:hidden;opacity:0;transition:opacity .3s ease,visibility 0s .3s}
+  body.hb .page-cover.on{visibility:visible;opacity:.995;transition:opacity .12s ease}
+  body.hb .page-cover.far{transition-duration:.2s}
+  body.hb::after{content:"";top:var(--hb-bar);animation:hb-show .34s ease-out}
+}
+@keyframes hb-show{from,12%{opacity:.995;visibility:visible}to{opacity:0;visibility:visible}}

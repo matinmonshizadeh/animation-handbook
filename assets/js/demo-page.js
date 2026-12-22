@@ -18,12 +18,8 @@
   if (typeof module === 'object' && module.exports) { module.exports = api; return; }
   root.DemoPage = api;
   if (typeof document === 'undefined') return;
-  api.pressThrough(document, root);
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { api.boot(document, root); });
-  } else {
-    api.boot(document, root);
-  }
+  function start() { api.soft = api.softPages(document, root); api.boot(document, root); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
@@ -614,43 +610,160 @@
     loadReadme();
   }
 
-  // While one page of the site turns into the next (a view transition) the browser shows pictures of the two, and a picture takes
-  // no press: it lands on the root element. Such a press ends the change at once and goes on to what lies there in the page itself.
-  // On an animation page only a page change counts (its type, hb-page), never a transition of the demo's own.
-  function pressThrough(doc, win) {
-    var rootEl = doc.documentElement, held = false;
-    function turning() {
-      if (!doc.getAnimations) return [];
-      if (doc.body && doc.body.classList.contains('hb')) {
-        try { if (!rootEl.matches(':active-view-transition-type(hb-page)')) return []; } catch (e) { return []; }
+  /* ---------- From page to page ---------- */
+
+  // The pages of the site change softly, and the top bar stays the real one the visitor is pressing. The page under it goes under a
+  // plain cover (see "page changes" in the styles), changes there unseen and comes back once it is drawn. Only the
+  // cover's opacity and the transform of the bar's gray mark move: a browser draws those two by itself, however busy the page is.
+  // Under reduced motion, and without this script, a page changes at once. famous/index.html holds a copy (a test compares them).
+  function softPages(doc, win) {
+    var html = doc.documentElement, COVER = 110, SLIDE = 220, turns = 0, run = null, goal = null, sheet = null, left = null, asked = {};
+    var home = doc.querySelector('.top .brand,.hb-home');
+    if (!home) return null;
+    var site = new win.URL(home.href).pathname.replace(/index\.html$/, '');
+
+    function less() { return win.matchMedia('(prefers-reduced-motion:reduce)').matches; }
+    function there() { doc.dispatchEvent(new win.CustomEvent('hb:there')); } // the new page stands: what waited for it can go on
+    function barEnd() { return Math.max(0, doc.querySelector('.top,.hb-bar').getBoundingClientRect().bottom); }
+    // The cover is an element of its own: a class or a value set on the page itself would make the browser look at every card again
+    function cover(top, color) {
+      var over = doc.querySelector('dialog[open]') || doc.body; // an open pop-up lies above the page, so the cover goes into it
+      if (!sheet || sheet.parentNode !== over) {
+        if (!sheet) { sheet = doc.createElement('div'); sheet.setAttribute('aria-hidden', 'true'); }
+        sheet.className = 'page-cover';
+        over.appendChild(sheet);
+        sheet.getBoundingClientRect(); // so it starts clear
       }
-      return doc.getAnimations().filter(function (a) {
-        return a.effect && String(a.effect.pseudoElement || '').indexOf('::view-transition') === 0;
+      sheet.style.top = top + 'px';
+      sheet.style.background = color || '';
+      sheet.className = 'page-cover on' + (color ? ' far' : '');
+    }
+    function show() {
+      html.classList.remove('cover');
+      if (sheet) sheet.className = 'page-cover';
+      win.setTimeout(there, 320);
+    }
+    // The new page is drawn when a short frame follows the long one that drew it (or after 0.4 s, on a screen that is always slower)
+    function whenDrawn(then) {
+      var start = 0, last = 0;
+      win.requestAnimationFrame(function tick(t) {
+        var drawn = start && t - last < 26;
+        start = start || t; last = t;
+        if (drawn || t - start > 400) then(); else win.requestAnimationFrame(tick);
       });
     }
-    win.addEventListener('pointerdown', function (e) {
-      var moving = e.target === rootEl ? turning() : [];
-      held = moving.length > 0;
-      moving.forEach(function (a) { a.finish(); });
-    }, true);
-    win.addEventListener('click', function (e) {
-      if (!held || e.target !== rootEl) return;
-      held = false;
-      (function pass(tries) {
-        var el = doc.elementFromPoint(e.clientX, e.clientY);
-        if (!el || el === rootEl) { if (tries < 20) win.requestAnimationFrame(function () { pass(tries + 1); }); return; } // the change ends within a frame or two
-        var control = el.closest('a,button,input,textarea,select,summary,[tabindex]');
-        if (control) control.focus({ preventScroll: true, focusVisible: false });
-        el.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true, view: win, detail: 1, clientX: e.clientX, clientY: e.clientY,
-          ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, altKey: e.altKey }));
-      })(0);
-    }, true);
+    // The gray mark goes from the item it stands on (or from where it is right now) to the item pressed: two round ends and a middle
+    // that stretches, so its ends stay round and its height stays the same. The pressed item is the current one from here on.
+    function slide(to) {
+      var from = doc.querySelector('.top .lnk[aria-current]');
+      if (!to || to === from || !to.closest('.top')) return false;
+      if (!to.classList.contains('lnk')) { // the site's name: the home page marks no item, so the mark only fades
+        if (from) { left = { from: left ? left.from : from, to: from }; from.removeAttribute('aria-current'); }
+        return false;
+      }
+      var a = run ? { left: run.firstChild.getBoundingClientRect().left, right: run.lastChild.getBoundingClientRect().right } : from && from.getBoundingClientRect();
+      var b = to.getBoundingClientRect(), nav = to.parentNode, n = nav.getBoundingClientRect(), gray = win.matchMedia('(hover:hover)').matches && to.matches(':hover');
+      left = { from: left ? left.from : from, to: to };
+      arrive();
+      if (from) { atOnce(from); from.removeAttribute('aria-current'); } // its gray leaves with the mark, it does not fade behind it
+      to.setAttribute('aria-current', 'page');
+      if (!a || a.right <= a.left || !b.width) return false;
+      var l0 = Math.round(a.left), r0 = Math.round(a.right), l1 = Math.round(b.left), r1 = Math.round(b.right), mark = run = doc.createElement('span');
+      goal = to;
+      mark.className = 'nav-run' + (gray ? ' gray' : '');
+      mark.setAttribute('aria-hidden', 'true');
+      mark.innerHTML = '<i></i><i></i><i></i>';
+      mark.style.left = l1 - n.left + 'px'; mark.style.width = r1 - l1 + 'px'; mark.style.top = b.top - n.top + 'px';
+      nav.insertBefore(mark, nav.firstChild);
+      ['translateX(' + (l0 - l1) + 'px)', 'translateX(' + (l0 - l1) + 'px) scaleX(' + (r0 - l0 - 42) / (r1 - l1 - 42) + ')', 'translateX(' + (r0 - r1) + 'px)'].forEach(function (start, i) {
+        mark.childNodes[i].animate([{ transform: start }, { transform: 'none' }], { duration: SLIDE, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'both' });
+      });
+      win.setTimeout(function () { if (run === mark) arrive(); }, SLIDE + 40);
+      return true;
+    }
+    // The mark is there (or another press took over): the item it went to shows its own gray again, in the same moment
+    function arrive() {
+      if (!run) return;
+      atOnce(goal);
+      run.remove();
+      run = null;
+    }
+    function atOnce(item) { // for a moment its gray comes and goes at once, it does not fade
+      item.style.transition = 'color .2s ease';
+      win.setTimeout(function () { item.style.transition = ''; }, 250);
+    }
+    // A page that lives in this one (All animations, the finder): change() draws it, unseen. Pressed again before that, only the last press counts.
+    function turn(change, to) {
+      if (less()) { change(); there(); return; }
+      var n = ++turns, bar = barEnd();
+      slide(to);
+      cover(bar);
+      win.setTimeout(function () {
+        if (n !== turns) return;
+        change();
+        left = null;
+        if (bar) sheet.style.top = barEnd() + 'px'; // the page went to its top, so the bar may stand elsewhere; one that was out of view comes with the page
+        whenDrawn(function () { if (n === turns) show(); });
+      }, COVER);
+    }
+    // Another page of the site: this one goes under the cover, in the color of the page to come (animation pages are dark), and that
+    // one opens under its own. The bar stays between two pages that have the same one, and the mark arrives before the next page does.
+    function leave(a) {
+      var n = ++turns, dark = doc.body.classList.contains('hb'), toDark = /\/animations\/\d/.test(new win.URL(a.href).pathname), theme = '';
+      if (dark && !toDark) {
+        try { theme = win.localStorage.getItem('ah-theme'); } catch (e) { theme = ''; }
+        theme = (theme || (win.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')) === 'dark' ? '#0e0e11' : '#f8f7f4';
+      }
+      slide(a);
+      var far = dark !== toDark; // from a light page to a dark one, or back: all of it, and a little slower
+      var top = far ? 0 : barEnd();
+      cover(top, far ? (toDark ? '#0b0b0d' : theme) : '');
+      try { win.sessionStorage.setItem('ah-cover', top ? 'page' : 'all'); } catch (e) { /* then the next page keeps its bar in view */ }
+      win.setTimeout(function () {
+        if (n !== turns) return;
+        win.location.href = a.href;
+        win.setTimeout(function () { if (n === turns) back(); }, 3000); // it never came (no connection, or stopped): this page is still here
+      }, far ? COVER + 50 : COVER);
+    }
+    function back() {
+      turns++;
+      arrive();
+      if (left) { left.to.removeAttribute('aria-current'); if (left.from) left.from.setAttribute('aria-current', 'page'); left = null; }
+      show();
+    }
+    // The pressed link, when it opens another page of the site in this tab
+    function pageLink(e) {
+      var a = e.target.closest && e.target.closest('a[href]'), at = win.location;
+      if (!a || a.target || a.hasAttribute('download') || typeof a.href !== 'string') return null;
+      var to = new win.URL(a.href);
+      return to.origin === at.origin && to.pathname.indexOf(site) === 0 && (to.pathname !== at.pathname || to.search !== at.search) ? a : null;
+    }
+    doc.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || less()) return;
+      var a = pageLink(e);
+      if (a) { e.preventDefault(); leave(a); }
+    });
+    // A link the pointer or the keyboard reaches is fetched ahead, so its page is there when the cover has closed (the home page's
+    // cards read their page themselves when a mouse rests on them)
+    ['pointerover', 'focusin', 'touchstart'].forEach(function (type) {
+      doc.addEventListener(type, function (e) {
+        var a = pageLink(e), saves = win.navigator.connection && win.navigator.connection.saveData;
+        if (!a || saves || asked[a.href] || (type === 'pointerover' && a.closest('.card'))) return;
+        asked[a.href] = true;
+        var link = doc.createElement('link');
+        link.rel = 'prefetch'; link.href = a.href.split('#')[0];
+        doc.head.appendChild(link);
+      }, { passive: true });
+    });
+    win.addEventListener('pageshow', function (e) { if (e.persisted) back(); }); // Back to this page as it was left: under its cover
+    if (html.classList.contains('cover')) whenDrawn(show); // opened from another page of the site
+    return { turn: turn, busy: function () { return !!sheet && sheet.className !== 'page-cover'; } }; // busy: a page is on its way
   }
 
   return {
     escapeHtml: escapeHtml, plain: plain, isSafeHref: isSafeHref, indexHref: indexHref, inline: inline, sections: sections,
     paragraphs: paragraphs, seeAlso: seeAlso, readmeParts: readmeParts, settingsLine: settingsLine,
     promptWithSettings: promptWithSettings, pageCopyText: pageCopyText, markFill: markFill, shorten: shorten,
-    quoteText: quoteText, motionNote: motionNote, readSettings: readSettings, pressThrough: pressThrough, boot: boot
+    quoteText: quoteText, motionNote: motionNote, readSettings: readSettings, softPages: softPages, boot: boot
   };
 });

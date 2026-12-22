@@ -671,22 +671,143 @@ test('a page with no star row still copies', async () => {
   assert.equal(page.button.textContent, 'Copied');
 });
 
-test('a press while one page turns into the next ends the change and goes on to what lies there; any other press is left alone', () => {
-  const run = ({ parts = [], hb = false, type = true } = {}) => {
-    const seen = [], on = {}, button = { closest: () => button, focus: () => seen.push('focus'), dispatchEvent: e => seen.push(`${e.type} ${e.init.clientX},${e.init.clientY}${e.init.ctrlKey ? ' ctrl' : ''}`) };
-    const rootEl = { matches: () => type };
-    let under = [rootEl, button]; // the first look still meets the picture
-    const doc = { documentElement: rootEl, body: { classList: { contains: () => hb } }, elementFromPoint: () => (under.length > 1 ? under.shift() : under[0]),
-      getAnimations: () => parts.map(pseudoElement => ({ effect: { pseudoElement }, finish: () => seen.push('ended') })) };
-    const win = { addEventListener: (name, fn) => { on[name] = fn; }, requestAnimationFrame: fn => fn(), MouseEvent: class { constructor(name, init) { this.type = name; this.init = init; } } };
-    DP.pressThrough(doc, win);
-    return { seen, press: (target = rootEl, more = {}) => { on.pointerdown({ target }); on.click({ target, clientX: 10, clientY: 20, ...more }); return seen.splice(0); } };
+// ---------- From page to page ----------
+// A stand-in for a page of the site: its bar with the three items (or an animation page's bar), a clock the test moves, and what the
+// script does to the cover, the mark and the address.
+function sitePage({ less = false, hb = false, at = 'https://a.test/hand/', theme = null, items = true, popup = false, down = 0, mouse = true } = {}) {
+  const on = {}, timers = [], frames = [], seen = [], scroll = { y: down }, under = { item: null };
+  const element = (cls, left, width, more = {}) => {
+    const attrs = {}, el = { className: cls, style: {}, attrs, childNodes: [], parentNode: null, setAttribute: (k, v) => { attrs[k] = String(v); }, removeAttribute: k => { delete attrs[k]; },
+      getAttribute: k => attrs[k] ?? null, matches: sel => sel === ':hover' && el === under.item, hasAttribute: k => k in attrs, classList: { contains: c => el.className.split(' ').includes(c), remove: c => { el.className = el.className.split(' ').filter(x => x !== c).join(' '); } },
+      getBoundingClientRect: () => ({ left, right: left + width, width, top: 16 - scroll.y, bottom: 76 - scroll.y, height: 44 }), appendChild: c => { el.childNodes.push(c); c.parentNode = el; }, remove: () => { el.gone = true; },
+      insertBefore: c => { el.childNodes.unshift(c); c.parentNode = el; }, closest: () => null, animate: (steps, how) => seen.push(['animate', steps[0].transform, how.duration]), ...more };
+    Object.defineProperty(el, 'innerHTML', { set(html) { el.childNodes = [...html.matchAll(/<i>/g)].map(() => element('', left, 10)); el.firstChild = el.childNodes[0]; el.lastChild = el.childNodes[el.childNodes.length - 1]; } });
+    return el;
   };
-  const turning = { parts: ['::view-transition-old(root)', '::view-transition-new(root)', undefined] };
-  assert.deepEqual(run(turning).press(), ['ended', 'ended', 'focus', 'click 10,20'], 'ended at once, then the press goes on');
-  assert.deepEqual(run(turning).press(undefined, { ctrlKey: true }), ['ended', 'ended', 'focus', 'click 10,20 ctrl'], 'with its keys');
-  assert.deepEqual(run(turning).press({}), [], 'a press that already met its control');
-  assert.deepEqual(run().press(), [], 'nothing turns');
-  assert.deepEqual(run({ ...turning, hb: true }).press(), ['ended', 'ended', 'focus', 'click 10,20'], 'an animation page, during a page change');
-  assert.deepEqual(run({ ...turning, hb: true, type: false }).press(), [], "a transition of the demo's own is left alone");
+  const bar = element(hb ? 'hb-bar' : 'top', 0, 1000), nav = element('nav', 500, 500), links = {}, html = element('', 0, 1000), body = element(hb ? 'hb' : '', 0, 1000);
+  const link = (cls, href, left, width) => { const a = element(cls, left, width, { href: new URL(href, at).href, target: '' }); a.closest = sel => (sel === '.top' ? (hb ? null : bar) : sel === 'a[href]' ? a : null); a.parentNode = nav; return a; };
+  links.home = link(hb ? 'hb-home' : 'brand', hb ? '../../../' : at.includes('famous') ? '../' : './', 0, 100);
+  if (items) Object.assign(links, { all: link('lnk', '?view=all', 500, 130), find: link('lnk', '?view=find', 640, 74), famous: link('lnk', 'famous/', 720, 138) });
+  links.next = link('', '../next/', 800, 90); links.page = link('', 'animations/02-entrance-and-exit/slide-in/', 0, 90);
+  const dialog = popup ? element('', 0, 900) : null;
+  const current = () => Object.values(links).find(a => 'aria-current' in a.attrs) || null;
+  const doc = { documentElement: html, body, head: element('', 0, 0), createElement: tag => element(tag, 0, 0), addEventListener: (name, fn) => { (on[name] ??= []).push(fn); }, dispatchEvent: e => seen.push(['event', e.type]),
+    querySelector: sel => (sel === 'dialog[open]' ? dialog : sel.includes('aria-current') ? current() : sel.includes('.hb-home') ? links.home : bar) };
+  const location = new URL(at), win = { URL, location: { origin: location.origin, pathname: location.pathname, search: location.search, set href(to) { seen.push(['go', to]); } }, navigator: {}, performance,
+    matchMedia: q => ({ matches: q.includes('reduce') ? less : q.includes('hover') ? mouse : true }), localStorage: { getItem: () => theme }, sessionStorage: { setItem: (key, value) => { win.told = `${key}: ${value}`; } }, CustomEvent: class { constructor(type) { this.type = type; } }, addEventListener: (name, fn) => { (on[name] ??= []).push(fn); },
+    setTimeout: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, requestAnimationFrame: fn => frames.push(fn) };
+  const soft = DP.softPages(doc, win);
+  const cover = () => { const c = (dialog || body).childNodes.find(e => e.className.startsWith('page-cover')); return c ? [c.className, c.style.top, c.style.background] : null; };
+  const run = ms => timers.filter(t => t.ms === ms && !t.done).forEach(t => { t.done = true; t.fn(); });
+  const draw = () => { let t = 1000; for (let i = 0; i < 6 && frames.length; i++) frames.splice(0).forEach(fn => fn(t += 16)); };
+  const press = (a, more = {}) => { const e = { target: a, button: 0, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...more }; on.click.forEach(fn => fn(e)); return e.defaultPrevented; };
+  return { soft, links, seen, cover, run, draw, press, current, on, html, doc, nav, scroll, under, win };
+}
+
+test('a page that lives in the home page changes under the cover: the mark leaves at once, the change comes when the cover has closed, and the page shows when it is drawn', () => {
+  const p = sitePage(), done = [];
+  p.links.all.attrs['aria-current'] = 'page';
+  p.soft.turn(() => done.push('changed'), p.links.find);
+  assert.equal(p.current(), p.links.find, 'the pressed item is the current one');
+  assert.deepEqual(p.seen, [['animate', 'translateX(-140px)', 220], ['animate', `translateX(-140px) scaleX(${88 / 32})`, 220], ['animate', 'translateX(-84px)', 220]], 'the mark starts on the old item: its two ends move, its middle stretches');
+  assert.deepEqual([p.cover(), done, p.soft.busy()], [['page-cover on', '76px', ''], [], true], 'the cover closes under the bar; nothing has changed yet');
+  p.run(110);
+  assert.deepEqual([done, p.cover()[0]], [['changed'], 'page-cover on'], 'changed, unseen');
+  p.draw();
+  assert.deepEqual([p.cover()[0], p.soft.busy()], ['page-cover', false], 'drawn: the cover opens');
+  p.run(320);
+  assert.deepEqual(p.seen.at(-1), ['event', 'hb:there'], 'what waited for the page can go on');
+});
+
+test('the mark never adds its gray to the gray of the item under the mouse, and that item is gray again in the moment the mark is gone', () => {
+  const marked = p => p.nav.childNodes.filter(c => c.className.startsWith('nav-run') && !c.gone).map(c => c.className);
+  const start = options => { const p = sitePage(options); p.links.all.attrs['aria-current'] = 'page'; p.under.item = p.links.find; return p; };
+  const p = start();
+  p.soft.turn(() => {}, p.links.find);
+  assert.deepEqual(marked(p), ['nav-run gray'], 'the tint shows the gray of the item under the mouse too, while its own is off (see the style)');
+  p.run(110); p.draw();
+  assert.equal(p.links.find.style.transition, undefined, 'the mark is still on its way');
+  p.run(260);
+  assert.deepEqual([marked(p), p.links.find.style.transition], [[], 'color .2s ease'], 'its own gray is back at once: it does not fade in');
+  p.run(250);
+  assert.equal(p.links.find.style.transition, '', 'and later it fades under the mouse as before');
+  const keys = start(); keys.under.item = null;
+  keys.soft.turn(() => {}, keys.links.find);
+  assert.deepEqual(marked(keys), ['nav-run'], 'from the keyboard, the item has no gray before the mark is there');
+  const finger = start({ mouse: false });
+  finger.soft.turn(() => {}, finger.links.find);
+  assert.deepEqual(marked(finger), ['nav-run'], 'nor under a finger');
+  const twice = start();
+  twice.soft.turn(() => {}, twice.links.find);
+  twice.under.item = twice.links.famous;
+  twice.soft.turn(() => {}, twice.links.famous);
+  assert.deepEqual([marked(twice), twice.links.find.style.transition], [['nav-run gray'], 'color .2s ease'], 'pressed again on the way: one mark, and the item it left lets go at once');
+});
+
+test('pressed from further down, where the bar is out of view, the cover takes all of the page, and the bar comes back with it', () => {
+  const p = sitePage({ down: 2400 });
+  p.soft.turn(() => { p.scroll.y = 0; }, p.links.all);
+  assert.deepEqual(p.cover(), ['page-cover on', '0px', '']);
+  p.run(110);
+  assert.equal(p.cover()[1], '0px', 'the bar does not jump in before the page');
+  const near = sitePage({ down: 30 });
+  near.soft.turn(() => { near.scroll.y = 0; }, near.links.all);
+  assert.equal(near.cover()[1], '46px', 'a bar still in view stays in view');
+  near.run(110);
+  assert.equal(near.cover()[1], '76px');
+});
+
+test('pressed twice in a row, only the last page opens; under reduced motion a page changes at once', () => {
+  const p = sitePage(), done = [];
+  p.soft.turn(() => done.push('all'), p.links.all);
+  p.soft.turn(() => done.push('find'), p.links.find);
+  p.run(110);
+  assert.deepEqual([done, p.current()], [['find'], p.links.find]);
+  const still = sitePage({ less: true });
+  still.soft.turn(() => done.push('at once'), still.links.all);
+  assert.deepEqual([done.at(-1), still.cover(), still.seen], ['at once', null, [['event', 'hb:there']]]);
+  assert.equal(still.press(still.links.famous), false, 'and a link is left to the browser');
+});
+
+test('a link to another page of the site closes the cover first, in the color of the page to come, and keeps the bar between two pages that share it', () => {
+  const to = (options, name) => { const p = sitePage(options); const taken = p.press(p.links[name]); const cover = p.cover(); p.run(110); p.run(160); return [taken, cover, p.seen.filter(s => s[0] === 'go').map(s => s[1])]; };
+  assert.deepEqual(to({}, 'famous'), [true, ['page-cover on', '76px', ''], ['https://a.test/hand/famous/']], 'home to Famous effects: under the bar');
+  assert.deepEqual(to({}, 'page'), [true, ['page-cover on far', '0px', '#0b0b0d'], ['https://a.test/hand/animations/02-entrance-and-exit/slide-in/']], 'to an animation page: all of it, dark');
+  assert.deepEqual(to({ popup: true }, 'page')[1], ['page-cover on far', '0px', '#0b0b0d'], 'from an open pop-up: the cover lies in it, so it lies above it');
+  const page = { hb: true, items: false, at: 'https://a.test/hand/animations/02-entrance-and-exit/slide-in/' };
+  assert.deepEqual(to(page, 'next'), [true, ['page-cover on', '76px', ''], ['https://a.test/hand/animations/02-entrance-and-exit/next/']], 'Next: under the bar');
+  assert.deepEqual(to(page, 'home')[1], ['page-cover on far', '0px', '#f8f7f4'], 'home: all of it, light');
+  assert.deepEqual(to({ ...page, theme: 'dark' }, 'home')[1], ['page-cover on far', '0px', '#0e0e11'], "home in the visitor's dark theme");
+});
+
+test('back to the home page by the name of the site, the mark fades out at once instead of vanishing with the page', () => {
+  const p = sitePage({ at: 'https://a.test/hand/?view=find' });
+  p.links.find.attrs['aria-current'] = 'page';
+  assert.equal(p.press(p.links.home), true);
+  assert.deepEqual([p.current(), p.nav.childNodes.length, p.cover()], [null, 0, ['page-cover on', '76px', '']], 'no item is marked and nothing slides; the bar stays');
+  p.on.pageshow.forEach(fn => fn({ persisted: true }));
+  assert.equal(p.current(), p.links.find, 'with Back it is marked again');
+});
+
+test('the next page hears whether the bar was in view: if not, it comes with the page instead of jumping in first', () => {
+  const told = (options, name) => { const p = sitePage(options); p.press(p.links[name]); return [p.cover()[1], p.win.told]; };
+  assert.deepEqual(told({}, 'famous'), ['76px', 'ah-cover: page'], 'pressed in the bar: it stays');
+  assert.deepEqual(told({ down: 2400 }, 'famous'), ['0px', 'ah-cover: all'], 'pressed further down');
+  assert.deepEqual(told({ hb: true, items: false, at: 'https://a.test/hand/animations/02-entrance-and-exit/slide-in/' }, 'home'), ['0px', 'ah-cover: all'], 'from an animation page, whose bar is another one');
+});
+
+test('a press that is not for another page of the site in this tab is left alone, and a page left under its cover shows again with Back', () => {
+  const p = sitePage({ at: 'https://a.test/hand/?view=all' });
+  for (const more of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }, { defaultPrevented: true }]) {
+    const e = { target: p.links.famous, button: 0, preventDefault() { throw new Error('taken'); }, ...more };
+    p.on.click.forEach(fn => fn(e));
+  }
+  const away = (href, more = {}) => Object.assign(p.links.famous, { href, target: '' }, more);
+  for (const [href, more] of [['https://b.test/hand/famous/'], ['https://a.test/other/'], ['https://a.test/hand/?view=all#top'], ['https://a.test/hand/famous/', { target: '_blank' }]]) assert.equal(p.press(away(href, more)), false, href);
+  away('https://a.test/hand/famous/');
+  p.links.all.attrs['aria-current'] = 'page';
+  assert.equal(p.press(p.links.famous), true);
+  assert.equal(p.current(), p.links.famous);
+  p.on.pageshow.forEach(fn => fn({ persisted: true }));
+  assert.deepEqual([p.current(), p.cover()[0]], [p.links.all, 'page-cover'], 'its own item is marked again and the cover opens');
 });

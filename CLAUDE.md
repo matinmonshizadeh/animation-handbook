@@ -53,11 +53,13 @@ The home page links `demo-page.js` too (its cards' Copy prompt builds the text w
 <script src="../../../assets/js/demo-page.js?v=N" defer></script>
 ```
 
-**Soft page changes.** From one page of the site to another the old page fades and the new one rises into place (the browser's
-view transitions). The first line of every page's `<style>` asks for it (`@view-transition`, copy it from a neighbor; a test
-checks it) and `demo-page.css` draws it for the animation pages, only for a real page change, so a demo's own transitions stay as
-they are. The home page and Famous effects hold the same rules in their own style (a test compares them); the pages of the top bar
-that live in the home page change through `turn()`. Under reduced motion, and in a browser that cannot, the page just changes.
+**Soft page changes.** The pages of the site change under a plain cover (`softPages` in `demo-page.js`; Famous effects holds a copy, a test
+compares the two). The top bar is never touched: its gray mark slides to the item pressed, the page under the bar goes under the cover,
+changes there and comes back once it is drawn. Only the cover's opacity and the mark's transform move, so it stays smooth while the page
+is busy; the cover is an element of its own, never a class or a value on the page (that would make the browser look at every card again).
+The mark is a light tint above the letters: letters over something that moves lose the fine edges a Windows screen gives them, and flicker.
+No view transitions for this: they show pictures of the page, which lose the mouse, stretch the mark and freeze the bar (a test keeps
+them out). An animation page opens under its cover by style alone (`body.hb::after`). Under reduced motion a page changes at once.
 
 **The page** (one centered column at every size; each part appears once):
 1. **Top bar** (`nav.hb-bar`): the home link, Previous / Next links to the neighbors in the category
@@ -222,7 +224,15 @@ the group's name as a slug (`?cat=micro-interactions`).
 
 The home page and the Famous effects page share one top bar with three items: All animations (`?view=all`), Finder
 (`?view=find`) and Famous effects (`famous/`). Each opens a page of its own at its top, with its title in the middle and its
-item marked in the bar; no item scrolls to a part of a page (a test compares the two bars).
+item marked in the bar; no item scrolls to a part of a page (a test compares the two bars). Nothing in the bar may arrive late, or every
+item jumps aside: the star number is written in both pages (the last one known), and the script right after the bar puts the saved one in
+its place before anything is drawn. When you push a change to these two pages, write today's number in both.
+
+On both pages the bar leaves with the page when the visitor scrolls down and comes back over it when they scroll up (`.top.back`; the
+same script on both, a test compares them); at the top it stands in its own place, and its room (`div.bar`, which Back to top leads to)
+keeps the page still. A scroll the page makes by itself, after a press or a key, never brings it. Phones, also held sideways, do not get
+it, and under reduced motion it fades. Its line lies inside it: a shadow outside would cost its letters their fine edges. An animation
+page's own bar always stays.
 
 ## Distinction: technique vs tool
 This handbook catalogs **techniques**, not libraries. GSAP, Framer Motion,

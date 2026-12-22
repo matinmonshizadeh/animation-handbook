@@ -32,9 +32,11 @@
 function setTheme(t){document.documentElement.dataset.theme=t;document.querySelector('meta[name="theme-color"]').content=t==='dark'?'#0e0e11':'#f8f7f4';}
 (function(){var t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';try{t=localStorage.getItem('ah-theme')||t;}catch(e){}setTheme(t);})();
 // With scripts and a browser that has the dialog, the entries open in a pop-up (the js class hides their list); otherwise they stay on the page.
-if(window.HTMLDialogElement&&HTMLDialogElement.prototype.showModal)document.documentElement.classList.add('js');</script>
+if(window.HTMLDialogElement&&HTMLDialogElement.prototype.showModal)document.documentElement.classList.add('js');
+// Coming from another page of the site, this one opens under its cover and shows once it is drawn (see "page changes" in the style).
+// Not with Back, which returns to a place further down, and never for long: whatever happens, the page shows after 1.2 s.
+(function(){var n=performance.getEntriesByType('navigation')[0];if((document.referrer||'').indexOf(location.origin+'/')!==0||!n||n.type!=='navigate'||matchMedia('(prefers-reduced-motion:reduce)').matches)return;var h=document.documentElement;h.classList.add('cover');try{if(sessionStorage.getItem('ah-cover')==='all')h.classList.add('cover-all');}catch(e){}addEventListener('DOMContentLoaded',function(){setTimeout(function(){h.classList.remove('cover');},1200);});})();</script>
 <style>
-@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}} /* the soft page change (see "page changes"): first, so it is there however late the rest comes */
 @font-face{font-family:'Schibsted Grotesk';src:url('../assets/fonts/schibsted-latin-ext.woff2') format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Schibsted Grotesk';src:url('../assets/fonts/schibsted-latin.woff2') format('woff2');font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
@@ -77,25 +79,38 @@ button{font:inherit;color:inherit}
 .mark .ball{fill:currentColor}
 .nav{display:flex;align-items:center;gap:6px}
 .lnk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:none;font-size:15px;font-weight:600;color:var(--ink-2);white-space:nowrap}
-.lnk{position:relative;isolation:isolate}
-.lnk[aria-current="page"]{color:var(--ink)}
 /* ── page changes: the same rules on the home page and on Famous effects ──
-   The bar stays still, the gray mark slides to the item pressed, and under the bar the old page fades while the new one rises into
-   place. The browser draws it (a view transition); one that cannot, and a visitor who asks for less motion, get the page at once. */
-.top{view-transition-name:top}
-.nav-mark{display:none;position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--line-2);view-transition-name:nav-mark}
-.lnk[aria-current="page"] .nav-mark{display:block}
+   The bar stays the real one: its gray mark slides to the item pressed, and the page under it goes under a plain cover, changes there
+   and comes back (softPages in the shared script). The cover is not quite solid, so the browser draws what lies under it before it goes. */
+:root{--mark:#efede8;--tint:#442f04;--tint-o:.05} /* the tint, that light, gives the page's color the gray of the mark */
+:root[data-theme="dark"]{--mark:#1f1f22;--tint:#fff;--tint-o:.07}
+.top .nav{position:relative}
+.top .lnk[aria-current="page"]{color:var(--ink);background:var(--mark)}
+@media(hover:hover){.top .lnk:hover{background:var(--mark)}}
+/* The mark slides above the letters, as a light tint: letters that lie on something that moves lose the fine edges a Windows screen gives
+   them, and flicker. An item that is gray already, under the mouse, leaves its gray to the tint until the mark is there, or the two would add up. */
+.nav-run{position:absolute;height:44px;z-index:1;border-radius:22px;opacity:var(--tint-o);pointer-events:none}
+.nav-run.gray,.nav-run i{background:var(--tint)}
+.nav-run i{position:absolute;top:0;bottom:0;will-change:transform}
+.nav-run i:nth-child(1){left:0;width:22px;border-radius:22px 0 0 22px}
+.nav-run i:nth-child(2){left:21px;right:21px;transform-origin:0 50%}
+.nav-run i:nth-child(3){right:0;width:22px;border-radius:0 22px 22px 0}
+.nav-run~.lnk[aria-current]{background:none;transition:color .2s ease}
 @media(prefers-reduced-motion:no-preference){
-  ::view-transition{background:var(--bg);pointer-events:none}
-  :root:active-view-transition main *,:root:active-view-transition main *::before,:root:active-view-transition main *::after{animation-play-state:paused!important} /* the small previews wait until the page is there: moving pictures would make the change stutter */
-  ::view-transition-group(nav-mark){z-index:1;animation-duration:.5s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
-  ::view-transition-group(top){z-index:2;animation:none}
-  ::view-transition-old(root){animation:turn-out .16s ease-in both;mix-blend-mode:normal} /* gone before the new page shows, so their words never lie on each other */
-  ::view-transition-new(root){animation:turn-in .38s ease-out .15s both,turn-rise .5s cubic-bezier(.22,1,.36,1) .15s both;mix-blend-mode:normal}
+  .top .lnk{transition:background-color .2s ease,color .2s ease}
+  .page-cover,body::after{position:fixed;inset:0;z-index:999999;background:var(--bg);pointer-events:none;visibility:hidden;opacity:0;transition:opacity .3s ease,visibility 0s .3s}
+  .page-cover.on{visibility:visible;opacity:.995;transition:opacity .12s ease}
+  .page-cover.far{transition-duration:.2s}
+  body::after{content:"";top:76px} /* the cover a page opens under, coming from another page of the site */
+  .cover body::after{visibility:visible;opacity:.995}
+  .cover-all body::after{top:0} /* the bar was out of view on the page before: it comes with the page, it does not jump in first */
 }
-@keyframes turn-out{to{opacity:0}}
-@keyframes turn-in{from{opacity:0}}
-@keyframes turn-rise{from{transform:translateY(24px)}}
+@media(max-width:600px) and (prefers-reduced-motion:no-preference){body::after{top:60px}}
+/* ── the bar comes back when the visitor scrolls up (the script at the end); it keeps its room at the top of the page ── */
+@media(min-width:601px){.bar{min-height:76px}}
+.top.back{position:fixed;z-index:30;top:0;left:0;right:0;width:auto;margin:0;padding-inline:max(var(--gut),(100% - 1280px)/2);background:var(--bg)} /* as wide as the page, its items where they stand in .wrap */
+.top.back::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);transition:opacity .15s ease} /* the line lies inside: a shadow outside would cost its letters their fine edges */
+.top.back.near::after{opacity:0}
 /* ── end of page changes ── */
 .icon-btn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:999px;border:0;background:none;color:var(--ink-2);cursor:pointer}
 .theme-btn .sun,:root[data-theme="dark"] .theme-btn .moon{display:none}
@@ -973,19 +988,35 @@ html.fx-open{overflow:hidden;padding-right:var(--fx-gap,0px)} /* the page does n
 </head>
 <body>
 <a class="skip" href="#fx-gallery">Skip to the effects</a>
-<header class="wrap top" id="top">
+<div class="bar" id="top">
+<header class="wrap top">
   <a class="brand" href="../"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="ring" cx="11.16" cy="20.84" r="6.1"/><circle class="ring" cx="15.12" cy="16.88" r="6.1"/><circle class="ring" cx="18.51" cy="13.49" r="6.1"/><circle class="ball" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
   <nav class="nav" aria-label="Site">
-    <a class="lnk" href="../?view=all">All animations<span class="nav-mark" aria-hidden="true"></span></a>
-    <a class="lnk" href="../?view=find">Finder<span class="nav-mark" aria-hidden="true"></span></a>
-    <a class="lnk" href="./" aria-current="page">Famous effects<span class="nav-mark" aria-hidden="true"></span></a>
+    <a class="lnk" href="../?view=all">All animations</a>
+    <a class="lnk" href="../?view=find">Finder</a>
+    <a class="lnk" href="./" aria-current="page">Famous effects</a>
     <button type="button" class="icon-btn theme-btn" id="theme-toggle" aria-label="Switch between light and dark">
       <svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     </button>
-    <a class="gh" id="gh-stars" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span class="gh-t">GitHub</span> <span class="gh-c" id="gh-star-count"></span></a>
+    <a class="gh" id="gh-stars" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span class="gh-t">GitHub</span> <span class="gh-c" id="gh-star-count">★ 244</span></a>
   </nav>
+  <script>
+  // The star number stands in the bar before the bar is drawn: one that comes later pushes every item aside. So the page holds the last one
+  // known, the one this browser saved takes its place right here, and a fresh one from GitHub (asked at most every five minutes) only changes digits.
+  (function(){
+    const KEY='gh-star-count',el=document.getElementById('gh-star-count');let saved=null;
+    const show=n=>{if(n>0)el.textContent='★ '+Number(n).toLocaleString('en');};
+    try{saved=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+    if(saved){show(saved.count);if(Date.now()-saved.ts<5*60*1000)return;}
+    fetch('https://api.github.com/repos/matinmonshizadeh/animation-handbook').then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+      show(d.stargazers_count);
+      try{localStorage.setItem(KEY,JSON.stringify({count:d.stargazers_count,ts:Date.now()}));}catch(e){}
+    }).catch(()=>{});
+  })();
+  </script>
 </header>
+</div>
 
 <main class="fx-page">
   <div class="fx-head">
@@ -1515,48 +1546,196 @@ html.fx-open{overflow:hidden;padding-right:var(--fx-gap,0px)} /* the page does n
 </dialog>
 
 <script>
-// The GitHub star count, as on the home page: kept for five minutes, so the page asks GitHub at most once in that time.
-(function loadStars(){
-  const KEY='gh-star-count',TTL=5*60*1000;
-  function show(n){const el=document.getElementById('gh-star-count');if(el)el.textContent='★ '+Number(n).toLocaleString();}
-  try{const c=localStorage.getItem(KEY);if(c){const{count,ts}=JSON.parse(c);if(Date.now()-ts<TTL){show(count);return;}}}catch(e){}
-  fetch('https://api.github.com/repos/matinmonshizadeh/animation-handbook')
-    .then(r=>r.ok?r.json():Promise.reject()).then(d=>{show(d.stargazers_count);
-      try{localStorage.setItem(KEY,JSON.stringify({count:d.stargazers_count,ts:Date.now()}));}catch(e){}}).catch(()=>{});
+// The bar leaves with the page when the visitor scrolls down and comes back when they scroll up, on screens with room for it (a phone keeps
+// its height for the page). A scroll the page makes by itself, after a press or a key, never brings it: it would cover what the page shows.
+(function(){
+  const bar=document.querySelector('.top'),HIGH=76,STEP=8,TIME=220; // a few pixels up or down are a shaky finger
+  const room=matchMedia('(min-width:601px) and (min-height:501px)'),less=matchMedia('(prefers-reduced-motion:reduce)');
+  let last=scrollY,quiet=0,soon=0,back=false,motion=null;
+  const still=()=>{if(motion)motion.cancel();motion=null;bar.classList.toggle('back',back);};
+  const rest=()=>{back=false;still();}; // in its own place, at the top of the page
+  const show=to=>{
+    if(to===back)return;
+    back=to;
+    if(motion){motion.reverse();return;}
+    bar.classList.add('back');
+    motion=bar.animate(less.matches?[{opacity:0},{opacity:1}]:[{transform:'translateY(-100%)'},{transform:'none'}],{duration:TIME,easing:'cubic-bezier(.25,.46,.45,.94)',fill:'both'});
+    if(!to){motion.currentTime=TIME;motion.reverse();}
+    motion.onfinish=still;
+  };
+  addEventListener('scroll',()=>{
+    const y=Math.min(Math.max(scrollY,0),document.documentElement.scrollHeight-innerHeight); // the bounce at either end is no scroll
+    clearTimeout(soon);
+    if(!room.matches){last=y;rest();return;}
+    bar.classList.toggle('near',y<HIGH);
+    if(y<=0){last=y;if(motion)show(true);if(back)soon=setTimeout(rest,TIME+20);return;} // at the top the line under it fades, then it takes its own place there
+    if(Math.abs(y-last)<STEP)return;
+    const up=y<last;last=y;
+    if(y>=HIGH)show(up&&performance.now()>quiet); // before that, its own place is still in view
+  },{passive:true});
+  room.addEventListener('change',rest);
+  addEventListener('focusin',e=>{if(last>=HIGH&&!bar.contains(e.target)&&!e.target.closest('dialog')&&e.target.getBoundingClientRect().top<HIGH)show(false);}); // the keyboard went to something under it (a pop-up lies over it)
+  const hush=ms=>{quiet=performance.now()+ms;};
+  for(const type of ['click','popstate'])addEventListener(type,()=>hush(1000),true);
+  addEventListener('keydown',e=>{const on=e.target.tagName,scrolls=/^((Arrow|Page)(Up|Down)|Home|End| )$/.test(e.key)&&!/^(INPUT|TEXTAREA|SELECT)$/.test(on)&&!(e.key===' '&&on==='BUTTON');hush(scrolls?0:1000);},true);
+  addEventListener('wheel',e=>hush(e.deltaY>0?150:0),{passive:true}); // on the way down, cards that find their height may push the page up a little
+  addEventListener('touchmove',()=>hush(0),{passive:true});
 })();
 
+// The sun and moon button changes all of the page at once: a color that fades under the mouse would stay behind in the old theme
 (function(){const btn=document.getElementById('theme-toggle');if(!btn)return;
   btn.addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';
-    setTheme(next);try{localStorage.setItem('ah-theme',next);}catch(e){}});})();
+    setTheme(next);try{localStorage.setItem('ah-theme',next);}catch(e){}
+    if(document.getAnimations)document.getAnimations().forEach(a=>{if(a instanceof CSSTransition)a.finish();});});})();
 
-// While one page of the site turns into the next the browser shows pictures of the two, and a picture takes no press: such a press ends
-// the change at once and goes on to what lies there in the page itself (as the shared script does on every other page).
-(function (doc, win) {
-  var rootEl = doc.documentElement, held = false;
-  function turning() {
-    if (!doc.getAnimations) return [];
-    return doc.getAnimations().filter(function (a) {
-      return a.effect && String(a.effect.pseudoElement || '').indexOf('::view-transition') === 0;
+// The pages of the site change softly, and the top bar stays the real one the visitor is pressing. The page under it goes under a
+// plain cover (see "page changes" in the styles), changes there unseen and comes back once it is drawn. Only the
+// cover's opacity and the transform of the bar's gray mark move: a browser draws those two by itself, however busy the page is.
+// Under reduced motion, and without this script, a page changes at once. This is a copy of the shared script's (a test compares the two).
+function softPages(doc, win) {
+  var html = doc.documentElement, COVER = 110, SLIDE = 220, turns = 0, run = null, goal = null, sheet = null, left = null, asked = {};
+  var home = doc.querySelector('.top .brand,.hb-home');
+  if (!home) return null;
+  var site = new win.URL(home.href).pathname.replace(/index\.html$/, '');
+
+  function less() { return win.matchMedia('(prefers-reduced-motion:reduce)').matches; }
+  function there() { doc.dispatchEvent(new win.CustomEvent('hb:there')); } // the new page stands: what waited for it can go on
+  function barEnd() { return Math.max(0, doc.querySelector('.top,.hb-bar').getBoundingClientRect().bottom); }
+  // The cover is an element of its own: a class or a value set on the page itself would make the browser look at every card again
+  function cover(top, color) {
+    var over = doc.querySelector('dialog[open]') || doc.body; // an open pop-up lies above the page, so the cover goes into it
+    if (!sheet || sheet.parentNode !== over) {
+      if (!sheet) { sheet = doc.createElement('div'); sheet.setAttribute('aria-hidden', 'true'); }
+      sheet.className = 'page-cover';
+      over.appendChild(sheet);
+      sheet.getBoundingClientRect(); // so it starts clear
+    }
+    sheet.style.top = top + 'px';
+    sheet.style.background = color || '';
+    sheet.className = 'page-cover on' + (color ? ' far' : '');
+  }
+  function show() {
+    html.classList.remove('cover');
+    if (sheet) sheet.className = 'page-cover';
+    win.setTimeout(there, 320);
+  }
+  // The new page is drawn when a short frame follows the long one that drew it (or after 0.4 s, on a screen that is always slower)
+  function whenDrawn(then) {
+    var start = 0, last = 0;
+    win.requestAnimationFrame(function tick(t) {
+      var drawn = start && t - last < 26;
+      start = start || t; last = t;
+      if (drawn || t - start > 400) then(); else win.requestAnimationFrame(tick);
     });
   }
-  win.addEventListener('pointerdown', function (e) {
-    var moving = e.target === rootEl ? turning() : [];
-    held = moving.length > 0;
-    moving.forEach(function (a) { a.finish(); });
-  }, true);
-  win.addEventListener('click', function (e) {
-    if (!held || e.target !== rootEl) return;
-    held = false;
-    (function pass(tries) {
-      var el = doc.elementFromPoint(e.clientX, e.clientY);
-      if (!el || el === rootEl) { if (tries < 20) win.requestAnimationFrame(function () { pass(tries + 1); }); return; } // the change ends within a frame or two
-      var control = el.closest('a,button,input,textarea,select,summary,[tabindex]');
-      if (control) control.focus({ preventScroll: true, focusVisible: false });
-      el.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true, view: win, detail: 1, clientX: e.clientX, clientY: e.clientY,
-        ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey, altKey: e.altKey }));
-    })(0);
-  }, true);
-})(document, window);
+  // The gray mark goes from the item it stands on (or from where it is right now) to the item pressed: two round ends and a middle
+  // that stretches, so its ends stay round and its height stays the same. The pressed item is the current one from here on.
+  function slide(to) {
+    var from = doc.querySelector('.top .lnk[aria-current]');
+    if (!to || to === from || !to.closest('.top')) return false;
+    if (!to.classList.contains('lnk')) { // the site's name: the home page marks no item, so the mark only fades
+      if (from) { left = { from: left ? left.from : from, to: from }; from.removeAttribute('aria-current'); }
+      return false;
+    }
+    var a = run ? { left: run.firstChild.getBoundingClientRect().left, right: run.lastChild.getBoundingClientRect().right } : from && from.getBoundingClientRect();
+    var b = to.getBoundingClientRect(), nav = to.parentNode, n = nav.getBoundingClientRect(), gray = win.matchMedia('(hover:hover)').matches && to.matches(':hover');
+    left = { from: left ? left.from : from, to: to };
+    arrive();
+    if (from) { atOnce(from); from.removeAttribute('aria-current'); } // its gray leaves with the mark, it does not fade behind it
+    to.setAttribute('aria-current', 'page');
+    if (!a || a.right <= a.left || !b.width) return false;
+    var l0 = Math.round(a.left), r0 = Math.round(a.right), l1 = Math.round(b.left), r1 = Math.round(b.right), mark = run = doc.createElement('span');
+    goal = to;
+    mark.className = 'nav-run' + (gray ? ' gray' : '');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.innerHTML = '<i></i><i></i><i></i>';
+    mark.style.left = l1 - n.left + 'px'; mark.style.width = r1 - l1 + 'px'; mark.style.top = b.top - n.top + 'px';
+    nav.insertBefore(mark, nav.firstChild);
+    ['translateX(' + (l0 - l1) + 'px)', 'translateX(' + (l0 - l1) + 'px) scaleX(' + (r0 - l0 - 42) / (r1 - l1 - 42) + ')', 'translateX(' + (r0 - r1) + 'px)'].forEach(function (start, i) {
+      mark.childNodes[i].animate([{ transform: start }, { transform: 'none' }], { duration: SLIDE, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'both' });
+    });
+    win.setTimeout(function () { if (run === mark) arrive(); }, SLIDE + 40);
+    return true;
+  }
+  // The mark is there (or another press took over): the item it went to shows its own gray again, in the same moment
+  function arrive() {
+    if (!run) return;
+    atOnce(goal);
+    run.remove();
+    run = null;
+  }
+  function atOnce(item) { // for a moment its gray comes and goes at once, it does not fade
+    item.style.transition = 'color .2s ease';
+    win.setTimeout(function () { item.style.transition = ''; }, 250);
+  }
+  // A page that lives in this one (All animations, the finder): change() draws it, unseen. Pressed again before that, only the last press counts.
+  function turn(change, to) {
+    if (less()) { change(); there(); return; }
+    var n = ++turns, bar = barEnd();
+    slide(to);
+    cover(bar);
+    win.setTimeout(function () {
+      if (n !== turns) return;
+      change();
+      left = null;
+      if (bar) sheet.style.top = barEnd() + 'px'; // the page went to its top, so the bar may stand elsewhere; one that was out of view comes with the page
+      whenDrawn(function () { if (n === turns) show(); });
+    }, COVER);
+  }
+  // Another page of the site: this one goes under the cover, in the color of the page to come (animation pages are dark), and that
+  // one opens under its own. The bar stays between two pages that have the same one, and the mark arrives before the next page does.
+  function leave(a) {
+    var n = ++turns, dark = doc.body.classList.contains('hb'), toDark = /\/animations\/\d/.test(new win.URL(a.href).pathname), theme = '';
+    if (dark && !toDark) {
+      try { theme = win.localStorage.getItem('ah-theme'); } catch (e) { theme = ''; }
+      theme = (theme || (win.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')) === 'dark' ? '#0e0e11' : '#f8f7f4';
+    }
+    slide(a);
+    var far = dark !== toDark; // from a light page to a dark one, or back: all of it, and a little slower
+    var top = far ? 0 : barEnd();
+    cover(top, far ? (toDark ? '#0b0b0d' : theme) : '');
+    try { win.sessionStorage.setItem('ah-cover', top ? 'page' : 'all'); } catch (e) { /* then the next page keeps its bar in view */ }
+    win.setTimeout(function () {
+      if (n !== turns) return;
+      win.location.href = a.href;
+      win.setTimeout(function () { if (n === turns) back(); }, 3000); // it never came (no connection, or stopped): this page is still here
+    }, far ? COVER + 50 : COVER);
+  }
+  function back() {
+    turns++;
+    arrive();
+    if (left) { left.to.removeAttribute('aria-current'); if (left.from) left.from.setAttribute('aria-current', 'page'); left = null; }
+    show();
+  }
+  // The pressed link, when it opens another page of the site in this tab
+  function pageLink(e) {
+    var a = e.target.closest && e.target.closest('a[href]'), at = win.location;
+    if (!a || a.target || a.hasAttribute('download') || typeof a.href !== 'string') return null;
+    var to = new win.URL(a.href);
+    return to.origin === at.origin && to.pathname.indexOf(site) === 0 && (to.pathname !== at.pathname || to.search !== at.search) ? a : null;
+  }
+  doc.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || less()) return;
+    var a = pageLink(e);
+    if (a) { e.preventDefault(); leave(a); }
+  });
+  // A link the pointer or the keyboard reaches is fetched ahead, so its page is there when the cover has closed (the home page's
+  // cards read their page themselves when a mouse rests on them)
+  ['pointerover', 'focusin', 'touchstart'].forEach(function (type) {
+    doc.addEventListener(type, function (e) {
+      var a = pageLink(e), saves = win.navigator.connection && win.navigator.connection.saveData;
+      if (!a || saves || asked[a.href] || (type === 'pointerover' && a.closest('.card'))) return;
+      asked[a.href] = true;
+      var link = doc.createElement('link');
+      link.rel = 'prefetch'; link.href = a.href.split('#')[0];
+      doc.head.appendChild(link);
+    }, { passive: true });
+  });
+  win.addEventListener('pageshow', function (e) { if (e.persisted) back(); }); // Back to this page as it was left: under its cover
+  if (html.classList.contains('cover')) whenDrawn(show); // opened from another page of the site
+  return { turn: turn, busy: function () { return !!sheet && sheet.className !== 'page-cover'; } }; // busy: a page is on its way
+}
+softPages(document,window);
 
 const reduceMQ=matchMedia('(prefers-reduced-motion:reduce)'),reduced=()=>reduceMQ.matches;
 const dlg=document.getElementById('fx-dlg');
