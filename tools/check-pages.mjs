@@ -176,7 +176,7 @@ const homeCheck = firstScreen => `(() => {
   if (!document.getElementById('places')) problems.push('not the new home page');
   if (document.documentElement.scrollWidth > document.documentElement.clientWidth + 1) problems.push('horizontal overflow');
   if (phone) {
-    const small = [...document.querySelectorAll('.top a, .top button, .search button, #q, #q2, .pop button, .place, .card .copy, .pillbtn, .bigbtn, .pinbar button, .spots button, .fam a, .miss a, .foot a')]
+    const small = [...document.querySelectorAll('.top a, .top button, .search button, #q, #q2, .pop button, .place, .card .copy, .pillbtn, .bigbtn, .pinbar button, .fam a, .miss a, .foot a')]
       .filter(el => el.getClientRects().length)
       .filter(el => { const b = r(el); return b.width < 44 || b.height < 44; })
       .map(el => el.tagName.toLowerCase() + (el.getAttribute('class') ? '.' + el.getAttribute('class').split(' ')[0] : '') + ' ' + Math.round(r(el).width) + 'x' + Math.round(r(el).height));
@@ -1152,6 +1152,49 @@ async function homeCopyProblems() {
   return problems;
 }
 
+// What Filter shows: the button, the panel it opens with its place beside the cards, and of every group in it the name, the number, whether
+// its picture is there and moves, and whether something covers it or it is smaller than a finger. want: the names and numbers from the page's data.
+const GROUPS = `(() => {
+  const r = el => el.getBoundingClientRect(), b = document.getElementById('filter'), panel = document.getElementById('spots'), all = [...panel.querySelectorAll('.spot')], cards = [...document.querySelectorAll('#cards .card')].slice(0, 4), grid = r(document.querySelector('#cards .grid'));
+  const open = panel.getClientRects().length > 0, shown = el => el && el.getClientRects().length > 0, text = (t, part) => (t.querySelector(part) || { textContent: '' }).textContent;
+  const seen = el => { const t = r(el), x = t.left + t.width / 2, y = t.top + t.height / 2; return y < 0 || y > innerHeight || el.contains(document.elementFromPoint(x, y)); };
+  return { shown: b.getClientRects().length > 0, open, said: b.getAttribute('aria-expanded'), pressed: all.filter(t => t.getAttribute('aria-pressed') === 'true').map(t => t.dataset.cat || 'All').join(), focus: document.activeElement.id || document.activeElement.dataset.cat || document.activeElement.tagName.toLowerCase(),
+    ...(!open ? {} : { names: all.map(t => text(t, '.spot-n') + ' ' + text(t, '.spot-c')).join(), want: [['All', ALL.length], ...CATS.map(c => [c.name, c.entries.length])].map(([name, n]) => name + ' ' + n + ' animations').join(),
+      row: all.filter(t => r(t).top === r(all[0]).top).length, numbers: all.filter(t => shown(t.querySelector('.spot-c'))).length, pictures: all.filter(t => shown(t.querySelector('.stage')) && t.querySelector('.pv').childElementCount).length,
+      moving: all.filter(t => t.querySelector('.pv').getAnimations({ subtree: true }).some(a => a.playState === 'running')).length, broken: all.filter(t => { const n = t.querySelector('.spot-n'); return n.offsetHeight > parseFloat(getComputedStyle(n).lineHeight) * 1.5; }).map(t => text(t, '.spot-n')),
+      covered: all.filter(t => !seen(t)).map(t => text(t, '.spot-n')), small: all.filter(t => r(t).width < 44 || r(t).height < 44).length, under: Math.round(r(panel).top - r(b).bottom), bottom: Math.round(innerHeight - r(panel).bottom),
+      left: Math.round(r(panel).left), right: Math.round(innerWidth - r(panel).right), second: cards[1] ? Math.round(r(cards[1]).left - r(panel).left) : 0, start: Math.round(grid.left - r(panel).left), edge: Math.round(grid.right - r(panel).right),
+      wide: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }) };
+})()`;
+
+// At every setup: Filter, pressed, opens All and the seven groups whole: each with its picture, its name and its number, four in a row (two on
+// phones), as wide as three cards (as the page, up to 1100px), with nothing over them, each big enough for a finger, every name on one line (320px
+// has room for two). The pictures move; under reduced motion nothing does, the opening included, so what runs is read in the moment of the press.
+// Pressed again it closes. On phones the heading of a group shares its row with two buttons: it may break between its words, never inside one.
+async function filterProblems(setup) {
+  const problems = [], phone = setup.width <= 600, whole = setup.width <= 1100;
+  const runs = await evaluate(`(() => { document.getElementById('filter').click(); return document.getAnimations().filter(a => a.playState === 'running' && a.effect.target.closest('.rhead')).length; })()`);
+  await sleep(500);
+  const g = await evaluate(GROUPS), all = await evaluate(`CATS.length + 1`);
+  if (!g.shown || !g.open || g.said !== 'true' || g.pressed || g.names !== g.want || g.row !== (phone ? 2 : 4) || g.pictures !== all || (!whole && g.numbers !== all) || g.small || g.covered.length || g.wide || g.left < 0 || g.right < 0 || g.edge || (whole ? g.start : g.second) ||
+    (g.broken.length && setup.width > 340) || (setup.reduce ? runs || g.moving : !runs || g.moving !== all)) {
+    problems.push(`Filter opened${setup.reduce ? ' under reduced motion' : ''}: ${runs} animations at the press, ${JSON.stringify(g)}`);
+  }
+  await evaluate(`document.getElementById('filter').click()`);
+  if ((await evaluate(GROUPS)).open) problems.push('Filter pressed again leaves the groups open');
+  if (phone) {
+    const cut = await evaluate(`(() => { const title = document.getElementById('results-title'), found = [];
+      for (const cat of CATS) { go({ cat: slugify(cat.name) });
+        const text = title.firstChild, lines = []; let top = null;
+        for (let i = 0; i < text.data.length; i++) { const range = document.createRange(); range.setStart(text, i); range.setEnd(text, i + 1); const box = range.getClientRects()[0]; if (!box) continue;
+          if (top === null || Math.abs(box.top - top) > 4) { lines.push(''); top = box.top; } lines[lines.length - 1] += text.data[i]; }
+        if (lines.slice(0, -1).some(line => !/[ -]$/.test(line)) || title.scrollWidth > title.clientWidth + 1) found.push(lines.join(' / ')); }
+      go({}); scrollTo(0, 0); return found; })()`);
+    if (cut.length) problems.push(`phone, headings cut inside a word: ${cut.join(', ')}`);
+  }
+  return problems;
+}
+
 // Home page, desktop run: a tile press shows that place, presses that tile (and no other) and changes the address, Show
 // all shows the rest, Back returns to the start, a plain sentence finds the right animations, a typed word finds the other
 // forms of its word and one letter already finds cards (but not every card: "best" and "for" are no card's words, and a
@@ -1159,10 +1202,11 @@ async function homeCopyProblems() {
 // animations lists every card under its group headings with the card titles a level below them, Browse all pressed there
 // adds no history step, an address opened directly shows its view, "/" puts keyboard focus in the search box and Escape on
 // the empty box keeps the picked place, a tile press brings the results heading into view with
-// keyboard focus (the picked tile pressed again does not scroll), and the old ?q= and ?cat= links still work. A group chip
-// under the heading shows its group with the chip pressed, its first eight cards, Show all and its own address (?cat=); each
-// item of the top bar opens its page at the top, marked, without the hero; the
-// picked chip pressed again and All go back to Start; a place hides the chips and Clear brings them back. Keyboard
+// keyboard focus (the picked tile pressed again does not scroll), and the old ?q= and ?cat= links still work. Filter, beside the
+// heading, opens All and the seven groups, each with its moving picture, its name and its number, as wide as three cards; a press on
+// it, Escape and a press beside the panel close it. A group picked there shows its first eight cards, Show all and its own address
+// (?cat=), and the panel closes; the picked group again goes back to Start, All opens All animations; a place hides Filter and Clear
+// brings it back. Each item of the top bar opens its page at the top, marked, without the hero. Keyboard
 // focus is not dropped or left behind when a pressed button hides or the page scrolls away: Show all puts it on the first
 // new card; Clear, a suggestion in the Nothing-found panel, Browse all (the button and the link) and Back after Show all
 // put it on the results heading. A tile pressed while a search box keeps focus (a tap on iOS leaves it there) empties both
@@ -1223,50 +1267,92 @@ async function homeViewProblems() {
   v = await view();
   on = await focused();
   if (v.title !== 'Good places to start' || v.cards !== 8 || on !== 'results-title') problems.push(`Clear: ${JSON.stringify(v)}, keyboard focus is on ${on}`);
-  // The group chips under the heading. The group pressed is the biggest one (more than a page of cards, for Show all); the
-  // other is the first group that is not it. Both come from the page's data, as the totals do.
-  const chips = () => evaluate(`(() => { const row = document.getElementById('spots');
-    return { shown: !row.hidden && row.getClientRects().length > 0, pressed: [...row.querySelectorAll('.spot[aria-pressed="true"]')].map(b => b.dataset.cat || 'All').join() }; })()`);
+  // Filter and the groups it opens. The group picked is the biggest one (more than a page of cards, for Show all); the
+  // other is the first group that is not it. Both come from the page's data, as the totals do. A pick is made as the keyboard makes
+  // it: Filter opens the groups, the group is pressed.
+  const groups = () => evaluate(GROUPS);
+  const pick = async key => { await press('#filter'); await sleep(200); await press(`.spot[data-cat="${key}"]`); await sleep(300); };
   const [group, other] = await evaluate(`(() => { const big = CATS.reduce((a, b) => b.entries.length > a.entries.length ? b : a), next = CATS.find(c => c !== big);
     return [big, next].map(c => ({ key: slugify(c.name), name: c.name, cards: c.entries.length })); })()`);
   if (group.cards <= 8) problems.push(`the page's own data: the biggest group has ${group.cards} cards (the group steps need more than one page of cards)`);
-  let c = await chips();
-  if (!c.shown || c.pressed !== 'All') problems.push(`group chips at Start: ${JSON.stringify(c)}`);
-  await press(`.spot[data-cat="${group.key}"]`);
+  let c = await groups();
+  if (!c.shown || c.open || c.said !== 'false' || c.pressed) problems.push(`Filter at Start: ${JSON.stringify(c)}`);
+  // Opened with a real click: All and every group with its picture, name and number, from the second card's edge to the last one's, all in view.
+  const clicked = await clickAt('#filter');
+  await sleep(500);
+  c = await groups();
+  if (clicked.covered || !c.open || c.said !== 'true' || c.pressed || c.names !== c.want || c.row !== 4 || [c.numbers, c.pictures, c.moving].some(n => n !== total.groups + 1) || c.broken.length || c.covered.length || c.wide || c.bottom < 0 || c.under !== 10 || c.second || c.edge) {
+    problems.push(`Filter opened: ${clicked.covered ? `covered by ${clicked.covered}, ` : ''}${JSON.stringify(c)}`);
+  }
+  await key('Escape', 'Escape', 27);
+  await sleep(200);
+  c = await groups();
+  if (c.open || c.said !== 'false' || c.focus !== 'filter') problems.push(`Escape with the groups open: ${JSON.stringify(c)}`);
+  await clickAt('#filter');
   await sleep(300);
-  v = await view(); c = await chips(); on = await focused();
-  if (v.title !== group.name || v.cards !== 8 || v.more !== `Show all ${group.cards}` || v.search !== `?cat=${group.key}` || v.pressed || !c.shown || c.pressed !== group.key || on === 'body') {
-    problems.push(`${group.name} chip: ${JSON.stringify(v)}, chips ${JSON.stringify(c)}, keyboard focus is on ${on}`);
+  await clickAt('#results-sub'); // it takes no keyboard focus, so only the press itself can close them
+  await sleep(200);
+  c = await groups();
+  if (c.open || c.said !== 'false') problems.push(`a press beside the open groups: ${JSON.stringify(c)}`);
+  // A card is one big link. A press on one beside the open groups only closes them, and the second press of a double click on a group, which
+  // lands on a card, does nothing: both leave the visitor on this page.
+  await clickAt('#filter');
+  await sleep(300);
+  await clickAt('#cards .card .title a');
+  await sleep(700);
+  let stayed = await evaluate(`({ at: location.pathname, open: !!document.getElementById('spots') && !document.getElementById('spots').hidden, home: !!document.getElementById('filter') })`);
+  if (!stayed.home || stayed.open) { problems.push(`a press on a card beside the open groups: ${JSON.stringify(stayed)}`); await load(''); }
+  await clickAt('#filter');
+  await sleep(300);
+  const twice = await evaluate(`(() => { const b = document.querySelector('.spot[data-cat="${group.key}"]').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
+  for (const clickCount of [1, 2]) for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...twice, button: 'left', clickCount });
+  await sleep(900);
+  stayed = await evaluate(`({ at: location.pathname, home: !!document.getElementById('filter'), title: (document.getElementById('results-title') || {}).textContent })`);
+  if (!stayed.home || stayed.title !== group.name) problems.push(`a double click on ${group.name}: ${JSON.stringify(stayed)}`);
+  await load('');
+  // With the arrow keys from Filter into the groups, to the second row and back up to the button.
+  await evaluate(`document.getElementById('filter').focus()`);
+  const walk = [];
+  for (const [name, code] of [['ArrowDown', 40], ['ArrowRight', 39], ['ArrowDown', 40], ['ArrowUp', 38], ['ArrowUp', 38]]) { await key(name, name, code); await sleep(80); walk.push((await groups()).focus); }
+  const firstRow = await evaluate(`[...document.querySelectorAll('.spot')].map(b => b.dataset.cat || b.tagName.toLowerCase())`);
+  if (walk.join() !== [firstRow[0], firstRow[1], firstRow[5], firstRow[1], 'filter'].join()) problems.push(`the arrow keys in the groups: ${walk.join(', ')}`);
+  await press('#filter'); // closed again
+  await pick(group.key);
+  v = await view(); c = await groups(); on = await focused();
+  if (v.title !== group.name || v.cards !== 8 || v.more !== `Show all ${group.cards}` || v.search !== `?cat=${group.key}` || v.pressed || !c.shown || c.open || c.pressed !== group.key || on !== 'filter') {
+    problems.push(`${group.name} picked: ${JSON.stringify(v)}, groups ${JSON.stringify(c)}, keyboard focus is on ${on}`);
   }
   const groupCards = await evaluate(`({ here: [...document.querySelectorAll('#cards .card')].map(card => card.dataset.slug).join(), want: CAT[${JSON.stringify(group.key)}].entries.slice(0, 8).map(e => e[0]).join(),
     tags: [...document.querySelectorAll('#cards .card .tag')].filter(t => t.getClientRects().length).length })`);
-  if (groupCards.here !== groupCards.want || groupCards.tags !== 8) problems.push(`${group.name} chip: the cards are ${groupCards.here}, not ${groupCards.want}; ${groupCards.tags} of 8 place labels show`);
+  if (groupCards.here !== groupCards.want || groupCards.tags !== 8) problems.push(`${group.name} picked: the cards are ${groupCards.here}, not ${groupCards.want}; ${groupCards.tags} of 8 place labels show`);
   await press('#more-btn');
   await sleep(300);
   v = await view(); on = await focused();
-  if (v.cards !== group.cards || v.more !== '' || v.search !== `?cat=${group.key}&all=1` || on !== 'card link 9') problems.push(`${group.name} chip, Show all: ${JSON.stringify(v)}, keyboard focus is on ${on}`);
-  await press(`.spot[data-cat="${group.key}"]`);
-  await sleep(300);
-  v = await view(); c = await chips();
-  if (v.title !== 'Good places to start' || v.cards !== 8 || v.search !== '' || c.pressed !== 'All') problems.push(`the picked group chip pressed again: ${JSON.stringify(v)}, chips ${JSON.stringify(c)}`);
-  await press(`.spot[data-cat="${other.key}"]`);
-  await sleep(300);
-  v = await view(); c = await chips();
-  if (v.title !== other.name || v.search !== `?cat=${other.key}` || c.pressed !== other.key) problems.push(`${other.name} chip: ${JSON.stringify(v)}, chips ${JSON.stringify(c)}`);
-  await press('.spot[data-cat=""]');
-  await sleep(300);
-  v = await view(); c = await chips();
-  if (v.title !== 'Good places to start' || v.search !== '' || c.pressed !== 'All') problems.push(`All chip: ${JSON.stringify(v)}, chips ${JSON.stringify(c)}`);
-  await press(`.spot[data-cat="${group.key}"]`);
-  await sleep(300);
+  if (v.cards !== group.cards || v.more !== '' || v.search !== `?cat=${group.key}&all=1` || on !== 'card link 9') problems.push(`${group.name} picked, Show all: ${JSON.stringify(v)}, keyboard focus is on ${on}`);
+  await pick(group.key);
+  v = await view(); c = await groups();
+  if (v.title !== 'Good places to start' || v.cards !== 8 || v.search !== '' || c.pressed) problems.push(`the picked group picked again: ${JSON.stringify(v)}, groups ${JSON.stringify(c)}`);
+  await pick(other.key);
+  v = await view(); c = await groups();
+  if (v.title !== other.name || v.search !== `?cat=${other.key}` || c.pressed !== other.key) problems.push(`${other.name} picked: ${JSON.stringify(v)}, groups ${JSON.stringify(c)}`);
+  // All opens All animations, as the item of the top bar does; Back returns to the group.
+  await pick('');
+  await sleep(900);
+  v = await view(); c = await groups();
+  if (v.title !== 'All animations' || v.groups !== total.groups || v.cards !== total.cards || v.search !== '?view=all' || c.pressed !== 'All' || !c.shown || c.open) problems.push(`All picked: ${JSON.stringify(v)}, groups ${JSON.stringify(c)}`);
+  await evaluate(`history.back()`);
+  await sleep(500);
+  v = await view(); c = await groups();
+  if (v.title !== other.name || c.pressed !== other.key) problems.push(`Back from All to ${other.name}: ${JSON.stringify(v)}, groups ${JSON.stringify(c)}`);
+  await pick(group.key);
   await evaluate(`document.querySelector('.place[data-place="btn"]').click()`);
   await sleep(300);
-  v = await view(); c = await chips();
-  if (v.title !== 'Buttons' || v.pressed !== 'btn' || c.shown || c.pressed) problems.push(`a place picked on a group: ${JSON.stringify(v)}, chips ${JSON.stringify(c)} (the chips hide on a place)`);
+  v = await view(); c = await groups();
+  if (v.title !== 'Buttons' || v.pressed !== 'btn' || c.shown || c.open || c.pressed) problems.push(`a place picked on a group: ${JSON.stringify(v)}, groups ${JSON.stringify(c)} (a place has no Filter)`);
   await press('#clear-view');
   await sleep(300);
-  v = await view(); c = await chips();
-  if (v.title !== 'Good places to start' || !c.shown || c.pressed !== 'All') problems.push(`Clear after a place: ${JSON.stringify(v)}, chips ${JSON.stringify(c)}`);
+  v = await view(); c = await groups();
+  if (v.title !== 'Good places to start' || !c.shown || c.pressed) problems.push(`Clear after a place: ${JSON.stringify(v)}, groups ${JSON.stringify(c)}`);
   await evaluate(`document.getElementById('q').focus()`);
   await type('fade');
   await sleep(300);
@@ -1348,7 +1434,7 @@ async function homeViewProblems() {
   on = await focused();
   if (on !== 'results-title') problems.push(`All animations link: keyboard focus is on ${on}, not on the results heading`);
   // Every item of the top bar opens a page: at its top, with the hero away and that item marked. A group picked on All animations
-  // stays on that page, and its All chip leads back to it; Back returns to the start page as it was.
+  // stays on that page, and All leads back to it; Back returns to the start page as it was.
   const page = () => evaluate(`({ at: location.search, down: Math.round(scrollY), hero: !!document.querySelector('.home-hero').getClientRects().length,
     marked: [...document.querySelectorAll('.top .lnk[aria-current]')].map(a => a.textContent).join(), tab: document.title.split(' — ')[0],
     level: document.getElementById('results-title').getAttribute('aria-level') })`);
@@ -1401,13 +1487,16 @@ async function homeViewProblems() {
     if (seen.length !== 1 || seen[0] !== stood) problems.push(`${name} pressed: the items of the top bar stood at ${stood}, then at ${seen.join(', then at ') || 'nothing: the page did not open'}`);
   }
   await load('?view=all');
+  await press('#filter');
+  await sleep(400);
+  c = await groups();
+  if (!c.open || c.pressed !== 'All' || c.covered.length || c.wide || Math.abs(c.left - c.right) > 16) problems.push(`Filter on All animations opens in the middle, All pressed: ${JSON.stringify(c)}`);
   await press(`.spot[data-cat="${group.key}"]`);
   await sleep(400);
   let p = await page();
   v = await view();
   if (p.at !== `?cat=${group.key}` || p.down || p.hero || p.marked !== 'All animations' || v.title !== group.name) problems.push(`a group on All animations: ${JSON.stringify(p)}, ${v.title}`);
-  await press('.spot[data-cat=""]');
-  await sleep(400);
+  await pick('');
   p = await page();
   if (p.at !== '?view=all' || p.hero) problems.push(`All on All animations: ${JSON.stringify(p)}`);
   await evaluate(`history.back()`);
@@ -1439,26 +1528,25 @@ async function homeViewProblems() {
     await load(query);
     v = await view();
     if (Object.keys(want).some(k => v[k] !== want[k])) problems.push(`${query}: ${JSON.stringify(v)}`);
-    if (query.startsWith('?cat=') && (c = await chips()).pressed !== group.key) problems.push(`${query}: chips ${JSON.stringify(c)}`);
+    if (query.startsWith('?cat=') && (c = await groups()).pressed !== group.key) problems.push(`${query}: groups ${JSON.stringify(c)}`);
   }
   // Back and Forward walk the views: Start, a group, another group, and back again.
   await load('');
-  await press(`.spot[data-cat="${group.key}"]`);
-  await sleep(300);
-  await press(`.spot[data-cat="${other.key}"]`);
-  await sleep(300);
+  await pick(group.key);
+  await pick(other.key);
+  await press('#filter'); // the groups are open when Back is pressed: they close with the view
   await evaluate(`history.back()`);
   await sleep(500);
-  v = await view(); c = await chips();
-  if (v.title !== group.name || v.search !== `?cat=${group.key}` || c.pressed !== group.key) problems.push(`Back from ${other.name} to ${group.name}: ${JSON.stringify(v)}, chips ${JSON.stringify(c)}`);
+  v = await view(); c = await groups();
+  if (v.title !== group.name || v.search !== `?cat=${group.key}` || c.pressed !== group.key || c.open) problems.push(`Back from ${other.name} to ${group.name}: ${JSON.stringify(v)}, groups ${JSON.stringify(c)}`);
   await evaluate(`history.back()`);
   await sleep(500);
-  v = await view(); c = await chips();
-  if (v.title !== 'Good places to start' || v.search !== '' || c.pressed !== 'All') problems.push(`Back from ${group.name} to Start: ${JSON.stringify(v)}, chips ${JSON.stringify(c)}`);
+  v = await view(); c = await groups();
+  if (v.title !== 'Good places to start' || v.search !== '' || c.pressed) problems.push(`Back from ${group.name} to Start: ${JSON.stringify(v)}, groups ${JSON.stringify(c)}`);
   await evaluate(`history.forward()`);
   await sleep(500);
-  v = await view(); c = await chips();
-  if (v.title !== group.name || c.pressed !== group.key) problems.push(`Forward to ${group.name}: ${JSON.stringify(v)}, chips ${JSON.stringify(c)}`);
+  v = await view(); c = await groups();
+  if (v.title !== group.name || c.pressed !== group.key) problems.push(`Forward to ${group.name}: ${JSON.stringify(v)}, groups ${JSON.stringify(c)}`);
   // The results come into view at every width: a tile press that picks a place brings the results heading into the top 60%
   // of the window and gives it keyboard focus, so focus is not left on a control that scrolled away. The picked tile
   // pressed again goes back to Start where the page is, without scrolling. Each reading waits for the page to hold still
@@ -1481,18 +1569,27 @@ async function homeViewProblems() {
       if (again.title !== 'Good places to start' || Math.abs(again.scrolled - seen.scrolled) > 1) problems.push(`the picked tile pressed again: heading "${again.title}", the page scrolled from ${seen.scrolled}px to ${again.scrolled}px`);
     }
   }
-  // A group chip pressed while the heading is just above the window: the results come into view (the heading in the top 60%)
-  // and keyboard focus stays on the chip, which is still there, right under the heading. An address that names a group opens
-  // with its heading in the first screen.
+  // Filter pressed low in the window: the page moves up until all of the groups show, and the heading stays in view.
   await load('');
+  await evaluate(`(() => { const b = document.getElementById('filter'); scrollTo(0, scrollY + b.getBoundingClientRect().top - innerHeight + 90); })()`);
+  await sleep(200);
+  await press('#filter');
+  await still();
+  await sleep(200);
+  c = await groups();
+  const above = (await heading()).top;
+  if (!c.open || c.bottom < 0 || above < 8) problems.push(`Filter pressed low in the window: the groups end ${-c.bottom}px below it, the heading is at ${above}px`);
+  // A group picked while the heading is just above the window (the groups stay open while the page scrolls): the results come into view
+  // (the heading in the top 60%) and keyboard focus is on Filter, beside the heading. An address that names a group opens with its
+  // heading in the first screen.
   await evaluate(`(() => { const t = document.getElementById('results-title'); scrollTo(0, scrollY + t.getBoundingClientRect().bottom + 6); })()`);
   await sleep(200);
   await evaluate(`(() => { const el = document.querySelector('.spot[data-cat="${group.key}"]'); el.focus({ preventScroll: true }); el.click(); })()`);
   await still();
   let seenGroup = await evaluate(`(() => { const t = document.getElementById('results-title'), top = Math.round(t.getBoundingClientRect().top), a = document.activeElement;
-    return { title: t.textContent, top, shown: top >= 0 && top <= innerHeight * .6, focus: a && a.dataset && a.dataset.cat !== undefined ? 'chip ' + a.dataset.cat : (a && (a.id || a.tagName.toLowerCase())) || '' }; })()`);
-  if (seenGroup.title !== group.name || !seenGroup.shown || seenGroup.focus !== 'chip ' + group.key) {
-    problems.push(`a group chip pressed with the heading above the window: ${JSON.stringify(seenGroup)}${seenGroup.shown ? '' : ' (the heading is not in the top 60% of the window)'}${seenGroup.focus === 'chip ' + group.key ? '' : ' (keyboard focus left the chip)'}`);
+    return { title: t.textContent, top, shown: top >= 0 && top <= innerHeight * .6, focus: (a && (a.id || a.tagName.toLowerCase())) || '' }; })()`);
+  if (seenGroup.title !== group.name || !seenGroup.shown || seenGroup.focus !== 'filter') {
+    problems.push(`a group picked with the heading above the window: ${JSON.stringify(seenGroup)}${seenGroup.shown ? '' : ' (the heading is not in the top 60% of the window)'}${seenGroup.focus === 'filter' ? '' : ' (keyboard focus is not on Filter)'}`);
   }
   await load(`?cat=${group.key}`);
   seenGroup = await heading();
@@ -1513,9 +1610,9 @@ async function homeViewProblems() {
 // page does not move. Emptying the bar's own search box keeps the bar, and the focus in the box, until the box is left. A
 // chip pressed again goes away with the bar, so keyboard focus moves to the results heading. The back arrow goes away too
 // and scrolls to the top, so keyboard focus moves to the first place tile, which is on screen there. The keyboard's Search
-// key in the bar's box takes keyboard focus out of the box (the keyboard closes) and keeps the bar. The group chips scroll
-// sideways in their row: the last one, pressed, shows its group without the slim bar and is scrolled fully into the row, also
-// when its address (?cat=) is opened. A 45-letter word in ?q= does not make the page wider than the window.
+// key in the bar's box takes keyboard focus out of the box (the keyboard closes) and keeps the bar. Filter, pressed low in the window, brings
+// all of its groups into view; the last one picked shows its group without the slim bar, also when its address (?cat=) is opened; in All
+// animations Filter stays clear of that bar. A 45-letter word in ?q= does not make the page wider than the window.
 async function homePhoneProblems() {
   const now = () => evaluate(`(() => { const a = document.activeElement;
     return { title: document.getElementById('results-title').textContent, focus: a.id || (a.matches('.place') ? 'tile ' + a.dataset.place : a.tagName.toLowerCase()),
@@ -1569,8 +1666,12 @@ async function homePhoneProblems() {
     await sleep(200);
     let b = await now();
     if (b.title !== 'Good places to start' || !b.shown || b.focus !== 'q2') problems.push(`phone, search box in the bar emptied: ${JSON.stringify(b)}`);
-    await evaluate(`document.getElementById('q2').blur()`);
-    await sleep(200);
+    // Filter pressed right then: the bar goes away with the focus in the middle of the press, and the press must still count.
+    await clickAt('#filter');
+    await sleep(700);
+    b = await now();
+    if (b.shown || await evaluate(`document.getElementById('spots').hidden`)) problems.push(`phone, Filter pressed while the emptied search box has focus does not open: ${JSON.stringify(b)}`);
+    else await press('#filter');
     b = await now();
     if (b.shown) problems.push(`phone, the bar stays after its emptied search box is left: ${JSON.stringify(b)}`);
     await evaluate(`document.querySelector('.place[data-place="text"]').click()`);
@@ -1612,43 +1713,42 @@ async function homePhoneProblems() {
     listeners.delete(onLoad);
     await sleep(300);
   };
-  // The group chips: at Start their row scrolls sideways under the heading. The last chip lies past the right edge of the row:
-  // pressed, its group shows without the slim bar, the chips stay with that chip pressed and scrolled fully into the row, and
-  // the page is no wider than the window. Pressed again it goes back to Start. Opened by its address (?cat=), the pressed chip
-  // is scrolled into the row as well.
-  const groupChip = () => evaluate(`(() => { const chips = [...document.querySelectorAll('#spots .spot')], c = chips[chips.length - 1], row = c.parentElement;
-    const b = c.getBoundingClientRect(), r = row.getBoundingClientRect();
-    return { key: c.dataset.cat, name: c.textContent, title: document.getElementById('results-title').textContent, pressed: c.getAttribute('aria-pressed'),
-      chips: !row.hidden && row.getClientRects().length > 0, bar: getComputedStyle(document.getElementById('pinbar')).display !== 'none',
-      inside: b.left >= r.left - .5 && b.right <= r.right + .5, wide: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, search: location.search }; })()`);
+  // Filter and its groups. Pressed with the heading low in the window (70% down) it opens them under itself and the page moves up until all of
+  // them show. The last group, picked, shows without the slim bar with Filter still beside its heading; picked again it goes back to Start.
+  const groupNow = () => evaluate(`(() => { const all = [...document.querySelectorAll('.spot')], last = all[all.length - 1], cat = CATS[CATS.length - 1];
+    return { key: last.dataset.cat, name: cat.name, title: document.getElementById('results-title').textContent, top: Math.round(document.getElementById('results-title').getBoundingClientRect().top), pressed: last.getAttribute('aria-pressed'),
+      filter: document.getElementById('filter').getClientRects().length > 0, open: !document.getElementById('spots').hidden, bar: getComputedStyle(document.getElementById('pinbar')).display !== 'none',
+      wide: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, search: location.search }; })()`);
   await open('', 'the start page');
-  let g = await groupChip();
-  if (g.title !== 'Good places to start' || !g.chips || g.pressed !== 'false' || g.inside || g.wide) {
-    problems.push(`phone, group chips at Start: ${JSON.stringify(g)}${g.inside ? ' (the last chip is expected past the edge of its row, which scrolls)' : ''}`);
-  }
-  // A bare click, with no focus() before it: focus alone would scroll the chip into its row, and this step checks the page's own scroll.
-  await evaluate(`document.querySelector('.spot[data-cat="${g.key}"]').click()`);
-  await sleep(700);
-  g = await groupChip();
-  if (g.title !== g.name || g.pressed !== 'true' || !g.chips || g.bar || !g.inside || g.wide || g.search !== `?cat=${g.key}`) {
-    problems.push(`phone, ${g.name} chip: ${JSON.stringify(g)}${g.bar ? ' (the slim bar shows)' : ''}${g.inside ? '' : ' (the pressed chip is not fully inside its row)'}`);
-  }
-  problems.push(...await fit(g.name));
-  await press(`.spot[data-cat="${g.key}"]`);
-  await sleep(300);
-  g = await groupChip();
-  if (g.title !== 'Good places to start' || g.pressed !== 'false' || g.search !== '') problems.push(`phone, the picked group chip pressed again: ${JSON.stringify(g)}`);
-  // Pressed while the heading is low in the window (70% down), a chip brings the results up: the heading stops a little below
-  // the top (a group has no slim bar to sit under), not flush against it.
+  let g = await groupNow();
+  if (g.title !== 'Good places to start' || !g.filter || g.open || g.pressed !== 'false' || g.wide) problems.push(`phone, Filter at Start: ${JSON.stringify(g)}`);
   await evaluate(`(() => { const t = document.getElementById('results-title'); scrollTo(0, scrollY + t.getBoundingClientRect().top - Math.round(innerHeight * .7)); })()`);
   await sleep(200);
-  await evaluate(`document.querySelector('#spots .spot[data-cat]:not([data-cat=""])').click()`);
+  await press('#filter');
   await sleep(1300);
-  const up = await evaluate(`({ top: Math.round(document.getElementById('results-title').getBoundingClientRect().top), bar: getComputedStyle(document.getElementById('pinbar')).display !== 'none' })`);
-  if (up.top < 8 || up.top > 40 || up.bar) problems.push(`phone, a group chip pressed with the heading low in the window: the heading stops at ${up.top}px (about 12px below the top is expected)${up.bar ? ', and the slim bar shows' : ''}`);
+  let p = await evaluate(GROUPS);
+  if (!p.open || p.covered.length || p.wide || p.bottom < 0) problems.push(`phone, Filter pressed low in the window: ${JSON.stringify(p)}`);
+  await press(`.spot[data-cat="${g.key}"]`);
+  await sleep(900);
+  g = await groupNow();
+  if (g.title !== g.name || g.pressed !== 'true' || !g.filter || g.open || g.bar || g.wide || g.top < 8 || g.top > 500 || g.search !== `?cat=${g.key}`) problems.push(`phone, ${g.name} picked: ${JSON.stringify(g)}${g.bar ? ' (the slim bar shows)' : ''}`);
+  problems.push(...await fit(g.name));
+  await press('#filter');
+  await sleep(300);
+  await press(`.spot[data-cat="${g.key}"]`);
+  await sleep(300);
+  g = await groupNow();
+  if (g.title !== 'Good places to start' || g.pressed !== 'false' || g.search !== '') problems.push(`phone, the picked group picked again: ${JSON.stringify(g)}`);
+  // In All animations the slim bar covers the top of the window: Filter, pressed, stays clear of it.
+  await open('?view=all', 'All animations');
+  await press('#filter');
+  await sleep(1300);
+  p = await evaluate(GROUPS);
+  const clear = await evaluate(`Math.round(document.getElementById('filter').getBoundingClientRect().top - document.getElementById('pinbar').getBoundingClientRect().bottom)`);
+  if (!p.open || p.covered.length || p.wide || p.pressed !== 'All' || clear < 8) problems.push(`phone, Filter opened in All animations, ${clear}px under the slim bar: ${JSON.stringify(p)}`);
   await open(`?cat=${g.key}`, `?cat=${g.key}`);
-  g = await groupChip();
-  if (g.title !== g.name || g.pressed !== 'true' || !g.inside || g.bar) problems.push(`phone, ?cat=${g.key}: ${JSON.stringify(g)}${g.inside ? '' : ' (the pressed chip is not fully inside its row)'}`);
+  g = await groupNow();
+  if (g.title !== g.name || g.pressed !== 'true' || !g.filter || g.bar) problems.push(`phone, ?cat=${g.key}: ${JSON.stringify(g)}`);
   // An address that names a group opens at the group: its heading is in the first screen, a little below the top.
   const first = await evaluate(`Math.round(document.getElementById('results-title').getBoundingClientRect().top)`);
   if (first < 8 || first > 40) problems.push(`phone, ?cat=${g.key}: the heading is at ${first}px, not near the top of the first screen`);
@@ -1659,7 +1759,7 @@ async function homePhoneProblems() {
   return problems;
 }
 
-// Home page, reduced-motion phone run, in All animations (every card): nothing runs (every animation in the page, on
+// Home page, reduced-motion phone run: every picture of Filter holds a still frame that shows something. Then All animations (every card): nothing runs (every animation in the page, on
 // pseudo-elements too, is paused), neither at once nor once every card has been on screen, and every preview holds a still
 // frame that shows something. The stage is captured with the preview and again with the preview's contents hidden (its dark
 // background stays): the pixels that change must be at least 0.3% of the stage, and the box around them at least 1% of it.
@@ -1667,6 +1767,15 @@ async function homePhoneProblems() {
 // nothing or a lone typing cursor.
 async function homeMotionProblems() {
   const problems = [];
+  await evaluate(`document.getElementById('filter').click()`);
+  await sleep(200);
+  const groupCount = await evaluate(`document.querySelectorAll('.spot').length`), blank = [];
+  for (let i = 0; i < groupCount; i++) {
+    const tile = `document.querySelectorAll('.spot')[${i}]`, found = await famousStillShows(`${tile}.querySelector('.stage')`, `${tile}.querySelector('.pv')`);
+    if (found) blank.push(`${await evaluate(`${tile}.querySelector('.spot-n').textContent`)} (${found})`);
+  }
+  if (blank.length) problems.push(`reduced motion: ${blank.length} pictures of Filter show nothing: ${blank.join(', ')}`);
+  await evaluate(`document.getElementById('filter').click()`);
   await evaluate(`document.getElementById('more-btn').click()`);
   await sleep(800);
   const running = when => evaluate(`document.getAnimations().filter(a => a.playState === 'running').map(a => {
@@ -2656,6 +2765,7 @@ try {
           if (setup.moves || setup.reduce) problems.push(...await topLinkProblems(!!setup.reduce));
         }
         if (home) {
+          problems.push(...await filterProblems(setup));
           if (setup.moves) problems.push(...await homeViewProblems());
           if (setup.name === 'phone') problems.push(...await homePhoneProblems());
           if (setup.name === 'phone-reduced') problems.push(...await homeMotionProblems());

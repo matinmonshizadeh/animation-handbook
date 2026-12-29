@@ -523,7 +523,7 @@ test('an address that opens All animations shows only the top bar from the first
 test('the phone bar shows while a search, a place or All animations is open, or while its own box has keyboard focus; never on a group', () => {
   const q2 = {}, bar = { on: null }, page = vm.createContext({ q2, resultsEl: { classList: { toggle: (name, on) => { bar.on = on; } } }, document: { activeElement: q2 } });
   vm.runInContext(statement('const syncBar='), page);
-  // A group keeps its chips under the heading and shows no bar, not even when Back lands on it while the bar's box has focus.
+  // A group has Filter beside its heading and shows no bar, not even when Back lands on it while the bar's box has focus.
   for (const [next, focused, want] of [[{ view: 'all' }, null, true], [{}, q2, true], [{}, null, false], [{ cat: 'micro-interactions' }, null, false], [{ cat: 'micro-interactions' }, q2, false],
     [{ place: 'btn' }, null, true], [{ q: 'fade' }, q2, true]]) {
     page.state = { ...NONE, ...next };
@@ -533,40 +533,198 @@ test('the phone bar shows while a search, a place or All animations is open, or 
   }
 });
 
-test('a group chip opens its group and leaves keyboard focus on the chip; the picked chip pressed again, and All, go back to Start', () => {
+test('a group picked under Filter closes the panel and shows the group; picked again it goes back, and All opens All animations', () => {
   const calls = [];
   const page = vm.createContext({ allPage: false, document: { addEventListener: (type, fn) => { if (type === 'click') page.click = fn; } },
-    go: (next, push) => { calls.push(['go', JSON.stringify(next), push]); Object.assign(page.state, NONE, next); },
+    go: (next, push) => { calls.push(['go', JSON.stringify(next), push]); Object.assign(page.state, NONE, next); }, closeGroups: back => calls.push(['closeGroups', back]), enterAll: () => calls.push(['enterAll']),
     showResults: stay => { calls.push(['showResults', stay]); return true; }, gone: () => false, toTitle: () => calls.push(['toTitle']) });
   vm.runInContext(statement('const startView='), page);
   vm.runInContext(listener("document.addEventListener('click',e=>{"), page);
-  // A press on a control that carries the attribute named (and no other)
+  // A press on a control that carries the attribute named (and no other). Every pick of a group closes the panel and gives keyboard focus back to Filter first.
   const press = (attr, value) => { calls.length = 0; page.click({ target: { closest: sel => (sel === `[${attr}]` ? { dataset: { [attr.replace('data-', '')]: value } } : null) } }); return calls.map(c => c.join(' ')); };
+  const pick = key => { const [first, ...rest] = press('data-cat', key); assert.equal(first, 'closeGroups true', `${key || 'All'}: the panel closes first`); return rest; };
   page.state = { ...NONE };
-  assert.deepEqual(press('data-cat', 'text-typography'), ['go {"cat":"text-typography"} true', 'showResults true'], 'a chip at Start: its group, the results in view, focus stays (stay = true)');
-  assert.deepEqual(press('data-cat', 'text-typography'), ['go {} true'], 'the picked chip again: Start, and the page stays where it is');
+  assert.deepEqual(pick('text-typography'), ['go {"cat":"text-typography"} true', 'showResults true'], 'at Start: its group, the results in view, focus stays (stay = true)');
+  assert.deepEqual(pick('text-typography'), ['go {} true'], 'the picked group again: Start, and the page stays where it is');
   page.state = { ...NONE, cat: 'text-typography' };
-  assert.deepEqual(press('data-cat', '3d-advanced'), ['go {"cat":"3d-advanced"} true', 'showResults true'], 'another chip: that group');
-  assert.deepEqual(press('data-cat', ''), ['go {} true'], 'All: Start');
-  assert.deepEqual(press('data-cat', ''), ['go {} true'], 'All at Start: still Start');
+  assert.deepEqual(pick('3d-advanced'), ['go {"cat":"3d-advanced"} true', 'showResults true'], 'another group');
+  // All means all: it opens All animations, as the item of the top bar does.
+  assert.deepEqual(pick(''), ['enterAll'], 'All on a group');
+  page.state = { ...NONE };
+  assert.deepEqual(pick(''), ['enterAll'], 'All at Start');
   // The place tiles work as before: a press opens the place and brings the results into view with keyboard focus on the heading.
   page.state = { ...NONE, cat: '3d-advanced' };
   assert.deepEqual(press('data-place', 'btn'), ['go {"place":"btn"} true', 'showResults '], 'a tile on a group: the place');
-  // On All animations the picked chip pressed again, and All, lead back to All animations.
+  // On All animations the picked group pressed again, and All, lead back to every group.
   page.allPage = true;
   page.state = { ...NONE, cat: 'text-typography' };
-  assert.deepEqual(press('data-cat', 'text-typography'), ['go {"view":"all"} true'], 'the picked chip again: All animations');
+  assert.deepEqual(pick('text-typography'), ['go {"view":"all"} true'], 'the picked group again: All animations');
   page.state = { ...NONE, cat: 'text-typography' };
-  assert.deepEqual(press('data-cat', ''), ['go {"view":"all"} true'], 'All: All animations');
+  assert.deepEqual(pick(''), ['go {"view":"all"} true'], 'All: All animations');
 });
 
-test('a group has room above its heading on phones, opens at its results when its address is opened, and its chip is put in its row again once the font is in', () => {
+// ── Filter and the groups it opens ──
+
+// The page's own code for Filter over stand-ins: the button, the panel with All and the seven groups (four in a row, two on phones), the row
+// of the heading that holds them, the phone's slim bar (bar: its height, 0 where it is away), and where they stand in the window. The pictures are made by the page's smallCard(), here only noted.
+function groupsPage({ phone = false, reduce = false, top = 120, tall = 380, high = 900, bar = 0 } = {}) {
+  const cats = homeConst('CATS'), calls = [], els = {}, row = phone ? 2 : 4;
+  const $ = id => els[id] ??= fakeEl();
+  const page = vm.createContext({ CATS: cats, ALL: cats.flatMap(cat => cat.entries), $, reduce, innerHeight: high, esc: text => text, document: { activeElement: null }, addEventListener: (type, fn) => { page['on' + type] = fn; },
+    gone: el => el.hidden, smallCard: (el, e) => { calls.push('draw sig' + parseInt(e.cat.n, 10)); el.innerHTML = 'picture '; }, hold: el => calls.push('hold ' + el.dataset.cat), scrollBy: to => calls.push(`scroll ${to.top} ${to.behavior}`) });
+  const focusable = el => Object.assign(el, { focus(options) { page.document.activeElement = el; el.focused = plain(options || {}); } });
+  const tiles = ['', ...cats.map(cat => cat.name)].map((name, i) => focusable(fakeEl({ dataset: { cat: name }, textContent: name || 'All', offsetTop: Math.floor(i / row) * 180,
+    insertAdjacentHTML(where, html) { this.innerHTML += html; } })));
+  const inside = el => el === els.filter || tiles.includes(el);
+  const head = fakeEl({ contains: inside, getBoundingClientRect: () => ({ top, bottom: top + 64 }) });
+  Object.assign(els, { filter: focusable(fakeEl({ attrs: { 'aria-expanded': 'false' }, contains: el => el === els.filter, closest: () => head, getBoundingClientRect: () => ({ top: top + 20 }) })),
+    pinbar: fakeEl({ hidden: !bar, offsetHeight: bar }), cards: fakeEl({ addEventListener(type, fn, capture) { this.on[type] = fn; this.capture = capture; } }),
+    spots: fakeEl({ hidden: true, offsetHeight: tall, contains: el => tiles.includes(el), querySelectorAll: () => tiles }) });
+  page.filterBtn = els.filter; page.spotsEl = els.spots; page.pinbar = els.pinbar; page.cardsBox = els.cards; page.Date = { now: () => page.clock }; page.clock = 10000; page.synced = 0; page.syncBar = () => { page.synced++; };
+  vm.runInContext(HOME.slice(at('// ---------- Filter: the groups ----------'), at('// ---------- The matches under the search box ----------')), page);
+  return { page, els, tiles, head, calls, cats, open: () => !els.spots.hidden, said: () => els.filter.attrs['aria-expanded'] };
+}
+
+test('a press on Filter opens the groups and another closes them, and the button says which', () => {
+  const { page, els, open, said } = groupsPage();
+  els.filter.on.click();
+  assert.deepEqual([open(), said()], [true, 'true']);
+  // Safari gives a pressed button no keyboard focus, and an iPhone would keep the keyboard of a search box over the groups.
+  assert.deepEqual([page.document.activeElement === els.filter, els.filter.focused], [true, { preventScroll: true }], 'the button takes keyboard focus itself');
+  els.filter.on.click();
+  assert.deepEqual([open(), said()], [false, 'false']);
+});
+
+test('the pictures of the groups are made at the first press, each with its name and its number of animations, and start at a clear moment at every press', () => {
+  const { els, tiles, calls, cats } = groupsPage(), total = cats.reduce((n, cat) => n + cat.entries.length, 0);
+  assert.deepEqual(calls, [], 'nothing is drawn before somebody asks for it');
+  els.filter.on.click();
+  assert.deepEqual(calls, [...tiles.map((t, n) => 'draw sig' + n), ...tiles.map(t => 'hold ' + t.dataset.cat)]);
+  const said = tiles.map(t => t.innerHTML.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim());
+  assert.deepEqual(said, [`picture All ${total} animations`, ...cats.map(cat => `picture ${cat.name} ${cat.entries.length} animations`)], 'its name and its number, read out with the word animations');
+  calls.length = 0;
+  els.filter.on.click();
+  els.filter.on.click();
+  assert.deepEqual(calls, tiles.map(t => 'hold ' + t.dataset.cat), 'opened again: the same pictures, from their clear moment');
+});
+
+test('opened low in the window the page moves up just enough to show all of the panel, and never takes the heading out of view', () => {
+  const moved = options => { const { els, calls } = groupsPage(options); els.filter.on.click(); return calls.filter(c => c.startsWith('scroll')); };
+  // The panel hangs 10px under the heading's row (64px high) and keeps 16px of room below it.
+  assert.deepEqual(moved({ top: 120, tall: 380, high: 900 }), [], 'it fits: the page stays');
+  assert.deepEqual(moved({ top: 600, tall: 380, high: 900 }), ['scroll 170 smooth'], '600 + 64 + 10 + 380 + 16 is 170 more than 900');
+  assert.deepEqual(moved({ top: 100, tall: 600, high: 640 }), ['scroll 88 smooth'], 'a panel taller than the window: the heading stops 12px below the top');
+  assert.deepEqual(moved({ top: 8, tall: 900, high: 640 }), [], 'and with the heading at the top already the page stays');
+  assert.deepEqual(moved({ top: 600, tall: 380, high: 900, reduce: true }), ['scroll 170 auto'], 'reduced motion: at once');
+  // On a phone the slim bar sticks to the top of All animations and covers the heading there: Filter itself (20px down the row here) stays 12px clear of it.
+  assert.deepEqual(moved({ phone: true, top: 200, tall: 547, high: 667, bar: 123 }), ['scroll 85 smooth'], '200 + 20 - 123 - 12');
+  assert.deepEqual(moved({ phone: true, top: 200, tall: 547, high: 800, bar: 123 }), ['scroll 37 smooth'], 'and no further than the panel needs');
+});
+
+test('the groups close on a press beside them and when the keyboard leaves them; a press or a step inside leaves them open', () => {
+  const { page, els, tiles, head, open } = groupsPage(), show = () => { if (!open()) els.filter.on.click(); };
+  show();
+  page.onpointerdown({ target: tiles[3] });
+  page.onpointerdown({ target: els.filter });
+  head.on.focusout({ relatedTarget: tiles[1] });
+  head.on.focusout({ relatedTarget: null });
+  assert.equal(open(), true, 'inside, on the button (its own click closes), or when the window loses the keyboard');
+  page.document.activeElement = null;
+  page.onpointerdown({ target: {} });
+  assert.deepEqual([open(), page.document.activeElement], [false, null], 'a press beside them closes, and moves no keyboard focus');
+  show();
+  head.on.focusout({ relatedTarget: {} });
+  assert.equal(open(), false, 'the keyboard goes elsewhere');
+});
+
+test('the slim bar stays until a press on Filter is done, so the button does not slip away under the finger', () => {
+  const { page, els, open } = groupsPage(), chip = {};
+  els.pinbar.contains = el => el === chip;
+  vm.runInContext(listener("pinbar.addEventListener('focusout',e=>{"), page);
+  const leaving = to => { page.synced = 0; els.pinbar.on.focusout({ relatedTarget: to }); return page.synced; };
+  assert.deepEqual([leaving(chip), leaving(els.filter), leaving(null), leaving({})], [0, 0, 1, 1], 'from its search box to a chip or to Filter it stays, elsewhere it goes');
+  page.synced = 0;
+  els.filter.on.click();
+  assert.deepEqual([page.synced, open()], [1, true], 'it goes with the click');
+  els.filter.on.blur();
+  assert.equal(page.synced, 2, 'or, if the press was never finished, when Filter is left');
+});
+
+test('the press that closes the groups opens no card under it, and neither does the second press of a double click on a group', () => {
+  // A card is one big link: a press beside the panel lands on one, and so does the second press once a pick has taken the panel away.
+  const { page, els, tiles, open } = groupsPage(), show = () => { if (!open()) els.filter.on.click(); };
+  assert.equal(els.cards.capture, true, 'the cards hear of the click before their links and buttons do');
+  const press = (target, detail = 1) => {
+    if (detail) page.onpointerdown({ target });
+    const e = { detail, prevented: false, stopped: false, preventDefault() { this.prevented = true; }, stopPropagation() { this.stopped = true; } };
+    els.cards.on.click(e);
+    return e.prevented && e.stopped;
+  };
+  show();
+  assert.deepEqual([press({}), open()], [true, false], 'a press beside the panel only closes it');
+  page.clock += 1000;
+  assert.equal(press({}), false, 'the next press opens the card');
+  show();
+  page.onpointerdown({ target: {} });
+  assert.equal(press({}, 0), false, 'a card opened with the keyboard always opens');
+  page.clock += 1000;
+  show();
+  page.onpointerdown({ target: tiles[3] });
+  vm.runInContext('closeGroups(true)', page); // as a pick does
+  page.clock += 200;
+  assert.equal(press({}), true, 'the second press of a double click');
+  page.clock += 400;
+  assert.equal(press({}), false, 'and a press after that opens the card');
+  show();
+  els.filter.on.click();
+  assert.equal(press({}), false, 'closed with Filter itself: the next press opens the card at once');
+});
+
+test('the arrow keys go from Filter into the groups and between them as they lie, and back up to Filter', () => {
+  for (const [phone, row] of [[false, 4], [true, 2]]) {
+    const { page, els, tiles, head, open } = groupsPage({ phone });
+    const press = key => { const e = { key, prevented: false, preventDefault() { this.prevented = true; } }; head.on.keydown(e); return e.prevented; };
+    const where = () => { const i = tiles.indexOf(page.document.activeElement); return i < 0 && page.document.activeElement === els.filter ? 'Filter' : i; };
+    els.filter.focus();
+    assert.deepEqual([press('ArrowRight'), press('ArrowUp'), press('a'), open(), where()], [false, false, false, false, 'Filter'], 'on the button only the arrow down does something');
+    const path = [];
+    for (const key of ['ArrowDown', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp', 'ArrowUp']) { assert.ok(press(key), key); path.push(where()); }
+    assert.deepEqual([path, open()], [[0, 1, 1 + row, row, 0, 'Filter'], true], phone ? 'two in a row' : 'four in a row');
+    // Opened by the arrow the page may be moving up to show all of the panel: a focus that scrolls would stop it. Later steps bring their picture into view.
+    els.filter.on.click();
+    press('ArrowDown');
+    assert.equal(tiles[0].focused.preventScroll, true, 'the step that opens them');
+    press('ArrowRight');
+    assert.ok(!tiles[1].focused.preventScroll, 'a step inside');
+    for (const held of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) {
+      const e = { key: 'ArrowLeft', [held]: true, prevented: false, preventDefault() { this.prevented = true; } };
+      head.on.keydown(e);
+      assert.deepEqual([e.prevented, where()], [false, 1], `${held}: the browser's own key, such as Alt and the arrow left for Back`);
+    }
+    tiles[7].focus();
+    press('ArrowRight');
+    assert.equal(where(), 7, 'after the last one there is nothing');
+  }
+});
+
+test('Escape closes the groups and gives the keyboard back to Filter; closed, the key is left alone', () => {
+  const { page, els, open } = groupsPage(), el = { tagName: 'BUTTON' };
+  Object.assign(page, { q: {}, q2: {}, hits: [], askEl: { contains: () => false }, gone: () => false });
+  vm.runInContext(listener("addEventListener('keydown',e=>{"), page);
+  const press = () => { const e = { key: 'Escape', prevented: false, preventDefault() { this.prevented = true; } }; page.onkeydown(e); return e.prevented; };
+  page.document.activeElement = el;
+  assert.deepEqual([press(), page.document.activeElement === el], [false, true]);
+  els.filter.on.click();
+  assert.deepEqual([press(), open(), page.document.activeElement === els.filter, els.filter.focused], [true, false, true, { preventScroll: true }]);
+});
+
+test('a group has room above its heading on phones and opens at its results when its address is opened, and the phone bar\'s picked chip is put in its row again once the font is in', () => {
   const phone = STYLE.slice(STYLE.indexOf('@media(max-width:600px){'));
   assert.ok(phone.includes('.results{scroll-margin-top:0}\n  .results.grouped{scroll-margin-top:12px}') || phone.includes('.results{scroll-margin-top:0}\r\n  .results.grouped{scroll-margin-top:12px}'),
     'on phones the results stop 12px below the top on a group (no slim bar there), 0 elsewhere');
   assert.ok(HOME.includes("resultsEl.classList.toggle('grouped',!!state.cat);"), 'the results carry the class grouped on a group');
   assert.match(HOME, /\nreadURL\(\);\r?\nrender\(\);\r?\n(?:if\([^\n]*\r?\n){2}document\.documentElement\.classList\.remove\('direct'\);[^\n]*\r?\nif\(state\.cat&&!allPage\)resultsEl\.scrollIntoView\(\);[^\n]*\r?\nif\(document\.fonts&&document\.fonts\.ready\)document\.fonts\.ready\.then\(showChips\);/,
-    'after the first render: a group address scrolls to its results, and the picked chip is placed again when the font has loaded');
+    'after the first render: a group address scrolls to its results, and the picked chip of the phone bar is placed again when the font has loaded');
   assert.ok(HOME.includes("function showResults(stay){") && HOME.includes('toResults();if(!stay)toTitle();return true;'), 'showResults(stay) scrolls without moving keyboard focus');
 });
 

@@ -319,10 +319,10 @@ control with no label or value is left out and the console warns). It skips cont
 
 The home page has a check of its own:
 `node tools/check-pages.mjs --base http://127.0.0.1:<port> home`. It checks the layout at the
-six setups. Its desktop run also tries the tiles, the group chips, the search and Show all, and
+six setups. Its desktop run also tries the tiles, Filter and its groups, the search and Show all, and
 compares Copy prompt on the home page with every page's own prompt and default settings; its
-phone run tries a tile, the slim bar and a group chip, and its reduced-motion run checks that
-nothing moves.
+phone run tries a tile, the slim bar, Filter and a group, and its reduced-motion run checks that
+nothing moves and that the pictures of Filter show something.
 Every setup also types in the search box and looks at the matches under it: how many, their room, that they play or hold
 still, Escape and More matches.
 Run it after changing any page's settings or prompt.

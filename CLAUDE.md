@@ -222,9 +222,13 @@ that links `README.md`) fetches its README and fills both parts in, and from dis
 6. 3D & Advanced — WebGL, shaders, particles, 3D transforms (folder: 06-3d-advanced)
 7. Ambient & Background — passive looping effects (folder: 07-ambient-background)
 
-The home page calls them groups and shows the seven as chips under Good places to start (All, then one chip a group, written
-in the page's markup in `CATS` order; a test compares them). A chip shows its group's cards, and the address is `?cat=` and
-the group's name as a slug (`?cat=micro-interactions`).
+The home page calls them groups. **Filter**, the one button at the end of the results heading's row (`#filter`), opens them over the
+cards (`#spots`: All, then one button a group, written in the page's markup in `CATS` order; a test compares them), each shown by its
+own moving picture: `sig0` for All, `sig1` to `sig7` for the groups. The script makes the pictures at the first press and writes each
+number from `CATS`. A group shows its cards, and the address is `?cat=` and the group's name as a slug (`?cat=micro-interactions`); All
+opens All animations. A search and a place have no Filter. The panel is as wide as three cards, so its left edge is the second card's; a
+press beside it, Escape or a pick closes it. No CSS rule for its buttons may name `i`, `b`, `em` or `span`: the pictures are made of
+them (a test keeps such rules out).
 
 **The search box** is how visitors find an animation they cannot name: they describe what they saw. While they type, the best
 matches play right under the box with their names (`div.hits`: up to eight, six on phones); the whole list stands in the results
@@ -284,7 +288,7 @@ inside an entry's "Production notes" section, never as their own entry.
    `PV`, its CSS at the end of the category's `/* ── bespoke: … ── */` block (light: CSS with transform and
    opacity, no new canvas engine, inside its 16:10 stage), its markup as a `case` in `pvMarkup()`, and a
    `STILL` point when the middle of its loop is not a clear frame (reduced motion holds every preview
-   there). Without one the card shows the category's generic picture.
+   there). Without one the card shows its group's picture, the one Filter shows.
    Give it sixteen everyday descriptions in `assets/js/said.js` too, a row in `CATS` order: `'slug':"way|way|…"`. They are what the
    search finds it by when a visitor does not know its name ("cards pile up when i scroll"). Write what people would type, in
    small letters and at most ten words each, every one from another side: what it looks like, what starts it, what it is like in
@@ -411,9 +415,9 @@ Run both before calling a page done. They need Node 22 or later (the `--test` gl
   of the page's kind. It skips controls inside `.stage` when it measures touch targets, so check buttons and
   handles a demo draws there by hand.
 - **Home page:** `node tools/check-pages.mjs --base http://127.0.0.1:<port> home` checks the home page at the same
-  six setups (six `ok` lines). Its desktop run also tries the tiles, the group chips, the search and Show all, and compares
-  Copy prompt on the home page with every page's own; its phone run tries a tile, the slim bar and a group chip, and its
-  reduced-motion run checks that nothing moves. Every setup also types in the search box and looks at the matches under it
+  six setups (six `ok` lines). Its desktop run also tries the tiles, Filter and its groups, the search and Show all, and compares
+  Copy prompt on the home page with every page's own; its phone run tries a tile, the slim bar, Filter and a group, and its
+  reduced-motion run checks that nothing moves and that the pictures of Filter show something. Every setup also types in the search box and looks at the matches under it
   (how many, their room, that they play or hold still, Escape, More matches); the desktop run tries the arrow keys and the old
   addresses of the Finder too.
   Run it after changing any page's settings or prompt.

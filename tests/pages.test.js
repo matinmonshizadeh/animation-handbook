@@ -1229,25 +1229,36 @@ test('every place has one tile, one phone-bar chip and one count, and the markup
   }
 });
 
-// A group's key, in its chip and in the address (?cat=): its name in small letters, every run of other characters a hyphen.
+// A group's key, in its button under Filter and in the address (?cat=): its name in small letters, every run of other characters a hyphen.
 const groupKey = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-test('the chips under the results heading are All and the seven groups in home order, each with its group color', () => {
-  const cats = homeConst('CATS');
-  const row = between(HOME, '<div class="spots" id="spots"', '</div>');
-  assert.match(row, /^<div class="spots" id="spots" role="group" aria-label="Groups">/, 'the row is a group named Groups');
-  assert.equal(count(row, '<button'), cats.length + 1, 'All and one chip for each group, nothing else');
-  const chips = [...row.matchAll(/<button type="button" class="spot" data-cat="([^"]*)" aria-pressed="(true|false)">(?:<i class="(c\d)" aria-hidden="true"><\/i>)?([^<]*)<\/button>/g)]
-    .map(m => ({ key: m[1], pressed: m[2], dot: m[3] || '', name: decode(m[4]) }));
-  // All, the first chip, names no group and starts pressed: it is Start.
-  assert.deepEqual(chips, [{ key: '', pressed: 'true', dot: '', name: 'All' },
-    ...cats.map(cat => ({ key: groupKey(cat.name), pressed: 'false', dot: cat.cat.replace('-cat', ''), name: cat.name }))]);
+test('Filter stands beside the results heading and opens All and the seven groups, in home order', () => {
+  const cats = homeConst('CATS'), head = between(HOME, '<div class="rhead">', '<div id="cards"></div>');
+  // The groups come right after Filter, so the Tab key goes from the button into what it opens.
+  const places = ['id="results-title"', 'id="clear-view"', 'id="filter"', '<div class="spots" id="spots"'].map(part => head.indexOf(part));
+  assert.ok(places[0] >= 0 && places.every((at, i) => !i || at > places[i - 1]), `the heading, Clear, Filter, the groups: ${places}`);
+  const button = (head.match(/<button [^>]*id="filter"[^>]*>[\s\S]*?<\/button>/) || [''])[0];
+  assert.match(button, /^<button type="button" class="pillbtn flt" id="filter" aria-expanded="false" aria-controls="spots" hidden>/, 'closed at first; the script shows it, so a page whose script failed has no button that does nothing');
+  assert.equal(button.replace(/<[^>]*>/g, ''), 'Filter', 'its word');
+  const row = between(head, '<div class="spots" id="spots"', '</div>');
+  assert.match(row, /^<div class="spots" id="spots" role="group" aria-label="Groups" hidden>/, 'a hidden group named Groups');
+  assert.equal(count(row, '<button'), cats.length + 1, 'All and one button for each group, nothing else');
+  const groups = [...row.matchAll(/<button type="button" class="spot" data-cat="([^"]*)" aria-pressed="(true|false)">([^<]*)<\/button>/g)].map(m => ({ key: m[1], pressed: m[2], name: decode(m[3]) }));
+  assert.deepEqual(groups, [{ key: '', pressed: 'false', name: 'All' }, ...cats.map(cat => ({ key: groupKey(cat.name), pressed: 'false', name: cat.name }))]);
   const tags = homeTags();
   assert.equal(tags.filter(tag => tagAttr(tag, 'data-cat') !== undefined).length, cats.length + 1, 'no other button names a group');
-  assert.equal(tags.filter(tag => tagHasClass(tag, 'spot') && tagAttr(tag, 'data-place') !== undefined).length, 0, 'no chip under the results heading names a place');
-  // The dot takes the deep end of its group's gradient, the color of that group's cards.
+  assert.equal(tags.filter(tag => tagHasClass(tag, 'spot') && tagAttr(tag, 'data-place') !== undefined).length, 0, 'no group button names a place');
+});
+
+test('All and every group have a moving picture of their own for Filter, and no rule for their buttons reaches into the pictures', () => {
   const css = [...HOME.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
-  assert.ok(cssRules(css).some(rule => rule.selector === '.spot i' && /(^|;)\s*background:\s*var\(--g2\)/.test(rule.body)), 'the dot is drawn in the group color (--g2)');
+  for (let n = 0; n <= homeConst('CATS').length; n++) {
+    assert.equal(count(HOME, `case 'sig${n}':`), 1, `the markup of sig${n}`);
+    assert.ok(cssRules(css).some(rule => rule.selector.startsWith(`.pv-sig${n}`)), `the styles of sig${n}`);
+  }
+  // A picture is made of i, b, em and span: a rule such as ".spot i" (it once drew a colored dot) would change those too.
+  const reaching = cssRules(css).flatMap(rule => rule.selector.split(',')).map(part => part.trim()).filter(part => /\.spots?\b(?:[^>]*\s)(?:i|b|em|span|svg|div)\b/.test(part));
+  assert.deepEqual(reaching, []);
 });
 
 // The address of a view, as the page reads it: the page's own slugify, CAT and fromURL() run with the page's CATS and places.
@@ -1284,7 +1295,9 @@ test('the home page shows a group by the same paging, heading and address rules 
   assert.ok(script.includes("const state={q:'',place:'',cat:'',view:'',all:false};"), 'the view names its group (cat)');
   assert.ok(script.includes('const isFiltered=()=>!!(state.q||state.place||state.cat||state.view);'), 'a group counts as a picked view (Clear shows, the first eight cards)');
   assert.ok(script.includes("list=ALL.filter(e=>e.cat===CAT[state.cat]);title=CAT[state.cat].name;sub=list.length+' animations';"), 'its cards, its name as the heading, its count');
-  assert.ok(script.includes('spotsEl.hidden=!!(state.q||state.place);'), 'the chips show at Start, on All animations and on a group');
+  assert.ok(script.includes('filterBtn.hidden=!!(state.q||state.place);closeGroups();'), 'Filter shows at Start, on All animations and on a group, and another view closes it');
+  assert.ok(script.includes("title='Good places to start';sub='Eight favorites to try first.';"), 'the line at Start');
+  assert.ok(HOME.includes('<p class="rsub" id="results-sub" aria-live="polite">Eight favorites to try first.</p>'), 'the same line in the markup, so nothing changes when the script runs');
   assert.ok(script.includes("else if(state.cat)p.push('cat='+state.cat);"), 'the address names the group');
   assert.ok(script.includes("if(state.all&&(state.q||state.place||state.cat))p.push('all=1');"), 'and Show all adds all=1');
   // Every place that sets the whole view names cat, so a view never keeps the group of the one before it.
@@ -1449,6 +1462,16 @@ test('the bar comes back when the visitor scrolls up, leaves on the way down and
   assert.equal(p.back(), false, 'and takes it');
   p.to(50); p.to(30);
   assert.equal(p.back(), false, 'there it only moves with the page');
+});
+
+test('one notch up brings the bar back even when the wheel and its scroll come in the same instant', () => {
+  const p = scrollingPage();
+  p.to(900);
+  p.page.now += 500;
+  p.fire('wheel', { deltaY: -100 });
+  p.page.scrollY = 800;
+  p.fire('scroll'); // the clock did not move in between
+  assert.ok(p.back());
 });
 
 test('a scroll the page makes by itself never brings the bar, a phone keeps its height, and under reduced motion the bar fades', () => {

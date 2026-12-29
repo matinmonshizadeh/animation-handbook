@@ -10,6 +10,12 @@ at Start and on a group, and a place hides them. The line under the heading read
 or pick a group." Everything this spec says about place chips under the heading describes the page before that day;
 `CLAUDE.md` (Taxonomy) and the tests have the rule now.
 
+**Changed again on 2026-12-29 (the owner's word: the row "looks like AI generated"):** the row of chips is gone. One button, Filter, at
+the end of the heading's row opens All and the seven groups as a panel over the cards, each with its own moving picture, its name and
+its number. Three restyled rows (words on a line, a contents list, big words) were turned down first; of three ways for the button to
+open, the owner chose the pictures over a short list and over the old row folding out. All opens All animations; the line under the
+heading reads "Eight favorites to try first."
+
 ## The page, top to bottom
 
 1. **As before:** the top bar, the hero (pill, heading, line, search, Popular, "Don't know the name? Find it") and the nine

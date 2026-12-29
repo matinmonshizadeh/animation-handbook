@@ -206,24 +206,39 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
 /* results */
 .results{margin-top:calc(clamp(40px,6vw,72px) + var(--air)*.4);scroll-margin-top:12px}
 .pinbar{display:none}
-/* All animations is a page of its own, like Famous effects: its heading in the middle at the top instead of the hero, the group chips under it */
+/* All animations is a page of its own, like Famous effects: its heading in the middle at the top instead of the hero, Filter under it */
 .results.own{margin-top:0;padding-top:clamp(16px,4vw,56px)}
 .own .rhead{flex-direction:column;align-items:center;gap:0;margin-bottom:clamp(20px,2.6vw,32px);text-align:center}
 .own .rtitle{font-size:clamp(34px,5.2vw,64px);line-height:1.04;letter-spacing:-.035em}
 .own .rsub{margin-top:18px;font-size:clamp(16px,1.4vw,19px);line-height:1.55;color:var(--ink-2)}
-@media(min-width:601px){.own .spots{justify-content:center;margin:0 0 clamp(28px,4vw,44px)}}
+.own .flt{margin-top:20px}
 @media(max-width:600px){.results.own.filtered{padding-top:0}} /* the slim bar comes first there */
-.rhead{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px 24px;margin-bottom:24px}
+.rhead{position:relative;z-index:10;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px 24px;margin-bottom:24px}
+.rhead:has(.flt:not([hidden])){flex-wrap:nowrap} /* beside Filter a long heading breaks, the button keeps its place */
+.rhead>div:first-child{min-width:0}
+.rtools{display:flex;gap:8px;flex:none}
 .rtitle{font-size:clamp(24px,2.6vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .rsub{margin-top:6px;font-size:16px;color:var(--muted)}
 .pillbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:15px;font-weight:600;cursor:pointer}
-/* the group chips under the heading: All (Start) and the seven groups, each with its group's color (the deep end of its cards' gradient) as a dot.
-   They show at Start and on a group; a search, a place and All animations hide them. */
-.spots{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 24px}
-.spot{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:40px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;cursor:pointer}
-.spot i{width:8px;height:8px;flex:none;border-radius:50%;background:var(--g2)}
-.spot[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
-@media(hover:hover){.spot:hover{border-color:var(--ink)}}
+/* Filter: one button at the end of the heading's row, and what it opens over the cards: All and the seven groups, each shown by its own moving
+   picture, so a name like Micro-Interactions explains itself. The panel is as wide as three cards, so its left edge is the second card's. A
+   search and a place have no Filter. No rule for a button in it may name what a picture is made of (i, b, em, span): it would change the picture. */
+.flt[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.spots{position:absolute;right:0;top:calc(100% + 10px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;width:calc(75% - 6px);padding:10px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-2);transform-origin:calc(100% - 48px) 0;container:groups/inline-size}
+.own .spots{right:auto;left:50%;margin-left:calc((75% - 6px)/-2);transform-origin:50% 0}
+.spot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;align-items:baseline;gap:8px;padding:8px 8px 10px;border:0;border-radius:18px;background:none;font-size:15px;font-weight:700;line-height:1.25;letter-spacing:-.01em;text-align:left;cursor:pointer}
+.spot .stage{grid-column:1/-1;border-radius:12px;content-visibility:visible;background:none} /* no dark line along the edges */
+.spot-n{padding-left:2px}
+.spot-c{padding-right:2px;font-size:14px;font-weight:400;line-height:1.5;letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--muted)}
+.spot[aria-pressed="true"] .stage{box-shadow:0 0 0 3px var(--surface),0 0 0 6px var(--ink)}
+@media(hover:hover){.spot:hover{background:var(--line-2)}}
+@media(max-width:1100px){.spots,.own .spots{left:0;right:0;width:auto;margin-left:0}}
+/* a narrower panel: smaller names and then no numbers, so the longest name stays on one line (on the smallest phones and tablets it takes two) */
+@container groups (max-width:889px){.spot{font-size:14px}}
+@container groups (max-width:839px){.spot{column-gap:0}.spot-c{display:none}}
+@container groups (max-width:729px){.spot{font-size:13px}}
+@media(prefers-reduced-motion:no-preference){.flt{transition:background-color .2s,border-color .2s,color .2s}.spots{animation:spots-in .2s cubic-bezier(.2,.9,.3,1)}}
+@keyframes spots-in{from{opacity:0;transform:scale(.94) translateY(-8px)}35%{opacity:1}} /* solid at once, so its words do not lie over the cards' */
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
 .group+.group{margin-top:56px}
 .group.late{content-visibility:hidden;contain-intrinsic-size:auto 2300px} /* while the page changes, the groups further down only keep their room: 176 cards at once would make the change stutter */
@@ -360,9 +375,11 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
   .pchips{display:flex;gap:8px;margin-inline:calc(-1 * var(--gut));padding-inline:var(--gut);overflow-x:auto;scrollbar-width:none}
   .pchip{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink-2);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
   .pchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
-  .spots{flex-wrap:nowrap;margin:-4px calc(-1 * var(--gut)) 16px;padding:2px var(--gut) 4px;overflow-x:auto;scrollbar-width:none}
-  .spot{min-width:44px;min-height:44px;justify-content:center}
-  .results.filtered .spots{display:none} /* the slim bar at the top is the way around then */
+  .results:not(.own) .rhead:has(.flt:not([hidden])){align-items:flex-start;gap:12px}
+  .flt{padding:0 15px}
+  .results.grouped #clear-view{width:44px;padding:0;justify-content:center;gap:0;font-size:0} /* beside Filter only its cross has room; its word is still read out */
+  .spots{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;border-radius:20px}
+  .spot{row-gap:7px;padding:6px 6px 9px}
   .rhead{margin-bottom:16px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .card{padding:6px;border-radius:16px}
@@ -382,7 +399,7 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
   .fam-btn{width:100%;justify-content:center}
 }
 @media(max-width:374px){.pl-name{font-size:13px}}
-@media(max-width:339px){.pl-name{font-size:12px}}
+@media(max-width:339px){.pl-name{font-size:12px}.results.grouped:not(.own) .rtitle{font-size:21px}} /* a group's longest word (Interactions) fits beside Clear and Filter */
 
 /* beyond the design: widths and places it does not show */
 @media(max-width:879px){.gh{position:relative;width:44px;padding:0;justify-content:center;gap:0}.gh-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.gh-c{display:none}} /* from 879px down the GitHub button is a round star (with Famous effects in the bar, the word and the count fit from 880px) beside the dark-mode button: the word is still read out, the count goes */
@@ -458,6 +475,11 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
    Twelve regions, one per builder of the rollout (docs/superpowers/specs/2026-11-03-color-pop-previews-design.md). Every rule
    of a region names one of its previews (.pv-<key>) and every keyframes name starts k-<key>-. The stage, its colors and the kit
    (--cp-ink, --cp-lip, --cp-sh, --cp-lift, --cp-word, --cp-tip, --cp-dusk) are set on .pv, at the top of this style. */
+/* sig0 · All (the picture Filter shows for it, so it belongs to no region): a small card in the color of each group, and a hop goes through them in turn */
+.pv-sig0{background:linear-gradient(150deg,#34323f,#16161b)}
+.pv-sig0 .cs{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:7cqh 4.4cqw;padding-inline:12cqw}
+.pv-sig0 .cs i{width:15.6cqw;height:25cqh;border-radius:4.4cqh;background:linear-gradient(150deg,var(--g1),var(--g2));animation:k-sig0-hop 4.2s var(--cp-inout) calc(var(--k)*.13s) infinite}
+@keyframes k-sig0-hop{0%,34%,100%{transform:none}12%{transform:translateY(-7cqh) scale(1.08)}22%{transform:translateY(1cqh)}}
 /* ── region r01a: start · 01 Scroll-Based, part A ── */
 /* plx · Parallax Scrolling (approved): white haze hills and an ink near hill move up at three speeds while the scroll cue's thumb goes down */
 .pv-plx .sun{position:absolute;left:62cqw;top:13cqh;width:16cqh;height:16cqh;border-radius:50%;background:#fff;box-shadow:0 0 0 2.6cqh rgba(255,255,255,.22);--d:-4cqh;animation:k-plx-move 5.4s var(--cp-inout) infinite}
@@ -3014,7 +3036,7 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
       <svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
     </button>
-    <a class="gh" id="gh-stars" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span class="gh-t">GitHub</span> <span class="gh-c" id="gh-star-count">★ 246</span></a>
+    <a class="gh" id="gh-stars" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span class="gh-t">GitHub</span> <span class="gh-c" id="gh-star-count">★ 287</span></a>
   </nav>
   <script>
   // The star number stands in the bar before the bar is drawn: one that comes later pushes every item aside. So the page holds the last one
@@ -3086,18 +3108,22 @@ main{--air:clamp(0px,min((100vh - 680px)*.45,9vw),170px)}
       </div>
     </div>
     <div class="rhead">
-      <div><h2 class="rtitle" id="results-title" tabindex="-1">Good places to start</h2><p class="rsub" id="results-sub" aria-live="polite">Eight favorites to try first. Type above, or pick a group.</p></div>
-      <button type="button" class="pillbtn" id="clear-view" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Clear</button>
-    </div>
-    <div class="spots" id="spots" role="group" aria-label="Groups">
-      <button type="button" class="spot" data-cat="" aria-pressed="true">All</button>
-      <button type="button" class="spot" data-cat="scroll-based" aria-pressed="false"><i class="c1" aria-hidden="true"></i>Scroll-Based</button>
-      <button type="button" class="spot" data-cat="entrance-exit" aria-pressed="false"><i class="c2" aria-hidden="true"></i>Entrance &amp; Exit</button>
-      <button type="button" class="spot" data-cat="page-transitions" aria-pressed="false"><i class="c3" aria-hidden="true"></i>Page Transitions</button>
-      <button type="button" class="spot" data-cat="micro-interactions" aria-pressed="false"><i class="c4" aria-hidden="true"></i>Micro-Interactions</button>
-      <button type="button" class="spot" data-cat="text-typography" aria-pressed="false"><i class="c5" aria-hidden="true"></i>Text &amp; Typography</button>
-      <button type="button" class="spot" data-cat="3d-advanced" aria-pressed="false"><i class="c6" aria-hidden="true"></i>3D &amp; Advanced</button>
-      <button type="button" class="spot" data-cat="ambient-background" aria-pressed="false"><i class="c7" aria-hidden="true"></i>Ambient &amp; Background</button>
+      <div><h2 class="rtitle" id="results-title" tabindex="-1">Good places to start</h2><p class="rsub" id="results-sub" aria-live="polite">Eight favorites to try first.</p></div>
+      <div class="rtools">
+        <button type="button" class="pillbtn" id="clear-view" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Clear</button>
+        <button type="button" class="pillbtn flt" id="filter" aria-expanded="false" aria-controls="spots" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M7 12h10M10.5 18h3"/></svg>Filter</button>
+      </div>
+      <!-- What Filter opens. The script gives each button its picture and its number at the first press. -->
+      <div class="spots" id="spots" role="group" aria-label="Groups" hidden>
+        <button type="button" class="spot" data-cat="" aria-pressed="false">All</button>
+        <button type="button" class="spot" data-cat="scroll-based" aria-pressed="false">Scroll-Based</button>
+        <button type="button" class="spot" data-cat="entrance-exit" aria-pressed="false">Entrance &amp; Exit</button>
+        <button type="button" class="spot" data-cat="page-transitions" aria-pressed="false">Page Transitions</button>
+        <button type="button" class="spot" data-cat="micro-interactions" aria-pressed="false">Micro-Interactions</button>
+        <button type="button" class="spot" data-cat="text-typography" aria-pressed="false">Text &amp; Typography</button>
+        <button type="button" class="spot" data-cat="3d-advanced" aria-pressed="false">3D &amp; Advanced</button>
+        <button type="button" class="spot" data-cat="ambient-background" aria-pressed="false">Ambient &amp; Background</button>
+      </div>
     </div>
     <div id="cards"></div>
     <div class="empty" id="empty" hidden>
@@ -3942,6 +3968,7 @@ function pvMarkup(k){
   // this function: tools/make-famous.mjs runs pvMarkup on its own. Every element that moves has the class anim.
   switch(k){
     // ── region r01a: start ──
+    case 'sig0': return '<span class="cs">'+[1,2,3,4,5,6,7].map(k=>'<i class="anim c'+k+'" style="--k:'+k+'"></i>').join('')+'</span>';
     case 'sig1': return '<span class="vw"><span class="sh anim"><i class="pic"></i><b class="h"></b><b></b><b></b><b class="s"></b><i class="pic"></i><b class="h"></b><b></b><b class="s"></b><i class="pic"></i><b class="h"></b><b></b></span></span><span class="rail"><i class="anim"></i></span>';
     case 'dof': return '<span class="st"></span>'+[['l3','M0 14L9 8L17 12L27 4L36 10L45 6L54 11L63 2L72 9L81 5L90 11L100 6V60H0Z'],['l2','M0 10L10 5L19 9L29 3L39 1L48 7L57 4L67 9L77 3L87 8L100 4V60H0Z'],['l1','M0 8L12 4L24 9L36 3L50 1L62 6L74 2L86 7L100 3V60H0Z']].map(([c,d])=>'<span class="ly '+c+' anim">'+['b','s'].map(f=>'<svg class="'+f+(f==='s'?' anim':'')+'" viewBox="0 0 100 60" preserveAspectRatio="none"><path d="'+d+'"/></svg>').join('')+'</span>').join('')+'<span class="fx anim"></span><span class="rail"><i class="anim"></i></span>';
     case 'plx': return '<span class="sun anim"></span>'+[['l3','M0 24C9 16 17 12 27 18S45 28 55 17S76 7 87 15S97 21 100 19V60H0Z'],['l2','M0 20C11 28 22 9 35 15S57 29 69 17S89 11 100 22V60H0Z'],['l1','M0 16C13 5 25 24 41 18S65 3 79 12S95 24 100 15V60H0Z']].map(([c,d])=>'<span class="ly '+c+' anim"><svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="'+d+'"/></svg></span>').join('')+'<span class="rail"><i class="anim"></i></span>';
@@ -4323,7 +4350,7 @@ const PLACE_LIST=[
 const PLACE=Object.fromEntries(PLACE_LIST.map(p=>[p.key,p]));
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const slugify=x=>x.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const CAT=Object.fromEntries(CATS.map(c=>[slugify(c.name),c])); // the seven groups by the key their chip and the address (?cat=) use: the name as a slug
+const CAT=Object.fromEntries(CATS.map(c=>[slugify(c.name),c])); // the seven groups by the key their button and the address (?cat=) use: the name as a slug
 // Every animation in home order.
 const ALL=[];
 CATS.forEach(cat=>cat.entries.forEach(([slug,name,desc])=>ALL.push({slug,name,desc,cat,places:PLACES[slug]||[],order:ALL.length,url:`${cat.folder}/${slug}/`})));
@@ -4650,8 +4677,8 @@ let moreAction='all';
 // from there. Start ends it; the history entry keeps it for Back and a reload.
 let allPage=!!(history.state&&history.state.own);
 const startView=()=>allPage?{view:'all'}:{}; // where a view that is taken back leads
-const pinbar=$('pinbar'),spotsEl=$('spots');
-// The phone bar is there while a search, a place or All animations is open and while its own search box has focus, so emptying the box does not take the box away; not on a group, whose chips stay under the heading.
+const pinbar=$('pinbar'),filterBtn=$('filter'),spotsEl=$('spots');
+// The phone bar is there while a search, a place or All animations is open and while its own search box has focus, so emptying the box does not take the box away; not on a group, which has Filter beside its heading.
 const syncBar=()=>resultsEl.classList.toggle('filtered',!!(state.q||state.place||state.view)||!state.cat&&document.activeElement===q2);
 // A pressed button that goes away with the view hands keyboard focus to the results heading. No scrolling: the callers that move the page scroll it themselves.
 const toTitle=()=>titleEl.focus({preventScroll:true});
@@ -4670,7 +4697,7 @@ function render(){
   }else if(state.view==='all'){
     title='All animations';sub=ALL.length+' animations in '+CATS.length+' groups.';
   }else{
-    list=PICKS.map(s=>BY_SLUG[s]);title='Good places to start';sub='Eight favorites to try first. Type above, or pick a group.';
+    list=PICKS.map(s=>BY_SLUG[s]);title='Good places to start';sub='Eight favorites to try first.';
   }
   titleEl.textContent=title;subEl.textContent=sub;
   heroEl.hidden=placesSec.hidden=allPage;
@@ -4682,7 +4709,7 @@ function render(){
   resultsEl.classList.toggle('own',allPage);
   if(allPage)titleEl.setAttribute('aria-level','1');else titleEl.removeAttribute('aria-level'); // the page's main heading while the hero is away
   clearBtn.hidden=!filtered||allPage;
-  spotsEl.hidden=!!(state.q||state.place);
+  filterBtn.hidden=!!(state.q||state.place);closeGroups();
   if(list)showCards(state.all||!filtered?list:list.slice(0,PAGE));else showGroups();
   const empty=!!list&&!list.length;
   emptyEl.hidden=!empty;
@@ -4691,21 +4718,20 @@ function render(){
   else if(list&&!state.all&&list.length>PAGE){moreAction='expand';moreLabel.textContent='Show all '+list.length;moreBox.hidden=false;}
   else moreBox.hidden=true;
   document.querySelectorAll('[data-place]').forEach(b=>b.setAttribute('aria-pressed',String(!state.q&&b.dataset.place===state.place)));
-  // A group's chip is pressed on its group, All at Start and on All animations (the chips are hidden everywhere else).
-  document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',String(!spotsEl.hidden&&b.dataset.cat===state.cat)));
+  // Under Filter a group is pressed on its group, All on All animations, and nothing at Start: those eight are a choice of their own.
+  document.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat?b.dataset.cat===state.cat:state.view==='all')));
   showChips();
   [q,q2].forEach(input=>{if(input!==document.activeElement&&input.value!==state.q)input.value=state.q;});
   qClear.hidden=!q.value;
 }
-// The picked chip is scrolled fully into its row (a place in the phone bar, a group under the heading), clear of the row's
-// edge margin; only the row moves, never the page. Run again once the site font is in: its wider letters move the chips.
+// The picked place's chip is scrolled fully into its row in the phone bar, clear of the row's edge margin; only the row moves,
+// never the page. Run again once the site font is in: its wider letters move the chips.
 function showChips(){
-  for(const chip of [pinbar.querySelector('.pchip[aria-pressed="true"]'),spotsEl.querySelector('.spot[aria-pressed="true"]')]){
-    if(!chip||!chip.getClientRects().length)continue;
-    const row=chip.parentElement,r=row.getBoundingClientRect(),b=chip.getBoundingClientRect(),edge=parseFloat(getComputedStyle(row).paddingLeft)||0;
-    if(b.left<r.left+edge)row.scrollLeft-=r.left+edge-b.left;
-    else if(b.right>r.right-edge)row.scrollLeft+=b.right-(r.right-edge);
-  }
+  const chip=pinbar.querySelector('.pchip[aria-pressed="true"]');
+  if(!chip||!chip.getClientRects().length)return;
+  const row=chip.parentElement,r=row.getBoundingClientRect(),b=chip.getBoundingClientRect(),edge=parseFloat(getComputedStyle(row).paddingLeft)||0;
+  if(b.left<r.left+edge)row.scrollLeft-=r.left+edge-b.left;
+  else if(b.right>r.right-edge)row.scrollLeft+=b.right-(r.right-edge);
 }
 // Spaces go in as %20, not +, as the spec shows; readURL() reads both. A press adds a history step only when the address
 // changes (the same view written with + counts as the same), and a history call the browser refuses (Safari allows 100 in
@@ -4738,8 +4764,8 @@ function go(next,push){Object.assign(state,{q:'',place:'',cat:'',view:'',all:fal
 const toResults=()=>resultsEl.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
 // A picked place, group or suggestion brings the results into view at every width, unless their heading already shows in the
 // top 60% of the window (below the phone bar). When the page scrolls, the heading takes keyboard focus, so focus never stays on
-// a control that scrolled away; with stay, focus is left where it is (a group's chip, which sits right under the heading and
-// comes into view with it). Returns whether it scrolled.
+// a control that scrolled away; with stay, focus is left where it is (on Filter, which stands beside the heading and comes into
+// view with it). Returns whether it scrolled.
 function showResults(stay){
   const top=titleEl.getBoundingClientRect().top;
   if(top>=Math.max(0,pinbar.getBoundingClientRect().bottom)&&top<=innerHeight*.6)return false;
@@ -4753,10 +4779,12 @@ document.addEventListener('click',e=>{
     if(!(state.place&&showResults())&&gone(tile))toTitle();
     return;
   }
-  const chip=e.target.closest('[data-cat]');
-  if(chip){
-    const key=chip.dataset.cat;
-    go(state.cat===key||!key?startView():{cat:key},true); // the picked group pressed again, and All, go back to Start (or All animations), where the page is
+  const pickedGroup=e.target.closest('[data-cat]');
+  if(pickedGroup){
+    const key=pickedGroup.dataset.cat;
+    closeGroups(true);
+    if(!key&&!allPage){enterAll();return;} // All means all: the page the top bar opens
+    go(state.cat===key||!key?startView():{cat:key},true); // the picked group pressed again goes back to Start (or, as All does there, to All animations), where the page is
     if(state.cat)showResults(true);
     return;
   }
@@ -4771,8 +4799,9 @@ function typed(input){
 }
 q.addEventListener('input',()=>typed(q));
 q2.addEventListener('input',()=>typed(q2));
-// Moving between the bar's own buttons does not count: a tap on a chip must still find the chip.
-pinbar.addEventListener('focusout',e=>{if(!pinbar.contains(e.relatedTarget))syncBar();});
+// Moving between the bar's own buttons does not count: a tap on a chip must still find the chip. Nor does a press on Filter, which would move
+// away under the finger with the bar gone: its click takes the bar away.
+pinbar.addEventListener('focusout',e=>{if(e.relatedTarget!==filterBtn&&!pinbar.contains(e.relatedTarget))syncBar();});
 // The Search button, or the keyboard's Search key in either box: the results come into view and keyboard focus goes to their
 // heading, out of the box, so a phone's keyboard closes instead of covering them. The bar stays while a search or place is shown.
 const submitted=e=>{e.preventDefault();closeHits();toResults();toTitle();};
@@ -4817,6 +4846,58 @@ addEventListener('keydown',e=>{
   if(e.key==='/'&&t!=='INPUT'&&t!=='TEXTAREA'&&!gone(q)){e.preventDefault();q.focus();}
   else if(e.key==='Escape'&&hits.length&&askEl.contains(el)){e.preventDefault();q.focus({preventScroll:true});closeHits();} // focus opens them, so they close last
   else if(e.key==='Escape'&&(el===q||el===q2)){if(el.value){el.value='';typed(el);}el.blur();} // an empty box is only left: a picked place stays
+  else if(e.key==='Escape'&&!spotsEl.hidden){e.preventDefault();closeGroups(true);}
+});
+// ---------- Filter: the groups ----------
+// One button beside the results heading opens All and the seven groups. The pictures are made at the first press (sig0 for All, sig1 to sig7 for
+// the groups), each with its name and its number of animations. A pick (above), Escape, another press on Filter, a press beside the panel or the
+// keyboard leaving it close it.
+const groupRow=filterBtn.closest('.rhead'),groupBtns=[...spotsEl.querySelectorAll('.spot')];
+let groupsDrawn=false,pickedAt=0,spent=false;
+function drawGroups(){
+  groupsDrawn=true;
+  groupBtns.forEach((b,i)=>{
+    const cat=CATS[i-1],name=b.textContent; // All comes before the groups
+    smallCard(b,{slug:'',cat:cat||{n:'0',cat:'c0-cat'}});
+    b.insertAdjacentHTML('beforeend',`<span class="spot-n">${esc(name)}</span><span class="spot-c">${cat?cat.entries.length:ALL.length}<span class="sr"> animations</span></span>`);
+  });
+}
+function openGroups(){
+  if(!spotsEl.hidden)return;
+  if(!groupsDrawn)drawGroups();
+  spotsEl.hidden=false;filterBtn.setAttribute('aria-expanded','true');
+  groupBtns.forEach(hold); // every picture starts at its clear moment, none empty; under reduced motion it stays there
+  // Low in the window the page moves up until all of the panel shows, 16px clear, or the heading is at the top (on a phone, in All animations,
+  // until Filter is right under the slim bar, which covers the heading). The panel counts by its full height: it opens from a smaller size.
+  const r=groupRow.getBoundingClientRect(),low=r.bottom+10+spotsEl.offsetHeight+16-innerHeight,
+    room=gone(pinbar)?r.top-12:filterBtn.getBoundingClientRect().top-pinbar.offsetHeight-12;
+  if(low>0&&room>0)scrollBy({top:Math.min(low,room),behavior:reduce?'auto':'smooth'});
+}
+function closeGroups(back){
+  if(spotsEl.hidden)return;
+  spotsEl.hidden=true;filterBtn.setAttribute('aria-expanded','false');
+  if(back){pickedAt=Date.now();filterBtn.focus({preventScroll:true});}
+}
+// The button takes keyboard focus itself: Safari gives a pressed button none, and an iPhone would keep a search box's keyboard over the groups.
+filterBtn.addEventListener('click',()=>{filterBtn.focus({preventScroll:true});syncBar();if(spotsEl.hidden)openGroups();else closeGroups();});
+filterBtn.addEventListener('blur',syncBar);
+// A card is one big link. The press beside the panel that closes it is spent on that and opens no card, and so is the second press of a double
+// click on a group, which lands on a card once the panel is gone (detail is 0 for a card opened with the keyboard, which always opens).
+addEventListener('pointerdown',e=>{
+  const beside=!spotsEl.hidden&&!spotsEl.contains(e.target)&&!filterBtn.contains(e.target);
+  spent=beside||Date.now()-pickedAt<500;
+  if(beside)closeGroups();
+});
+cardsBox.addEventListener('click',e=>{if(spent&&e.detail){e.preventDefault();e.stopPropagation();}},true);
+groupRow.addEventListener('focusout',e=>{if(e.relatedTarget&&!spotsEl.contains(e.relatedTarget)&&!filterBtn.contains(e.relatedTarget))closeGroups();});
+// The arrow keys go from the button into the groups and between them, as they lie: up from the first row leads back to the button.
+groupRow.addEventListener('keydown',e=>{
+  const at=groupBtns.indexOf(document.activeElement),row=groupBtns.filter(b=>b.offsetTop===groupBtns[0].offsetTop).length,step={ArrowRight:1,ArrowLeft:-1,ArrowDown:row,ArrowUp:-row}[e.key];
+  if(!step||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||at<0&&(e.key!=='ArrowDown'||document.activeElement!==filterBtn))return;
+  e.preventDefault();
+  const to=at<0?0:at+step,opens=spotsEl.hidden;
+  openGroups();
+  if(to<0)filterBtn.focus();else if(groupBtns[to])groupBtns[to].focus({preventScroll:opens}); // a focus that scrolls would stop the page on its way up
 });
 // ---------- The matches under the search box ----------
 // While someone types, the best matches play right under the box, so nobody has to scroll to see that they were understood. Each is a link to
@@ -4909,7 +4990,7 @@ hurry=false; // from here on only a page change (turn) draws the first group alo
     if(y<=0){last=y;if(motion)show(true);if(back)soon=setTimeout(rest,TIME+20);return;} // at the top the line under it fades, then it takes its own place there
     if(Math.abs(y-last)<STEP)return;
     const up=y<last;last=y;
-    if(y>=HIGH)show(up&&performance.now()>quiet); // before that, its own place is still in view
+    if(y>=HIGH)show(up&&performance.now()>=quiet); // before that, its own place is still in view
   },{passive:true});
   room.addEventListener('change',rest);
   addEventListener('focusin',e=>{if(last>=HIGH&&!bar.contains(e.target)&&!e.target.closest('dialog')&&e.target.getBoundingClientRect().top<HIGH)show(false);}); // the keyboard went to something under it (a pop-up lies over it)
