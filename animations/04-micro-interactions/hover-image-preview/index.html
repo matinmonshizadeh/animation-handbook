@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hover Image Preview: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="Point at a name and its picture pops up by your pointer. Best for project lists. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/hover-image-preview/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Hover Image Preview: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="Point at a name and its picture pops up by your pointer. Best for project lists. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/hover-image-preview/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hover Image Preview: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="Point at a name and its picture pops up by your pointer. Best for project lists. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Hover Image Preview", "name": "Hover Image Preview", "description": "Point at a name and its picture pops up by your pointer. Best for project lists. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/hover-image-preview/", "inLanguage": "en", "articleSection": "Micro-Interactions", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Micro-Interactions, Hover Image Preview"}</script>
+  <style>
+    :root{--ui-accent:#ff9d5c}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    /* --w: the card's width; --k: 3 in Slow motion; --gx: the edge of the card it grows from; --sd: its side of the pointer */
+    .stage{--bg:#15130f;--ink:#f4eee2;--dim:#aaa293;--rule:rgba(244,238,226,.17);--w:240px;--k:1;--sd:1;position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);
+      background:var(--bg);color:var(--ink);font-family:var(--hb-font);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+    .defs{position:absolute;width:0;height:0;overflow:hidden}
+    .scene{position:relative;container-type:size;overflow:hidden;min-width:0}
+    /* The list: five names in big type between thin lines */
+    .in{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;padding:0 clamp(14px,3cqw,32px);--fs:min(10.6cqh,5.9cqw)}
+    .top{display:flex;justify-content:space-between;padding:clamp(8px,3cqh,14px) 0 clamp(6px,2.4cqh,10px);font-size:13px;line-height:1.3;color:var(--dim)}
+    .list{display:grid;grid-auto-rows:minmax(0,1fr)}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;margin:0 -8px;padding:0 8px;border:0;border-top:1px solid var(--rule);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .nm{flex:none;font-size:var(--fs);font-weight:700;line-height:1.1;letter-spacing:-.035em;white-space:nowrap;transition:opacity calc(.3s*var(--k)),transform calc(.45s*var(--k)) cubic-bezier(.2,.8,.2,1)}
+    .mt{font-size:13px;color:var(--dim);white-space:nowrap}
+    .row.is .nm{transform:translateX(var(--nudge,10px))}
+    .dims.on .row:not(.is) .nm{opacity:.54}
+    /* The card. .card is moved and leaned by the script; .pop arrives and leaves; .clip is the window; .strip holds all five pictures */
+    .card{position:absolute;left:0;top:0;z-index:1;width:var(--w);aspect-ratio:4/3;pointer-events:none;will-change:transform}
+    .pop,.shade,.clip,.wipe,.unwipe{position:absolute;inset:0;border-radius:calc(4px + var(--w)*.022)}
+    .pop{opacity:0;transform-origin:var(--gx,0%) 50%;transition:transform calc(.26s*var(--k)) cubic-bezier(.4,0,.6,1),opacity calc(.24s*var(--k)) calc(.02s*var(--k))}
+    .shade{box-shadow:0 2px 6px rgba(0,0,0,.35),0 18px 44px rgba(0,0,0,.55)}.clip{overflow:hidden}
+    .strip{position:absolute;left:0;top:0;display:block;width:100%;height:500%;will-change:transform}
+    .on .pop{opacity:1;transition:transform calc(.55s*var(--k)) cubic-bezier(.16,1,.3,1),opacity calc(.16s*var(--k))}
+    .grow:not(.on) .pop{transform:scale(.3)}
+    /* Slides open: the window slides in from the pointer's side while its picture slides the other way, so the picture stands still */
+    .open .wipe{overflow:hidden;border-radius:0}
+    .open:not(.on) .wipe{transform:translateX(calc(-101%*var(--sd)))}.open:not(.on) .unwipe{transform:translateX(calc(101%*var(--sd)))}
+    .open .wipe,.open .unwipe{transition:transform calc(.32s*var(--k)) cubic-bezier(.5,0,.3,1)}
+    .open.on .wipe,.open.on .unwipe{transition:transform calc(.62s*var(--k)) cubic-bezier(.2,.75,.2,1)}
+    .open .pop{transition:opacity calc(.1s*var(--k)) calc(.24s*var(--k))}.open.on .pop{transition:none}
+    .open .shade{opacity:0;transition:opacity calc(.15s*var(--k))}.open.on .shade{opacity:1;transition:opacity calc(.35s*var(--k)) calc(.25s*var(--k))}
+    .fade .pop{transition:opacity calc(.3s*var(--k))}
+    .now .nm,.now .pop,.now .wipe,.now .unwipe,.now .shade{transition:none!important}
+    /* The pretend pointer: Show me moves it; See inside and Compare keep it on a name */
+    .ptr{position:absolute;left:0;top:0;z-index:4;width:20px;height:26px;opacity:0;pointer-events:none;overflow:visible;transition:opacity .2s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));will-change:transform}
+    .ptr{fill:#fff;stroke:#15130f;stroke-width:1.6;stroke-linejoin:round}.ptr.show{opacity:1}
+    @media(max-width:600px),(max-height:500px){.shade{box-shadow:0 8px 20px rgba(0,0,0,.5)}}
+    /* See inside and Compare */
+    .ghost,.line,.cap{display:none}
+    .cap{position:absolute;left:0;top:0;z-index:3;padding:3px 8px;border-radius:6px;background:rgba(11,11,13,.92);color:#f4f4f2;font:600 13px/1.25 var(--hb-font);white-space:pre;pointer-events:none}
+    .stage[data-hb-mode="inside"] .cap.i,.stage[data-hb-mode="compare"] .cap.half{display:block}
+    /* See inside: a smaller card, so the strip fits whole, drawn faint behind the bright window */
+    .stage[data-hb-mode="inside"] :is(.top,.mt){display:none}
+    .stage[data-hb-mode="inside"] .in{--fs:clamp(16px,min(3.2cqw,6.4cqh),28px);grid-template-rows:auto;align-content:center}
+    .stage[data-hb-mode="inside"] .list{grid-auto-rows:clamp(44px,14.8cqh,60px)}
+    .stage[data-hb-mode="inside"] .row:last-child{border-bottom:1px solid var(--rule)}
+    .stage[data-hb-mode="inside"] .ghost{display:block;position:absolute;inset:0}.ghost svg{opacity:.55;outline:1.5px dashed var(--ink)}
+    .stage[data-hb-mode="inside"] .shade{box-shadow:0 0 0 2.5px var(--ui-accent),0 0 0 5px rgba(21,19,15,.8)}
+    .stage[data-hb-mode="inside"] :is(.pop,.clip,.wipe){border-radius:2px}
+    .stage[data-hb-mode="inside"] .line{display:block;position:absolute;left:0;top:-1px;z-index:2;width:1px;height:2px;background:var(--ui-accent);transform-origin:0 50%;pointer-events:none}
+    .stage[data-hb-mode="inside"] :is(.line,.cap){will-change:transform}#c-line::before{content:"";display:inline-block;width:14px;height:2px;margin-right:7px;vertical-align:middle;background:var(--ui-accent)}
+    /* Compare: a copy of the list whose card sits right on the pointer, beside the real one */
+    .twin{display:none}.stage[data-hb-mode="compare"] .twin{display:block}
+    .stage[data-hb-mode="compare"]{grid-template-columns:repeat(2,minmax(0,1fr))}.stage[data-hb-mode="compare"] .scene+.scene{border-left:2px solid rgba(244,238,226,.4)}
+    .stage[data-hb-mode="compare"] .top{visibility:hidden}.cap.half{top:7px;left:8px}.cap.second{left:calc(50% + 9px)}
+    @media(max-width:600px){
+      .stage{--nudge:4px}.mt,.top{font-size:12px}
+      .cap{padding:2px 6px;font-size:12px}:is(#c-strip,#c-card,#c-line){max-width:106px;white-space:normal}
+      .stage[data-hb-mode="compare"]{grid-template:repeat(2,minmax(0,1fr))/minmax(0,1fr)}
+      .stage[data-hb-mode="compare"] .scene+.scene{border-left:0;border-top:2px solid rgba(244,238,226,.4)}
+      .stage[data-hb-mode="compare"] .in{--fs:20px}.stage[data-hb-mode="compare"] .top{height:14px;padding:0}
+      .stage[data-hb-mode="compare"] .row:nth-child(n+4){display:none}
+      .stage[data-hb-mode="compare"] .row:first-child{border-top:0}
+      .cap.half{top:0;left:0;padding:1px 8px;border-radius:0 0 6px}.cap.second{top:calc(50% + 2px);left:0}
+    }
+    @media(max-width:350px){.stage[data-hb-mode="inside"] .in{--fs:14px}:is(#c-strip,#c-card,#c-line){width:82px;padding:2px 4px}}
+    @media(prefers-reduced-motion:reduce){.stage *{transition:none!important}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../card-deck-swipe/" rel="prev" aria-label="Previous: Card Deck Swipe"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Card Deck Swipe</span></a><a href="../x-ray-lens/" rel="next" aria-label="Next: X-Ray Lens"><span><span class="hb-dir">Next: </span>X-Ray Lens</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">04.45 · Micro-Interactions</p>
+    <h1>Hover Image Preview</h1>
+    <p class="hb-lede">Point at a name and its picture pops up by your pointer. Best for project lists.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Hover it</h2><p>Point at a name, tap one (or Tab to the list and use the arrow keys), or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage dims grow" id="stage">
+      <svg class="defs" aria-hidden="true"><defs>
+        <linearGradient id="hp-a" x2="0" y2="1"><stop stop-color="#7fb0bd"/><stop offset=".62" stop-color="#f6d9b3"/><stop offset="1" stop-color="#f9c793"/></linearGradient>
+        <linearGradient id="hp-b" x2="0" y2="1"><stop stop-color="#6ea3a6"/><stop offset="1" stop-color="#1d4c59"/></linearGradient>
+        <radialGradient id="hp-c" cx=".5" cy=".42" r=".8"><stop stop-color="#23524a"/><stop offset="1" stop-color="#081512"/></radialGradient>
+        <radialGradient id="hp-d" cx=".4" cy=".5" r=".62"><stop stop-color="#fff6d2"/><stop offset=".5" stop-color="#ffc766"/><stop offset="1" stop-color="#d9692c"/></radialGradient>
+        <radialGradient id="hp-e" cx=".4" cy=".5" r=".62"><stop stop-color="#ffe9d4"/><stop offset=".5" stop-color="#ff9f78"/><stop offset="1" stop-color="#b8402f"/></radialGradient>
+        <radialGradient id="hp-f"><stop stop-color="#ffc56b" stop-opacity=".55"/><stop offset="1" stop-color="#ffc56b" stop-opacity="0"/></radialGradient>
+        <linearGradient id="hp-g" x2="0" y2="1"><stop stop-color="#3e7f9b"/><stop offset=".7" stop-color="#f3cfa4"/></linearGradient>
+        <linearGradient id="hp-h" x2="1" y2="1"><stop stop-color="#db8258"/><stop offset="1" stop-color="#b4532f"/></linearGradient>
+        <linearGradient id="hp-i" x2="0" y2="1"><stop stop-color="#0c1730"/><stop offset="1" stop-color="#2f4a72"/></linearGradient>
+        <linearGradient id="hp-j" x2="0" y2="1"><stop stop-color="#ffe09a"/><stop offset="1" stop-color="#e98a3c"/></linearGradient>
+        <path id="hp-arrow" d="M1 1V20.5L6.3 15.8L10 24.2L13.3 22.8L9.7 14.6H16.8Z"/>
+        <!-- One lantern: its ribs, its two dark rims and its tassel; the paper's color comes from the use -->
+        <g id="hp-lan"><path d="M0-200V-42" stroke="#0a1512" stroke-width="1.6"/><ellipse rx="48" ry="42"/><path d="M-45-14Q0-4 45-14M-48 0Q0 11 48 0M-45 14Q0 26 45 14M-35-28Q0-20 35-28M-35 28Q0 39 35 28" fill="none" stroke="#8e3a1c" stroke-opacity=".42" stroke-width="1.7"/><path d="M12-41Q48-32 48 0T12 41Q32 24 32 0T12-41z" fill="#7c2a16" opacity=".26"/><path d="M-17-44h34v7q-17 5-34 0zM-15 38q15 5 30 0v7h-30z" fill="#33170f"/><path d="M0 45v10M-4 55h8l2 19h-12z" stroke="#c8452f" stroke-width="1.5" fill="#c8452f"/></g>
+        <!-- One market stall 90 wide: posts, a lit back wall, a counter and a scalloped awning; its stripes take the use's color -->
+        <g id="hp-stall"><path d="M4 0h82v62H4z" fill="url(#hp-j)"/><path d="M4 0h82v13q-41 9-82 0z" fill="#7a3417" opacity=".5"/><path d="M4 0h4v92H4zM82 0h4v92h-4z" fill="#3a2119"/><path d="M0 58h90v34H0z" fill="#6b3a24"/><path d="M0 58h90v5H0z" fill="#b87443"/><path d="M15 66v24M30 66v24M45 66v24M60 66v24M75 66v24" stroke="#4d2718" stroke-width="1.6"/><path d="M8-30h74L96 0v5a8 8 0 0 1-16 0 8 8 0 0 1-15 0 8 8 0 0 1-13 0 8 8 0 0 1-14 0 8 8 0 0 1-13 0 8 8 0 0 1-15 0 8 8 0 0 1-16 0V0z"/><path d="M18.5-30h10.5L25 0v5a8 8 0 0 1-15 0V0zM39.5-30h10.7L52 0v5a8 8 0 0 1-14 0V0zM60.7-30h10.6L80 0v5a8 8 0 0 1-15 0V0z" fill="#fff1d6"/><path d="M-6 0h102v2.5H-6z" fill="#2a1410" opacity=".28"/></g>
+        <!-- One person seen from behind, 40 tall, standing on 0 0 -->
+        <g id="hp-man"><circle cy="-36" r="5"/><path d="M-8-13q-1-16 8-16t8 16l-3 1-1 12h-3l-1-10-1 10h-3l-1-12z"/></g>
+        <symbol id="hp-1" viewBox="0 0 320 240"><!-- Harbor House -->
+          <path d="M0 0h320v152H0z" fill="url(#hp-a)"/><circle cx="62" cy="116" r="34" fill="#fff1cf" opacity=".4"/><circle cx="62" cy="116" r="15" fill="#fff8e6"/>
+          <path d="M0 132q34-22 70-9t64-6 76-3 110 8v34H0z" fill="#9fb9b7"/><path d="M0 142q50-13 104-3t216-7v26H0z" fill="#6f9698"/>
+          <path d="M0 150h320v90H0z" fill="url(#hp-b)"/><path d="M34 158h58M44 166h36M28 175h50M50 184h22" stroke="#fff1cf" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>
+          <path d="M262 62V38h15v34z" fill="#8d4a35"/><path d="M262 38h5v28l-5-4z" fill="#c06a49"/><path d="M269 32q-7-9 2-16t0-15" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".38"/>
+          <path d="M209 90h87v62h-87z" fill="#c9bda9"/><path d="M130 152V90l39.5-45L209 90v62z" fill="#fdf5e6"/><path d="M142 78v74M154 65v87M166 51v101M178 57v95M190 70v82M202 84v68" stroke="#e4d6bf" stroke-width="1.5"/>
+          <path d="M169.5 42H262l42 51h-90z" fill="#3c4650"/><path d="M169.5 42H262l4 5h-92zM184 60h93M196 75h93" stroke="#566370" stroke-width="1.6" fill="#5f6d7a"/><path d="M124 95l45.5-52L215 95" fill="none" stroke="#2b333b" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M157 73h25v22h-25z" fill="#ffcb70"/><path d="M144 105h30v32h-30z" fill="#ffcb70"/><path d="M144 105h30v32h-30zM159 105v32M144 121h30M157 73h25v22h-25zM169.5 73v22" fill="none" stroke="#5a4a3a" stroke-width="2.4"/><path d="M182 108h18v44h-18z" fill="#1f6f73"/><circle cx="195.5" cy="131" r="1.5" fill="#ffcb70"/>
+          <path d="M222 104h18v21h-18zM248 104h18v21h-18zM274 104h16v21h-16z" fill="#ffb957"/><path d="M222 104h18v21h-18zM231 104v21M248 104h18v21h-18zM257 104v21M274 104h16v21h-16zM282 104v21" fill="none" stroke="#6b5b4b" stroke-width="2"/>
+          <path d="M112 152h208v15H112z" fill="#7b6a58"/><path d="M106 149h214v6H106z" fill="#c7b191"/><path d="M122 167h8v28h-8zM170 167h8v28h-8zM218 167h8v28h-8zM266 167h8v28h-8zM308 167h8v28h-8z" fill="#4c4238"/><path d="M122 167h3v28h-3zM170 167h3v28h-3zM218 167h3v28h-3zM266 167h3v28h-3z" fill="#8a7862"/>
+          <path d="M138 202h62M150 211h40M142 220h54M230 203h54M240 212h36" stroke="#fdf0d6" stroke-width="3" stroke-linecap="round" opacity=".42"/>
+          <path d="M60 204V146" stroke="#4c3a2c" stroke-width="3"/><path d="M63 150q32 18 30 48H63z" fill="#fff6e6"/><path d="M80 163q14 15 13 35H80z" fill="#e2cfb4"/><path d="M57 158q-22 18-24 40h24z" fill="#e8593f"/>
+          <path d="M22 202h84q-7 20-22 20H44q-15 0-22-20z" fill="#d1462f"/><path d="M22 202h84l-2 6H24z" fill="#fff1d9"/><path d="M34 214h62q-5 8-12 8H44q-6 0-10-8z" fill="#8c2a1e"/><path d="M36 229h54M48 236h30" stroke="#d1462f" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+          <path d="M96 52q6-7 11 0q6-7 11 0M70 34q5-5 9 0q5-5 9 0" fill="none" stroke="#3c5560" stroke-width="2" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="hp-2" viewBox="0 0 320 240"><!-- Paper Lanterns -->
+          <path d="M0 0h320v240H0z" fill="url(#hp-c)"/><path d="M0 206h320v34H0z" fill="#0a1a17"/><ellipse cx="160" cy="214" rx="130" ry="17" fill="url(#hp-f)"/>
+          <g opacity=".62"><use href="#hp-lan" fill="url(#hp-e)" transform="translate(112 34) scale(.36)"/><use href="#hp-lan" fill="url(#hp-d)" transform="translate(222 40) scale(.4)"/><use href="#hp-lan" fill="url(#hp-d)" transform="translate(24 128) scale(.4)"/><use href="#hp-lan" fill="url(#hp-e)" transform="translate(298 140) scale(.42)"/></g>
+          <circle cx="66" cy="84" r="74" fill="url(#hp-f)"/><circle cx="262" cy="86" r="72" fill="url(#hp-f)"/><circle cx="160" cy="102" r="112" fill="url(#hp-f)"/>
+          <use href="#hp-lan" fill="url(#hp-e)" transform="translate(66 82) scale(.72)"/><use href="#hp-lan" fill="url(#hp-e)" transform="translate(260 84) scale(.68)"/><use href="#hp-lan" fill="url(#hp-d)" transform="translate(160 98) scale(1.14)"/>
+          <g fill="#050d0b"><use href="#hp-man" transform="translate(104 226) scale(1.25)"/><use href="#hp-man" transform="translate(124 226) scale(.8)"/><use href="#hp-man" transform="translate(214 224) scale(1.2)"/></g>
+          <path d="M107.6 176a6 6 0 0 1 2.2 7M109.5 190.6q4 3 4.3 11M126.4 193.7a3.8 3.8 0 0 1 1.3 4.6M127.7 203.2q2.4 2 2.6 6.8M210.5 175.6a5.8 5.8 0 0 0-2.2 6.8M208.7 190q-3.8 2.8-4.1 10.4" fill="none" stroke="#ffb95c" stroke-width="1.1" stroke-linecap="round" opacity=".7"/>
+        </symbol>
+        <symbol id="hp-3" viewBox="0 0 320 240"><!-- North Trail -->
+          <path d="M0 0h320v240H0z" fill="url(#hp-g)"/><circle cx="66" cy="70" r="17" fill="#fff3d4"/><circle cx="66" cy="70" r="32" fill="#fff3d4" opacity=".28"/>
+          <path d="M0 150l44-44 28 22 46-52 30 30 60-56 44 46 30-24 38 42v60H0z" fill="#9db7bf"/>
+          <path d="M66 176L172 34l118 142z" fill="#5d788a"/><path d="M66 176L172 34l-8 44 14 26-16 34 10 38z" fill="#8fa9b6"/>
+          <path d="M172 34l-41 55 13-3 8 12 13-10 6 14 12-12 12 9 9-10 17 8z" fill="#d3e0e6"/><path d="M172 34l-41 55 13-3 8 12 13-10-1-10z" fill="#fffaf0"/>
+          <path d="M0 160q58-26 120-8t120-4 80 2v90H0z" fill="#4f8068"/><path d="M0 188q70-32 150-12t170-14v78H0z" fill="#33614f"/>
+          <path d="M96 240q16-30 72-40 34-6 30-18-3-8-22-13-16-5-4-17l6 1q-6 8 9 13 26 8 25 21-1 18-38 27-32 8-34 26z" fill="#f2dcae"/><path d="M142 240q2-18 34-26 37-9 38-27l4 2q0 20-34 30-28 8-26 21z" fill="#24503f" opacity=".7"/>
+          <g fill="#1e4438"><path d="M22 214l16-34h-8l14-28h-6l13-28 13 28h-6l14 28h-8l16 34z"/><path d="M270 208l13-27h-7l12-23h-5l11-23 11 23h-5l12 23h-7l13 27z"/><path d="M246 188l9-18h-5l9-18 9 18h-5l9 18z"/></g><path d="M51 124l-13 28h6l-14 28h8l-16 34h29zM294 135l-11 23h5l-12 23h7l-13 27h24z" fill="#2f6350"/>
+          <path d="M0 226q60-20 104-4l-8 18H0zM176 240q50-30 144-20v20z" fill="#1b3c32"/>
+          <path d="M231 176h7v56h-7z" fill="#5b3a26"/><path d="M231 176h3v56h-3z" fill="#8b5d3d"/><path d="M208 180h50l12 10-12 10h-50z" fill="#ffb24d"/><path d="M208 200v-4h54l-4 4z" fill="#c97a26"/><path d="M262 205h-42l-10 8 10 8h42z" fill="#fff3dc"/><path d="M216 190h30M224 213h28" stroke="#5b3a26" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="166" cy="186" r="4" fill="#2b2420"/><path d="M160 191h11v10l2 12h-4l-3-9-4 9h-4l3-12z" fill="#2b2420"/><path d="M157 190h7v11h-7z" fill="#e5482f"/>
+        </symbol>
+        <symbol id="hp-4" viewBox="0 0 320 240"><!-- Slow Coffee -->
+          <path d="M0 0h320v240H0z" fill="url(#hp-h)"/><path d="M120 0h62l74 182h-62zM196 0h62l74 182h-62z" fill="#ffd9a6" opacity=".2"/>
+          <path d="M0 180h320v60H0z" fill="#f1dcbd"/><path d="M0 180h320v5H0z" fill="#fff0d8"/><ellipse cx="172" cy="215" rx="58" ry="7" fill="#b58a63" opacity=".5"/><ellipse cx="268" cy="219" rx="42" ry="6" fill="#b58a63" opacity=".5"/>
+          <path d="M34 160Q8 120 34 88" fill="none" stroke="#1d2827" stroke-width="9" stroke-linecap="round"/><path d="M36 84h52l10 80q-36 10-72 0z" fill="#2c3b39"/><path d="M36 84h17l-8 82q-11 0-19-2z" fill="#4c615e"/><path d="M34 80h56v8H34z" fill="#1d2827"/><path d="M58 70h8v10h-8z" fill="#b87443"/><path d="M92 142q28-4 26-40t26-39" fill="none" stroke="#2c3b39" stroke-width="7" stroke-linecap="round"/><path d="M95 138q20-5 19-37t26-39" fill="none" stroke="#4c615e" stroke-width="2" stroke-linecap="round"/><path d="M147 64q9 2 10 14v30" fill="none" stroke="#e9f6f4" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M150 148h34l3 12q24 12 24 34 0 20-18 20h-52q-18 0-18-20 0-22 24-34z" fill="#fff" opacity=".26"/><path d="M125 186h84q3 10 1 16-3 12-17 12h-52q-14 0-17-12-2-6 1-16z" fill="#43200f"/><ellipse cx="167" cy="186" rx="42" ry="4.5" fill="#8a4a26"/><path d="M133 194q-2-16 12-26" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/><path d="M167 150v30" stroke="#5a2b14" stroke-width="2"/>
+          <path d="M120 98l10-12h74l10 12z" fill="#d8b98d"/><path d="M118 98h98l-31 44h-36z" fill="#fffaf0"/><path d="M176 98h40l-31 44h-16z" fill="#d9c5ab"/><path d="M134 142h66v8h-66z" fill="#efe0c8"/><path d="M216 104q20-1 15 15-4 11-24 9" fill="none" stroke="#e8d8bf" stroke-width="5"/><path d="M150 112v22M162 112v26" stroke="#e8dbc6" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M297 182q19-2 16 11-3 11-20 10" fill="none" stroke="#256b66" stroke-width="5"/><path d="M236 174h62q1 42-31 42t-31-42z" fill="#2f857e"/><path d="M272 174h26q1 42-31 42 9-14 5-42z" fill="#1f625d"/><ellipse cx="267" cy="174" rx="31" ry="6" fill="#dff0ea"/><ellipse cx="267" cy="175" rx="26" ry="4" fill="#5a2b14"/><path d="M230 218h74q-6 7-37 7t-37-7z" fill="#dff0ea"/>
+          <path d="M256 160q-8-10 0-19t0-18M274 160q-8-10 0-19t0-18" fill="none" stroke="#fff3e2" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+          <g fill="#6b361b"><ellipse cx="44" cy="208" rx="9" ry="6" transform="rotate(-24 44 208)"/><ellipse cx="66" cy="220" rx="9" ry="6" transform="rotate(18 66 220)"/><ellipse cx="86" cy="205" rx="9" ry="6" transform="rotate(-8 86 205)"/></g><path d="M37 211q7 0 14-6M58 218q8-1 16 4M78 206q8-3 16-2" fill="none" stroke="#3a1a0c" stroke-width="1.8"/>
+        </symbol>
+        <symbol id="hp-5" viewBox="0 0 320 240"><!-- Night Market -->
+          <path d="M0 0h320v240H0z" fill="url(#hp-i)"/><path d="M206 8a15 15 0 1 0 14 21 12.5 12.5 0 0 1-14-21z" fill="#ffeec2"/><path d="M30 20h0M88 14h0M128 30h0M252 18h0M296 26h0M58 40h0M268 40h0" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
+          <path d="M0 124V84h26V66h30v26h22V74h34v24h26V60h28v32h30V78h28v20h24V70h30v24h42v40H0z" fill="#1f3054"/><path d="M36 76h0M46 76h0M144 72h0M154 72h0M100 84h0M200 88h0M210 88h0M256 80h0" stroke="#ffcf7a" stroke-width="4" stroke-linecap="square" opacity=".75"/>
+          <path d="M0 196h320v44H0z" fill="#241d2b"/><path d="M0 34Q80 84 160 40Q240 84 320 34" fill="none" stroke="#0a1122" stroke-width="2"/>
+          <g fill="url(#hp-f)"><circle cx="40" cy="57" r="15"/><circle cx="80" cy="64" r="15"/><circle cx="120" cy="60" r="15"/><circle cx="200" cy="60" r="15"/><circle cx="240" cy="64" r="15"/><circle cx="280" cy="57" r="15"/></g><path d="M40 57h0M80 64h0M120 60h0M200 60h0M240 64h0M280 57h0" stroke="#ffe6a8" stroke-width="8" stroke-linecap="round"/>
+          <ellipse cx="54" cy="206" rx="62" ry="13" fill="url(#hp-f)"/><ellipse cx="160" cy="210" rx="66" ry="15" fill="url(#hp-f)"/><ellipse cx="266" cy="206" rx="62" ry="13" fill="url(#hp-f)"/>
+          <use href="#hp-stall" fill="#d8432f" transform="translate(8 116)"/><use href="#hp-stall" fill="#1f8079" transform="translate(222 116)"/><use href="#hp-stall" fill="#e5a02c" transform="translate(106 110) scale(1.18 1.08)"/>
+          <path d="M24 171a8 8 0 0 1 16 0M40 171a8 8 0 0 1 16 0M32 160a8 8 0 0 1 16 0" fill="#e5682c"/><path d="M62 171a8 8 0 0 1 16 0M74 171a7 7 0 0 1 14 0" fill="#8fae3c"/>
+          <path d="M134 137v8M156 137v12M178 137v8" stroke="#5a2b14" stroke-width="1.5"/><path d="M127 145h14l-2 12h-10zM149 149h14l-2 12h-10zM171 145h14l-2 12h-10z" fill="#b5482c"/>
+          <path d="M238 172v-14h10v14zM252 172v-20h9v20zM266 172v-14h10v14zM281 172v-18h9v18z" fill="#2f5f77"/><path d="M238 172v-14h4v14zM252 172v-20h3v20zM266 172v-14h4v14zM281 172v-18h3v18z" fill="#79b1bd"/>
+          <g fill="#0b0e1a"><use href="#hp-man" transform="translate(100 226) scale(1.3)"/><use href="#hp-man" transform="translate(192 230) scale(1.4)"/><use href="#hp-man" transform="translate(214 230) scale(1.25)"/><use href="#hp-man" transform="translate(32 224) scale(1.15)"/></g>
+        </symbol>
+        <symbol id="hp-strip" viewBox="0 0 320 1200" preserveAspectRatio="none"><use href="#hp-1" width="320" height="240"/><use href="#hp-2" y="240" width="320" height="240"/><use href="#hp-3" y="480" width="320" height="240"/><use href="#hp-4" y="720" width="320" height="240"/><use href="#hp-5" y="960" width="320" height="240"/></symbol>
+      </defs></svg>
+      <div class="scene" id="scene">
+        <div class="in">
+          <p class="top" aria-hidden="true"><span>Selected work</span><span>2023–2026</span></p>
+          <div class="list" role="group" aria-label="Five projects: point at a name to see its picture, or use the arrow keys">
+            <button class="row" type="button"><span class="nm">Harbor House</span> <span class="mt">House · 2026</span></button>
+            <button class="row" type="button"><span class="nm">Paper Lanterns</span> <span class="mt">Light show · 2025</span></button>
+            <button class="row" type="button"><span class="nm">North Trail</span> <span class="mt">Trail signs · 2025</span></button>
+            <button class="row" type="button"><span class="nm">Slow Coffee</span> <span class="mt">Café · 2024</span></button>
+            <button class="row" type="button"><span class="nm">Night Market</span> <span class="mt">Festival · 2023</span></button>
+          </div>
+        </div>
+        <div class="card" aria-hidden="true">
+          <div class="ghost"><svg class="strip"><use href="#hp-strip" width="100%" height="100%"/></svg></div>
+          <div class="pop"><div class="shade"></div><div class="clip"><div class="wipe"><div class="unwipe"><svg class="strip"><use href="#hp-strip" width="100%" height="100%"/></svg></div></div></div></div>
+        </div>
+      </div>
+      <i class="line" id="line" aria-hidden="true"></i>
+      <span class="cap i" id="c-strip" aria-hidden="true" data-hb-caption>Strip: all the pictures, ready</span>
+      <span class="cap i" id="c-card" aria-hidden="true" data-hb-caption>Card: a window</span>
+      <span class="cap i" id="c-line" aria-hidden="true" data-hb-caption>Line: grows as it trails</span>
+      <span class="cap i" id="c-ptr" aria-hidden="true" data-hb-caption>Pointer</span>
+      <span class="cap half first" aria-hidden="true" data-hb-caption>Covers the name</span>
+      <span class="cap half second" aria-hidden="true" data-hb-caption>Beside the name</span>
+      <!-- The drawn pointers come last, so no label ever hides one -->
+      <svg class="ptr" id="p-real" viewBox="0 0 20 26" aria-hidden="true"><use href="#hp-arrow"/></svg><svg class="ptr" id="p-twin" viewBox="0 0 20 26" aria-hidden="true"><use href="#hp-arrow"/></svg>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the card is a window, and a strip of all five pictures slides behind it. The line grows while the card trails you: move over the names, or press Show me.</p>
+      <p data-hb-for="compare" hidden>Covers the name: the card lands on the word you are reading and hides it; Beside the name: it keeps clear of the word. Move over a name, or press Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then point at a name or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="come-lbl">How it arrives</p>
+        <div class="seg" id="come-seg" role="group" aria-labelledby="come-lbl">
+          <button type="button" data-v="grow" class="on" aria-pressed="true">Grows</button>
+          <button type="button" data-v="open" aria-pressed="false">Slides open</button>
+          <button type="button" data-v="fade" aria-pressed="false">Fades</button>
+        </div>
+        <p class="hb-hint">How the picture comes in when you reach a name.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="follow-lbl">How it follows</p>
+        <div class="seg" id="follow-seg" role="group" aria-labelledby="follow-lbl">
+          <button type="button" data-v="right" aria-pressed="false">Right with you</button>
+          <button type="button" data-v="soft" class="on" aria-pressed="true">Softly behind</button>
+          <button type="button" data-v="name" aria-pressed="false">Stays by the name</button>
+        </div>
+        <p class="hb-hint">Softly trails your pointer a little.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="size-lbl">Picture size</p>
+        <div class="seg" id="size-seg" role="group" aria-labelledby="size-lbl">
+          <button type="button" data-v="small" aria-pressed="false">Small</button>
+          <button type="button" data-v="medium" class="on" aria-pressed="true">Medium</button>
+          <button type="button" data-v="large" aria-pressed="false">Large</button>
+        </div>
+        <p class="hb-hint">Large shows more but hides more of the list.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Leans as you move</span><input class="hb-switch" type="checkbox" role="switch" id="lean-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">The card tilts with your speed.</p>
+        </div>
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Dims the other names</span><input class="hb-switch" type="checkbox" role="switch" id="dim-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">The name you point at stands out.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a hover image preview to [your list of projects or names]. When the pointer moves onto a name, show that name's picture in a small card beside the pointer, never on top of the name. Let the card arrive and follow as the settings choose. Keep all the pictures ready in that one card, stacked as a strip, and slide the strip when the visitor moves to another name. Move the card with transforms only and take it away when the pointer leaves the list. On touch screens, show the picture when a name is tapped; from the keyboard, when the name has focus. If the visitor has reduced motion turned on, let the picture appear beside the name without moving. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A hover image preview turns a plain list of names into a small gallery: point at a name and its picture pops up in a card beside the pointer. The card trails the pointer and leans a little as it moves, going to another name slides the next picture into it, and leaving the list takes it away. The list stays clean and quick to read, and the pictures are there for whoever wants a look.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Portfolios</li><li>Project lists</li><li>Menus with pictures</li><li>Team lists</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Lists people read fast</li><li>Pages that already show the pictures</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../image-trail/"><b>Image Trail</b><span>Pictures drop behind the pointer as it moves</span></a><a class="hb-rel" href="../cursor-follower/"><b>Cursor Follower</b><span>A shape that follows the pointer itself</span></a><a class="hb-rel" href="../magnifier-lens/"><b>Magnifier Lens</b><span>A round window that shows a picture up close</span></a><a class="hb-rel" href="../tooltip-reveal/"><b>Tooltip Reveal</b><span>A small label that shows up beside a button</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $=id=>document.getElementById(id),stage=$('stage'),scene=$('scene'),slowTog=$('slow-tog'),line=$('line');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),stacked=matchMedia('(max-width:600px)');
+  const FRAME=1000/60,SIZES={small:.64,medium:.82,large:1};
+  const caps=['c-strip','c-card','c-line','c-ptr'].map($),ptrs=[$('p-real'),$('p-twin')];
+  const world=el=>({el,rows:[...el.querySelectorAll('.row')],card:el.querySelector('.card'),strips:[...el.querySelectorAll('.strip')]});
+  const real=world(scene);let twin=null;
+  // W,H: the list's box; R: each name's row and its left and right end; w,h: the card; GAP: the room between the pointer or the name and the card
+  let mode='normal',W=0,H=0,R=[],longest=0,free=0,w=0,h=0,walk=1,GAP=24,follow='soft',size='medium',leans=true;
+  // cur: the name shown (-1 none); px,py: the pointer; pin: the card stays by the name (keyboard, tap, reduced motion); posed: a view at rest
+  let cur=-1,last=0,px=0,py=0,pin=false,posed=false,on=false,gone=true,goneT=0,side=1,hovering=false,over=null,half=0,keyed=false,timer=0,guard=0,glideF=0,ghost=false;
+  // Where the card is now: s.x,s.y follow the pointer, s.o is its side of it, s.c the copy's place, s.p the strip, s.r the lean. free: where it may begin, past every name
+  const s={x:0,y:0,o:0,c:0,p:0,r:0};let raf=0,shown=1,lastT=null,vx=0,vy=0,capY=[];
+  const compare=()=>mode==='compare',slow=()=>slowTog.checked?3:1,byName=()=>pin||follow==='name'||reduce.matches;
+  function measure(keep){
+    stage.style.setProperty('--k',slow());
+    W=scene.clientWidth;H=scene.clientHeight;if(!W)return;
+    const nudge=stacked.matches?4:10;GAP=stacked.matches?14:24;
+    R=real.rows.filter(r=>r.offsetParent).map(r=>{const n=r.firstElementChild;return{t:r.offsetTop,b:r.offsetTop+r.offsetHeight,y:r.offsetTop+r.offsetHeight/2,l:n.offsetLeft,r:n.offsetLeft+n.offsetWidth+nudge}});
+    R.forEach((r,i)=>{if(R[i+1])r.b=R[i+1].t});capY=caps.map(c=>[c.offsetWidth,c.offsetHeight]);
+    for(const v of twin?[real,twin]:[real]){v.x=v.el.offsetLeft+v.el.clientLeft;v.y=v.el.offsetTop+v.el.clientTop}   // the list's place in the box, read once
+    // The card is as large as fits beside the longest name. In See inside the whole strip fits in the box, with room above and below to slide.
+    longest=Math.max(...R.map(r=>r.r));free=longest+Math.min(GAP,16);
+    const room=W-longest-GAP-8,most=mode==='inside'?Math.min((H-16)/6*4/3,room-side_()-4):Math.min(H*(compare()&&stacked.matches?.84:.62)*4/3,room);
+    w=4*Math.floor(most*(mode==='inside'?.4+.6*SIZES[size]:SIZES[size])/4);h=w*.75;walk=Math.max(0,h-(H-16-5*h)/4)/(R[1].y-R[0].y);stage.style.setProperty('--w',w+'px');
+    if(cur>=R.length)setName(R.length-1);
+    if(posed)pose();else if(pin&&cur>=0)hold(cur);else if(hovering&&over)aimAt(over);
+    if(keep===true&&on)wake();else snap();
+  }
+  // ---- Which name, and the card's arrival and leaving ----
+  function setName(i){cur=i;if(i>=0)last=i;for(const v of twin?[real,twin]:[real])v.rows.forEach((r,k)=>r.classList.toggle('is',k===i))}
+  function show(){
+    clearTimeout(goneT);if(on)return;
+    if(gone)place(true);   // it was away: it arrives where it belongs, on the right picture, instead of flying there
+    on=true;gone=false;stage.classList.add('on');
+  }
+  function hide(){
+    if(!on)return;on=false;stage.classList.remove('on');setName(-1);
+    goneT=setTimeout(()=>{gone=true},reduce.matches?0:300*slow());
+  }
+  // The pointer at x,y of the list's box: the name in that row, or none (above or below the list)
+  function aim(x,y){
+    px=x;py=y;pin=false;posed=false;
+    const i=R.findIndex(r=>y>=r.t&&y<r.b);
+    if(i<0)return hide();if(i!==cur)setName(i);show();wake();
+  }
+  // The card beside a name with no pointer: the keyboard, a tap
+  function hold(i){pin=true;posed=false;setName(i);px=mode==='inside'?R[i].r+2:(R[i].l+R[i].r)/2;py=R[i].y;show();wake()}
+  // The views at rest: the pointer waits on one name. In See inside the card is held part of the way through its trailing.
+  function pose(){
+    const q=at(...poseAt()),i=poseAt()[0];
+    setName(i);pin=false;posed=true;px=q.x;py=q.y;show();wake();
+  }
+  function rest(){pin=false;keyed=false;if(mode==='normal')hide();else pose();ghosts()}
+  // ---- The movement: every frame each value goes a share of its way, by the time that passed, so it starts at once and ends softly ----
+  function goals(){
+    const r=R[Math.max(0,cur<0?Math.min(last,R.length-1):cur)],name=byName(),edge=W-8-side_(),low=longest+(mode==='inside'?28:20)+side_();
+    if(name)side=1;
+    else if(side>0&&px+GAP+w>edge&&px-w>low)side=-1;   // no room on the right: the card changes sides
+    else if(side<0&&(px+GAP+w<edge-32||px-w<low-12))side=1;
+    const lag=posed&&mode==='inside'&&follow==='soft'&&!name?stacked.matches?W*.12-22:W*.1:0;   // as far behind as a pointer crossing the box leaves it
+    return{x:(name?longest:px)+lag,y:name?r.y:py,o:side>0?GAP:-GAP-w,c:name?(r.l+r.r)/2:px,p:Math.max(0,cur<0?last:cur),r:lag&&leans?-5:0,name};
+  }
+  const side_=()=>mode==='inside'?Math.max(capY[0][0],capY[1][0],capY[2][0])+12:0;   // the room See inside's labels need beside the card
+  function place(jump,n=1){
+    if(!R.length)return;
+    const g=goals(),go=k=>jump||reduce.matches?1:1-Math.pow(1-k,n),was=[s.x+s.o,s.y];
+    const f=go(g.name?.17:follow==='right'?1:.11);
+    s.x+=(g.x-s.x)*f;s.y+=(g.y-s.y)*f;s.c+=(g.c-s.c)*f;
+    s.o+=(g.o-s.o)*go(.16);s.p+=(g.p-s.p)*go(.19);
+    if(jump||reduce.matches){vx=vy=0;s.r=g.r}
+    else{
+      vx+=((s.x+s.o-was[0])/n-vx)*go(.3);vy+=((s.y-was[1])/n-vy)*go(.3);
+      const lean=leans?Math.max(-8,Math.min(8,g.r+vx*.45+vy*.3)):0;s.r+=(lean-s.r)*go(.22);
+    }
+    draw(g);
+    return Math.abs(g.x-s.x)+Math.abs(g.y-s.y)+Math.abs(g.o-s.o)+Math.abs(g.c-s.c)>.3||Math.abs(g.p-s.p)>.002||Math.abs(g.r-s.r)>.05;
+  }
+  function draw(){
+    // In Compare the card keeps below its half's name. In See inside it goes down less than the pointer does, so the strip is seen sliding.
+    const ins=mode==='inside',a=Math.abs(s.r)*Math.PI/180,up=ins?(s.p+.5)*h:h/2+(compare()?R[0].t:0),down=ins?(4.5-s.p)*h:h/2;
+    const ex=w/2*Math.cos(a)+h/2*Math.sin(a)+4,ey=w/2*Math.sin(a)+4,cl=(v,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),v));
+    const cy=cl(ins?H/2+(s.y-H/2)*walk:s.y,up+ey,H-down-ey),cx=cl(Math.max(s.x+s.o,free)+w/2,ex,W-ex-(side>0?side_():0));
+    put(real,cx,cy);
+    if(twin&&compare())put(twin,cl(s.c,ex,W-ex),cy);
+    if(side!==shown){shown=side;stage.style.setProperty('--gx',side>0?'0%':'100%');stage.style.setProperty('--sd',side)}
+    if(ghost)drawPtrs();if(mode==='inside')marks(cx,cy);
+  }
+  function put(v,cx,cy){
+    v.card.style.transform=`translate(${(cx-w/2).toFixed(2)}px,${(cy-h/2).toFixed(2)}px) rotate(${s.r.toFixed(2)}deg)`;
+    v.strips.forEach(t=>{t.style.transform=`translateY(${(-s.p*20).toFixed(3)}%)`});
+  }
+  function wake(){if(!raf){lastT=null;raf=requestAnimationFrame(step)}}
+  function step(ts){
+    const dt=lastT===null?FRAME:Math.min(ts-lastT,50);lastT=ts;
+    raf=place(false,Math.max(.01,dt/FRAME/slow()))?requestAnimationFrame(step):0;if(!raf)place(true);   // at rest it sits exactly on one picture
+  }
+  function snap(){cancelAnimationFrame(raf);raf=0;stage.classList.add('now');place(true);ghosts();stage.offsetWidth;stage.classList.remove('now')}
+  // ---- The visitor: a mouse or a pen in the air, a tap, the keyboard ----
+  // Where a pointer event is in the list's box; in Compare the same spot counts in both halves
+  function aimAt(e){
+    const el=twin&&compare()&&within(twin.el,e)?twin.el:scene,b=el.getBoundingClientRect();
+    half=el===scene?0:1;aim(e.clientX-b.left-el.clientLeft,e.clientY-b.top-el.clientTop);
+    if(cur<0&&mode!=='normal')pose();ghosts();
+  }
+  const within=(el,e)=>{const b=el.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<b.right&&e.clientY>=b.top&&e.clientY<b.bottom};
+  stage.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch')return;
+    if(e.isTrusted&&running())stopRun();
+    hovering=true;keyed=false;over={clientX:e.clientX,clientY:e.clientY};aimAt(over);
+  });
+  stage.addEventListener('pointerleave',e=>{if(e.pointerType==='touch')return;hovering=false;over=null;if(!running())rest()});
+  addEventListener('scroll',()=>{if(hovering&&over&&!pin&&!running())aimAt(over)},{passive:true});   // the page moved under a still mouse
+  // A tap on a name shows its picture beside it; a second tap, or a tap elsewhere, puts it away. The page still scrolls under a finger.
+  let touch=false;
+  document.addEventListener('pointerdown',e=>{touch=e.pointerType==='touch'},true);
+  document.querySelector('.hb-page').addEventListener('click',e=>{
+    const inside=stage.contains(e.target);
+    if(!e.isTrusted||!inside&&(!touch||!pin||e.target.closest('button,a,input,label,summary')))return;
+    if(e.detail===0||touch){
+      const el=twin&&compare()&&within(twin.el,e)?twin.el:scene,y=e.clientY-el.getBoundingClientRect().top-el.clientTop;
+      const i=e.detail===0?real.rows.indexOf(e.target.closest('.row')):inside?R.findIndex(r=>y>=r.t&&y<r.b):-1;
+      stopRun();if(i<0||touch&&e.detail&&pin&&i===cur)rest();else{hold(i);keyed=e.detail===0;ghosts()}
+    }
+  });
+  // Tab goes through the names, the up and down arrows too; Escape puts the picture away
+  scene.addEventListener('focusin',e=>{const i=real.rows.indexOf(e.target);if(i<0||!e.target.matches(':focus-visible'))return;stopRun();keyed=true;hold(i);ghosts()});
+  scene.addEventListener('focusout',e=>{if(keyed&&!scene.contains(e.relatedTarget))rest()});
+  scene.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='Escape'){if(on){stopRun();rest()}return}
+    const d={ArrowDown:1,ArrowUp:-1}[e.key],i=real.rows.indexOf(e.target);if(!d||i<0)return;
+    e.preventDefault();const to=Math.max(0,Math.min(R.length-1,i+d));
+    if(to===i)hold(i);else real.rows[to].focus();keyed=true;ghosts();
+  });
+  // ---- Show me: a drawn pointer glides over three names and leaves. Its moves are three times as long in Slow motion, its stops are not. ----
+  // A spot of the run: a row (0 the first; between two rows for a glide) and how far across the free room, so it holds after a resize
+  function at(row,u){
+    const i=Math.max(0,Math.min(R.length-1,Math.floor(row))),j=Math.min(R.length-1,i+1),f=row-i,y=row<0?R[0].y+row*(R[0].y+8):R[i].y+(R[j].y-R[i].y)*f;
+    const l=R[0].l+8,most=Math.max((row<0?R[0].r:R[i].r+(R[j].r-R[i].r)*f)+6,W-w-GAP-12-side_());return{x:l+(most-l)*u,y};
+  }
+  // The views' waiting spot, and how far across the pointer is now
+  const poseAt=()=>mode==='inside'?[2,spotOn(2,stacked.matches?.94:.62)]:[1,across(1,R[1].l+(R[1].r-R[1].l)*.5)];
+  const spotOn=(i,u)=>byName()?across(i,R[i].l+(R[i].r-R[i].l)*.7):u;   // a card that waits by the name: the pointer stays on the name, off the picture
+  function across(i,x){const a=at(i,0).x;return(x-a)/(at(i,1).x-a)}
+  let spot=[0,0];
+  // done: what comes when the glide has ended. guard: a timer as long as the glide, so the site's page check knows that something still moves
+  function glide(to,ms,done){
+    cancelAnimationFrame(glideF);clearTimeout(guard);const from=spot;let t=0,prev=null;
+    const go=k=>{const e=k*k*(3-2*k);spot=[from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e];const q=at(...spot);aim(q.x,q.y);drawPtrs()};
+    if(reduce.matches){glideF=0;go(1);done();return}
+    guard=setTimeout(()=>{},ms*slow()+100);
+    glideF=requestAnimationFrame(function f(ts){
+      t+=(prev===null?FRAME:Math.min(ts-prev,50))/slow();prev=ts;const k=Math.min(1,t/ms);
+      go(k);if(k<1)glideF=requestAnimationFrame(f);else{glideF=0;done()}
+    });
+  }
+  function later(fn,ms){clearTimeout(timer);timer=setTimeout(()=>{timer=0;fn()},ms)}
+  const running=()=>timer!==0||glideF!==0;
+  function stopRun(){clearTimeout(timer);clearTimeout(guard);timer=0;cancelAnimationFrame(glideF);glideF=0;ghosts()}
+  const RUN=[[0,.3,420,430],[2,.86,720,480],[4,.5,720,520]];
+  function demo(){
+    stopRun();pin=keyed=false;if(mode==='normal'){if(on&&!hovering)hide();spot=[-.9,.12]}else spot=cur<0?poseAt():[cur,across(cur,px)];
+    const done=()=>{if(hovering&&over)aimAt(over);else rest()};
+    (function next(k){
+      if(k===RUN.length)return mode==='normal'?done():glide(poseAt(),600,()=>later(done,60));
+      const [n,u,ms,stop]=RUN[k],i=n*(R.length-1)/4;
+      glide([i,spotOn(i,mode==='inside'&&stacked.matches?.94:u)],ms,()=>later(()=>next(k+1),stop));
+    })(0);
+    ghosts();
+  }
+  let nudged=false;   // the press a mode sends goes through while the mouse or the keyboard is in the list; the press on arrival leaves the visitor alone
+  $('btn-demo').addEventListener('click',e=>{if(!e.isTrusted&&(hovering||keyed)&&!nudged)return;demo()});
+  document.addEventListener('hb:input',()=>{if(running()){stopRun();if(!hovering&&!pin)rest()}});
+  // ---- See inside and Compare ----
+  // The drawn pointer: during Show me, and in the two views wherever the visitor's own mouse is not
+  function ghosts(){
+    words();
+    ghost=running()||mode!=='normal'&&on;
+    const mouse=hovering&&cur>=0&&!posed&&!running();
+    ptrs[0].classList.toggle('show',ghost&&!(mouse&&half===0));ptrs[1].classList.toggle('show',ghost&&compare()&&!(mouse&&half===1));if(ghost)drawPtrs();
+  }
+  function drawPtrs(){
+    [real,twin].forEach((v,i)=>{if(v&&(i===0||compare()))ptrs[i].style.transform=`translate(${v.x+Math.min(px,W-18)}px,${v.y+Math.min(py,H-24)}px)`});
+  }
+  // See inside: the line from the pointer (or the end of the name it is on) to the card's near edge, and the labels.
+  // Three stand in a column beside the card and lean with the strip; Pointer sits between two names. No label ever lies on a name.
+  function marks(cx,cy){
+    const r=R[Math.max(0,cur)],tan=Math.tan(s.r*Math.PI/180),[S,C,L,P]=capY,cl=(v,m,most)=>Math.max(4,Math.min(most-m-4,v));
+    const x0=Math.max(px,r.r+4),ex=cx+(cx>=x0?-w/2-3:w/2+3),ey=Math.max(cy-h/2+6,Math.min(cy+h/2-6,py)),no=byName()||Math.abs(x0-cx)<w/2+3;
+    line.style.transform=`translate(${x0.toFixed(1)}px,${py.toFixed(1)}px) rotate(${Math.atan2(ey-py,ex-x0).toFixed(3)}rad) scaleX(${no?0:Math.hypot(ex-x0,ey-py).toFixed(1)})`;
+    const q=Math.max(0,Math.min(1,(GAP-s.o)/(2*GAP+w))),x=(m,y)=>cl((cx+w/2+12)*(1-q)+(cx-w/2-12-m)*q+(cy-y)*tan,m,W);
+    const y1=cl(cy-(s.p+.5)*h+2,S[1],H),y2=Math.min(Math.max(cy-C[1]/2,y1+S[1]+5),H-C[1]-L[1]-9),y3=y2+C[1]+5;
+    const y4=cl((cur<2?r.t:r.b)-P[1]/2,P[1],H),clear=Math.abs((cy-y4)*tan)+8,from=cx-w/2-clear-(side>0?0:side_()),to=cx+w/2+clear+(side>0?side_():0);
+    const x4=[px-P[0]-4,px+18].find(v=>v>=4&&v+P[0]<=W-4&&(v+P[0]<from||v>to));
+    [[x(S[0],y1+S[1]/2),y1],[x(C[0],cy),y2],[x(L[0],cy),y3],[x4||0,y4]].forEach((p,i)=>{caps[i].style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`});
+    caps[2].style.opacity=byName()?0:1;caps[3].style.opacity=x4===undefined?0:1;
+  }
+  // Compare's first half: a copy of the list, made once, with no ids, focus or name; only where its card sits is different
+  function makeTwin(){
+    const el=scene.cloneNode(true);el.removeAttribute('id');el.classList.add('twin');el.inert=true;el.setAttribute('aria-hidden','true');
+    el.querySelectorAll('[role]').forEach(x=>{x.removeAttribute('role');x.removeAttribute('aria-label')});
+    stage.insertBefore(el,scene);twin=world(el);
+  }
+  // The labels follow what the card does now (a tap or a key parks it by the name); the note follows the setting
+  const noteEl=document.querySelector('[data-hb-for="inside"]'),FIRST=noteEl.textContent,NOTE={right:'The line stays short, as the card keeps up:',name:'The card waits beside each name:'};let said='';
+  function words(){
+    const f=reduce.matches?'still':follow,now=(byName()?'name':follow)+f;if(now===said)return;said=now;
+    $('c-line').textContent=follow==='right'?'Line: stays short':'Line: grows as it trails';
+    $('c-card').textContent=byName()?'Card: waits by the name':'Card: a window';
+    const t=f==='soft'?FIRST:f==='still'?'Inside, the card is a window onto one strip of all five pictures. It waits beside each name: move over the names, or press Show me.':FIRST.replace(/The line [^:]*:/,NOTE[f]);
+    if(noteEl.textContent!==t)noteEl.textContent=t;
+    capY=caps.map(c=>[c.offsetWidth,c.offsetHeight]);
+  }
+  document.addEventListener('hb:mode',e=>{
+    mode=e.detail.mode;nudged=true;Promise.resolve().then(()=>nudged=false);
+    if(compare()&&!twin)makeTwin();const live=running()||pin||hovering&&cur>=0;
+    if(!live){posed=mode!=='normal';if(!posed)hide()}
+    measure();ghosts();
+  });
+  reduce.addEventListener('change',()=>{words();measure()});
+  document.fonts.ready.then(measure);new ResizeObserver(measure).observe(stage);
+  function choices(id,pick){
+    const buttons=document.querySelectorAll('#'+id+' button');
+    buttons.forEach(b=>b.addEventListener('click',()=>{
+      buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});
+      pick(b.dataset.v);
+    }));
+  }
+  choices('come-seg',v=>{
+    stage.classList.remove('grow','open','fade');stage.classList.add(v);
+    if(on&&!reduce.matches){stage.classList.add('now');stage.classList.remove('on');stage.offsetWidth;stage.classList.remove('now');stage.classList.add('on')}   // a picture on show comes in again, the new way
+  });
+  choices('follow-seg',v=>{follow=v;if(posed)pose();ghosts();if(on)wake()});
+  choices('size-seg',v=>{size=v;measure(true)});
+  $('lean-tog').addEventListener('change',e=>{leans=e.target.checked;if(on)wake()});
+  $('dim-tog').addEventListener('change',e=>stage.classList.toggle('dims',e.target.checked));
+  slowTog.addEventListener('change',()=>stage.style.setProperty('--k',slow()));
+  words();measure();
+</script>
+</body>
+</html>

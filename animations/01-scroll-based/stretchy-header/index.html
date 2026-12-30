@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stretchy Header: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="Pull the page down and the top picture stretches like rubber. Best for profile pages. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/stretchy-header/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Stretchy Header: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="Pull the page down and the top picture stretches like rubber. Best for profile pages. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/stretchy-header/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Stretchy Header: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="Pull the page down and the top picture stretches like rubber. Best for profile pages. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Stretchy Header", "name": "Stretchy Header", "description": "Pull the page down and the top picture stretches like rubber. Best for profile pages. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/stretchy-header/", "inLanguage": "en", "articleSection": "Scroll-Based", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Scroll-Based, Stretchy Header"}</script>
+  <style>
+    :root{--ui-accent:#6ea8ff;--ink:#1d2f2b;--paper:#f4ecdd;--rust:#a4461d}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    /* pan-y: a finger that starts upward scrolls the page as usual; one that starts downward is taken by the script */
+    .stage{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);position:relative;overflow:hidden;background:#0b0b0d;touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;cursor:grab}
+    .stage.held{cursor:grabbing}
+    /* The page's parts cover its own focus ring, so the ring is drawn over them */
+    .half:has(:focus-visible)::after{content:"";position:absolute;inset:0;z-index:6;border-radius:11px;box-shadow:inset 0 0 0 3px var(--ui-accent),inset 0 0 0 5px #0b0b0d;pointer-events:none}
+    .defs{position:absolute;width:0;height:0;overflow:hidden}
+    .half{position:relative;min-width:0;overflow:hidden}
+    .view{position:absolute;inset:0;overflow:hidden;container-type:size;color:var(--ink)}
+    /* The picture grows from its top edge. It is drawn --k times too large and shown smaller, so it stays sharp when it is stretched */
+    .pic{--k:1.7;position:absolute;left:-1px;top:0;width:calc(100% + 2px);height:calc(52% + 2px);transform-origin:50% 0;will-change:transform}
+    .pic svg{position:absolute;left:0;top:0;width:calc(100% * var(--k));height:calc(100% * var(--k));transform:scale(calc(1 / var(--k)));transform-origin:0 0}
+    /* The blurred copy is drawn once and only fades in over the sharp one */
+    .pic .soft{display:none;opacity:0;will-change:opacity}.stage.is-soft .soft{display:block}
+    .body{position:absolute;left:0;right:0;top:52%;height:calc(48% + 60px);background:var(--paper);will-change:transform;
+      --pad:clamp(12px,4.6cqw,44px);--b:clamp(46px,23cqh,88px)}
+    .badge{position:absolute;left:var(--pad);top:calc(var(--b) * -.5);width:var(--b);height:var(--b);display:block;filter:drop-shadow(0 3px 5px rgba(20,35,30,.28))}
+    .name{padding:clamp(5px,2.6cqh,10px) 0 0 calc(var(--pad) + var(--b) + clamp(8px,1.8cqw,18px));white-space:nowrap}
+    .name b{display:block;font-size:clamp(18px,8cqh,31px);line-height:1.1;font-weight:750;letter-spacing:-.02em}
+    .name i{font-style:normal}
+    .name span{display:block;margin-top:2px;font-size:clamp(12px,3.9cqh,15px);line-height:1.3;font-weight:550;color:var(--rust)}
+    .text{width:min(44%,420px);margin:clamp(6px,4cqh,15px) 0 0 var(--pad);font-size:clamp(13px,4.2cqh,16px);line-height:1.5;text-wrap:balance;color:#40534d}
+    .cards{position:absolute;right:var(--pad);top:clamp(12px,6cqh,24px);width:44%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.2cqw,12px)}
+    .cards div{overflow:hidden;border-radius:12px;background:#fffaf1;font-size:clamp(12px,3.6cqh,14px);line-height:1.25;color:#566660}
+    .cards svg{display:block;width:100%;height:clamp(40px,17cqh,68px)}
+    .cards p{padding:clamp(4px,2cqh,8px) 10px clamp(5px,2.4cqh,10px)}
+    .cards span{white-space:nowrap}.cards b{display:block;font-size:clamp(13px,4cqh,15px);color:var(--ink)}
+    /* A narrow page (a phone, half of Compare): the text runs across and the cards line up under it */
+    @container (max-width:700px){
+      .name b{font-size:clamp(18px,7cqh,27px)}.name span{font-size:clamp(12px,3.6cqh,14px)}
+      .text{width:auto;margin:clamp(5px,2.4cqh,10px) var(--pad) 0;line-height:1.4;font-size:clamp(12px,3.9cqh,14px)}
+      .cards{position:static;width:auto;margin:clamp(7px,3.2cqh,13px) var(--pad) 0}
+      .cards div{display:flex;align-items:center;border-radius:10px}
+      .cards svg{width:44%;height:clamp(32px,12cqh,46px);flex:none}
+      .cards p{padding:0 0 0 8px}.cards span{display:none}
+      .cards b{font-size:clamp(12px,3.6cqh,14px)}
+    }
+    @container (max-width:240px){
+      .badge{--b:44px}.name{padding-left:calc(var(--pad) + 52px)}
+      .name b{font-size:min(21px,11cqw)}
+      .name i,.text{display:none}
+      .cards{gap:5px;margin-top:20px}
+      .cards div{display:block}.cards svg{width:100%;height:42px}
+      .cards p{padding:4px 0 6px;text-align:center}
+    }
+    /* The drawn finger of Show me and of the arrow key: it lands, pulls and lifts off */
+    .tip{position:absolute;left:-19px;top:-19px;z-index:4;width:38px;height:38px;pointer-events:none;will-change:transform}
+    .tip i{display:block;width:100%;height:100%;border-radius:50%;background:rgba(20,34,30,.38);border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(16,28,25,.6),0 4px 12px rgba(16,28,25,.35);opacity:0;transform:scale(1.5);transition:opacity .2s,transform .2s cubic-bezier(.2,.8,.3,1)}
+    .tip.on i{opacity:1;transform:none}.snap .tip i{transition:none}
+    /* Reduced motion: the page as it looks when pulled fades in and out over the page at rest, with its own dark ground in the gap */
+    .still{z-index:1;background:#0b0b0d;opacity:0;pointer-events:none;transition:opacity .3s}.still.on{opacity:1}
+    /* See inside and Compare. See inside: the picture's normal size as a dashed frame, its fixed top edge as a bar, and at the right how far
+       the finger and the page have moved, both from the same line: equal steps of the finger become shorter and shorter steps of the page */
+    .twin,.marks,.cap{display:none}
+    .marks{position:absolute;inset:0;z-index:3;pointer-events:none}
+    .edge{position:absolute;left:0;right:0;top:0;height:5px;background:var(--ui-accent);box-shadow:0 1px 0 rgba(11,11,13,.6)}
+    .size{position:absolute;left:4px;right:4px;top:5px;height:calc(52% - 5px);border:2px dashed #fff;border-top:0;filter:drop-shadow(0 0 1px #0b0b0d) drop-shadow(0 0 1px #0b0b0d)}
+    .marks svg{position:absolute;inset:0;width:100%;height:100%}
+    .marks path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .rail{position:absolute;right:0;top:52%;bottom:0;width:86px;background:rgba(11,11,13,.88);border-radius:10px 0 0 0}
+    .steps{stroke:#c9d3e2;stroke-width:1.5;opacity:.75}.way-f{stroke:#fff;stroke-width:4}.way-p{stroke:var(--ui-accent);stroke-width:4}
+    .cap{position:absolute;left:0;top:0;z-index:5;padding:3px 9px;border-radius:7px;background:rgba(11,11,13,.92);color:#f4f4f2;font:600 13px/17px var(--hb-font);white-space:nowrap;pointer-events:none}
+    .stage[data-hb-mode="inside"] .marks,.stage[data-hb-mode="inside"] .cap.in,.stage[data-hb-mode="compare"] .cap.name-of{display:block}
+    .stage[data-hb-mode="inside"] .cards{visibility:hidden}
+    /* Compare: the same page twice under one pull; the first slides down whole */
+    .stage[data-hb-mode="compare"]{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4px}
+    .stage[data-hb-mode="compare"] .twin{display:block}
+    .cap.name-of{top:8px;left:50%;translate:-50% 0;border:1px solid rgba(244,244,242,.3)}
+    @media(max-width:600px){.cap{font-size:12px;line-height:16px;padding:3px 7px}}
+    @media(max-width:760px){.stage[data-hb-mode="inside"] :is(.text,.name i){visibility:hidden}}
+    @media(max-width:345px){.stage[data-hb-mode="inside"] .name span{visibility:hidden}}
+    @media(prefers-reduced-motion:reduce){.tip i{transition:none}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../hide-on-scroll-header/" rel="prev" aria-label="Previous: Hide-on-Scroll Header"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Hide-on-Scroll Header</span></a><a href="../solid-header/" rel="next" aria-label="Next: Solid Header"><span><span class="hb-dir">Next: </span>Solid Header</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">01.28 · Scroll-Based</p>
+    <h1>Stretchy Header</h1>
+    <p class="hb-lede">Pull the page down and the top picture stretches like rubber. Best for profile pages.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Drag it</h2><p>Pull the page down and let go (or Tab to it and hold the down arrow), or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage">
+      <svg class="defs" aria-hidden="true"><defs>
+        <linearGradient id="sh-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5a6e"/><stop offset=".3" stop-color="#7fa3a2"/><stop offset=".55" stop-color="#f3c48c"/><stop offset=".8" stop-color="#fbe0ae"/></linearGradient>
+        <radialGradient id="sh-sun"><stop offset="0" stop-color="#fff6d8"/><stop offset=".16" stop-color="#ffeab4" stop-opacity=".95"/><stop offset=".45" stop-color="#ffcf86" stop-opacity=".4"/><stop offset="1" stop-color="#ffc67a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="sh-mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe3bb" stop-opacity="0"/><stop offset=".7" stop-color="#fbe3bb" stop-opacity=".75"/><stop offset="1" stop-color="#f7dcb0" stop-opacity=".9"/></linearGradient>
+        <linearGradient id="sh-hill" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#274b42"/><stop offset=".6" stop-color="#4b7355"/><stop offset="1" stop-color="#6d8a58"/></linearGradient>
+        <linearGradient id="sh-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4038"/><stop offset="1" stop-color="#122822"/></linearGradient>
+        <radialGradient id="sh-glow"><stop offset="0" stop-color="#ffcb6b" stop-opacity=".75"/><stop offset="1" stop-color="#ffcb6b" stop-opacity="0"/></radialGradient>
+        <filter id="sh-blur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="5"/></filter>
+        <g id="sh-fir"><path d="M0-62 9-42H5L15-24H9L20-4H2V2H-2V-4H-20L-9-24H-15L-5-42H-9Z" fill="#17342d"/><path d="M0-62 9-42H5L15-24H9L20-4H4L6-22H1L4-40H0Z" fill="#2c5a47"/></g>
+        <!-- The scene: dawn from the right, three ranges, the hut with its lamps on, firs in front. It is drawn wider than the box, for every shape of it -->
+        <g id="sh-scene">
+          <rect x="-170" y="-40" width="1340" height="300" fill="url(#sh-sky)"/>
+          <g fill="#fff8e4"><circle cx="112" cy="22" r="1.3"/><circle cx="236" cy="12" r="1"/><circle cx="322" cy="34" r="1.2"/><circle cx="395" cy="14" r=".9"/><circle cx="48" cy="48" r="1"/><circle cx="560" cy="12" r="1"/></g>
+          <circle cx="652" cy="104" r="150" fill="url(#sh-sun)"/><circle cx="652" cy="104" r="19" fill="#fffbe9"/>
+          <g fill="#ffe9c6" opacity=".7"><path d="M690 47q30-9 62-3 26-9 52 0 28-2 46 7H672q6-4 18-4Z"/><path d="M150 72q26-8 48-2 22-6 44 1 18 0 28 5H132q6-4 18-4Z" opacity=".7"/></g>
+          <path d="M-170 128 20 92 74 112 150 82 240 118 318 96 410 126 520 100 604 124 690 104 760 122 850 90 930 116 1080 84 1170 110V220H-170Z" fill="#b9bfae"/>
+          <!-- Three peaks: a cool side away from the sun, a warm side to it, snow on top -->
+          <g><path d="M136 56 -60 190H330Z" fill="#5f8587"/><path d="M136 56 124 90 146 118 132 150 150 190H330Z" fill="#a8a287"/>
+            <path d="M136 56 78 96 96 98 88 112 112 100 122 106 124 90Z" fill="#dfe7e2"/><path d="M136 56 124 90 134 104 152 96 162 108 176 98 192 104Z" fill="#fff1d6"/></g>
+          <g><path d="M846 40 640 190H1080Z" fill="#6b8d88"/><path d="M846 40 838 82 858 110 842 146 864 190H1080V178Z" fill="#b5a884"/>
+            <path d="M846 40 776 91 794 92 786 108 812 94 828 102 838 82Z" fill="#dfe7e2"/><path d="M846 40 838 82 850 100 870 90 884 106 902 92 922 97Z" fill="#fff1d6"/></g>
+          <g><path d="M418 26 196 192H660Z" fill="#416c73"/><path d="M418 26 404 72 430 104 410 144 436 192H660Z" fill="#8c9a83"/>
+            <path d="M418 26 322 98 344 96 334 116 366 98 378 110 396 92 404 72Z" fill="#dbe8e6"/><path d="M418 26 404 72 420 92 442 82 456 104 478 86 492 98 508 95Z" fill="#fff0d2"/>
+            <path d="M300 114 262 158 290 146M352 128 326 176M548 126 528 150 562 148M486 118 498 158" fill="none" stroke="#2f565e" stroke-width="2" opacity=".35"/></g>
+          <rect x="-170" y="118" width="1340" height="62" fill="url(#sh-mist)"/>
+          <path d="M-170 170C40 146 150 150 270 160S450 164 560 160 740 146 860 152 1010 150 1170 146V260H-170Z" fill="url(#sh-hill)"/>
+          <g><use href="#sh-fir" transform="translate(286 163) scale(.5)"/><use href="#sh-fir" transform="translate(306 166) scale(.66)"/><use href="#sh-fir" transform="translate(330 165) scale(.48)"/><use href="#sh-fir" transform="translate(690 156) scale(.44)"/><use href="#sh-fir" transform="translate(706 157) scale(.6)"/><use href="#sh-fir" transform="translate(728 155) scale(.42)"/><use href="#sh-fir" transform="translate(905 154) scale(.5)"/><use href="#sh-fir" transform="translate(925 155) scale(.68)"/><use href="#sh-fir" transform="translate(74 158) scale(.55)"/><use href="#sh-fir" transform="translate(96 158) scale(.42)"/></g>
+          <!-- The path to the door -->
+          <path d="M545 178C560 186 610 184 632 192S600 210 560 220H610C660 208 690 198 662 188S585 182 561 176Z" fill="#d9c08c"/>
+          <ellipse cx="520" cy="177" rx="96" ry="20" fill="url(#sh-glow)"/>
+          <!-- The hut -->
+          <g id="sh-hut" transform="translate(436 98)">
+            <path d="M28 -4H42V22H28Z" fill="#8b8577"/><path d="M36-4H42V22H36Z" fill="#b7ad97"/><path d="M25-8H45V-3H25Z" fill="#5b574d"/>
+            <path d="M33-13C28-22 42-25 36-35S46-47 42-58C52-49 44-43 45-35S38-24 39-13Z" fill="#fff4dc" opacity=".55"/>
+            <path d="M4 42H66V72H4Z" fill="#6f3c25"/><path d="M4 49H66M4 56H66M4 63H66" stroke="#592d1a" stroke-width="1.2"/>
+            <path d="M66 42 97 8 128 42V72H66Z" fill="#b8693a"/><path d="M66 49H128M66 56H128M66 63H128M73 35H121M80 27H114M87 19H107" stroke="#96502a" stroke-width="1.2"/>
+            <path d="M2 71H66V80H2Z" fill="#6f7167"/><path d="M66 71H130V80H66Z" fill="#a29c88"/><path d="M12 71V80M28 71V75M44 75V80M78 71V75M114 75V80M122 71V75" stroke="#565a50" stroke-width="1.2"/>
+            <path d="M-8 45 22 5H97L62 45Z" fill="#35505a"/><path d="M-4 40 22 5H97L93 9.500H28L4 42Z" fill="#eef1ea"/><path d="M10 33H68M2 41H61" stroke="#263d46" stroke-width="1.2"/>
+            <path d="M97 3 136 47 129 50 97 14 65 50 58 47Z" fill="#263d46"/><path d="M97 3 136 47 132.500 48.500 97 8Z" fill="#f3ead6"/>
+            <g fill="#ffd57c"><rect x="13" y="50" width="16" height="14"/><rect x="42" y="50" width="16" height="14"/><circle cx="97" cy="27" r="5.500"/><rect x="107" y="49" width="15" height="14"/></g>
+            <path d="M21 50V64M13 57H29M50 50V64M42 57H58M97 21.500V32.500M91.500 27H102.500M114.500 49V63M107 56H122" stroke="#7a3f1e" stroke-width="1.5"/>
+            <path d="M8 50H12V64H8ZM30 50H34V64H30ZM37 50H41V64H37ZM59 50H63V64H59ZM103 49H106.500V63H103ZM122.500 49H126V63H122.500Z" fill="#3f7a63"/>
+            <path d="M80 46H98V80H80Z" fill="#2b5a4a"/><path d="M83 50H95V60H83Z" fill="#ffd57c"/><path d="M89 50V60" stroke="#2b5a4a" stroke-width="1.5"/><circle cx="94.500" cy="67" r="1.300" fill="#ffd57c"/>
+            <path d="M76 80H102V84H76Z" fill="#c9c1ab"/><path d="M106 72H128V75H106ZM109 75H111V81H109ZM123 75H125V81H123Z" fill="#6a3a22"/>
+            <path d="M150 84V20" stroke="#4a3524" stroke-width="2.400"/><path d="M151 20C160 16 166 25 178 20L172 28 178 35C166 39 160 31 151 35Z" fill="#c8482a"/>
+          </g>
+          <!-- A walker nearly there, and the signpost -->
+          <g transform="translate(641 172)"><path d="M0 14 3 4M6 14 4 4" stroke="#1d2f2b" stroke-width="2.400" stroke-linecap="round"/><path d="M0-5H7V6H0Z" fill="#c8482a"/><path d="M6-5H11V4H6Z" fill="#e0a33b"/><circle cx="3.500" cy="-8.500" r="3.200" fill="#5a3522"/><path d="M-1 0-5 14" stroke="#4a3524" stroke-width="1.200"/></g>
+          <path d="M-170 204C60 176 200 186 330 198S520 214 640 208 860 184 1170 192V260H-170Z" fill="url(#sh-near)"/>
+          <g><use href="#sh-fir" transform="translate(-128 214) scale(1.7)"/><use href="#sh-fir" transform="translate(-70 210) scale(1.2)"/><use href="#sh-fir" transform="translate(-6 212) scale(1.5)"/><use href="#sh-fir" transform="translate(52 208) scale(1.9)"/><use href="#sh-fir" transform="translate(112 206) scale(1.3)"/><use href="#sh-fir" transform="translate(176 212) scale(1)"/><use href="#sh-fir" transform="translate(372 216) scale(1.15)"/><use href="#sh-fir" transform="translate(402 220) scale(.85)"/><use href="#sh-fir" transform="translate(800 206) scale(1.1)"/><use href="#sh-fir" transform="translate(846 208) scale(1.7)"/><use href="#sh-fir" transform="translate(908 210) scale(1.35)"/><use href="#sh-fir" transform="translate(962 208) scale(2)"/><use href="#sh-fir" transform="translate(1018 212) scale(1.4)"/><use href="#sh-fir" transform="translate(1076 212) scale(1.8)"/><use href="#sh-fir" transform="translate(1130 214) scale(1.2)"/></g>
+          <path d="M716 60q5-6 9 0 5-6 9 0M742 70q4-5 7 0 4-5 7 0M728 78q3-4 6 0 3-4 6 0" fill="none" stroke="#3d5a5c" stroke-width="1.700" stroke-linecap="round"/>
+        </g>
+        <symbol id="sh-badge" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#fffaf1"/><circle cx="50" cy="50" r="44" fill="#1f4a40"/><circle cx="50" cy="50" r="40" fill="none" stroke="#e8b04a" stroke-width="1.500"/>
+          <path d="M32 47A18 18 0 0 1 68 47Z" fill="#e8b04a"/><path d="M50 17V23M31 24 34.500 29M69 24 65.500 29" stroke="#e8b04a" stroke-width="3" stroke-linecap="round"/>
+          <path d="M50 34 76 60H69V72H31V60H24Z" fill="#f4ecdd"/><path d="M50 34 76 60H69V72H50Z" fill="#d9ccb2"/><path d="M45 58H55V72H45Z" fill="#a4461d"/><path d="M22 76H78" stroke="#f4ecdd" stroke-width="3" stroke-linecap="round"/></symbol>
+        <symbol id="sh-beds" viewBox="-60 0 240 60" preserveAspectRatio="xMidYMid slice"><rect x="-100" width="320" height="60" fill="#cfdcd2"/><path d="M-100 48H220V60H-100Z" fill="#b3c5b9"/>
+          <path d="M33 8H38V52H33ZM82 8H87V52H82Z" fill="#7a4526"/><path d="M38 22H82V27H38ZM38 42H82V47H38Z" fill="#9c5a32"/><path d="M50 13H82V22H50ZM50 33H82V42H50Z" fill="#c8482a"/><path d="M50 16H82M50 36H82" stroke="#e8b04a" stroke-width="2"/><rect x="38" y="15" width="13" height="7" rx="3" fill="#fffaf1"/><rect x="38" y="35" width="13" height="7" rx="3" fill="#fffaf1"/></symbol>
+        <symbol id="sh-soup" viewBox="-60 0 240 60" preserveAspectRatio="xMidYMid slice"><rect x="-100" width="320" height="60" fill="#f0cf95"/><path d="M-100 48H220V60H-100Z" fill="#e0b46f"/>
+          <path d="M48 17c-4-5 4-7 0-12M60 17c-4-5 4-7 0-12M72 17c-4-5 4-7 0-12" fill="none" stroke="#fff6e0" stroke-width="3" stroke-linecap="round"/><path d="M34 26H86C86 42 76 50 60 50S34 42 34 26Z" fill="#1f4a40"/><path d="M60 26H86C86 42 76 50 60 50Z" fill="#2f6555"/><ellipse cx="60" cy="26" rx="26" ry="5.500" fill="#fffaf1"/><ellipse cx="60" cy="26.500" rx="22" ry="3.800" fill="#c8602a"/><circle cx="53" cy="26" r="1.800" fill="#f4d58a"/><circle cx="65" cy="27.500" r="1.800" fill="#5f8a4f"/></symbol>
+        <symbol id="sh-trails" viewBox="-60 0 240 60" preserveAspectRatio="xMidYMid slice"><rect x="-100" width="320" height="60" fill="#bcd3d3"/><path d="M-100 44 0 40 40 16 66 34 88 22 126 44 220 40V60H-100Z" fill="#7ea296"/><path d="M-100 50Q60 38 220 50V60H-100Z" fill="#4b7355"/>
+          <path d="M57 6H62V54H57Z" fill="#6a3a22"/><path d="M50 11H82L88 17 82 23H50Z" fill="#e8b04a"/><path d="M70 27H40L34 32.500 40 38H70Z" fill="#fffaf1"/><path d="M56 17H76M46 32.500H64" stroke="#1d2f2b" stroke-width="2.200" stroke-linecap="round"/></symbol>
+      </defs></svg>
+      <!-- Compare's first half: the script puts a copy of the page here -->
+      <div class="half twin" id="twin" aria-hidden="true" inert>
+        <div class="tip"><i></i></div>
+        <span class="cap name-of" data-hb-caption>Leaves a gap</span>
+      </div>
+      <div class="half" id="half">
+        <div class="view" id="page" tabindex="0" role="group" aria-label="">
+          <div class="pic"><svg viewBox="-150 0 1300 206" preserveAspectRatio="xMidYMid slice"><use href="#sh-scene"/></svg><svg class="soft" viewBox="-150 0 1300 206" preserveAspectRatio="xMidYMid slice"><g filter="url(#sh-blur)"><use href="#sh-scene"/></g></svg></div>
+          <div class="body">
+            <svg class="badge" viewBox="0 0 100 100"><use href="#sh-badge"/></svg>
+            <p class="name"><b>Alder Hut</b><span>1,840 m<i> · Open until October</i></span></p>
+            <p class="text">A warm stove, fourteen beds and a wide view, two hours up from the valley.</p>
+            <div class="cards">
+              <div><svg><use href="#sh-beds"/></svg><p><b>Beds</b><span>Wool quilts</span></p></div>
+              <div><svg><use href="#sh-soup"/></svg><p><b>Soup</b><span>From noon</span></p></div>
+              <div><svg><use href="#sh-trails"/></svg><p><b>Trails</b><span>Two loops</span></p></div>
+            </div>
+          </div>
+        </div>
+        <div class="marks" aria-hidden="true">
+          <div class="size"></div><div class="edge"></div><div class="rail"></div>
+          <svg><path class="steps" id="v-steps"/><path class="way-p" id="v-page"/><path class="way-f" id="v-fing"/></svg>
+        </div>
+        <div class="tip" id="tip" aria-hidden="true"><i></i></div>
+        <span class="cap in" id="c-edge" aria-hidden="true" data-hb-caption>This edge never moves</span>
+        <span class="cap in" id="c-size" aria-hidden="true" data-hb-caption>Dashed: the normal size</span>
+        <span class="cap in" id="c-page" aria-hidden="true" data-hb-caption>Page: not as far</span>
+        <span class="cap in" id="c-fing" aria-hidden="true" data-hb-caption>Finger: this far</span>
+        <span class="cap name-of" aria-hidden="true" data-hb-caption>Stretches</span>
+      </div>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the picture grows from its top edge to fill the space that opens, and the farther your finger goes, the less the page follows it. Pull it, or press Show me.</p>
+      <p data-hb-for="compare" hidden>Leaves a gap: the picture slides down with the page and an empty strip opens above; Stretches: the same pull, but the picture grows to fill it. Pull either one, or press Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then pull the page again or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="far-lbl">How far it stretches</p>
+        <div class="seg" id="far-seg" role="group" aria-labelledby="far-lbl">
+          <button type="button" data-far=".18" aria-pressed="false">A little</button>
+          <button type="button" data-far=".4" class="on" aria-pressed="true">Medium</button>
+          <button type="button" data-far=".8" aria-pressed="false">Far</button>
+        </div>
+        <p class="hb-hint">However hard you pull, it stops there.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="back-lbl">How it goes back</p>
+        <div class="seg" id="back-seg" role="group" aria-labelledby="back-lbl">
+          <button type="button" data-back="slow" aria-pressed="false">Slowly</button>
+          <button type="button" data-back="quick" class="on" aria-pressed="true">Quickly</button>
+          <button type="button" data-back="bounce" aria-pressed="false">With a bounce</button>
+        </div>
+        <p class="hb-hint">What happens when you let go.</p>
+      </div>
+      <div class="hb-setting">
+        <label class="hb-switch-row"><span>Goes soft as it stretches</span><input class="hb-switch" type="checkbox" role="switch" id="soft-tog" autocomplete="off"></label>
+        <p class="hb-hint">The picture blurs while you pull, as in some profile pages.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a stretchy header to [the page with a large picture at the top]. When the visitor is at the top and pulls the page down, keep the picture's top edge where it is and scale the picture up from that edge, so it fills the space that opens. Let the page resist like rubber: the farther the pull, the less it moves. When the visitor lets go, bring both back together. Use transforms only, never changing heights, and never let the picture get smaller than its normal size. Support mouse and touch, and leave normal scrolling alone. If the visitor has reduced motion turned on, fade to the stretched picture instead. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A stretchy header is a large picture at the top of a page that grows when you pull the page down past its start. The picture's top edge stays where it is and the rest of the page moves down, so the picture stretches to fill the space instead of leaving an empty strip. The page resists like rubber, and when you let go both spring back.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Profile pages</li><li>Recipe and travel pages</li><li>Event pages</li><li>Mobile sites</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Pages without a top picture</li><li>Pull to refresh lists</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../../04-micro-interactions/pull-to-refresh/"><b>Pull to Refresh</b><span>The same rubber pull, used to load new items</span></a><a class="hb-rel" href="../cover-card-to-fixed-header/"><b>Cover Card to Fixed Header</b><span>A tall cover that shrinks to a slim bar as you scroll down</span></a><a class="hb-rel" href="../hide-on-scroll-header/"><b>Hide-on-Scroll Header</b><span>A top bar that leaves on the way down and comes back on the way up</span></a><a class="hb-rel" href="../solid-header/"><b>Solid Header</b><span>A see-through menu bar that turns solid as you scroll down</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $=id=>document.getElementById(id);
+  const stage=$('stage'),half=$('half'),twin=$('twin'),page=$('page'),slowTog=$('slow-tog');
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+  const FRAME=1000/60,GIVE=.75;                 // GIVE: how much of the finger's first steps the page takes
+  // How it goes back: how fast the spring is, and how much it is held back (1: it never passes its place)
+  const BACK={slow:{w:6.5,z:1},quick:{w:15,z:1},bounce:{w:12,z:.36}};
+  let H=0,h=0,W=0,max=1;                        // the box, the picture's normal height, and where the pull stops
+  let fing=0,pull=0,carry=0,hand=null;          // how far the finger went, how far the page went, what is left of a jump, and who pulls: 'drag', 'key', 'run' or 'pose'
+  let glide=null,spring=null,raf=0,last=null,timers=[],running=false,poseTimer=0,vel=0,velT=0;
+  let share=.4,back='quick',mode='normal',pid=null,startY=0,startX=0,claimed=false,ghost=null,keyHeld=false,keyTo=0;
+
+  // Rubber: the page takes less and less of the finger's distance and never gets past max
+  const resist=d=>d>0?GIVE*d*max/(max+GIVE*d):0;
+  const unresist=p=>p>0?Math.min(p,max*.97)*max/(GIVE*(max-Math.min(p,max*.97))):0;
+
+  // Compare's first half is a copy of the page, made once
+  const twinPage=copyOf(page);twin.prepend(twinPage);
+  function copyOf(el){
+    const c=el.cloneNode(true);
+    ['id','tabindex','role','aria-label'].forEach(a=>c.removeAttribute(a));
+    c.inert=true;c.setAttribute('aria-hidden','true');
+    return c;
+  }
+
+  // One page, pulled by p: the picture grows from its top edge to fill the space (never smaller than its size) and the rest moves down.
+  // In Compare's first half the picture only moves down with the rest.
+  function put(view,p,stretches){
+    const [pic,body]=view.children,open=Math.max(0,p);
+    pic.style.transform=stretches?'scale('+(1+open/h)+')':'translateY('+p+'px)';
+    body.style.transform='translateY('+p+'px)';
+    pic.lastElementChild.style.opacity=Math.min(1,open/Math.min(H*.16,max*.5));   // whole at half of what the setting allows
+  }
+  function draw(){
+    put(page,pull,true);
+    if(mode==='compare')put(twinPage,pull,false);
+    const shown=hand&&(hand!=='drag'||mode==='inside');
+    tipAt($('tip'),shown||(ghost&&ghost.left),ghost&&ghost.left);
+    if(mode==='compare')tipAt(twin.querySelector('.tip'),shown||(ghost&&!ghost.left),ghost);
+    if(mode==='inside')ways(fing);
+  }
+  // The drawn finger: where it pulls, or (in Compare) where the visitor's own pointer is in the other half
+  function tipAt(el,on,own){
+    el.classList.toggle('on',!!on);
+    if(!on)return;                               // it lifts off where it was
+    const [x,y]=own?[ghost.x,ghost.y]:mode==='inside'?[W-26,Math.min(h+fing,H-20)]:[W*.77,Math.min(H*.2+fing,H-26)];
+    el.style.transform='translate('+x+'px,'+y+'px)';
+  }
+
+  function measure(){
+    W=half.clientWidth;H=half.clientHeight;h=H*.52;max=H*share;
+    if(mode==='inside')guides();
+  }
+
+  /* ── The movement: one frame loop for the pull, the spring and what is left of a jump ── */
+  function wake(){if(!raf){last=null;raf=requestAnimationFrame(frame)}}
+  function frame(ts){
+    const dt=(last===null?0:Math.min(ts-last,50))*(slowTog.checked?1/3:1);
+    last=ts;raf=0;
+    if(glide){
+      const g=glide;g.t+=dt;
+      const s=1-Math.pow(1-Math.min(1,g.t/g.ms),2);
+      fing=g.from+(g.to-g.from)*s*s*(3-2*s);     // starts at once, slows softly
+      if(g.t>=g.ms){glide=null;if(g.then)g.then()}
+    }else if(hand==='key'){
+      if(keyHeld)keyTo=Math.min(keyTo+H*.42*dt/1000,reach());
+      fing+=(keyTo-fing)*(1-Math.pow(1-.14,dt/FRAME));
+      if(!keyHeld&&keyTo-fing<H*.02)letGo();
+    }
+    if(spring){
+      const s=spring,{w,z}=s;s.t+=dt/1000;
+      const e=Math.exp(-z*w*s.t),wd=w*Math.sqrt(1-z*z);
+      pull=z<1?e*(s.x*Math.cos(wd*s.t)+(s.v+z*w*s.x)/wd*Math.sin(wd*s.t)):e*(s.x+(s.v+w*s.x)*s.t);
+      if(pull<0)pull*=.5;                        // past its place the page goes only a little
+      const left=e*(Math.abs(s.x)+20)*(z<1?1:1+w*s.t);   // how far it can still go
+      if(left<4&&s.near){const f=s.near;s.near=null;f()}
+      if(left<.3&&spring===s){spring=null;pull=0}
+    }else{
+      carry*=Math.pow(.8,dt/FRAME);if(Math.abs(carry)<.2)carry=0;
+      pull=resist(fing)+carry;
+    }
+    draw();
+    if(glide||spring||carry||hand==='key'){if(!raf)raf=requestAnimationFrame(frame)}
+  }
+  // Somebody takes hold of the page: it stays where it is, wherever a spring or the pose had it
+  function take(who){
+    clearTimeout(poseTimer);poseTimer=0;
+    glide=null;spring=null;hand=who;vel=0;
+    fing=unresist(pull);carry=pull-resist(fing);
+  }
+  function letGo(near){
+    const v=hand==='drag'&&performance.now()-velT<70?Math.max(-1500,Math.min(400,vel)):0;
+    glide=null;hand=null;ghost=null;fing=0;carry=0;keyHeld=false;
+    spring={x:pull,v,t:0,near,...BACK[back]};
+    wake();
+    if(!running)settle(900);
+  }
+
+  /* ── The visitor: mouse, pen and finger ── */
+  stage.addEventListener('pointerdown',e=>{
+    if((pid!==null&&pid!==e.pointerId)||(e.pointerType==='mouse'&&e.button))return;
+    pid=e.pointerId;startY=e.clientY;startX=e.clientX;claimed=false;
+    if(spring&&Math.abs(pull)>1)claim(e);         // caught on its way back
+  });
+  function claim(e){
+    claimed=true;stage.classList.add('held');
+    try{stage.setPointerCapture(pid)}catch(_){}
+    if(reduce.matches){still(true);return}
+    take('drag');startY=e.clientY-fing;follow(e);
+  }
+  // Compare: the other half shows a drawn finger at the same place
+  function follow(e){
+    if(mode!=='compare')return;
+    const a=half.getBoundingClientRect(),b=twin.getBoundingClientRect(),left=startX<a.left,r=left?b:a;
+    ghost={left,x:Math.max(20,Math.min(W-20,e.clientX-r.left)),y:Math.max(20,Math.min(H-20,e.clientY-r.top))};
+  }
+  stage.addEventListener('pointermove',e=>{
+    if(e.pointerId!==pid)return;
+    if(e.pointerType==='mouse'&&!(e.buttons&1)){drop();return}   // the button was let go out of sight
+    if(!claimed){
+      const dy=e.clientY-startY;
+      if(dy<=0||Math.abs(e.clientX-startX)>dy*2)return;          // upward or sideways: not a pull
+      claim(e);
+    }
+    if(hand!=='drag')return;
+    const before=pull,now=performance.now();
+    fing=Math.max(0,e.clientY-startY);pull=resist(fing)+carry;follow(e);
+    if(now>velT)vel=(pull-before)/(now-velT)*1000;velT=now;
+    draw();if(carry)wake();
+  });
+  function drop(){
+    pid=null;stage.classList.remove('held');
+    if(!claimed)return;
+    claimed=false;
+    if(reduce.matches)still(false);else if(hand==='drag')letGo();
+  }
+  ['pointerup','pointercancel'].forEach(t=>addEventListener(t,e=>{if(e.pointerId===pid)drop()}));
+  // Once the page is pulled, the browser does not turn the same finger into a scroll
+  stage.addEventListener('touchmove',e=>{if(claimed&&e.cancelable)e.preventDefault()},{passive:false});
+
+  /* ── The keyboard: holding the down arrow pulls farther and farther, the up arrow gives way, letting go springs back ── */
+  page.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowDown'&&e.key!=='ArrowUp'||e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.key==='ArrowUp'&&hand!=='key')return;
+    e.preventDefault();
+    if(pid!==null)return;
+    if(reduce.matches){if(e.key==='ArrowDown')still(true);return}
+    if(e.key==='ArrowUp'){keyTo=Math.max(0,keyTo-H*.1);return}
+    if(e.repeat&&hand==='key')return;
+    if(hand!=='key'){take('key');keyTo=fing}
+    keyHeld=true;keyTo=Math.min(keyTo+H*.16,reach());wake();
+  });
+  page.addEventListener('keyup',e=>{if(e.key==='ArrowDown'){keyHeld=false;if(reduce.matches)still(false)}});
+  page.addEventListener('blur',()=>{keyHeld=false;if(reduce.matches&&!claimed&&!running)still(false)});
+
+  /* ── Show me: a drawn finger pulls halfway and lets go, then far and lets go ── */
+  function later(fn,ms){const id=setTimeout(()=>{timers=timers.filter(t=>t!==id);fn()},ms);timers.push(id)}
+  function stopRun(){timers.forEach(clearTimeout);timers=[];running=false;if(glide)glide=null;if(spring)spring.near=null}
+  const far=()=>mode==='inside'?Math.min(H*.62,H-h-20):H*.62;
+  const reach=()=>mode==='inside'?far():H*.8-28;   // the arrow key stops where its drawn finger still shows whole
+  function pullTo(d,ms,hold,then){
+    hand='run';draw();                           // the finger lands
+    later(()=>{take('run');glide={from:fing,to:d,ms,t:0,then:()=>later(then,hold)};wake()},170);
+  }
+  $('btn-demo').addEventListener('click',()=>{
+    if(claimed)return;
+    stopRun();clearTimeout(poseTimer);running=true;
+    if(reduce.matches){still(true);later(()=>{running=false;still(false)},1500);return}
+    const finish=()=>{running=false;settle(700)};
+    const second=()=>pullTo(far(),880,200,()=>letGo(finish));
+    if(pull>2)letGo(()=>later(second,120));      // held or on its way: it is let go first
+    else pullTo(H*.3,600,110,()=>letGo(()=>later(second,90)));
+  });
+  // The visitor's own press, key, wheel or touch in the box ends the run: the page springs back, or their hand takes over
+  function leave(){
+    if(!running)return;
+    stopRun();
+    if(reduce.matches)still(false);else if(hand==='run')letGo();else settle(900);
+  }
+  document.addEventListener('hb:input',leave);
+  stage.addEventListener('focusin',e=>{if(e.isTrusted)leave()});
+  /* ── Reduced motion: nothing slides. The page as it looks when pulled fades in over the page at rest, and out again ── */
+  let stills=null;const stillOn=()=>!!stills&&stills[0].classList.contains('on');
+  function still(on){
+    if(!stills){stills=[page,twinPage].map(v=>{const c=copyOf(v);c.classList.add('still');v.after(c);return c})}
+    const p=resist(far());
+    stills.forEach((c,i)=>{put(c,p,!i);c.offsetWidth;c.classList.toggle('on',on)});
+    if(mode!=='normal'){hand='pose';fing=on?far():poseAt();draw()}
+  }
+
+  /* ── See inside and Compare rest on a page held at half a pull ── */
+  const poseAt=()=>Math.min(H*.36,H-h-28);
+  function pose(){                               // at once
+    clearTimeout(poseTimer);poseTimer=0;glide=null;spring=null;carry=0;
+    hand='pose';fing=poseAt();pull=resist(fing);draw();
+  }
+  // After the visitor's pull or a run the finger comes back and pulls to the pose
+  function settle(ms){
+    clearTimeout(poseTimer);poseTimer=0;
+    if(mode==='normal')return;
+    poseTimer=setTimeout(()=>{
+      if(running||claimed||hand)return;
+      hand='pose';draw();
+      poseTimer=setTimeout(()=>{poseTimer=0;take('pose');glide={from:fing,to:poseAt(),ms:650,t:0};wake();poseTimer=setTimeout(()=>{poseTimer=0},slowTog.checked?2000:700)},170);
+    },ms);
+  }
+  // See inside: the captions, each beside what it names
+  function guides(){
+    const at=(id,x,y)=>{const c=$(id);c.style.left=c.style.top='0';c.style.left=x(c.offsetWidth)+'px';c.style.top=y(c.offsetHeight)+'px'};
+    at('c-edge',w=>(W-w)/2,()=>11);
+    at('c-size',()=>14,()=>h*.45);
+    at('c-page',w=>W-94-w,()=>h+7);
+    at('c-fing',w=>W-94-w,n=>Math.min(H-n-5,h+poseAt()-n/2));
+  }
+  // The two ways from the same line, and a rung for each even step the finger has made: the page's ends come closer and closer
+  function ways(f){
+    const y=Math.min(h+f,H-20),p=h+Math.max(0,hand==='pose'?resist(f):pull),a=Math.min(8,(p-h)*.5),xF=W-26,xP=W-66,step=H*.06;let d='';
+    for(let s=step;s<f-12;s+=step)d+='M'+(h+s<y-12?xF+' '+(h+s)+'L':'')+(xP+3)+' '+(h+resist(s))+'H'+(xP-7);
+    $('v-steps').setAttribute('d',d);
+    $('v-page').setAttribute('d','M'+xP+' '+h+'V'+p+'M'+(xP-a)+' '+(p-a)+'L'+xP+' '+p+'L'+(xP+a)+' '+(p-a));
+    $('v-fing').setAttribute('d','M'+xF+' '+h+'V'+Math.max(h,y-16));
+  }
+
+  const NAME='The page of a mountain hut with a wide picture on top. ';
+  const SAYS={normal:'Hold the down arrow key to pull it down; let go and it springs back.',
+    inside:'It is held half pulled down, with the picture’s normal size, how far the finger went and how far the page followed drawn on it. The down arrow key pulls it.',
+    compare:'Shown twice under the same pull: on the first a gap opens above the picture, on the second the picture stretches to fill it. The down arrow key pulls both.'};
+  document.addEventListener('hb:mode',e=>{
+    const posed=hand==='pose';
+    mode=e.detail.mode;page.setAttribute('aria-label',NAME+SAYS[mode]);measure();
+    if(mode==='normal'){
+      clearTimeout(poseTimer);poseTimer=0;
+      if(posed){                                          // only what the mode posed goes, at once; a run or a pull goes on
+        hand=glide=null;fing=pull=carry=0;stage.classList.add('snap');draw();stage.offsetWidth;stage.classList.remove('snap');
+      }
+      if(stills&&!running&&!claimed)still(false);
+    }else if(reduce.matches)pose();
+    else queueMicrotask(()=>{if(!running&&!hand)settle(0)});   // Show me follows a mode press at once; without it the pose comes by itself
+    draw();
+  });
+  new ResizeObserver(()=>{measure();if(hand==='pose'&&!glide)pose();else draw();if(stillOn())still(true)}).observe(half);
+  document.fonts.ready.then(measure);
+  function choices(id,pick){
+    const all=[...$(id).children];
+    all.forEach(b=>b.addEventListener('click',()=>{
+      all.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});
+      pick(b.dataset);
+    }));
+  }
+  choices('far-seg',d=>{
+    share=+d.far;measure();
+    if(hand&&!reduce.matches){carry=pull-resist(fing);wake()}   // a page held now eases to its new place
+    else if(hand)pose();if(stillOn())still(true);
+  });
+  choices('back-seg',d=>{
+    back=d.back;
+    if(spring){const v=(-spring.x*spring.w)*Math.exp(-spring.z*spring.w*spring.t);spring={...spring,x:pull,v:v*.5,t:0,...BACK[back]}}
+  });
+  $('soft-tog').addEventListener('change',e=>stage.classList.toggle('is-soft',e.target.checked));
+
+  page.setAttribute('aria-label',NAME+SAYS.normal);measure();draw();
+</script>
+</body>
+</html>

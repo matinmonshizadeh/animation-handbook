@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spotlight Tour: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="The page goes dark and a light shows each button in turn. Best for new users. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/spotlight-tour/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Spotlight Tour: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="The page goes dark and a light shows each button in turn. Best for new users. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/spotlight-tour/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Spotlight Tour: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="The page goes dark and a light shows each button in turn. Best for new users. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Spotlight Tour", "name": "Spotlight Tour", "description": "The page goes dark and a light shows each button in turn. Best for new users. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/spotlight-tour/", "inLanguage": "en", "articleSection": "Micro-Interactions", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Micro-Interactions, Spotlight Tour"}</script>
+  <style>
+    :root{--ui-accent:#ff9d5c;--paper:#f1ebdd;--card:#fffdf7;--ink:#22352a;--soft:#5b6a5f;--line:#ddd5c2;--green:#2f6b47;--sun:#f3c552;--dim:.42}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{position:relative;overflow:hidden;background:var(--paper) padding-box} .scene{position:absolute;inset:0;overflow:hidden}
+    .app,.veil,.dark{position:absolute;inset:0}
+    /* The plant app: it lays itself out by its own size, so half a stage holds it as well as a whole one. It keeps a layer of
+       its own, so the browser does not draw the plants again for every frame of the moving hole */
+    .app{container-type:size;will-change:opacity;background:var(--paper);color:var(--ink);font:500 13px/1.3 var(--hb-font);transform-origin:0 0}
+    .page{height:100%;display:flex;flex-direction:column;gap:12px;padding:12px 20px 14px} .bar{display:flex;align-items:center;gap:12px}
+    .brand{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap} .brand svg{width:28px;height:28px}
+    .search{flex:0 1 230px;height:38px;margin:0 auto 0 14px;padding:0 14px;display:flex;align-items:center;gap:8px;border-radius:19px;background:#e6dfcd;color:var(--soft);white-space:nowrap;overflow:hidden}
+    .ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+    .go{display:inline-block;height:40px;padding:0 16px;border:0;border-radius:20px;background:var(--sun);color:#33270a;font:700 13px/40px var(--hb-font);white-space:nowrap;cursor:pointer;transition:transform .2s}
+    .go::first-letter{text-transform:uppercase}
+    @media(hover:hover){.go:hover{transform:translateY(-1px)}} .add{height:40px;padding:0 16px 0 12px;display:flex;align-items:center;gap:7px;border-radius:20px;background:var(--green);color:#fff;font-weight:700;white-space:nowrap}
+    .me{width:40px;height:40px;flex:none;border-radius:50%;overflow:hidden} .me svg,.brand svg{display:block}.me svg{width:100%;height:100%}
+    .cards{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .plant{position:relative;min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;background:var(--card)} /* A wall, a shelf, and the light of a window falling from the upper left */
+    .pic{position:relative;flex:1;min-height:0;overflow:hidden;background:linear-gradient(to top,var(--shelf) 0 13%,var(--edge) 13% 14.5%,var(--wall) 14.5%)}
+    .pic::before{content:"";position:absolute;left:8%;top:-10%;width:42%;height:97%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent 47%,var(--wall) 47% 53%,transparent 53%),linear-gradient(transparent 52%,var(--wall) 52% 57%,transparent 57%),rgba(255,255,255,.42)}
+    .pic svg{position:absolute;inset:0;width:100%;height:100%}
+    .info{flex:none;height:56px;padding:0 10px 0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .info b{display:block;font-size:14px} .info p span{color:var(--soft);font-size:12px;white-space:nowrap} .info i{font-style:normal}
+    .drop{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%;background:#e3edf0;color:#3a7d9e} .drop svg{width:17px;height:17px;fill:currentColor} .drop.due{background:#3a7d9e;color:#fff}
+    .foot{flex:none;height:56px;display:flex;gap:14px}
+    .sky{flex:1;min-width:0;padding:0 16px;display:flex;align-items:center;gap:10px;border-radius:18px;background:#f7dca0;color:#4a3913;white-space:nowrap;overflow:hidden} .sky svg{width:30px;height:30px;flex:none}
+    .week{width:252px;padding:0 10px;display:grid;grid-template-columns:repeat(7,1fr);align-items:center;border-radius:18px;background:var(--card);text-align:center;font-size:11px;line-height:1.35;color:var(--soft)}
+    .week b{display:block;font-size:13px;color:var(--ink)} .week i{display:block;width:6px;height:6px;margin:1px auto 0;border-radius:50%} .week .wet i{background:#3a7d9e} .week .now{padding:3px 0;border-radius:9px;background:#dfe8d6}
+    @container (max-width:700px){
+      .page{gap:9px;padding:8px 10px 10px}.bar{gap:7px}.cards,.foot{gap:8px}
+      .search,.long2,.sky span span{display:none} .brand{margin-right:auto;font-size:14px;gap:6px}.brand svg{width:25px;height:25px}
+      .go{padding:0 9px}.add{flex:none;width:40px;padding:0;justify-content:center}
+      .info{height:50px;padding:0 6px 0 9px;gap:2px}.info b{font-size:13px}.info p span{font-size:11px} .drop{width:32px;height:32px}
+      .foot{height:50px}.week{width:196px;padding:0 6px}.sky{padding:0 10px;gap:8px}
+    }
+    @container (max-width:420px){.drop{position:absolute;right:6px;top:6px;background:#fffdf7}}
+    @container (max-width:340px){.brand span{display:none}} @container (max-width:330px){.info i{display:none}.sky{justify-content:center}.sky span{display:none}}
+    /* A slim box (half a phone): the cards become a list */
+    @container (max-width:250px){
+      .page{gap:7px;padding:6px 7px 8px}.long{display:none}.bar{gap:5px}.brand svg{width:23px;height:23px}
+      .add,.me{width:34px;height:34px} .cards{grid-template-columns:minmax(0,1fr);gap:6px}
+      .plant{flex-direction:row;border-radius:12px}.pic{flex:0 0 42px}.drop{position:static}.info{flex:1;height:auto;padding:0 6px 0 8px}.info b{font-size:12px}
+      .foot{height:44px}.sky{display:none}.week{width:100%;padding:0 3px;border-radius:12px}
+    }
+    @container (max-width:163px){.brand{display:none}.bar{justify-content:space-between}.pic{flex-basis:32px}.info{padding:0 3px 0 5px}.info b{font-size:12px}.info p span{display:none}.drop{width:28px;height:28px}}
+    @container (max-height:290px){.page{gap:8px}.info{height:44px}.foot{height:46px}}
+    /* The dark sheet: two thin layers with one hole each, the second a little wider, so the light has a soft rim */
+    .veil{opacity:0;pointer-events:none;transition:opacity .4s .12s;transform-origin:0 0}
+    .open .veil{opacity:1;pointer-events:auto;cursor:pointer;transition:opacity .3s} .dark{cursor:default;background:rgb(9 19 14 / var(--dim))}
+    .ring{position:absolute;left:0;top:0;pointer-events:none;opacity:0} .lit .ring{opacity:1}
+    .no-ring .ring{display:none} .ring::after{content:"";position:absolute;inset:0;border:2.5px solid #ffe9a6;border-radius:inherit;opacity:0}
+    /* It starts at the edge of the light once the hole has landed, anew at every step, and stops with the tour */
+    .lit .ring::after{animation:ring 1.6s cubic-bezier(.2,.6,.35,1) infinite both var(--wait,.3s)}
+    @keyframes ring{0%{opacity:0;transform:scale(1)}18%{opacity:.95}100%{opacity:0;transform:scale(var(--gx),var(--gy))}}
+    /* The tip */
+    .tip{position:absolute;left:0;top:0;z-index:4;width:min(256px,calc(100% - 20px));padding:14px;border-radius:14px;background:#fff;color:var(--ink);font:500 13px/1.45 var(--hb-font);box-shadow:0 10px 30px rgba(5,14,9,.35);opacity:0;pointer-events:none;transform:translate(var(--fx,0),var(--fy,0));transition:opacity .13s,transform 0s .13s}
+    .tip.show{opacity:1;pointer-events:auto;transform:none;transition:opacity .22s,transform .45s cubic-bezier(.2,.8,.25,1)}
+    .nub{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:3px;background:#fff}
+    .tip-top{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+    .tip h3{font-size:15px;line-height:1.3;letter-spacing:-.01em}
+    .count{flex:none;font-size:12px;color:var(--soft)} .say{position:relative;margin-top:4px;color:#46564b}
+    .acts{position:relative;display:flex;gap:6px;margin-top:12px}
+    .acts>*{height:36px;padding:0 13px;border:0;border-radius:10px;background:none;color:var(--ink);font:600 13px/36px var(--hb-font);cursor:pointer;white-space:nowrap;text-align:center}
+    .acts .skip{margin:0 auto 0 -13px;color:var(--soft)} .acts .back{background:#ebefe9}
+    .acts .next{min-width:62px;background:var(--green);color:#fff;transition:transform .12s,background .12s} .acts .next.hit{transform:scale(.93);background:#1d4a30} .acts [data-off]{visibility:hidden}
+    .hb-page .stage .tip :focus-visible,.hb-page .stage .go:focus-visible{outline-color:#13241a} .hb-page .stage .tip .next:focus-visible{outline-color:#fff}
+    @media(max-width:600px),(max-height:500px){
+      /* 44px high for the finger, drawn as high as the buttons beside it */
+      .go{position:relative;z-index:0;height:44px;margin:-2px 0;line-height:44px;border-radius:22px;background:none}
+      .go::before{content:"";position:absolute;z-index:-1;inset:2px 0;border-radius:20px;background:var(--sun)}
+      .tip{padding:11px 12px}.acts{margin-top:8px}.acts>*{height:44px;line-height:44px}
+      @container (max-width:250px){.go{margin:-5px 0}.go::before{inset:5px 0}}
+    }
+    /* No side has room for the whole tip: it drops its sentence */
+    .tip.tight{padding:6px 12px}.tight .say{display:none}.tight .acts{margin-top:3px}
+    @media(prefers-reduced-motion:reduce){.lit .ring::after{animation:none;inset:-5px;opacity:.9}.tip,.tip.show{transform:none;transition:opacity .2s}.go,.acts .next{transition:none}}
+    /* See inside and Compare: nothing of this shows in Normal, and every rule that follows names the stage's mode */
+    .twin,.way,.beam,.cap{display:none}
+    .cap{position:absolute;z-index:6;padding:3px 9px;border-radius:7px;background:#14201a;color:#f6f3ea;font:600 13px/1.3 var(--hb-font);white-space:nowrap;pointer-events:none}
+    .stage[data-hb-mode="inside"] .cap.in,.stage[data-hb-mode="inside"] .way,.stage[data-hb-mode="inside"] .beam,.stage[data-hb-mode="compare"] .cap.half{display:block}
+    .stage[data-hb-mode="inside"]{background:#83917f}
+    .stage[data-hb-mode="inside"] .app{transform:var(--in-app);border-radius:18px;overflow:hidden}
+    .stage[data-hb-mode="inside"] .veil{transform:var(--in-veil);border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}
+    .way,.beam{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+    .way{overflow:hidden;transform:var(--in-app);transform-origin:0 0} .way path{fill:none;stroke:#d2502c;stroke-width:4;stroke-dasharray:9 7;stroke-linecap:round} .way circle{fill:#d2502c} .way text{fill:#fff;font-weight:700;text-anchor:middle}
+    .beam{opacity:0;transition:opacity .2s} .open .beam{opacity:1;transition:opacity .3s .3s} .beam path{fill:rgba(255,236,170,.24)} .beam path+path{fill:none;stroke:#ffe9a6;stroke-width:2}
+    /* The tip stays at its full size, so its buttons do too; it drops its sentence and leaves the layers in view */
+    .stage[data-hb-mode="inside"] .tip{width:222px} .stage[data-hb-mode="inside"] .say{display:none}
+    .cap-sheet,.cap-tip{transition:opacity .2s} #scene:not(.open)~.cap-sheet,#scene:not(:has(.tip.show))~.cap-tip,.cap.under{opacity:0}
+    .cap-page{left:1.2%;top:calc(75% + 2px)}.cap-way{left:1.2%;top:calc(75% + 32px)}.cap-sheet{right:1.2%;top:calc(27% - 31px)}
+    .stage[data-hb-mode="compare"]{background:#0b0b0d} .stage[data-hb-mode="compare"] .scene{top:32px;left:calc(50% + 2px)}
+    .stage[data-hb-mode="compare"] .twin{display:block;left:0;right:calc(50% + 2px)}
+    .cap.half{top:4px}.cap.first{left:8px}.cap.second{left:calc(50% + 10px)}
+    @media(max-width:600px),(max-height:500px){
+      .cap{padding:2px 7px;font-size:12.4px}
+      .stage[data-hb-mode="inside"] .tip{width:198px}
+      .cap-page{top:calc(59% + 4px)}.cap-way{top:calc(59% + 28px)}.cap-sheet{top:calc(30% - 25px)}
+      .stage[data-hb-mode="compare"] .say{display:none}
+    }
+    @media(max-width:600px){
+      .stage[data-hb-mode="compare"] .scene{top:28px}
+      .stage[data-hb-mode="compare"] .tip{width:calc(100% - 12px)}
+      .stage[data-hb-mode="inside"] .tip{width:min(150px,48%)} .stage[data-hb-mode="inside"] .sky{justify-content:flex-start;padding:0 4px} .stage[data-hb-mode="inside"] .sky span{display:none}   /* room for number 3 */
+      .tip.slim{padding:8px 9px 9px} .slim .tip-top{display:block}
+      .tip.slim h3{font-size:14px;white-space:nowrap} .slim .skip{display:none}
+      .slim .acts>.back,.slim .acts>.next{flex:1;min-width:0;padding:0}
+    }
+    @media(max-width:350px){.cap .more{display:none}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../x-ray-lens/" rel="prev" aria-label="Previous: X-Ray Lens"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>X-Ray Lens</span></a><a href="../screenshot-scroll/" rel="next" aria-label="Next: Screenshot Scroll"><span><span class="hb-dir">Next: </span>Screenshot Scroll</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">04.47 · Micro-Interactions</p>
+    <h1>Spotlight Tour</h1>
+    <p class="hb-lede">The page goes dark and a light shows each button in turn. Best for new users.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Click it</h2><p>Press Take the tour, then Next in the tip (or use the left and right arrow keys), or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+        <linearGradient id="clay" x2="1"><stop stop-color="#dd8a60"/><stop offset=".55" stop-color="#c76b45"/><stop offset="1" stop-color="#a44f31"/></linearGradient>
+        <linearGradient id="glaze" x2="1"><stop stop-color="#7ba6b4"/><stop offset=".55" stop-color="#4f8096"/><stop offset="1" stop-color="#365f75"/></linearGradient>
+        <linearGradient id="chalk" x2="1"><stop stop-color="#fffaf0"/><stop offset=".55" stop-color="#ece2cf"/><stop offset="1" stop-color="#cbbda3"/></linearGradient>
+        <path id="half" d="M0-4C6 8 20 10 28 2 34-4 35-9 34-13 28-11 18-12 10-17 20-17 31-19 37-23 38-29 37-34 35-38 28-34 18-32 10-32 18-35 27-40 32-45 30-51 26-56 22-60 18-54 13-49 8-46 11-52 14-58 15-65 10-71 4-75 0-78Z"/>
+        <g id="leaf"><use href="#half" fill="#2f7a4d"/><use href="#half" fill="#4b9c62" transform="scale(-1 1)"/><path d="M0 0V-70M0-14 22-4M0-26 30-28M0-40 25-48M0-14-22-4M0-26-30-28M0-40-25-48" fill="none" stroke="#8cc98d" stroke-opacity=".55" stroke-width="1.4"/></g>
+        <path id="frond" d="M3.5 -15.2q-3 -8.5 -12.3 -14q4.3 9.9 12.3 14M3.5 -15.2q8.9 1.1 18 -4.6q-10.7 -0.7 -18 4.6M5.8 -21.8q-2.7 -9.2 -11.9 -16.2q3.9 10.8 11.9 16.2M5.8 -21.8q9.4 1.8 19.8 -3.3q-11.4 -1.4 -19.8 3.3M8.6 -27.8q-2 -9.9 -10.8 -18.2q3.1 11.7 10.8 18.2M8.6 -27.8q9.7 2.7 21.1 -1.4q-11.8 -2.5 -21.1 1.4M11.8 -33.1q-1 -10.3 -8.9 -19.8q1.9 12.3 8.9 19.8M11.8 -33.1q9.6 3.7 21.7 1q-11.8 -3.8 -21.7 -1M15.4 -37.8q0.2 -10.4 -6.5 -21q0.4 12.5 6.5 21M15.4 -37.8q9.2 4.9 21.7 3.7q-11.4 -5.3 -21.7 -3.7M19.4 -41.8q1.6 -10.2 -3.6 -21.5q-1.3 12.4 3.6 21.5M19.4 -41.8q8.4 6.1 20.8 6.5q-10.5 -6.7 -20.8 -6.5M23.8 -45.1q3 -9.6 -0.6 -21.2q-3 11.8 0.6 21.2M23.8 -45.1q7.2 7.1 19.2 9.1q-9.1 -8 -19.2 -9.1M28.6 -47.8q4.3 -8.7 2.3 -20.1q-4.5 10.7 -2.3 20.1M28.6 -47.8q5.8 7.8 16.9 11.1q-7.5 -8.9 -16.9 -11.1M33.8 -49.8q5.3 -7.4 4.6 -18.3q-5.7 9.2 -4.6 18.3M33.8 -49.8q4.2 8.1 14.2 12.4q-5.6 -9.3 -14.2 -12.4M39.4 -51.1q5.9 -5.9 6.2 -15.8q-6.5 7.5 -6.2 15.8M39.4 -51.1q2.6 7.9 11.3 12.7q-3.7 -9.2 -11.3 -12.7M45.4 -51.8q6 -4.3 7 -13q-6.7 5.6 -7 13M45.4 -51.8q1.1 7.3 8.5 12.1q-1.9 -8.5 -8.5 -12.1M51.9 -51.9q5.8 -2.6 6.7 -10q-6.4 3.6 -6.7 10M51.9 -51.9q-0.3 6.3 5.8 10.5q-0.3 -7.4 -5.8 -10.5M58.7 -51.3q5 -0.9 5.4 -6.7q-5.5 1.6 -5.4 6.7M58.7 -51.3q-1.4 4.9 3.5 7.9q1.1 -5.7 -3.5 -7.9M66 -50q3.3 1.3 2.1 -2.2q-3.5 -1.1 -2.1 2.2M66 -50q-2.7 2.4 1 2.8q2.6 -2.7 -1 -2.8"/>
+        <g id="pot"><path d="M-27-40H27L20 0Q19 3 16 3H-16Q-19 3-20 0Z"/><path d="M-31-49Q-31-52-28-52H28Q31-52 31-49V-40Q31-37 28-37H-28Q-31-37-31-40Z"/><path d="M-27-37H27L26.300-33H-26.300Z" fill="#000" fill-opacity=".16"/></g>
+        <symbol id="monstera" viewBox="0 0 200 150" preserveAspectRatio="xMidYMax meet"><ellipse cx="106" cy="141" rx="42" ry="5" fill="#000" fill-opacity=".14"/>
+          <path d="M100 92Q92 70 74 66M100 92Q110 66 132 62M100 92V48M100 92Q80 84 62 92M100 92Q122 82 142 90" fill="none" stroke="#2c6a43" stroke-width="3" stroke-linecap="round"/>
+          <use href="#leaf" transform="translate(142 88)rotate(72)scale(.5)"/><use href="#leaf" transform="translate(60 90)rotate(-74)scale(.52)"/><use href="#leaf" transform="translate(130 64)rotate(40)scale(.76)"/><use href="#leaf" transform="translate(76 68)rotate(-44)scale(.8)"/><use href="#leaf" transform="translate(101 62)rotate(-3)scale(.72)"/>
+          <use href="#pot" transform="translate(100 140)" fill="url(#clay)"/></symbol>
+        <symbol id="fern" viewBox="0 0 200 150" preserveAspectRatio="xMidYMax meet"><ellipse cx="106" cy="141" rx="42" ry="5" fill="#000" fill-opacity=".14"/>
+          <g fill="#2f7a4d"><use href="#frond" transform="translate(104 92)rotate(-30)scale(.95)"/><use href="#frond" transform="translate(96 92)scale(-1 1)rotate(-26)scale(.95)"/><use href="#frond" transform="translate(100 92)rotate(22)"/><use href="#frond" transform="translate(100 92)scale(-1 1)rotate(24)scale(1.02)"/><use href="#frond" transform="translate(102 93)rotate(48)scale(.92)"/><use href="#frond" transform="translate(98 93)scale(-1 1)rotate(50)scale(.92)"/></g>
+          <g fill="#5fae69"><use href="#frond" transform="translate(100 92)rotate(8)"/><use href="#frond" transform="translate(100 92)scale(-1 1)rotate(6)scale(1.04)"/><use href="#frond" transform="translate(98 92)rotate(-62)scale(.8)"/></g>
+          <use href="#pot" transform="translate(100 140)" fill="url(#glaze)"/><path d="M75 112H125M76.500 118H123.500" stroke="#fff" stroke-opacity=".5" stroke-width="2"/></symbol>
+        <symbol id="cactus" viewBox="0 0 200 150" preserveAspectRatio="xMidYMax meet"><ellipse cx="106" cy="141" rx="42" ry="5" fill="#000" fill-opacity=".14"/>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M100 96V38M118 74H132Q138 74 138 68V48M82 84H70Q63 84 63 77V64" stroke="#3f8a5a" stroke-width="17"/><path d="M100 96V38" stroke="#3f8a5a" stroke-width="36"/><path d="M89 96V40M59 77V64M134 68V48" stroke="#6cb67a" stroke-width="5"/><path d="M100 94V24M110 94V30M139 67V44" stroke="#2c6a43" stroke-width="1.800"/><path d="M83 52h.1M83 66h.1M83 80h.1M94.500 44h.1M94.500 58h.1M94.500 72h.1M105 38h.1M105 52h.1M105 66h.1M105 80h.1M115 48h.1M115 62h.1M66 68h.1M131 56h.1M141 60h.1" stroke="#fdf3d5" stroke-width="2.800"/></g>
+          <g transform="translate(101 19)"><g fill="#ee7f8d"><ellipse cy="-7" rx="4.500" ry="8"/><ellipse cy="-7" rx="4.500" ry="8" transform="rotate(52)"/><ellipse cy="-7" rx="4.500" ry="8" transform="rotate(-52)"/></g><g fill="#f8a9ae"><ellipse cy="-6" rx="3.500" ry="7" transform="rotate(26)"/><ellipse cy="-6" rx="3.500" ry="7" transform="rotate(-26)"/></g><circle cy="-2" r="3" fill="#f3c552"/></g>
+          <use href="#pot" transform="translate(100 140)" fill="url(#chalk)"/><path d="m77 126 7.700-8 7.700 8 7.700-8 7.700 8 7.700-8 7.500 8" fill="none" stroke="#c76b45" stroke-width="3" stroke-linejoin="round"/></symbol>
+        <symbol id="water" viewBox="0 0 24 24"><path d="M12 2.500C15.500 7 19 10.700 19 15a7 7 0 0 1-14 0c0-4.300 3.500-8 7-12.500Z"/></symbol>
+      </defs></svg>
+      <div class="scene" id="scene">
+        <div class="app" id="app"><div class="page">
+          <div class="bar">
+            <p class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#2f6b47"/><path d="M16 26V14" stroke="#f1ebdd" stroke-width="2.400" stroke-linecap="round"/><path d="M16 16C16 10 11 7.500 5.500 8 6 13.500 10 16.500 16 16Z" fill="#9ed08f"/><path d="M16 19.500C16 14.500 20.500 12 26.500 12.500 26 17.500 22 20 16 19.500Z" fill="#d6ecb9"/></svg><span>Sprout Diary</span></p>
+            <p class="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.800-3.800"/></svg>Search your plants</p>
+            <button class="go" id="go" type="button" aria-haspopup="dialog"><span class="long">Take the </span>tour</button>
+            <p class="add" data-spot="0"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="long2">Add plant</span></p>
+            <p class="me" data-spot="3"><svg viewBox="0 0 40 40" role="img" aria-label="Your profile"><path fill="#e59a6c" d="M0 0h40v40H0z"/><circle cx="20" cy="7.500" r="5" fill="#4b2e23"/><circle cx="20" cy="16.500" r="9.500" fill="#4b2e23"/><path d="M5 42c0-9 7-13 15-13s15 4 15 13Z" fill="#fff6e6"/><path d="M16.500 24h7v6a3.500 3.500 0 0 1-7 0Z" fill="#d99b77"/><ellipse cx="20" cy="19" rx="6.500" ry="7.500" fill="#f0b993"/><path d="M13 18c0-6 4-8 8-7.500 3.500.5 6 3 6 7.500-3-1-5-3-6-5-1.500 2.500-4.500 4.500-8 5Z" fill="#4b2e23"/><path d="M17.500 22.500q2.500 2 5 0" fill="none" stroke="#a25a3c" stroke-width="1.200" stroke-linecap="round"/></svg></p>
+          </div>
+          <div class="cards">
+            <div class="plant" style="--wall:#d5e2c8;--shelf:#b98c63;--edge:#d9b48a"><div class="pic"><svg aria-hidden="true"><use href="#monstera"/></svg></div><div class="info"><p><b>Monstera</b><span><i>Water </i>today</span></p><span class="drop due" data-spot="1"><svg aria-hidden="true"><use href="#water"/></svg></span></div></div>
+            <div class="plant" style="--wall:#f4dcc6;--shelf:#a9764f;--edge:#cc9e74"><div class="pic"><svg aria-hidden="true"><use href="#fern"/></svg></div><div class="info"><p><b>Fern</b><span><i>Water </i>in 2 days</span></p><span class="drop"><svg aria-hidden="true"><use href="#water"/></svg></span></div></div>
+            <div class="plant" style="--wall:#cfe0e0;--shelf:#b98c63;--edge:#d9b48a"><div class="pic"><svg aria-hidden="true"><use href="#cactus"/></svg></div><div class="info"><p><b>Cactus</b><span><i>Water </i>in 9 days</span></p><span class="drop"><svg aria-hidden="true"><use href="#water"/></svg></span></div></div>
+          </div>
+          <div class="foot">
+            <p class="sky"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v5M16 25v5M2 16h5M25 16h5M6 6l3.500 3.500M22.500 22.500 26 26M26 6l-3.500 3.500M9.500 22.500 6 26" stroke="#d98a1f" stroke-width="2.600" stroke-linecap="round"/><circle cx="16" cy="16" r="6.500" fill="#ef9f2c"/></svg><span><b>Sunny</b><span> until four. Move the fern into the shade.</span></span></p>
+            <div class="week" data-spot="2"><p class="now wet">M<b>12</b><i></i></p><p>T<b>13</b><i></i></p><p class="wet">W<b>14</b><i></i></p><p>T<b>15</b><i></i></p><p>F<b>16</b><i></i></p><p>S<b>17</b><i></i></p><p>S<b>18</b><i></i></p></div>
+          </div>
+        </div>
+        </div>
+        <div class="veil" id="veil"><i class="dark"></i><i class="dark"></i><i class="ring"></i></div>
+        <svg class="beam" aria-hidden="true"><path/><path/></svg><svg class="way" aria-hidden="true"><path/></svg>
+        <div class="tip" id="tip" role="dialog" aria-modal="true" aria-labelledby="tip-title" aria-describedby="tip-say" inert>
+          <i class="nub"></i>
+          <div aria-live="polite"><div class="tip-top"><h3 id="tip-title">Add a plant</h3><span class="count">1 of 4</span></div><p class="say" id="tip-say"></p></div>
+          <div class="acts"><button class="skip" type="button">Skip</button><button class="back" type="button">Back</button><button class="next" type="button">Next</button></div>
+        </div>
+      </div>
+      <p class="cap in cap-page" data-hb-caption aria-hidden="true">Page: stays as it is</p>
+      <p class="cap in cap-way" data-hb-caption aria-hidden="true">Dashed: the hole’s path</p>
+      <p class="cap in cap-sheet" data-hb-caption aria-hidden="true">Dark sheet<span class="more"> with a hole</span></p>
+      <p class="cap in cap-tip" data-hb-caption aria-hidden="true">Tip: beside the hole</p>
+      <p class="cap half first" data-hb-caption aria-hidden="true">Tip alone</p>
+      <p class="cap half second" data-hb-caption aria-hidden="true">Tip with a light</p>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <button class="hb-play" type="button" id="btn-reset" data-hb-reset><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo="css" autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the layers are pulled apart: the page never changes, the hole in the dark sheet follows the dashed line, and the yellow band shows what it lights. Press Next, or Show me.</p>
+      <p data-hb-for="compare" hidden>Tip alone: the whole page asks to be looked at; Tip with a light: only the part the tip talks about stays bright. Press Next, or Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then press Take the tour or Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="shape-lbl">Light shape</p>
+        <div class="seg" id="shape-seg" role="group" aria-labelledby="shape-lbl">
+          <button type="button" data-v="circle" class="on" aria-pressed="true">Circle</button>
+          <button type="button" data-v="box" aria-pressed="false">Rounded box</button>
+        </div>
+        <p class="hb-hint">A box suits wide things such as menus.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="move-lbl">How it moves on</p>
+        <div class="seg" id="move-seg" role="group" aria-labelledby="move-lbl">
+          <button type="button" data-v="glide" class="on" aria-pressed="true">Glides</button>
+          <button type="button" data-v="blink" aria-pressed="false">Closes and opens</button>
+        </div>
+        <p class="hb-hint">Closes on one button and opens on the next.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="dark-lbl">How dark the page gets</p>
+        <div class="seg" id="dark-seg" role="group" aria-labelledby="dark-lbl">
+          <button type="button" data-v=".27" aria-pressed="false">A little</button>
+          <button type="button" data-v=".42" class="on" aria-pressed="true">Medium</button>
+          <button type="button" data-v=".6" aria-pressed="false">Very</button>
+        </div>
+        <p class="hb-hint">Darker is clearer, and heavier.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>A ring pulses</span><input class="hb-switch" type="checkbox" role="switch" id="ring-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">A soft ring says: press here.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a spotlight tour to [the app or page you want to introduce]. Cover the page with a dark, see-through sheet with a hole in it. The hole starts wider than the page and closes in on the first button people should know. Beside it, never on top, stands a short tip with the step number, Back, Next and Skip. On Next, the hole moves on to the next button, fits its size and slows down softly; the tip fades out and returns as the hole arrives. Done opens the hole until the page is bright again. Keep it smooth on phones, under five steps and only for a first visit. Arrow keys change steps, Escape ends the tour. With reduced motion, fade between steps. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A spotlight tour introduces a new page one button at a time. The page goes dark except for a lit spot over one part, and a short tip beside that spot says what the part does. A press of Next moves the light and the tip to the next part, until the last press lights the whole page again.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>First visits</li><li>New features</li><li>Apps with many buttons</li><li>Help pages</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Every visit</li><li>Very simple pages</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../tooltip-reveal/"><b>Tooltip Reveal</b><span>A small label for one button, with the page left bright</span></a><a class="hb-rel" href="../modal-expand/"><b>Modal Expand</b><span>A window over a dark page that grows out of its button</span></a><a class="hb-rel" href="../spotlight-hover/"><b>Spotlight Hover Glow</b><span>A soft light that follows the pointer over a card</span></a><a class="hb-rel" href="../../03-page-transitions/circle-reveal/"><b>Circle Reveal</b><span>The same growing circle, used to change the whole page</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $=(s,el=document)=>el.querySelector(s);
+  const stage=$('#stage'),scene=$('#scene'),app=$('#app'),veil=$('#veil'),tip=$('#tip'),go=$('#go'),slowTog=$('#slow-tog');
+  const darks=[...veil.querySelectorAll('.dark')],ring=$('.ring',veil);
+  const spots=[0,1,2,3].map(i=>$(`[data-spot="${i}"]`,app));
+  const TIPS=[['Add a plant','Name it, take a photo, and it joins your shelf.'],['Tap to water','Press the drop once a plant has had its drink.'],
+    ['The week ahead','A blue dot marks a day when something needs water.'],['This one is you','Reminders, rooms and your plant sitter live here.']];
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)'),small=matchMedia('(max-width:600px),(max-height:500px)');
+  let shape='circle',moves='glide',step=-1,mode='normal',kept=-1,fresh=false,dim=.42,own=false;
+  const k=()=>slowTog.checked?3:1;
+  // A wait has a move, which Slow motion stretches, and a hold, which it does not; a flip of the switch counts for the time still left
+  const waits=new Set();
+  function arm(w){w.k=k();w.at=performance.now();w.id=setTimeout(()=>{waits.delete(w);w.fn()},w.move*w.k+w.hold)}
+  const wait=(fn,move,hold=0)=>{const w={fn,move,hold};waits.add(w);arm(w);return w},drop=w=>{if(w){clearTimeout(w.id);waits.delete(w)}};
+  slowTog.addEventListener('change',()=>waits.forEach(w=>{
+    const t=performance.now()-w.at,m=Math.min(t,w.move*w.k);
+    clearTimeout(w.id);w.move-=m/w.k;w.hold-=t-m;arm(w);
+  }));
+
+  // Compare's first half: a copy with the same tour and no dark sheet. It has no ids, no roles and no buttons to reach
+  const twin=scene.cloneNode(true);
+  twin.className='scene twin';twin.inert=true;twin.setAttribute('aria-hidden','true');
+  ['.veil','.way','.beam'].forEach(s=>$(s,twin).remove());
+  [twin,...twin.querySelectorAll('*')].forEach(e=>['id','role','aria-label','aria-modal','aria-labelledby','aria-describedby','aria-live','aria-haspopup','data-spot'].forEach(a=>e.removeAttribute(a)));
+  scene.before(twin);const tips=[tip,$('.tip',twin)],part=(t,c)=>$('.'+c,t);
+
+  // ── The hole: a center, half a width, half a height and a corner radius, each on its own spring toward its goal ──
+  const KEYS=['x','y','w','h','r'],hole={x:0,y:0,w:0,h:0,r:0},goal={...hole},speed={x:0,y:0,w:0,h:0,r:0};
+  let raf=0,last=null,shut=false,W=0,H=0;
+  // Where a part of the app sits, from its layout, so a scaled-down app (See inside) gives the same answer
+  function box(el){let x=0,y=0;const w=el.offsetWidth,h=el.offsetHeight;for(;el&&el!==app;el=el.offsetParent){x+=el.offsetLeft;y+=el.offsetTop}return{x:x+w/2,y:y+h/2,w,h}}
+  function fit(i){
+    const b=box(spots[i]),pad=8;
+    if(shape==='circle'){const r=Math.max(b.w,b.h)/2+pad;return{x:b.x,y:b.y,w:r,h:r,r}}return{x:b.x,y:b.y,w:b.w/2+pad,h:b.h/2+pad,r:16};
+  }
+  // Wide open: the same shape around the same center, larger than the whole page
+  function wide(c){
+    const w=Math.max(c.x,W-c.x)+30,h=Math.max(c.y,H-c.y)+30,r=Math.hypot(w,h);
+    return shape==='circle'?{x:c.x,y:c.y,w:r,h:r,r}:{x:c.x,y:c.y,w,h,r:16};
+  }
+  function outline(o,grow){
+    const w=Math.max(0,o.w+grow),h=Math.max(0,o.h+grow),r=Math.max(0,Math.min(o.r+grow,w,h)),n=v=>v.toFixed(1),a=(x,y)=>`a${n(r)} ${n(r)} 0 0 1 ${n(x)} ${n(y)}`;
+    return `M${n(o.x-w+r)} ${n(o.y-h)}h${n(2*(w-r))}${a(r,r)}v${n(2*(h-r))}${a(-r,r)}h${n(-2*(w-r))}${a(-r,-r)}v${n(-2*(h-r))}${a(r,-r)}Z`;
+  }
+  function draw(){
+    darks.forEach((d,i)=>d.style.clipPath=`path(evenodd,"M0 0H${W}V${H}H0Z${hole.w<.5?'':outline(hole,i*7)}")`);if(mode==='inside')drawBeam();
+  }
+  function frame(ts){
+    const t=(last===null?1/60:Math.min(ts-last,50)/1000)/k();last=ts;
+    let busy=false;
+    for(const n of KEYS){
+      // A spring without a bounce, solved exactly for this frame's time. The place leads, the size follows a little later
+      const f=shut?17:step<0?5.5:n==='x'||n==='y'?10.5:8.5,d=hole[n]-goal[n],q=speed[n]+f*d,e=Math.exp(-f*t);
+      hole[n]=goal[n]+(d+q*t)*e;speed[n]=(speed[n]-f*q*t)*e;
+      if(Math.abs(hole[n]-goal[n])<.15&&Math.abs(speed[n])<2){hole[n]=goal[n];speed[n]=0}else busy=true;
+    }
+    if(shut&&Math.min(hole.w,hole.h)<1.5){shut=false;busy=true;const to=fit(Math.max(step,0));Object.assign(hole,{x:to.x,y:to.y,w:0,h:0,r:0});still();Object.assign(goal,to)}
+    draw();raf=busy?requestAnimationFrame(frame):0;if(!busy)last=null;
+  }
+  const still=()=>KEYS.forEach(n=>speed[n]=0),run=()=>{if(!raf){last=null;raf=requestAnimationFrame(frame)}};
+  function snap(to){cancelAnimationFrame(raf);raf=0;last=null;shut=false;still();Object.assign(goal,to);Object.assign(hole,to);draw()}
+  function measure(){W=app.offsetWidth;H=app.offsetHeight;tips.forEach(t=>t.classList.toggle('slim',mode!=='normal'&&stage.clientWidth<540))}
+
+  // ── The tip: beside the hole, on the first side with room for it ──
+  function place(tight=false){
+    tips.forEach(t=>t.classList.toggle('tight',tight));
+    const v=mode==='inside'?view():null,to=fit(step),s=v?v.s:1,B=v?stage.clientWidth:W,C=v?stage.clientHeight:H,m=small.matches?6:10,gap=tight?8:small.matches?14:v?(H<266?9:20):17;
+    const x=(v?v.bx*W:0)+to.x*s,y=(v?v.by*H:0)+to.y*s,hw=to.w*s,hh=to.h*s,w=tip.offsetWidth,h=tip.offsetHeight;
+    const room={below:C-m-(y+hh+gap+h),above:y-hh-gap-h-m,right:B-m-(x+hw+gap+w),left:x-hw-gap-w-m};
+    const order=W<701&&!(v&&step===2&&!small.matches&&H<285&&W>570)?(v?['right','below','above','left']:['below','above','right','left']):step===1?['right','above','below','left']:step===2?['left','above','right','below']:['below','left','right','above'];
+    const side=order.find(o=>room[o]>=0)||order.reduce((a,b)=>room[b]>room[a]?b:a);if(room[side]<0&&!tight)return place(true);
+    const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),flat=side==='left'||side==='right';
+    const L=clamp(flat?(side==='right'?x+hw+gap:x-hw-gap-w):v?x-28:x-w/2,m,B-m-w),T=clamp(flat?y-(v?20:h/2):side==='below'?y+hh+gap:y-hh-gap-h,m,C-m-h);
+    const nx=flat?(side==='right'?0:w):clamp(x-L,20,w-20),ny=flat?clamp(y-T,20,h-20):side==='below'?0:h;
+    tips.forEach(t=>{
+      t.style.left=L+'px';t.style.top=T+'px';
+      t.style.setProperty('--fx',flat?(side==='right'?'-12px':'12px'):'0px');t.style.setProperty('--fy',flat?'0px':side==='below'?'-12px':'12px');
+      part(t,'nub').style.transform=`translate(${nx}px,${ny}px) rotate(45deg)`;
+    });
+    if(v)drawInside(L,T,w,h,side);
+  }
+  const say=(el,t)=>{if(el.textContent!==t)el.textContent=t};
+  function fill(){
+    const end=step===TIPS.length-1;
+    tips.forEach(t=>{
+      say($('h3',t),TIPS[step][0]);say(part(t,'say'),TIPS[step][1]);say(part(t,'count'),`${step+1} of ${TIPS.length}`);say(part(t,'next'),end?'Done':'Next');
+      part(t,'back').toggleAttribute('data-off',step===0);part(t,'skip').toggleAttribute('data-off',end);
+    });
+    if(document.activeElement&&document.activeElement.hasAttribute('data-off'))part(tip,'next').focus({preventScroll:true});
+  }
+  function light(){
+    const o=goal,grow=12;
+    Object.assign(ring.style,{left:o.x-o.w+'px',top:o.y-o.h+'px',width:2*o.w+'px',height:2*o.h+'px',borderRadius:o.r+'px'});
+    ring.style.setProperty('--gx',1+grow/o.w);ring.style.setProperty('--gy',1+grow/o.h);veil.classList.add('lit');
+  }
+  let tipWait=null;
+  function showTip(){fill();place();light();void tip.offsetWidth;tips.forEach(t=>t.classList.add('show'))}
+  function hideTip(){drop(tipWait);tips.forEach(t=>t.classList.remove('show'));veil.classList.remove('lit')}
+
+  // ── The tour ──
+  function to(i,now){
+    const first=step<0;step=i;hideTip();scene.classList.add('open');app.inert=true;tip.inert=false;
+    if(now){snap(fit(i));showTip();return}
+    if(reduced.matches){fade(i,first);return}
+    if(first){measure();if(getComputedStyle(veil).opacity<.05)snap(wide(fit(i)));Object.assign(goal,fit(i))}   // a sheet still on its way out closes in from where it is
+    else if(moves==='blink'){shut=true;Object.assign(goal,{x:hole.x,y:hole.y,w:0,h:0,r:0})}
+    else Object.assign(goal,fit(i));
+    run();
+    const far=first||moves==='blink';ring.style.setProperty('--wait',far?'.36s':'.24s');tipWait=wait(showTip,far?540:440);
+  }
+  // Reduced motion: the sheet with the old hole fades into the sheet with the new one, and nothing travels. The two fades
+  // are bent so that together they stay as dark as one sheet; straight ones would let the page flash in the middle
+  let old=null;
+  function fade(i,first){
+    if(old)old.remove();if(!first){
+      const left=(1-dim)**2,part=t=>(1-left**t)/(1-left),t=[0,.25,.5,.75,1],mine=old=veil.cloneNode(true);
+      old.removeAttribute('id');veil.before(old);old.animate({opacity:t.map(n=>part(1-n))},260).onfinish=()=>mine.remove();veil.animate({opacity:t.map(part)},260);
+    }
+    snap(fit(i));tipWait=wait(showTip,160);
+  }
+  function end(now){
+    if(step<0)return;const at=document.activeElement,mine=tip.contains(at)||own&&at===document.body;own=false;step=-1;hideTip();shut=false;
+    scene.classList.remove('open');app.inert=false;tip.inert=true;
+    if(mine)go.focus({preventScroll:true});
+    if(now||reduced.matches){if(now)instant();return}
+    Object.assign(goal,wide(hole));run();
+  }
+  // Takes the sheet and the tip away at once instead of fading them
+  function instant(){const all=[veil,...tips];all.forEach(e=>e.style.transition='none');void veil.offsetWidth;all.forEach(e=>e.style.transition='');snap(wide(hole))}
+  const next=()=>step===TIPS.length-1?end():to(step+1);go.addEventListener('click',()=>{to(0);part(tip,'next').focus({preventScroll:true})});
+  part(tip,'next').addEventListener('click',next);
+  part(tip,'back').addEventListener('click',()=>step>0&&to(step-1));part(tip,'skip').addEventListener('click',()=>end());
+  // A press on the lit part goes on, as its ring says; a press on the dark sheet makes the tip nod
+  scene.addEventListener('click',e=>{
+    if(step<0||tip.contains(e.target)||go.contains(e.target))return;
+    if(!darks.includes(e.target))next();
+    else if(!reduced.matches)tip.animate({transform:['none','scale(1.035)','none']},{duration:260,easing:'ease-out'});
+  });
+  // Compare's first half is a copy: a press on one of its buttons goes to the real one
+  const twinHit=e=>mode==='compare'&&['go','back','next','skip'].find(c=>{
+    const b=part(twin,c),q=b.getBoundingClientRect();
+    return(c==='go'?step<0:tip.classList.contains('show')&&!b.hasAttribute('data-off'))&&e.clientX>q.left&&e.clientX<q.right&&e.clientY>q.top&&e.clientY<q.bottom;
+  });
+  stage.addEventListener('pointermove',e=>stage.style.cursor=twinHit(e)?'pointer':'');
+  stage.addEventListener('pointerdown',()=>own=step>=0);   // the visitor's own press keeps the keys on the open tour, wherever in it the press fell
+  stage.addEventListener('click',e=>{
+    if(!e.isTrusted)return;const c=twinHit(e);if(c)part(scene,c).click();
+    if(step>=0&&!tip.contains(document.activeElement))part(tip,'next').focus({preventScroll:true});
+  });
+  scene.addEventListener('keydown',e=>{
+    if(step<0)return;
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const i=step+(e.key==='ArrowRight'?1:-1);if(TIPS[i])to(i)}
+    if(e.key==='Tab'&&tip.contains(e.target)){   // Tab stays inside the open tip
+      const f=[...tip.querySelectorAll('button:not([data-off])')],n=f.length;e.preventDefault();
+      f[(f.indexOf(document.activeElement)+(e.shiftKey?n-1:1))%n].focus({preventScroll:true});
+    }
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&step>=0){stopRun();end()}});
+
+  // Show me: the whole tour, each step with a press of Next
+  let due=null;
+  const later=(fn,move,hold)=>due=wait(()=>{due=null;fn()},move,hold);
+  function stopRun(){drop(due);due=null;part(tip,'next').classList.remove('hit')}
+  function walk(){
+    const b=part(tip,'next');
+    later(()=>{b.classList.add('hit');later(()=>{b.classList.remove('hit');
+      // In See inside and Compare the run rests on step 2, the picture those views show at rest
+      if(step<TIPS.length-1){to(step+1);walk()}else if(mode==='normal')end();else{to(1);later(()=>{},700,0)}
+    },0,130)},step===0?700:620,330);
+  }
+  $('#btn-demo').addEventListener('click',()=>{
+    stopRun();if(fresh)end(true);   // a mode was just pressed: play it from the start, with the page still bright
+    to(0);walk();
+  });
+  $('#btn-reset').addEventListener('click',()=>{stopRun();if(mode==='normal')end();else to(1)});
+  document.addEventListener('hb:input',stopRun);
+  stage.addEventListener('focusin',e=>{if(e.isTrusted&&due)stopRun()});
+
+  // ── See inside: the page, the sheet and the tip pulled apart on a flat diagonal, all in their own places and sizes ──
+  const view=()=>small.matches?{s:.56,ax:.016,ay:.026,bx:.42,by:.3}:{s:.7,ax:.012,ay:.03,bx:.288,by:.27};
+  const way=$('.way'),[beam,mark]=document.querySelectorAll('.beam path'),capTip=$('.cap-tip'),capSheet=$('.cap-sheet'),capWay=$('.cap-way');let three=[0,0];   // where number 3 stands in the page
+  way.insertAdjacentHTML('beforeend',spots.map((s,i)=>`<circle/><text>${i+1}</text>`).join(''));
+  function layers(){
+    const v=view(),at=(x,y)=>`translate(${x*100}%,${y*100}%) scale(${v.s})`;stage.style.setProperty('--in-app',at(v.ax,v.ay));stage.style.setProperty('--in-veil',at(v.bx,v.by));
+    const dots=way.querySelectorAll('circle'),nums=way.querySelectorAll('text');
+    // Each number stands against its part: 1 and 4 under it, 2 at its lower left, 3 at its left end, or above it between two cards where the tip would hide it
+    const r=10.4/v.s,c=box(app.querySelectorAll('.plant')[2]),stops=spots.map((s,i)=>{
+      const b=box(s),d=.71*(b.w/2+8+r)+2;
+      return i===1?[b.x-d,b.y+d]:i===2?W<900&&!small.matches?[c.x-c.w/2-6,b.y-b.h/2-r-8]:[b.x-b.w/2-r-3,b.y]:[b.x+(b.w-40)*.28,b.y+b.h/2+r+4];
+    });
+    three=stops[2];const set=(e,o)=>{for(const n in o)e.setAttribute(n,o[n])};
+    stops.forEach(([x,y],i)=>{set(dots[i],{cx:x,cy:y,r});set(nums[i],{x,y:y+4.6/v.s,'font-size':13/v.s})});
+    const goes=moves==='glide'&&!reduced.matches;
+    $('path',way).setAttribute('d',goes?'M'+stops.join('L'):spots.map((s,i)=>outline(fit(i),0)).join(''));
+    const slim=stage.clientWidth<335;say(capTip,slim?'Tip: by the hole':'Tip: beside the hole');
+    say(capWay,goes?(slim?'Dashed: its path':'Dashed: the hole’s path'):slim?'Dashed: its stops':'Dashed: where it opens');
+  }
+  // The light between the lit part of the page and the hole in the sheet
+  function drawBeam(){
+    const v=view(),dx=(v.bx-v.ax)*W,dy=(v.by-v.ay)*H,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l,r=Math.min(hole.r,hole.w,hole.h);
+    const ox=(Math.sign(nx)*(hole.w-r)+nx*r)*v.s,oy=(Math.sign(ny)*(hole.h-r)+ny*r)*v.s,x=v.ax*W+hole.x*v.s,y=v.ay*H+hole.y*v.s,n=a=>a.toFixed(1);
+    const at=(fx,fy)=>outline({x:fx*W+hole.x*v.s,y:fy*H+hole.y*v.s,w:hole.w*v.s,h:hole.h*v.s,r:hole.r*v.s},0),go=`l${n(dx)} ${n(dy)}`;
+    beam.setAttribute('d',`M${n(x-ox)} ${n(y-oy)}${go}L${n(x+ox+dx)} ${n(y+oy+dy)}L${n(x+ox)} ${n(y+oy)}Z${at(v.ax,v.ay)}${at(v.bx,v.by)}`);
+    mark.setAttribute('d',`M${n(x-ox)} ${n(y-oy)}${go}M${n(x+ox)} ${n(y+oy)}${go}${at(v.ax,v.ay)}`);
+  }
+  function drawInside(L,T,w,h,side){
+    const cw=capTip.offsetWidth,ch=capTip.offsetHeight,S=stage.clientWidth,C=stage.clientHeight;
+    const v=view(),nx=v.ax*W+three[0]*v.s,ny=v.ay*H+three[1]*v.s,x=side==='left'?(nx>L+w/2?L:L+w-cw):L+w+6+cw<S-6?L+w+6:S-cw-6,free=x>L+w?T+(h-ch)/2:side!=='above'&&T+h+5+ch<C-1?T+h+5:T-ch-6;
+    capTip.style.left=x+'px';capTip.style.top=free+'px';capTip.classList.toggle('under',Math.abs(nx-x-cw/2)<cw/2+11&&Math.abs(ny-free-ch/2)<ch/2+11);   // nor over number 3
+    const o=capSheet;o.classList.toggle('under',Math.max(L+w,x+cw)>o.offsetLeft-4&&Math.min(T,free)<o.offsetTop+o.offsetHeight+4&&Math.max(T+h,free+ch)>o.offsetTop-4);   // no room for it over the tip or its label
+  }
+  const NOTE={
+    glide:'Inside, the layers are pulled apart: the page never changes, the hole in the dark sheet follows the dashed line, and the yellow band shows what it lights. Press Next, or Show me.',
+    blink:'Inside, the layers are pulled apart: the page never changes, the dark sheet’s hole closes and opens at the next number, and the yellow band shows what it lights. Press Next, or Show me.',
+    fade:'Inside, the layers are pulled apart: the page never changes, the dark sheet’s hole fades to the next number, and the yellow band shows what it lights. Press Next, or Show me.'
+  };
+  const noteIn=$('[data-hb-for="inside"]');
+  // Draws everything again for a new size, setting or mode. A step at rest stands at its place at once; a moving hole gets a new goal
+  function refresh(move){
+    const w=W,h=H;measure();
+    if(w&&(w!==W||h!==H)){hole.x*=W/w;hole.y*=H/h;if(!raf&&step<0)snap(wide(hole))}
+    if(mode==='inside'){layers();say(noteIn,NOTE[reduced.matches?'fade':moves])}
+    if(step<0){draw();return}
+    if(raf||move){if(!shut)Object.assign(goal,fit(step));run()}else snap(fit(step));
+    if(tip.classList.contains('show')){place();light()}
+    draw();
+  }
+  document.addEventListener('hb:mode',e=>{
+    const was=mode;mode=e.detail.mode;if(was===mode&&mode==='normal')return;
+    if(mode==='normal'){
+      const back=kept;kept=-1;
+      if(due&&back<0){refresh();return}   // a run goes on in the whole box
+      stopRun();measure();if(back>=0)to(back,true);else if(step<0)instant();else end(true);
+      return;
+    }
+    if(was==='normal')kept=due?-1:step;
+    fresh=step<0||!!due;queueMicrotask(()=>fresh=false);
+    refresh();if(step<0)to(1,true);
+  });
+  addEventListener('resize',()=>refresh());document.fonts.ready.then(()=>refresh());
+  function choices(id,pick){
+    const buttons=document.querySelectorAll('#'+id+' button');
+    buttons.forEach(b=>b.addEventListener('click',()=>{
+      buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});
+      pick(b.dataset.v);refresh(!reduced.matches);
+    }));
+  }
+  choices('shape-seg',v=>shape=v);choices('move-seg',v=>moves=v);choices('dark-seg',v=>stage.style.setProperty('--dim',dim=+v));
+  $('#ring-tog').addEventListener('change',e=>stage.classList.toggle('no-ring',!e.target.checked));
+  refresh();
+</script>
+</body>
+</html>

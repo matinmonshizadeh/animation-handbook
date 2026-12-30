@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spiral Gallery: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="Pictures climb a spiral, like a winding staircase, as you scroll. Best for portfolios. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/spiral-gallery/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Spiral Gallery: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="Pictures climb a spiral, like a winding staircase, as you scroll. Best for portfolios. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/spiral-gallery/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Spiral Gallery: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="Pictures climb a spiral, like a winding staircase, as you scroll. Best for portfolios. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Spiral Gallery", "name": "Spiral Gallery", "description": "Pictures climb a spiral, like a winding staircase, as you scroll. Best for portfolios. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/spiral-gallery/", "inLanguage": "en", "articleSection": "3D & Advanced", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, 3D & Advanced, Spiral Gallery"}</script>
+  <style>
+    :root{--ui-accent:#3fd6c4}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    /* The stage is the scroller: its content is six stage heights tall, and the frame that holds the spiral stays pinned */
+    .stage{background:#0f1b1e;overflow-y:auto;overflow-x:hidden;color-scheme:dark}
+    .scroll-content{height:600%}
+    .frame{position:sticky;top:0;height:calc(100% / 6);display:flex;overflow:hidden;background:radial-gradient(75% 95% at 50% 42%,#29444a,#16272b 55%,#0f1b1e)}
+    .art{position:absolute;width:0;height:0}
+    /* One view: the camera's box. .cam steps back by one radius and tips forward to look down; .spiral is the piece that turns and rises. */
+    .view{position:relative;flex:1;min-width:0;overflow:hidden}
+    .cam,.spiral,.card{position:absolute;transform-style:preserve-3d}
+    .cam{left:50%;top:50%;width:0;height:0}
+    .spiral{will-change:transform}
+    .card{width:var(--w);height:var(--h);left:calc(var(--w) / -2);top:calc(var(--h) / -2)}
+    .face,.shade{position:absolute;inset:0;border-radius:calc(var(--w) * .025);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+    .front{background:#fbf3e2;padding:5%}
+    .front svg{display:block;width:100%;height:100%}
+    /* The dark layer over a picture: the script sets its opacity from how far the picture is turned away */
+    .shade{background:#0a1416;opacity:0;transform:translateZ(.5px);will-change:opacity}
+    .back{transform:rotateY(180deg);background:#8a7458;overflow:hidden}
+    .back svg{display:block;width:100%;height:100%}
+    .back::after{content:"";position:absolute;inset:0;background:#1c120c;opacity:0;transition:opacity .35s}
+    .dark .back::after{opacity:.6}
+    /* The pictures come out of the dark at the top and sink into it at the bottom, where the front one's name stands */
+    .view::before,.view::after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none}
+    .view::before{top:0;height:12%;background:linear-gradient(#0f1b1e,#0f1b1e00)}
+    .view::after{bottom:0;height:max(20%,62px);background:linear-gradient(#0f1b1e00,#0f1b1ef2 46%,#0f1b1e 75%)}
+    .name{position:absolute;z-index:2;left:0;right:0;bottom:clamp(8px,3.4%,14px);display:flex;justify-content:center;align-items:baseline;gap:.6em;
+      color:#fbf3e2;font:600 clamp(17px,2.4vw,21px)/1.2 var(--hb-font);white-space:nowrap}
+    .name small{font-size:13px;font-weight:600;color:#b9c9c8;font-variant-numeric:tabular-nums}
+    /* See inside: the camera steps back and up. The pole, the front place, the next place and the spiral line stand in the 3D scene; the arrows are drawn over it. */
+    .bit,.dot,.pole,.place,.marks,.cap{display:none}
+    .cap{position:absolute;z-index:4;left:0;top:0;width:max-content;padding:4px 9px 4px 11px;border-radius:7px;background:linear-gradient(90deg,var(--c,#0a1214) 4px,#0a1214 0);color:#fbf3e2;font:600 13px/17px var(--hb-font);
+      white-space:nowrap;pointer-events:none}
+    .cap.gold{--c:#f2b544}.cap.coral{--c:#ff8a66}.cap.teal{--c:#3fd6c4}.cap.pale{--c:#fbf3e2}
+    .stage[data-hb-mode="inside"] :is(.bit,.dot,.pole,.place,.marks,.cap.in){display:block}
+    .stage[data-hb-mode="inside"] .name{display:none}
+    .stage[data-hb-mode="inside"] .view::after{height:12%;background:linear-gradient(#0f1b1e00,#0f1b1e)}
+    .stage[data-hb-mode="inside"] .back{opacity:.7}
+    .bit,.pole,.place{position:absolute;pointer-events:none}
+    .bit{left:-50px;top:-4px;width:100px;height:8px;background:#3fd6c4}
+    .dot{position:absolute;left:calc(50% - 9px);top:calc(50% - 9px);width:18px;height:18px;border-radius:50%;background:#3fd6c4;border:3px solid #0f1b1e;transform:translateZ(3px)}
+    .pole{left:-2px;top:calc(var(--h) * -3);width:4px;height:calc(var(--h) * 6);background:repeating-linear-gradient(#fbf3e2 0 14px,transparent 14px 26px)}
+    .place{width:calc(var(--w) + 14px);height:calc(var(--h) + 14px);left:calc(var(--w) / -2 - 7px);top:calc(var(--h) / -2 - 7px);border:3px dashed #ff8a66;border-radius:8px}
+    .place.here{border:4px solid #f2b544}
+    .marks{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none}
+    .marks path{fill:none;stroke:#ff8a66;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    .marks path:first-child{stroke:#0f1b1e;stroke-width:8}
+    /* Compare: a ring of the same pictures beside the spiral, each named at its top */
+    .stage[data-hb-mode="compare"] .cap.half{display:block;left:8px;top:8px;padding:4px 10px;border-radius:999px}
+    .ring{display:none}
+    .stage[data-hb-mode="compare"] .ring{display:block;box-shadow:1px 0 rgba(251,243,226,.22);z-index:2}
+    .stage[data-hb-mode="compare"] .view::before{height:max(21%,68px);background:linear-gradient(#0f1b1e 38px,#0f1b1e00)}
+    .stage[data-hb-mode="compare"] .view::after{height:max(27%,76px)}
+    .stage[data-hb-mode="compare"] .name{font-size:clamp(14px,1.8vw,18px)}
+    .stage[data-hb-mode="compare"] .name small{display:none}
+    @media(max-width:600px),(max-height:500px){.stage[data-hb-mode="inside"] .cap.wide{display:none}.bit{top:-3px;height:6px}.cap{font-size:12px;line-height:16px}}
+    @media(max-width:350px){.cap .lg{display:none}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="scroll" data-hb-autoplay data-hb-motion-note="The spiral stands still and the front picture changes with a fade">
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../audio-visualizer/" rel="prev" aria-label="Previous: Audio Visualizer"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Audio Visualizer</span></a><a href="../fly-through/" rel="next" aria-label="Next: Fly-Through"><span><span class="hb-dir">Next: </span>Fly-Through</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">06.29 · 3D &amp; Advanced</p>
+    <h1>Spiral Gallery</h1>
+    <p class="hb-lede">Pictures climb a spiral, like a winding staircase, as you scroll. Best for portfolios.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Scroll it</h2><p>Scroll inside the box, or press Play and it scrolls for you.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage" tabindex="0" role="region" aria-label="Pictures on a spiral that turns and rises as you scroll this box">
+      <div class="scroll-content">
+        <div class="frame dark" id="frame">
+          <svg class="art" aria-hidden="true">
+        <symbol id="p1" viewBox="0 0 150 200"><!-- lighthouse -->
+          <path fill="#f2b544" d="M0 0h150v200H0z"/><circle cx="108" cy="62" r="31" fill="#fae0a0"/><path fill="#fff6d8" opacity=".6" d="M72 64-4 36v52zM80 64l74-26v50z"/>
+          <path fill="#1f7f86" d="M0 152h150v48H0z"/><path stroke="#8fc9c4" stroke-width="2" d="M100 164h30M116 173h26M6 162h22" stroke-linecap="round"/>
+          <path fill="#fbf1de" d="M63 78h25l9 92H54z"/><path fill="#d94b34" d="m61.2 96 28.7 0 2 20H59.300zM57.3 136h36.500l2 20H55.300z"/><path fill="#1b2a41" opacity=".2" d="M79 78h9l9 92H81z"/>
+          <path fill="#1b2a41" d="M57 73h37v6H57zM65 54h21v20H65z"/><path fill="#fff3bf" d="M68 57h6v14h-6zM77 57h6v14h-6z"/><path fill="#d94b34" d="M61 55 75.5 39 90 55z"/><circle cx="75.5" cy="38" r="3" fill="#1b2a41"/>
+          <path fill="#1b2a41" d="M70 170v-10a5.5 5.5 0 0 1 11 0v10zM73 122h5v8h-5zM0 200v-22q24-12 48-11 30-4 52 3 28 3 50 18v12z"/><path fill="#34507a" d="m22 172 26-5 14 4-22 9zM98 171l22 6-14 5z"/>
+          <path fill="none" stroke="#1b2a41" stroke-width="2.2" stroke-linecap="round" d="M18 26q5-6 9 0 5-6 9 0M36 42q3-4 6 0 3-4 6 0"/></symbol>
+        <symbol id="p2" viewBox="0 0 150 200"><!-- cactus -->
+          <path fill="#f4b093" d="M0 0h150v200H0z"/><circle cx="44" cy="58" r="27" fill="#dc4f36"/><path fill="#d98766" d="m0 122 16-20h30l12 20h30l16-30h46v52H0z"/><path fill="#c9724f" d="m46 102 12 20h12zM104 92l-16 30h12z"/>
+          <path fill="#f2c36b" d="M0 136h150v64H0z"/>
+          <path fill="none" stroke="#1f6f5c" stroke-width="17" stroke-linecap="round" d="M76 128H54q-12 0-12-12V94M78 112h20q12 0 12-12V76"/><rect x="62" y="44" width="30" height="128" rx="15" fill="#1f6f5c"/>
+          <path fill="none" stroke="#5fb08a" stroke-width="2.6" stroke-linecap="round" d="M70 58v108M39 94v20M107 76v22M62 123H52"/><path fill="none" stroke="#154c43" stroke-width="2.6" stroke-linecap="round" d="M78 54v114M85 60v106M46 96v16M114 78v20M90 116h9"/>
+          <path fill="#dc9f48" d="M0 172q60-22 150 4v24H0z"/><path fill="#b57635" d="M76 162q40-2 60 9-30 1-60-9z"/><path fill="#fbf1de" d="M77 46q-12-2-11-12 6 0 9 5 0-7 5-10 5 4 4 10 4-5 9-4 0 10-16 11z"/><circle cx="78" cy="41" r="3" fill="#f2b544"/></symbol>
+        <symbol id="p3" viewBox="0 0 150 200"><!-- whale -->
+          <path fill="#f4ddb2" d="M0 0h150v200H0z"/><circle cx="112" cy="44" r="19" fill="#e8694a"/><path fill="#fdf3dd" d="M14 38h34a7 7 0 0 0-8-9 11 11 0 0 0-20 2q-7 0-6 7z"/>
+          <path fill="#1d4e6b" d="M14 126c-2-34 28-56 62-54 30 2 36 22 50 20 4-1 5-7 4-13-9-3-14-9-14-18 9 0 15 4 18 10 3-7 8-11 15-11 1 11-4 18-11 21 5 38-20 73-68 73-36 0-55-10-56-28z"/>
+          <path fill="#2f6f8f" d="M18 116c4-26 28-40 58-38 20 1 30 11 40 17-14-2-26-8-42-8-26-1-46 10-56 29z"/><path fill="#fbf1de" d="M15 130c22 10 52 9 74-4-4 20-20 28-40 28-20-2-33-10-34-24z"/>
+          <path fill="none" stroke="#c9b48c" stroke-width="2" d="M28 138l6 9M42 141l5 11M56 140l4 11M70 136l3 10"/><circle cx="38" cy="114" r="4" fill="#fbf1de"/><circle cx="37" cy="114" r="2" fill="#14263a"/><path fill="#14384f" d="M74 128c14-2 24 4 28 20-14 2-26-4-28-20z"/>
+          <path fill="none" stroke="#4fa3ab" stroke-width="5" stroke-linecap="round" d="M60 66V48q0-14-14-13M60 48q0-14 14-13"/>
+          <path fill="#2b8f94" d="M0 152q12-9 25 0t25 0 25 0 25 0 25 0 25 0v48H0z"/><path fill="#1b6d78" d="M0 172q12-9 25 0t25 0 25 0 25 0 25 0 25 0v28H0z"/></symbol>
+        <symbol id="p4" viewBox="0 0 150 200"><!-- balloon -->
+          <path fill="#93cbd3" d="M0 0h150v200H0z"/><path fill="#fdf6e6" opacity=".9" d="M92 128h52a10 10 0 0 0-12-13 15 15 0 0 0-28 3q-11 0-12 10zM-6 62h40a8 8 0 0 0-9-10 12 12 0 0 0-22 2z"/>
+          <path fill="#d94b34" d="M75 18c-31 0-49 24-49 50 0 26 24 44 39 60h20c15-16 39-34 39-60 0-26-18-50-49-50z"/><path fill="#f2b544" d="M75 18C56 27 42 46 42 69c0 23 13 43 25 59h16c12-16 25-36 25-59 0-23-14-42-33-51z"/><path fill="#fbf1de" d="M75 18c-11 14-15 30-15 50 0 22 5 44 9 60h12c4-16 9-38 9-60 0-20-4-36-15-50z"/>
+          <path fill="#1b2a41" opacity=".17" d="M75 18c31 0 49 24 49 50 0 26-24 44-39 60h-7c17-20 25-40 25-62 0-20-10-38-28-48z"/><path fill="none" stroke="#1b2a41" stroke-width="1.6" d="m66 128 2 16M84 128l-2 16M75 128v16"/>
+          <path fill="#1b2a41" d="M64 126h22v4H64z"/><path fill="#8a5530" d="M65 144h20l-2 15q0 2-2 2H69q-2 0-2-2z"/><path fill="#6b3f22" d="M64 142h22v5H64z"/>
+          <path fill="#4f9a78" d="M0 180q36-18 76-6t74-8v34H0z"/><path fill="#2b6b5b" d="M0 200v-8q40-14 84-2t66-10v20z"/><path fill="#d94b34" d="M128 60c-7 0-11 5-11 11s6 10 9 14h4c3-4 9-8 9-14s-4-11-11-11zM126 88h4v4h-4z"/></symbol>
+        <symbol id="p5" viewBox="0 0 150 200"><!-- teapot -->
+          <path fill="#cf4430" d="M0 0h150v200H0z"/><path fill="#e2654c" d="M0 0h30v146H0zM60 0h30v146H60zM120 0h30v146h-30z"/><path fill="#f2b544" d="M0 146h150v54H0z"/><path fill="#d8952f" d="M0 146h150v6H0z"/><ellipse cx="78" cy="160" rx="50" ry="6" fill="#a86a20" opacity=".6"/>
+          <path fill="none" stroke="#e6d6b6" stroke-width="9" d="M40 104c-32-10-34 42 4 38"/><path fill="#e6d6b6" d="M102 122c18 0 12-28 28-34l9 7c-14 8-8 40-36 44z"/><ellipse cx="72" cy="124" rx="41" ry="35" fill="#fbf1de"/>
+          <path fill="#1b2a41" opacity=".13" d="M84 90c18 6 29 18 29 34 0 19-18 35-41 35-10 0-20-3-27-8 34 4 58-24 39-61z"/><path fill="#1d4e6b" d="M32 116q40 14 80 0l1 8q-41 15-82 0z"/>
+          <path fill="none" stroke="#1d4e6b" stroke-width="2.4" stroke-linecap="round" d="M40 138q8-8 16 0t16 0 16 0 16 0"/><path fill="#fbf1de" d="M46 97q2-15 26-16 24 1 26 16-26 8-52 0z"/><path fill="none" stroke="#1d4e6b" stroke-width="2.4" d="M46 97q26 9 52 0"/><circle cx="72" cy="77" r="6" fill="#1d4e6b"/>
+          <path fill="none" stroke="#fbf1de" stroke-width="4" stroke-linecap="round" opacity=".85" d="M134 76q-8-9 0-18t0-18M120 66q-6-7 0-14t0-14"/></symbol>
+        <symbol id="p6" viewBox="0 0 150 200"><!-- bicycle -->
+          <path fill="#c3cf9f" d="M0 0h150v200H0z"/><circle cx="76" cy="82" r="54" fill="#f7ecd0"/><path fill="#6f8f56" d="M0 166h150v34H0z"/><path fill="#557543" d="M0 166h150v5H0z"/>
+          <g fill="none" stroke="#1b2a41"><circle cx="38" cy="140" r="26" stroke-width="4.5"/><circle cx="113" cy="140" r="26" stroke-width="4.5"/><path stroke-width="1.1" d="M38 114v52M12 140h52M20 122l36 36M56 122l-36 36M113 114v52M87 140h52M95 122l36 36M131 122l-36 36"/></g>
+          <g fill="none" stroke="#d94b34" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M38 140 58 100l12 40zM60 104l40-4-30 40M99 90l14 50"/></g>
+          <path fill="none" stroke="#1b2a41" stroke-width="4" stroke-linecap="round" d="m58 100-4-13M99 92l-4-14h12q7 0 7 7"/><path fill="#1b2a41" d="M42 80h26q-2 8-13 9-10 0-13-9z"/><circle cx="70" cy="140" r="7" fill="#1b2a41"/><path stroke="#1b2a41" stroke-width="3" stroke-linecap="round" d="m70 140 8 12M74 153h9"/>
+          <path fill="#b9793f" d="M106 88h32l-4 22h-24z"/><path stroke="#8a5530" stroke-width="1.5" d="M107 95h30M109 102h26"/><g fill="#d94b34"><circle cx="112" cy="80" r="6"/><circle cx="132" cy="81" r="5.5"/></g><circle cx="122" cy="76" r="7" fill="#f2b544"/><g fill="#fbf1de"><circle cx="112" cy="80" r="2"/><circle cx="122" cy="76" r="2.4"/><circle cx="132" cy="81" r="2"/></g></symbol>
+        <symbol id="p7" viewBox="0 0 150 200"><!-- sailboat -->
+          <path fill="#f7c7a0" d="M0 0h150v200H0z"/><path fill="#fadcb8" d="M0 0h150v44H0z"/><circle cx="106" cy="106" r="34" fill="#f2955c"/><path fill="#1f7f86" d="M0 138h150v62H0z"/>
+          <path fill="#fbf1de" d="M78 24c22 28 36 62 36 98H78z"/><path fill="#1b2a41" opacity=".12" d="M78 24c22 28 36 62 36 98h-16c0-36-6-68-20-98z"/><path fill="#d94b34" d="M69 38C50 66 36 96 32 122h37z"/><path fill="#1b2a41" d="M71 18h4.500v116H71z"/><path fill="#f2b544" d="m71 18-16 5 16 6z"/>
+          <path fill="#1b2a41" d="M20 130h108c-4 20-17 30-32 30H50c-15 0-26-12-30-30z"/><path fill="#fbf1de" d="M21 134h106l-1.5 5h-103z"/>
+          <g fill="none" stroke="#8fd0c8" stroke-width="3" stroke-linecap="round"><path d="M8 162q8-6 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0"/><path d="M24 178q8-6 16 0t16 0 16 0M100 180q8-6 16 0t16 0"/></g><path stroke="#f2955c" stroke-width="3" stroke-linecap="round" d="M96 170h26M102 190h16"/></symbol>
+        <symbol id="p8" viewBox="0 0 150 200"><!-- moon -->
+          <path fill="#1c2d50" d="M0 0h150v200H0z"/><circle cx="75" cy="84" r="58" fill="#26406a"/><circle cx="75" cy="84" r="45" fill="#f7e5b4"/><path fill="#dcbd78" d="M92 42a45 45 0 1 1-51 71 52 52 0 0 0 51-71z"/>
+          <g fill="#e6cc8d"><circle cx="58" cy="68" r="9"/><circle cx="82" cy="58" r="5"/><circle cx="66" cy="94" r="6"/><circle cx="46" cy="86" r="3.5"/></g><path fill="#c9a65f" d="M94 86a8 8 0 1 0 8 10 9 9 0 0 1-8-10z"/>
+          <path fill="#fbf1de" d="m22 30 2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.500zM128 24l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM126 140l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.500z"/><g fill="#fbf1de"><circle cx="52" cy="22" r="1.6"/><circle cx="100" cy="16" r="1.6"/><circle cx="14" cy="84" r="1.6"/><circle cx="138" cy="74" r="1.6"/><circle cx="12" cy="132" r="1.6"/></g>
+          <path fill="#476a9c" d="M-4 148h64a9 9 0 0 0-11-10 14 14 0 0 0-26-2 11 11 0 0 0-17 6zM96 120h58v-12a13 13 0 0 0-24-2 11 11 0 0 0-18 5q-14-1-16 9z"/><path fill="#122039" d="M0 200v-24q40-20 84-6t66-8v38z"/>
+          <path fill="#0b1528" d="M96 170v-14l12-10 12 10v13z"/><path fill="#f2b544" d="M104 158h8v8h-8z"/></symbol>
+        <symbol id="p9" viewBox="0 0 150 200"><!-- mushroom -->
+          <path fill="#23493d" d="M0 0h150v200H0z"/><path fill="#2f6050" d="M0 0h22l-8 200H0zM44 0h14l6 200H40zM102 0h20l-6 200h-18zM138 0h12v200h-6z"/><path fill="#142f27" d="M0 172q50-14 150-2v30H0z"/>
+          <path fill="#f3e4c4" d="M58 100c4 26 2 46-8 70q26 12 52 0c-10-24-12-44-8-70z"/><path fill="#cdb48a" d="M82 100h12c-4 26-2 46 8 70q-10 5-20 6c4-26 4-50 0-76z"/><path fill="#e9d6ae" d="M54 116q22 12 44 0l3 11q-24 12-50 0z"/>
+          <ellipse cx="76" cy="98" rx="50" ry="13" fill="#d8bf94"/><path fill="none" stroke="#b3956a" stroke-width="1.6" d="M76 100v11M62 100l-4 10M90 100l4 10M48 99l-7 7M104 99l7 7"/>
+          <path fill="#d94b34" d="M18 94c0-40 26-66 58-66s58 26 58 66c0 6-22-2-58-2s-58 8-58 2z"/><path fill="#a93222" d="M94 32c24 9 40 32 40 62 0 5-14 0-36-1 10-22 9-44-4-61z"/>
+          <g fill="#fbf1de"><ellipse cx="62" cy="50" rx="11" ry="8"/><ellipse cx="36" cy="76" rx="8" ry="7"/><ellipse cx="72" cy="78" rx="8" ry="6"/><ellipse cx="98" cy="56" rx="8" ry="8.5"/><ellipse cx="112" cy="80" rx="7" ry="6"/><ellipse cx="86" cy="36" rx="5" ry="3"/></g>
+          <path fill="#f3e4c4" d="M121 152h9l3 22h-15z"/><path fill="#f2b544" d="M108 154c0-12 8-19 18-19s18 7 18 19c-8 4-28 4-36 0z"/><path fill="none" stroke="#6fa36a" stroke-width="3.5" stroke-linecap="round" d="M22 182q0-16-8-24M26 182q2-20 10-28M30 183q6-10 14-13M104 184q-2-10-8-15"/></symbol>
+        <symbol id="p10" viewBox="0 0 150 200"><!-- kite -->
+          <path fill="#3f9aa3" d="M0 0h150v200H0z"/><path fill="#6db6b9" d="M-4 150h70a10 10 0 0 0-12-12 16 16 0 0 0-30-4 13 13 0 0 0-22 6zM84 66h70V52a14 14 0 0 0-26-3 12 12 0 0 0-20 6q-20-1-24 11z"/>
+          <path fill="none" stroke="#fbf1de" stroke-width="2.2" stroke-linecap="round" d="M71 124c-4 16 18 18 14 34s-24 12-22 26 16 12 22 10"/>
+          <path fill="#d94b34" d="M96 20 80 74 34 56z"/><path fill="#fbf1de" d="m96 20 32 52-48 2z"/><path fill="#f2b544" d="M34 56 71 126l9-52z"/><path fill="#1d4e6b" d="m128 72-57 54 9-52z"/><path fill="none" stroke="#7a3a22" stroke-width="2.4" stroke-linecap="round" d="M96 20 71 126M34 56l94 16"/>
+          <path fill="#f2b544" d="m79 142-12-1 3 11zM79 142l11-7 2 11z"/><path fill="#d94b34" d="m77 168-9-8-3 11zM77 168l10 5 2-11z"/><path fill="#fbf1de" d="m66 188-11-5v11zM66 188l10-6 1 11z"/><path fill="none" stroke="#1b2a41" stroke-width="2.2" stroke-linecap="round" d="M20 26q5-6 9 0 5-6 9 0M126 110q4-5 7 0 4-5 7 0"/></symbol>
+        <symbol id="p11" viewBox="0 0 150 200"><!-- pear -->
+          <path fill="#6d2436" d="M0 0h150v200H0z"/><path fill="#8c3345" d="M0 0h150v24H0zM0 48h150v24H0zM0 96h150v24H0zM0 144h150v8H0z"/><path fill="#f0c9a0" d="M0 152h150v48H0z"/><path fill="#d6a679" d="M0 152h150v5H0z"/><ellipse cx="86" cy="172" rx="50" ry="7" fill="#a97650" opacity=".7"/>
+          <path fill="#d9c23f" d="M76 50c-15 0-18 14-21 30-4 20-25 28-25 54 0 24 20 40 45 40s46-16 46-40c0-26-20-36-24-54-3-16-6-30-21-30z"/><path fill="#a8962c" d="M80 50c12 1 14 15 17 30 4 18 24 28 24 54 0 24-21 40-46 40-10 0-19-2-26-7 44-1 58-30 44-58-10-20-6-40-13-59z"/>
+          <path fill="#f3e48c" d="M62 72c-3 16-9 26-16 36 2-14 6-24 9-32 1-6 7-10 7-4z"/><ellipse cx="46" cy="124" rx="6" ry="12" fill="#f3e48c" transform="rotate(12 46 124)"/><path fill="none" stroke="#4a2a1c" stroke-width="5" stroke-linecap="round" d="M77 54q-1-16 8-26"/>
+          <path fill="#4f9a5e" d="M82 42c8-22 28-26 46-20-6 18-26 28-46 20z"/><path fill="none" stroke="#2b6b45" stroke-width="2" d="M83 41q22-4 42-18"/><g fill="#8f7d22"><circle cx="60" cy="146" r="1.5"/><circle cx="72" cy="156" r="1.5"/><circle cx="78" cy="138" r="1.5"/><circle cx="54" cy="158" r="1.5"/></g></symbol>
+        <symbol id="p12" viewBox="0 0 150 200"><!-- tent -->
+          <path fill="#1d4f5e" d="M0 0h150v200H0z"/><path fill="#2f6f78" d="M0 90h150v60H0z"/><path fill="#f7e5b4" d="M112 26a19 19 0 1 0 17 27 16 16 0 0 1-17-27z"/><g fill="#fbf1de"><circle cx="24" cy="24" r="1.8"/><circle cx="54" cy="42" r="1.5"/><circle cx="70" cy="16" r="1.8"/><circle cx="136" cy="78" r="1.5"/><circle cx="18" cy="62" r="1.5"/></g>
+          <path fill="#163c47" d="m0 150 34-56 22 30 22-42 40 58 14-18 18 28v14H0z"/><path fill="#0f2b30" d="M20 70 6 104h7L0 132v32h36v-20h10L30 112h8zM134 92l-12 28h6l-14 28h12v14h24v-46l-10-14h5z"/><path fill="#173a34" d="M0 158h150v42H0z"/><path fill="#21524a" d="M0 158h150v5H0z"/>
+          <path fill="#f2b544" d="M76 84 22 172h100z"/><path fill="#c98722" d="M76 84 138 164l-16 8z"/><path fill="#fff0b8" d="M74 94 50 172h46z"/><path fill="#6b3f22" d="m74 94 4 78h18zM74 94 54 172h-7z"/><path fill="none" stroke="#fbf1de" stroke-width="1.6" stroke-linecap="round" d="M76 84 72 74M80 84l4-9M22 172l-12 8M122 172l10 8"/>
+          <path fill="#6b3f22" d="m26 186 26 6-1 4-26-6zM52 186l-26 6 1 4 26-6z"/><path fill="#e8694a" d="M39 188c-12-4-10-14-4-20 1 5 3 5 4 0 6 6 14 14 0 20z"/><path fill="#ffe08a" d="M39 188c-6-3-4-8-1-11 4 4 6 9 1 11z"/></symbol>
+        <symbol id="p13" viewBox="0 0 150 200"><!-- snail -->
+          <path fill="#f2a08e" d="M0 0h150v200H0z"/><circle cx="116" cy="44" r="20" fill="#fbdcae"/><path fill="#5a8f5c" d="M-4 164q70-22 158-6v44H-4z"/><path fill="#3f7350" d="M-4 180q80-14 158 0v22H-4z"/>
+          <path fill="none" stroke="#e9cfa0" stroke-width="4" stroke-linecap="round" d="M26 102 16 78M38 100l2-26"/><circle cx="16" cy="76" r="4.5" fill="#1b2a41"/><circle cx="40" cy="72" r="4.5" fill="#1b2a41"/>
+          <path fill="#f6e2bb" d="M18 112c0-10 8-14 16-12 12 3 12 16 14 32 20 14 62 16 96 30-30 8-88 10-112 4-14-5-12-32-14-54z"/><path fill="#d9ba85" d="M24 160c34 8 80 8 120 2-30 8-88 10-112 4z"/><path fill="none" stroke="#a8643f" stroke-width="2.4" stroke-linecap="round" d="M22 124q5 5 10 2"/>
+          <circle cx="86" cy="110" r="43" fill="#d9862f"/><path fill="#b0601f" d="M112 76a43 43 0 0 1-66 50 47 47 0 0 0 66-50z"/><path fill="none" stroke="#7a3320" stroke-width="6" stroke-linecap="round" d="M88 112c-4 4-10-1-8-7 3-9 17-9 21 1 5 14-8 25-22 23-18-3-26-21-19-37 8-18 32-23 48-10"/><path fill="#f3b765" d="M58 84q10-12 26-13-14 6-22 16z"/>
+          <path fill="none" stroke="#2b5a40" stroke-width="3.5" stroke-linecap="round" d="M130 190q0-14 8-22M124 190q-2-10-8-15"/></symbol>
+        <symbol id="p14" viewBox="0 0 150 200"><!-- toucan -->
+          <path fill="#8cc7a1" d="M0 0h150v200H0z"/><path fill="#5fa381" d="M150 0c-34 4-56 24-62 54 34 2 56-16 62-40zM0 200c4-34 20-52 48-56 4 26-10 48-34 56z"/><path fill="none" stroke="#3f7f63" stroke-width="2" d="M90 52q30-20 58-46M46 146q-28 18-38 52"/>
+          <path fill="#1b2a41" d="M84 40c26 0 42 20 42 48 0 34-12 58-34 80l-6 26-14-4 4-22c-20-14-26-38-20-64 4-34 4-64 28-64z"/><path fill="#33476a" d="M104 90c16 14 16 42-10 70 26-20 36-48 28-78z"/>
+          <path fill="#fbf1de" d="M80 46c-20 0-26 22-24 44 4 18 24 22 34 8 10-20 8-52-10-52z"/><path fill="#d94b34" d="M58 96q14 18 32 2-2 12-14 14-14 0-18-16z"/><path fill="#f28a2e" d="M72 48C36 40 10 58 10 92c10-10 34-10 62-10 8-10 8-26 0-34z"/><path fill="#f2b544" d="M72 48C40 42 18 54 12 78c16-14 38-16 62-14 2-6 1-12-2-16z"/><path fill="#1b2a41" d="M10 92c0-10 2-18 6-24 6 4 8 12 7 19-5 1-10 2-13 5z"/>
+          <circle cx="84" cy="62" r="9" fill="#3f9ad0"/><circle cx="84" cy="62" r="4.5" fill="#14202f"/><circle cx="82.5" cy="60.5" r="1.5" fill="#fff"/><path fill="#7a4a2b" d="M20 170q60-10 130-4v11Q80 170 22 180z"/><path fill="none" stroke="#f28a2e" stroke-width="4" stroke-linecap="round" d="M78 166v10M86 166v10"/></symbol>
+        <symbol id="pb" viewBox="0 0 150 200"><!-- the back of a frame: bars, linen, wire and label -->
+          <path fill="#8a7458" d="M0 0h150v200H0z"/><path fill="#a18a69" d="M0 0h150l-19 19H19zM0 0l19 19v162L0 200z"/><path fill="#c0ad89" d="M19 19h112v162H19z"/><path fill="#a08e6d" d="M19 19h112v5H24v157h-5z"/>
+          <path fill="#957e5e" d="M19 108h112v15H19z"/><path fill="#a08e6d" d="M19 123h112v4H19z"/><path fill="none" stroke="#6a573f" stroke-width="1.4" d="m0 0 19 19M150 0l-19 19M0 200l19-19M150 200l-19-19M19 108h112M19 123h112"/>
+          <path fill="none" stroke="#f1e7d0" stroke-width="2" stroke-linecap="round" d="M11 60q64 22 128 0"/><g fill="#e6d3a3"><circle cx="11" cy="60" r="4"/><circle cx="139" cy="60" r="4"/></g><path stroke="#6a573f" stroke-width="1.2" d="m9 62 4-4M137 62l4-4"/>
+          <path fill="#efe3c6" d="m82 141 38-2 1 26-38 2z"/><path stroke="#a18a69" stroke-width="2.2" stroke-linecap="round" d="m88 148 24-1.300M88 154l26-1.400M89 160l15-.8"/></symbol>
+          </svg>
+          <div class="view" id="view">
+            <div class="cam" aria-hidden="true"><div class="spiral"></div></div>
+            <p class="name"><small></small><span></span></p>
+            <svg class="marks" aria-hidden="true"><path/><path/></svg>
+            <p class="cap in gold" data-hb-caption aria-hidden="true">Front<span class="lg">: seen best</span></p>
+            <p class="cap in coral" data-hb-caption aria-hidden="true">One step around</p>
+            <p class="cap in coral" data-hb-caption aria-hidden="true">One step down</p>
+            <p class="cap in teal wide" data-hb-caption aria-hidden="true">The spiral line</p>
+            <p class="cap in pale wide" data-hb-caption aria-hidden="true">The pole</p>
+            <p class="cap half" data-hb-caption aria-hidden="true">Spiral</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-scroll" data-hb-autoscroll><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>Play</button>
+      <button class="hb-play" type="button" id="btn-top" data-hb-top><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Back to top</button>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, each picture hangs one step around the pole and one step lower than the last. Scroll or press Play: the whole spiral turns and rises, so the next one comes to the front.</p>
+      <p data-hb-for="compare" hidden>Ring: every picture hangs at one height, so after one turn the same ones come around again. Spiral: each hangs a little lower, so the next turn brings new ones.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting and the spiral builds itself again.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="count-lbl">Pictures in one turn</p>
+        <div class="seg" id="count-seg" role="group" aria-labelledby="count-lbl">
+          <button type="button" data-v="0" aria-pressed="false">Few</button>
+          <button type="button" data-v="1" class="on" aria-pressed="true">Some</button>
+          <button type="button" data-v="2" aria-pressed="false">Many</button>
+        </div>
+        <p class="hb-hint">Many makes a fuller, rounder spiral.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="step-lbl">Height of each step</p>
+        <div class="seg" id="step-seg" role="group" aria-labelledby="step-lbl">
+          <button type="button" data-v="1.35" aria-pressed="false">Low</button>
+          <button type="button" data-v="1.8" class="on" aria-pressed="true">Medium</button>
+          <button type="button" data-v="2.9" aria-pressed="false">High</button>
+        </div>
+        <p class="hb-hint">How much lower the next picture hangs.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="face-lbl">Pictures face</p>
+        <div class="seg" id="face-seg" role="group" aria-labelledby="face-lbl">
+          <button type="button" data-v="0" class="on" aria-pressed="true">Outward</button>
+          <button type="button" data-v="1" aria-pressed="false">Toward you</button>
+        </div>
+        <p class="hb-hint">Toward you keeps every picture easy to see.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Darkens the back</span><input class="hb-switch" type="checkbox" role="switch" id="dark-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">So the front picture stands out.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a spiral gallery to [the pictures you want to show]. Stand the pictures around an invisible pole in 3D, each one turned a little farther around it and a little lower than the one before, like the steps of a winding staircase. As the visitor scrolls, turn the whole spiral and lift it by a matching amount, so each picture comes to the front in turn. Turn the spiral as one piece, so all pictures move together. Keep one full turn taller than a picture, so none touches the one below. Make the front one large and sharp, and give the backs a plain look. If the visitor has reduced motion turned on, show one picture at a time with a fade. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A spiral gallery hangs pictures around an invisible pole in 3D, each one turned a little farther around it and set a little lower than the one before, like the steps of a winding staircase. Scrolling turns the whole spiral and lifts it by a matching amount, so the pictures come to the front one after another. The one in front is large and fully lit, while the ones behind go dark and show plain backs.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Portfolios</li><li>Photo collections</li><li>Product lines</li><li>Story pages</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Shops where people compare</li><li>Long text</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../carousel-3d/"><b>3D Carousel</b><span>The same idea as a flat ring that you drag</span></a><a class="hb-rel" href="../scroll-driven-3d-rotation/"><b>Scroll-Driven 3D Rotation</b><span>The scroll turns a single object</span></a><a class="hb-rel" href="../fly-through/"><b>Fly-Through</b><span>The scroll moves you forward past the pictures</span></a><a class="hb-rel" href="../../01-scroll-based/stacking-cards/"><b>Stacking Cards</b><span>Cards pile up on each other as you scroll</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+const NAMES=['Lighthouse','Cactus','Whale','Balloon','Teapot','Bicycle','Sailboat','Moon','Mushroom','Kite','Pear','Tent','Snail','Toucan'];
+const $=id=>document.getElementById(id),stage=$('stage'),frame=$('frame'),view=$('view');
+const PHONE=matchMedia('(max-width:600px),(max-height:500px)'),STILL=matchMedia('(prefers-reduced-motion: reduce)');
+const mod=(a,n)=>(a%n+n)%n,RAD=Math.PI/180,FRAME=1000/60,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const opt={count:1,step:1.8,face:0,dark:true};   // step: how tall one full turn is, in pictures; more than 1, or a picture touches the one below it
+let mode='normal',N=14,W=0,H=0,P=1000;      // pictures, the size of one, how far away the camera stands
+let pos=0,goal=0,raf=0,lastT=null;          // which picture is in front (2.5: halfway between two) and where the scroll wants it
+let now=null;                               // the arrangement as drawn; it eases to aim() when a setting changes
+
+// A world is one view with its pictures: the page's own, and Compare's ring. The page's own spiral goes on past both ends, so the first
+// and the last picture have neighbors too: those extra ones repeat the pictures from the other end and are not counted.
+const world=(el,ring)=>{
+  const spiral=el.querySelector('.spiral');
+  return {el,ring,spiral,cam:el.querySelector('.cam'),name:el.querySelector('.name'),cards:Array.from({length:ring?12:NAMES.length+14},()=>{
+    const c=document.createElement('div');c.className='card';
+    c.innerHTML='<div class="face front"><svg viewBox="0 0 150 200"></svg></div><div class="face back"><svg viewBox="0 0 150 200"><use href="#pb"/></svg></div><i class="shade"></i><i class="dot"></i>';
+    spiral.append(c);
+    return {el:c,art:c.querySelector('svg'),pic:-1,lit:-1};
+  })};
+};
+const main=world(view,false),worlds=[main];
+
+// Few, Some or Many: how many pictures go once around
+const perTurn=()=>(PHONE.matches?[5,6,8]:[6,9,12])[opt.count];
+// Where every setting and mode wants the spiral: the angle of a step, its height, the radius, which way the pictures face, and the camera
+function aim(){
+  const n=perTurn(),ph=PHONE.matches,h=frame.clientHeight;
+  let r=(ph?[1.45,1.6,1.8]:[2,2.35,2.65])[opt.count];
+  if(ph)r*=mode==='compare'?.8:1-.2*opt.face;   // closer to the pole, so the pictures in Compare are larger and flat ones are not cut at the sides
+  // hint: how strong the name stays when the spiral rests between two pictures
+  const to={turn:360/n,drop:opt.step/n*H,R:r*W,face:opt.face,dark:+opt.dark,hint:Math.abs(goal-pos)>.002?0:.65,zoom:1,tilt:13,y:-.03*h};
+  if(mode==='inside'){to.zoom=ph?.66:.74;to.tilt=25;to.y=.03*h;}
+  if(mode==='compare'){to.zoom=Math.min(.85,(frame.clientWidth/4-6)/(W*(r*.9+.1+.34*opt.face)));to.y=Math.min((ph?.05:.02)*h,h/2-Math.max(.27*h,76)-H*to.zoom/2);}
+  return to;
+}
+function measure(){
+  const sw=frame.clientWidth,sh=frame.clientHeight;
+  N=PHONE.matches?10:14;
+  H=Math.min(sh*.55,sw*.46);W=H*.75;P=W*5.4;
+  frame.style.setProperty('--w',W.toFixed(1)+'px');frame.style.setProperty('--h',H.toFixed(1)+'px');
+  worlds.forEach(w=>{w.el.style.perspective=P.toFixed(0)+'px';});
+}
+
+function draw(){
+  // With reduced motion the spiral stands still at one place and only the picture in front changes
+  const at=STILL.matches?(PHONE.matches?3:5):pos,t=now.tilt*RAD,s=now.zoom,i=Math.round(pos),past=PHONE.matches?5:7;
+  worlds.forEach(w=>{
+    const n=w.ring?perTurn():N,drop=w.ring?0:now.drop,half=Math.ceil(360/now.turn-.1)/2;
+    // The places that hang now, from lo up to hi: a ring holds half a turn on each side of the front, always a whole
+    // number of them, so while its size changes a new one comes out from behind its neighbor at the back, or goes in behind it
+    const lo=w.ring?Math.ceil(at-half):-past,hi=w.ring?Math.ceil(at+half):N+past;
+    // One transform turns the whole spiral and lifts it by the same share
+    w.spiral.style.transform=`translateY(${(-at*drop).toFixed(2)}px) rotateY(${(-at*now.turn).toFixed(3)}deg)`;
+    w.cam.style.transform=`translate3d(0,${(now.y-now.R*s*Math.sin(t)).toFixed(2)}px,${(-now.R*s*Math.cos(t)).toFixed(2)}px) rotateX(${-now.tilt}deg) scale3d(${s},${s},${s})`;
+    const fade=deal(w,n,lo,hi,at,STILL.matches?i%n:at);
+    // The pictures are hung again only when the arrangement changes, or on every step when each has to keep facing the viewer
+    const key=[now.turn,drop,now.R,now.face?at:'',now.face,lo,hi].join(),hung=key===w.key;w.key=key;
+    w.cards.forEach((c,j)=>{
+      const k=placeOf(w,j,lo);
+      if(!hung)c.el.style.display=k<hi?'':'none';
+      if(k>=hi)return;
+      const away=mod((k-at)*now.turn+180,360)-180;   // how far round from the front, -180 to 180
+      if(!hung)c.el.style.transform=hang(k,drop,-away*now.face);
+      const back=(1-Math.cos(away*RAD))/2,dim=now.dark*Math.min(.8,.7*Math.pow(back,.65)+.1*Math.min(1,Math.abs(k-at))),lit=Math.round(dim*50)/50;
+      if(lit!==c.lit){c.lit=lit;c.el.children[2].style.opacity=lit;}
+    });
+    const off=STILL.matches?0:pos-i,text=NAMES[i%n]+(i<n?'':', again');
+    const label=`${i+1} / ${N} ${text}`;
+    if(label!==w.label){w.label=label;w.name.lastChild.textContent=text;w.name.firstChild.textContent=`${i+1} / ${N}`;if(fade)w.name.lastChild.animate({opacity:[0,1]},{duration:350,easing:'ease-out'});}
+    w.name.style.opacity=Math.max(now.hint,clamp((.5-Math.abs(off))/.12,0,1)).toFixed(2);
+    w.name.style.transform=`translateY(${(off*-12).toFixed(1)}px)`;
+  });
+  if(mode==='inside')drawInside();
+}
+// Where a picture hangs: turned by its share of the circle, set lower by its steps, pushed out by the radius
+const hang=(k,drop,face,out=0)=>`rotateY(${(k*now.turn).toFixed(3)}deg) translate3d(0,${(k*drop).toFixed(2)}px,${(now.R+out).toFixed(2)}px) rotateY(${face.toFixed(2)}deg)`;
+
+const placeOf=(w,j,lo)=>lo+mod(j-lo,w.cards.length);   // frame j keeps its place for as long as that place is there
+
+// Which picture hangs in which place. Each has its own, but for reduced motion: there the picture in front changes places with the one
+// that hangs at the front, and only the drawings fade; the frames never move. They fade in the ring too when another number goes around.
+function deal(w,n,lo,hi,at,front){
+  const still=STILL.matches,place=[n,lo,hi,still&&at].join(),same=w.place===place,fade=still?same:w.ring&&!!w.n&&w.n!==n;
+  if(same&&(!still||front===w.front))return false;
+  w.place=place;w.front=front;w.n=n;
+  w.cards.forEach((c,j)=>{
+    const k=placeOf(w,j,lo),p=mod(k,n);
+    if(k<hi)show(c,!still?p:p===front?at:p===at?front:p,fade);
+  });
+  return fade;
+}
+function show(c,p,fade){
+  if(c.pic===p)return;
+  c.pic=p;
+  const art=document.createElementNS('http://www.w3.org/2000/svg','use');art.setAttribute('href','#p'+(p+1));
+  if(!fade){c.art.replaceChildren(art);return;}
+  c.art.append(art);
+  art.animate({opacity:[0,1]},{duration:350,easing:'ease-out'}).onfinish=()=>{while(art.parentNode&&c.art.firstChild!==art)c.art.firstChild.remove();};
+}
+
+function tick(ts){
+  raf=0;
+  const dt=lastT===null?FRAME:Math.min(ts-lastT,50);lastT=ts;
+  if(STILL.matches){pos=goal;now=aim();draw();return;}   // reduced motion: nothing slides, a setting shows at once
+  const to=aim(),near=1-Math.pow(.8,dt/FRAME),slow=1-Math.pow(.88,dt/FRAME);
+  let busy=Math.abs(goal-pos)>.0005;
+  pos=busy?pos+(goal-pos)*near:goal;
+  for(const k in to){
+    const left=to[k]-now[k];
+    if(Math.abs(left)>Math.max(.0005,Math.abs(to[k])*.0005)){now[k]+=left*slow;busy=true;}else now[k]=to[k];
+  }
+  draw();
+  if(busy)wake();
+}
+function wake(){if(!raf)raf=requestAnimationFrame(tick);}
+function start(){if(!raf){lastT=null;wake();}}
+function snap(){cancelAnimationFrame(raf);raf=0;pos=goal;now=aim();draw();}
+
+function read(){
+  const room=stage.scrollHeight-stage.clientHeight,was=goal;
+  goal=(room>0?clamp(stage.scrollTop/room,0,1):0)*(N-1);
+  return Math.abs(goal-was);
+}
+// The spiral glides after the scroll; a jump (Back to top, the End key) shows its new place at once
+stage.addEventListener('scroll',()=>{if(read()>1.2){pos=goal;}start();},{passive:true});
+function refresh(){measure();read();snap();}
+new ResizeObserver(refresh).observe(stage);
+document.addEventListener('visibilitychange',()=>{lastT=null;});
+
+function choices(id,pick){
+  const buttons=document.querySelectorAll('#'+id+' button');
+  buttons.forEach(b=>b.addEventListener('click',()=>{
+    buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b));});
+    pick(+b.dataset.v);start();
+  }));
+}
+STILL.addEventListener('change',()=>{worlds.forEach(w=>{w.key=w.place='';});describe();refresh();});
+choices('count-seg',v=>{opt.count=v;});
+choices('step-seg',v=>{opt.step=v;});
+choices('face-seg',v=>{opt.face=v;});
+$('dark-tog').addEventListener('change',e=>{opt.dark=e.target.checked;frame.classList.toggle('dark',opt.dark);start();});
+
+// ── See inside and Compare ──
+const cam=main.cam,marks=view.querySelectorAll('.marks path'),caps=[...view.querySelectorAll('.cap.in')];
+const part=(cls,box)=>{const el=document.createElement('i');el.className=cls;box.append(el);return el;};
+let segs=null,here,next;
+const PER=5,EXTRA=7;   // the spiral line: five short pieces a step, going on past both ends like the pictures
+function buildInside(){
+  part('pole',cam);here=part('place here',cam);next=part('place',cam);
+  segs=Array.from({length:(NAMES.length-1+2*EXTRA)*PER},()=>part('bit',main.spiral));
+}
+// Where a point of the scene lands in the box: the same turn, tilt, size and camera as the CSS. side: how far along the picture that hangs there.
+function spot(turn,y,r,side=0){
+  const s=now.zoom,t=now.tilt*RAD,a=turn*RAD,f=a*(1-now.face),x=(r*Math.sin(a)+side*Math.cos(f))*s,z=(r*Math.cos(a)-side*Math.sin(f))*s;
+  const yy=y*s*Math.cos(t)+z*Math.sin(t)+now.y-now.R*s*Math.sin(t),zz=z*Math.cos(t)-y*s*Math.sin(t)-now.R*s*Math.cos(t),k=P/(P-zz);
+  return [view.clientWidth/2+x*k,view.clientHeight/2+yy*k];
+}
+function put(el,x,y){
+  el.style.transform=`translate(${clamp(x,6,view.clientWidth-el.offsetWidth-6).toFixed(1)}px,${clamp(y,6,view.clientHeight-el.offsetHeight-6).toFixed(1)}px)`;
+}
+let insideKey='';
+function drawInside(){
+  const key=[now.turn,now.drop,now.R,now.face,now.y,view.clientWidth,W,N].join();
+  if(key===insideKey)return;   // nothing here moves with the scroll: a spiral that turns and rises by the same share lies on its own line
+  insideKey=key;
+  const {turn,drop,R}=now,chord=2*R*Math.sin(turn/PER/2*RAD),len=Math.hypot(chord,drop/PER);
+  segs.forEach((el,j)=>{
+    const k=(j+.5)/PER-EXTRA;el.hidden=k>N-1+EXTRA;
+    el.style.transform=`rotateY(${k*turn}deg) translate3d(0,${k*drop}px,${R*Math.cos(turn/PER/2*RAD)}px) rotateZ(${Math.atan2(drop/PER,chord)/RAD}deg) scaleX(${len/100+.01}) rotateX(30deg)`;
+  });
+  // The dashed frame is one step around but as high as the front one, where a ring would hang it; from there the picture hangs one step down
+  here.style.transform=`translate3d(0,0,${R+5}px)`;next.style.transform=`rotateY(${turn}deg) translate3d(0,0,${R+5}px) rotateY(${-turn*now.face}deg)`;
+  const y=H/2+14,arc=Array.from({length:13},(_,j)=>spot(turn*(j<12?j/12:.97),y,R)),[ax,ay]=arc[12],[bx,by]=arc[10];
+  const [cx,cy]=spot(turn,H/2,R,W/2),[ex,ey]=spot(turn,H/2+drop,R,W/2),a=[cx+16,cy],b=[ex+16,ey];
+  const head=(x,y,ang,l=8)=>[2.55,-2.55].map(o=>`M${x+l*Math.cos(ang+o)} ${y+l*Math.sin(ang+o)}L${x} ${y}`).join('');
+  const d='M'+arc.map(p=>p.join(' ')).join('L')+head(ax,ay,Math.atan2(ay-by,ax-bx))+`M${a[0]-6} ${a[1]}h12M${a.join(' ')}L${b.join(' ')}`+head(b[0],b[1],Math.atan2(b[1]-a[1],b[0]-a[0]));
+  marks.forEach(m=>m.setAttribute('d',d));
+  // The names, each beside its part: where there is no room beside the second arrow, both arrows' names stand side by side under them
+  const [front,around,down,line,pole]=caps,narrow=b[0]+20+down.offsetWidth>view.clientWidth,mid=arc[6],[lx,ly]=spot(-W/2/R/RAD-2,H/2,R),[sx,sy]=spot(-90,-90/turn*drop,R);
+  put(front,lx-front.offsetWidth-8,ly-4);
+  const wide=around.offsetWidth,dx=narrow?Math.min(b[0]-down.offsetWidth/2,view.clientWidth-down.offsetWidth-6):b[0]+14;
+  put(down,dx,narrow?Math.max(b[1],...arc.filter(p=>p[0]>dx-6).map(p=>p[1]))+9:(a[1]+b[1]-down.offsetHeight)/2+4);
+  put(around,Math.min(mid[0]-wide/2,(narrow?dx-6:b[0]-12)-wide),narrow?Math.max(mid[1]+14,ly+26):mid[1]+14);
+  put(line,sx-now.face*W*now.zoom*.45-line.offsetWidth-14,sy-line.offsetHeight/2);
+  put(pole,view.clientWidth/2+12,8);
+}
+const twin=()=>{
+  const el=view.cloneNode(true);el.removeAttribute('id');el.classList.add('ring');el.inert=true;el.setAttribute('aria-hidden','true');
+  el.querySelector('.spiral').textContent='';el.querySelector('.name span').textContent='';
+  el.querySelectorAll('.marks,.in,.pole,.place').forEach(x=>x.remove());el.querySelector('.half').textContent='Ring';
+  view.before(el);worlds.push(world(el,true));
+};
+// The box's name and the notes follow the mode and reduced motion; the markup holds the notes' default words
+const LABEL={normal:'Pictures on a spiral that turns and rises as you scroll this box',inside:'The spiral of pictures seen from farther away, with its pole, its line and the step from one picture to the next',
+  compare:'Two sets of pictures turned by the same scroll: a ring at one height, and a spiral'};
+const notes=[...document.querySelectorAll('[data-hb-for]')],WORDS=notes.map(n=>n.textContent),QUIET=[
+  'Shown still: each picture hangs one step around the pole and one step lower than the last. Scroll, and the picture in front changes with a fade.',
+  'Ring: every picture hangs at one height, so only one turn of them fits. Spiral: each hangs a little lower, so every picture has its own place.'];
+function describe(){
+  stage.setAttribute('aria-label',LABEL[mode]);
+  notes.forEach((n,j)=>{const words=(STILL.matches?QUIET:WORDS)[j];if(n.textContent!==words)n.textContent=words;});
+}
+describe();
+document.addEventListener('hb:mode',e=>{
+  mode=e.detail.mode;insideKey='';describe();
+  if(mode==='inside'&&!segs)buildInside();
+  if(mode==='compare'&&!worlds[1])twin();
+  refresh();
+});
+refresh();
+</script>
+</body>
+</html>

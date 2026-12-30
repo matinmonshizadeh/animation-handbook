@@ -50,6 +50,10 @@ Short, user-triggered animations that provide feedback, confirm actions, and com
 | [Before/After Slider](before-after-slider/) | Drag a line across two pictures to compare them. Best for photo edits. |
 | [Magnifier Lens](magnifier-lens/) | A lens follows your pointer and shows the picture up close. Best for product photos. |
 | [Card Deck Swipe](card-deck-swipe/) | Swipe the top card left or right; the next one rises. Best for quick choices. |
+| [Hover Image Preview](hover-image-preview/) | Point at a name and its picture pops up by your pointer. Best for project lists. |
+| [X-Ray Lens](x-ray-lens/) | A round window follows your pointer and shows what is inside. Best for products. |
+| [Spotlight Tour](spotlight-tour/) | The page goes dark and a light shows each button in turn. Best for new users. |
+| [Screenshot Scroll](screenshot-scroll/) | Point at a card and the long page inside it scrolls by. Best for website galleries. |
 
 ## Key concepts
 

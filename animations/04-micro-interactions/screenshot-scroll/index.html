@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Screenshot Scroll: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="Point at a card and the long page inside it scrolls by. Best for website galleries. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/screenshot-scroll/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Screenshot Scroll: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="Point at a card and the long page inside it scrolls by. Best for website galleries. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/screenshot-scroll/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Screenshot Scroll: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="Point at a card and the long page inside it scrolls by. Best for website galleries. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Screenshot Scroll", "name": "Screenshot Scroll", "description": "Point at a card and the long page inside it scrolls by. Best for website galleries. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/screenshot-scroll/", "inLanguage": "en", "articleSection": "Micro-Interactions", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Micro-Interactions, Screenshot Scroll"}</script>
+  <style>
+    :root{--ui-accent:#ff9d5c}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{position:relative;background:radial-gradient(120% 110% at 22% 0,#2c2d31,#141518 70%);isolation:isolate}
+    .defs{position:absolute;width:0;height:0}
+    /* A card is a small browser window: a title bar, a window onto one tall drawn page, and the site's name. The script sets its
+       place, its width (--w) and its window's height (--h); the page inside is one picture that only its transform moves */
+    .card{position:absolute;left:var(--x);top:var(--y);width:var(--w);border:0;background:none;color:#f4f2ec;font:inherit;text-align:left;cursor:pointer;border-radius:10px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+    .bar{display:flex;align-items:center;gap:5px;height:var(--bar);padding:0 9px;border-radius:9px 9px 0 0;background:#e9e6df}
+    .bar i{flex:none;width:7px;height:7px;border-radius:50%;background:#b9b4a9}
+    .bar span{flex:1;min-width:0;margin-left:5px;padding:0 8px;border-radius:5px;background:#fbfaf7;color:#57534b;font-size:11px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .win{position:relative;display:block;height:var(--h);overflow:hidden;border-radius:0 0 9px 9px;background:#fff0d3}
+    .pg{position:absolute;left:0;top:0;display:block;width:var(--w);height:auto;will-change:transform;pointer-events:none}
+    .card::before{content:'';position:absolute;z-index:-1;left:4%;right:4%;top:20px;height:var(--h);border-radius:12px;box-shadow:0 16px 34px rgba(0,0,0,.5)}
+    .card::after{content:'';position:absolute;inset:-3px;bottom:auto;height:calc(var(--bar) + var(--h) + 6px);border:2px solid var(--ui-accent);border-radius:12px;opacity:0;transition:opacity .25s;pointer-events:none}
+    .card.on::after,.card:focus-visible::after{opacity:1}
+    .hb .stage .card:focus-visible{outline:0}
+    .name{display:flex;justify-content:space-between;align-items:baseline;gap:8px;height:var(--name);padding:9px 2px 0;font-size:14px;line-height:18px;white-space:nowrap}
+    .name b{font-weight:700}.name span{color:#b4b1a9;font-size:13px}
+    .stage.tight .bar{gap:3px;padding:0 4px}.stage.tight .bar span{margin-left:1px;padding:0 3px;letter-spacing:-.2px}.stage.tight .thumb{right:2px;width:4px}.stage.tight .name{gap:4px}.stage.tight .name span{font-size:12px}
+    .thumb{position:absolute;right:4px;top:4px;width:5px;height:var(--t);border-radius:3px;background:rgba(24,20,18,.72);box-shadow:0 0 0 1px rgba(255,255,255,.55);will-change:transform}
+    .stage.no-bar .thumb{display:none}
+    /* Show me's pretend pointer: an arrow, or a fingertip on a touch screen */
+    .ptr{position:absolute;z-index:3;left:62%;top:58%;width:24px;height:30px;pointer-events:none;opacity:0;transform:translate(30px,36px);transition:opacity .2s,transform .35s cubic-bezier(.2,.7,.3,1)}
+    .ptr path{fill:#fff;stroke:#16130f;stroke-width:1.6;stroke-linejoin:round}
+    .ptr circle{display:none;fill:rgba(255,255,255,.62);stroke:#16130f;stroke-width:1.5}
+    @media(hover:none){.ptr path{display:none}.ptr circle{display:block}}
+    .card.shown .ptr{opacity:1;transform:none}
+    .stage.slow .ptr,.stage.slow .card::after{transition-duration:.9s}
+    @media(max-width:600px){.bar i{width:4px;height:4px}.bar{gap:3px;padding:0 5px}.bar span{margin-left:3px;padding:0 4px;font-size:10px;line-height:13px}.name{display:block;padding-top:7px;font-size:13px;line-height:15px}.name>*{display:block}.name span{font-size:12px}.card.second{display:none}.thumb{right:2px;width:4px}.stage.tight .bar i{width:3px;height:3px}.stage.tight .bar{gap:2px}.stage.tight .bar span{padding:0 2px;letter-spacing:-.3px}.stage.thin .bar span{padding:0 1px;font-size:9px}}
+    /* Reduced motion: nothing slides; a second copy, already at the end of the page, fades in over the top */
+    .fin{display:none}
+    @media(prefers-reduced-motion:reduce){.fin{display:block;opacity:0;transition:opacity .35s}.faint .pg{transition:opacity .35s}.card.end .fin{opacity:1}.card.end .faint .pg:not(.fin){opacity:0}.ptr{transform:none;transition:opacity .2s}}
+    /* See inside: every page whole at one small scale. The window stays where it is and shows its part bright; the rest of the page,
+       a faint copy with the same movement, slides behind it. Compare: the first card twice, its copy with the whole page shrunk to fit */
+    .faint,.way,.start,.veil,.tag,.squeeze,.half{display:none}
+    .tag{position:absolute;left:0;top:0;z-index:4;padding:3px 7px;border-radius:5px;background:rgba(12,12,14,.93);color:#f4f2ec;font-size:13px;font-weight:600;line-height:17px;width:min-content;pointer-events:none}.tag.time{white-space:nowrap}.tag.off{visibility:hidden}
+    @media(max-width:600px){.card{--gap:10px}.stage .way i{left:-3px;width:8px;height:8px;margin-top:-4px}.tag{padding:2px 5px;font-size:12px;line-height:15px;white-space:nowrap}.stage.thin .tag.time{white-space:normal;text-align:center}}
+    .stage[data-hb-mode="inside"] .card{height:var(--len);border-radius:4px}
+    .hb .stage[data-hb-mode="inside"] .card:focus-visible{outline:2px solid var(--ui-accent);outline-offset:2px}
+    .stage[data-hb-mode="inside"] .card::before,.stage[data-hb-mode="inside"] .card::after,.stage[data-hb-mode="inside"] .bar,.stage[data-hb-mode="inside"] .name{display:none}
+    .stage[data-hb-mode="inside"] .faint{display:block;position:absolute;inset:0;opacity:.5}
+    .stage[data-hb-mode="inside"] .win{position:absolute;left:0;top:0;width:100%;border-radius:3px;box-shadow:0 0 0 2px #fff}
+    .stage[data-hb-mode="inside"] .thumb{width:max(2px,calc(var(--w)*.03));right:1px;top:2px;box-shadow:0 0 0 .5px rgba(255,255,255,.6)}
+    .stage[data-hb-mode="inside"] .start{display:block;position:absolute;inset:-1px;border:1px dashed rgba(255,255,255,.5);border-radius:4px}
+    .stage[data-hb-mode="inside"] .way{display:block;position:absolute;left:calc(100% + var(--gap,13px));top:var(--h);width:2px;height:calc(var(--len) - var(--h));background:var(--ui-accent)}
+    .way::before{content:'';position:absolute;left:-5px;top:-1px;border:6px solid transparent;border-top:0;border-bottom:10px solid var(--ui-accent)}
+    .way i{position:absolute;left:-4px;width:10px;height:10px;margin-top:-5px;border:2px solid #1a1b1e;border-radius:50%;background:var(--ui-accent)}
+    .stage[data-hb-mode="inside"] .veil{display:block;position:absolute;z-index:2;left:0;right:0;top:0;height:var(--y0);background:linear-gradient(#212226 25%,rgba(33,34,38,0));pointer-events:none}
+    .stage[data-hb-mode="inside"] .ptr{left:48%;top:calc(var(--h) - 26px)}
+    .stage[data-hb-mode="inside"] .tag:not(.half),.stage[data-hb-mode="compare"] .half,.stage[data-hb-mode="compare"] .squeeze{display:block}
+    .stage[data-hb-mode="compare"] .card:not(.first,.squeeze),.stage[data-hb-mode="compare"] .name{display:none}
+    .stage[data-hb-mode="compare"]::after{content:'';position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed rgba(255,255,255,.22)}
+    .squeeze{cursor:default}
+    .squeeze .pg{left:50%;width:auto;height:100%;transform:translateX(-50%)}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../spotlight-tour/" rel="prev" aria-label="Previous: Spotlight Tour"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Spotlight Tour</span></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">04.48 · Micro-Interactions</p>
+    <h1>Screenshot Scroll</h1>
+    <p class="hb-lede">Point at a card and the long page inside it scrolls by. Best for website galleries.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Hover it</h2><p>Point at a card (tap it on a phone, or Tab to it and use the up and down arrows), or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage">
+      <svg class="defs" aria-hidden="true"><defs>
+        <linearGradient id="sc-dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0d3"/><stop offset="1" stop-color="#f6c48b"/></linearGradient>
+        <radialGradient id="sc-crust" cx=".36" cy=".2" r=".9"><stop offset="0" stop-color="#f3b964"/><stop offset=".5" stop-color="#cb7a35"/><stop offset="1" stop-color="#86401b"/></radialGradient>
+        <linearGradient id="sc-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe9e4"/><stop offset="1" stop-color="#fbf0cd"/></linearGradient>
+        <linearGradient id="sc-brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd976"/><stop offset=".55" stop-color="#eda321"/><stop offset="1" stop-color="#b46a12"/></linearGradient>
+        <!-- Ovenlark, a bakery: warm bread, today's prices, opening hours, a map -->
+        <symbol id="sc-bakery" viewBox="0 0 260 712">
+          <path fill="url(#sc-dawn)" d="M0 0H260V262H0Z"/>
+          <g fill="#4a2413"><text x="16" y="25" font-size="14" font-weight="800">Ovenlark</text><text x="172" y="25" font-size="11.5" font-weight="600">Bread</text><text x="216" y="25" font-size="11.5" font-weight="600">Visit</text>
+          <text x="15" y="66" font-size="32" font-weight="800" letter-spacing="-.8">Warm bread,</text><text x="15" y="97" font-size="32" font-weight="800" letter-spacing="-.8">every morning</text></g>
+          <path d="M106 134c-9-7 7-11-1-20M132 130c-9-7 7-11-1-20M158 134c-9-7 7-11-1-20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+          <path fill="#a75f31" d="M0 222H260V262H0Z"/><path fill="#c98148" d="M0 222H260V228H0Z"/>
+          <ellipse cx="130" cy="236" rx="96" ry="9" fill="#5f2f14" opacity=".45"/>
+          <path fill="#c37433" d="M10 234C8 214 22 203 39 203S68 214 66 234Z"/><path fill="#eab063" d="M17 218C22 209 32 206 42 208 34 211 25 215 20 223Z"/>
+          <path fill="#c37433" d="M196 234C194 214 206 204 223 204S252 214 250 234Z"/><path fill="#eab063" d="M203 219C207 210 217 207 226 209 218 212 210 216 206 224Z"/>
+          <path fill="url(#sc-crust)" d="M48 236C36 190 72 140 130 140S224 190 212 236Q130 246 48 236Z"/>
+          <g fill="#ffe6b4"><path d="M130 148Q141 190 130 236 119 190 130 148Z"/><path d="M114 176Q92 172 78 186 98 190 114 176ZM114 200Q88 196 70 213 94 217 114 200ZM146 176Q168 172 182 186 162 190 146 176ZM146 200Q172 196 190 213 166 217 146 200Z"/></g>
+          <path d="M60 192Q74 158 106 150" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".4"/>
+          <path fill="#fffaf0" d="M0 262H260V446H0Z"/><text x="16" y="294" font-size="19" font-weight="800" fill="#4a2413">Today’s bread</text>
+          <path d="M16 348H244M16 392H244" stroke="#ecdcc0"/>
+          <g fill="#f8e2bd"><circle cx="32" cy="326" r="16"/><circle cx="32" cy="370" r="16"/><circle cx="32" cy="414" r="16"/></g>
+          <path fill="#c37433" d="M21 332C19 320 25 317 32 317S45 320 43 332Z"/><path d="M27 321v7M32 320v8M37 321v7" stroke="#ffe6b4" stroke-width="2" stroke-linecap="round"/>
+          <path fill="#dd9440" d="M19 379C17 364 25 358 32 358S47 364 45 379C44 382 41 381 40 378 38 372 36 370 32 370S26 372 24 378C23 381 20 382 19 379Z"/><path d="M22 366 26 373M28 360 30 369M36 360 34 369M42 366 38 373" stroke="#a75f31" stroke-width="1.8" stroke-linecap="round"/>
+          <path fill="#a9562a" d="M32 404c8 0 11 5 11 10s-4 10-11 10-11-5-11-10 3-10 11-10Z"/><path d="M32 408c5 0 7 3 7 6s-3 6-7 6-6-3-6-5 2-4 5-4 3 2 3 3" fill="none" stroke="#ffe6b4" stroke-width="2" stroke-linecap="round"/>
+          <g font-size="14" font-weight="700" fill="#4a2413"><text x="57" y="324">Country loaf</text><text x="57" y="368">Croissant</text><text x="57" y="412">Cinnamon roll</text></g>
+          <g font-size="11.5" fill="#7d5a44"><text x="57" y="339">Slow, dark, crusty</text><text x="57" y="383">All butter</text><text x="57" y="427">Sticky, still warm</text></g>
+          <g font-size="15" font-weight="800" fill="#b0432a" text-anchor="end"><text x="244" y="331">6.50</text><text x="244" y="375">2.80</text><text x="244" y="419">3.40</text></g>
+          <path fill="#efe4cc" d="M0 556H260V664H0Z"/><path fill="#c3d6a4" d="M168 556H260V604L190 612Z"/><path d="M-6 640C60 612 74 670 140 640S220 634 268 650" fill="none" stroke="#a8d0d6" stroke-width="17"/>
+          <path d="M-5 596 265 574M66 550 92 670M176 550 158 670M92 632 265 616" fill="none" stroke="#fff" stroke-width="8"/>
+          <g fill="#dccba8"><path d="M14 566H54V584H14ZM18 604H62L66 622H18ZM88 562H160L158 576 91 582ZM100 598H152L149 620 105 624Z"/></g><g fill="#93b574"><circle cx="196" cy="568" r="7"/><circle cx="212" cy="580" r="9"/><circle cx="234" cy="566" r="8"/></g>
+          <path fill="#b0432a" d="M128 626C112 606 110 600 110 594a18 18 0 0 1 36 0C146 600 144 606 128 626Z"/><circle cx="128" cy="594" r="7" fill="#ffeccb"/>
+          <path fill="#b0432a" d="M0 446H260V556H0Z"/><g fill="#ffeccb"><text x="16" y="478" font-size="13" font-weight="700">Open</text><text x="15" y="514" font-size="36" font-weight="800" letter-spacing="-1">7 to 2</text><text x="16" y="536" font-size="13">Tuesday to Sunday</text>
+          <circle cx="206" cy="501" r="34"/></g><circle cx="206" cy="501" r="28" fill="none" stroke="#b0432a" stroke-width="5" stroke-dasharray="2 12.66" stroke-dashoffset="1"/><path d="M206 501V480M206 501 198 515" stroke="#4a2413" stroke-width="4.5" stroke-linecap="round"/>
+          <path fill="#4a2413" d="M0 664H260V712H0Z"/><text x="130" y="692" font-size="12.5" font-weight="600" fill="#ffeccb" text-anchor="middle">Next to the old mill</text>
+        </symbol>
+        <!-- Pedalfern, bike tours: hills, three routes, prices, the guides -->
+        <symbol id="sc-bikes" viewBox="0 0 260 886">
+          <path fill="url(#sc-sky)" d="M0 0H260V270H0Z"/><circle cx="206" cy="132" r="22" fill="#ffd061"/>
+          <path fill="#a5d0b0" d="M0 166C40 130 70 134 104 156S180 128 260 160V270H0Z"/><path fill="#66ab82" d="M0 196C50 168 96 170 140 190S220 176 260 186V270H0Z"/>
+          <path fill="#f6e6b6" d="M196 180C168 188 214 196 176 206S118 216 150 228L190 226C172 216 206 210 212 200S186 188 199 180Z"/>
+          <path fill="#2f7a58" d="M0 226C70 204 170 218 260 238V270H0Z"/><path fill="#22624a" d="M0 252C80 240 180 246 260 256V270H0Z"/>
+          <g fill="#1d5440"><path d="M16 224 27 186 38 224ZM34 224 42 198 50 224ZM232 238 242 204 252 238Z"/></g>
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#10261e" stroke-width="3"><circle cx="96" cy="230" r="19"/><circle cx="154" cy="230" r="19"/></g>
+          <path d="M96 230 113 203 144 203 122 232ZM113 203 122 232M142 197 154 230M142 197H153" stroke="#fff6dc" stroke-width="3.4"/><path d="M107 199H119" stroke="#10261e" stroke-width="4"/>
+          <path d="M113 196 134 206 124 232H130" stroke="#223a5e" stroke-width="7"/><path d="M114 192 135 171" stroke="#ee5f38" stroke-width="13"/><path d="M135 173 142 188 152 195" stroke="#d98d62" stroke-width="5"/></g>
+          <circle cx="145" cy="160" r="7.5" fill="#e6a077"/><path fill="#fff6dc" d="M134 158C134 146 154 145 156 156L155 159Z"/>
+          <g fill="#143c2e"><text x="16" y="25" font-size="14" font-weight="800">Pedalfern</text><text x="164" y="25" font-size="11.5" font-weight="600">Routes</text><text x="214" y="25" font-size="11.5" font-weight="600">Book</text>
+          <text x="15" y="66" font-size="32" font-weight="800" letter-spacing="-.8">Ride the</text><text x="15" y="97" font-size="32" font-weight="800" letter-spacing="-.8">green hills</text></g>
+          <path fill="#f3f6e8" d="M0 270H260V534H0Z"/><text x="16" y="302" font-size="19" font-weight="800" fill="#143c2e">Three routes</text>
+          <g fill="#fff" stroke="#dbe5cf"><rect x="16" y="316" width="228" height="62" rx="9"/><rect x="16" y="386" width="228" height="62" rx="9"/><rect x="16" y="456" width="228" height="62" rx="9"/></g>
+          <path fill="#cfe6ea" d="M25 316H94V378H25a9 9 0 0 1-9-9V325a9 9 0 0 1 9-9Z"/><path fill="#cfe4c4" d="M25 386H94V448H25a9 9 0 0 1-9-9V395a9 9 0 0 1 9-9Z"/><path fill="#fbdcc0" d="M25 456H94V518H25a9 9 0 0 1-9-9V465a9 9 0 0 1 9-9Z"/>
+          <path fill="#5aa3b5" d="M16 360Q30 352 44 358T72 356 94 352V378H25a9 9 0 0 1-9-9Z"/><path fill="#3d8a5f" d="M16 434C30 432 36 408 50 410S66 428 78 424 88 414 94 412V448H25a9 9 0 0 1-9-9Z"/><path fill="#df6a3c" d="M16 506 34 484 42 492 62 466 76 490 84 482 94 494V518H25a9 9 0 0 1-9-9Z"/><path fill="#fff" d="M62 466 54 476 60 474 64 479 69 477Z"/>
+          <g font-size="14" font-weight="700" fill="#143c2e"><text x="106" y="344">River loop</text><text x="106" y="414">Fern pass</text><text x="106" y="484">High ridge</text></g>
+          <g font-size="11.5" fill="#4f6a5c"><text x="106" y="361">18 km, flat</text><text x="106" y="431">34 km, rolling</text><text x="106" y="501">52 km, steep</text></g>
+          <path fill="#1c4d3b" d="M0 534H260V690H0Z"/><text x="16" y="567" font-size="19" font-weight="800" fill="#f6f1d6">Prices</text>
+          <g fill="#2b6550"><rect x="16" y="588" width="70" height="78" rx="9"/><rect x="174" y="588" width="70" height="78" rx="9"/></g><rect x="92" y="580" width="76" height="94" rx="9" fill="#ffd061"/>
+          <g text-anchor="middle" font-size="11.5" font-weight="600"><g fill="#f6f1d6"><text x="51" y="609">Half day</text><text x="209" y="609">Weekend</text><text x="51" y="642" font-size="26" font-weight="800">25</text><text x="209" y="642" font-size="26" font-weight="800">95</text></g>
+          <g fill="#143c2e"><text x="130" y="604">Full day</text><text x="130" y="640" font-size="31" font-weight="800">40</text><text x="130" y="660">with lunch</text></g></g>
+          <path fill="#fae6c3" d="M0 690H260V826H0Z"/><text x="16" y="722" font-size="19" font-weight="800" fill="#143c2e">Your guides</text>
+          <circle cx="50" cy="766" r="30" fill="#8cc3a0"/><circle cx="130" cy="766" r="30" fill="#f3a071"/><circle cx="210" cy="766" r="30" fill="#8bbccb"/>
+          <path fill="#ee5f38" d="M29 787C32 776 68 776 71 787A30 30 0 0 1 29 787Z"/><path fill="#1c4d3b" d="M109 787C112 776 148 776 151 787A30 30 0 0 1 109 787Z"/><path fill="#ffd061" d="M189 787C192 776 228 776 231 787A30 30 0 0 1 189 787Z"/>
+          <path fill="#5b2f1c" d="M36 780V758H64V780Z"/><path fill="#f0b48b" d="M55 770H45V782Q50 786 55 782ZM39 760a11 13 0 0 0 22 0V752H39Z"/><path fill="#fff6dc" d="M36 756C36 738 64 738 64 756Z"/>
+          <path fill="#8b5334" d="M135 770H125V782Q130 786 135 782ZM119 758a11 14 0 0 0 22 0V752H119Z"/><path fill="#2a1a14" d="M119 762C121 768 139 768 141 762 141 780 119 780 119 762Z"/><path fill="#ffd061" d="M116 756C116 738 144 738 144 756Z"/>
+          <path fill="#d99a6c" d="M215 770H205V782Q210 786 215 782ZM199 760a11 13 0 0 0 22 0V752H199Z"/><path fill="#ee5f38" d="M196 756C196 738 224 738 224 756Z"/>
+          <g fill="#2a1a14"><circle cx="46" cy="762" r="1.6"/><circle cx="54" cy="762" r="1.6"/><circle cx="126" cy="760" r="1.6"/><circle cx="134" cy="760" r="1.6"/><circle cx="206" cy="762" r="1.6"/><circle cx="214" cy="762" r="1.6"/></g><path d="M46 767q4 3 8 0M206 767q4 3 8 0" fill="none" stroke="#7c3a22" stroke-width="1.6" stroke-linecap="round"/><path d="M126 766q4 3 8 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <g font-size="12.5" font-weight="700" fill="#143c2e" text-anchor="middle"><text x="50" y="813">Ida</text><text x="130" y="813">Tomo</text><text x="210" y="813">Bea</text></g>
+          <path fill="#10302a" d="M0 826H260V886H0Z"/><rect x="70" y="840" width="120" height="32" rx="16" fill="#ffd061"/><text x="130" y="861" font-size="13.5" font-weight="800" fill="#143c2e" text-anchor="middle">Book a ride</text>
+        </symbol>
+        <!-- Moonbrass, a music night: a poster, the line-up, the stage, two tickets -->
+        <symbol id="sc-music" viewBox="0 0 260 1086">
+          <path fill="#ee4526" d="M0 0H260V290H0Z"/><circle cx="130" cy="148" r="96" fill="#ffe7b8"/><g fill="#f4d193"><circle cx="86" cy="112" r="11"/><circle cx="172" cy="96" r="15"/><circle cx="104" cy="214" r="13"/><circle cx="188" cy="190" r="7"/><circle cx="132" cy="74" r="6"/></g>
+          <g transform="rotate(-9 130 152)"><rect x="80" y="152" width="88" height="34" rx="17" fill="none" stroke="#1a110d" stroke-width="13"/><rect x="80" y="152" width="88" height="34" rx="17" fill="none" stroke="url(#sc-brass)" stroke-width="8"/>
+          <path d="M34 146V158L44 156H172C200 158 214 170 230 194V110C214 134 200 146 172 148H44Z" fill="url(#sc-brass)" stroke="#1a110d" stroke-width="2.5" stroke-linejoin="round"/><path d="M230 110V194" stroke="#ffe7b8" stroke-width="4" stroke-linecap="round"/><path d="M50 150H172C196 148 210 138 222 124" fill="none" stroke="#fff3cf" stroke-width="2.5" stroke-linecap="round"/>
+          <g fill="url(#sc-brass)" stroke="#1a110d" stroke-width="2.5"><rect x="100" y="132" width="13" height="62" rx="3"/><rect x="118" y="132" width="13" height="62" rx="3"/><rect x="136" y="132" width="13" height="62" rx="3"/></g><path d="M101 124H112M119 118H130M137 124H148M106.5 124V131M124.5 118V131M142.5 124V131" stroke="#1a110d" stroke-width="4.5" stroke-linecap="round"/></g>
+          <g font-weight="900" fill="#1a110d"><text x="13" y="72" font-size="78" textLength="234" lengthAdjust="spacingAndGlyphs">MOON</text><text x="13" y="276" font-size="78" textLength="234" lengthAdjust="spacingAndGlyphs">BRASS</text></g>
+          <path fill="#1a110d" d="M0 290H260V342H0Z"/><text x="16" y="322" font-size="17" font-weight="800" fill="#ffe7b8">Fri 14 June</text><text x="244" y="322" font-size="14" font-weight="700" fill="#ffc02e" text-anchor="end">Doors at 8</text>
+          <path fill="#fff0d2" d="M0 342H260V632H0Z"/><text x="16" y="374" font-size="14" font-weight="800" fill="#c5321a">Line-up</text>
+          <path d="M16 386H244M16 446H244M16 506H244M16 566H244" stroke="#1a110d" stroke-width="2"/>
+          <g font-weight="900" fill="#1a110d" letter-spacing="-.8"><text x="15" y="429" font-size="34">Tin Comet</text><text x="15" y="488" font-size="31">Velvet Tram</text><text x="15" y="547" font-size="27">Loud Teapots</text><text x="15" y="609" font-size="34">Paper Tuba</text></g>
+          <g font-size="12" font-weight="700" fill="#c5321a" text-anchor="end"><text x="244" y="403">8.30</text><text x="244" y="463">9.30</text><text x="244" y="523">10.30</text><text x="244" y="583">Late</text></g>
+          <path fill="#0c5553" d="M0 632H260V822H0Z"/><path fill="#ffe7b8" opacity=".2" d="M40 632 0 790H120L56 632ZM204 632 140 790H260V782L220 632Z"/><path fill="#ffe7b8" opacity=".16" d="M122 632 72 790H188L138 632Z"/>
+          <g fill="#1a110d"><rect x="34" y="632" width="26" height="12" rx="3"/><rect x="117" y="632" width="26" height="12" rx="3"/><rect x="200" y="632" width="26" height="12" rx="3"/></g>
+          <path fill="#083c3b" d="M0 776H260V822H0Z"/><ellipse cx="130" cy="780" rx="92" ry="8" fill="#062b2a"/>
+          <path d="M84 712V776M176 712V776M70 776 84 762 98 776M162 776 176 762 190 776" stroke="#1a110d" stroke-width="3" fill="none"/><g fill="url(#sc-brass)"><ellipse cx="84" cy="711" rx="24" ry="5" transform="rotate(-8 84 711)"/><ellipse cx="176" cy="711" rx="24" ry="5" transform="rotate(8 176 711)"/></g>
+          <rect x="94" y="718" width="34" height="24" rx="4" fill="#c5321a"/><rect x="132" y="718" width="34" height="24" rx="4" fill="#c5321a"/><path d="M94 720H128M132 720H166" stroke="#ffe7b8" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="130" cy="752" r="29" fill="#c5321a"/><circle cx="130" cy="752" r="24" fill="#ffe7b8"/><path fill="#ee4526" d="M137 738a15 15 0 1 0 0 28 18 18 0 0 1 0-28Z"/>
+          <path fill="#1a110d" d="M0 822V802C10 790 24 790 32 802 40 788 56 788 64 803 74 792 88 794 94 806 104 792 120 792 128 805 138 790 154 792 160 804 170 792 186 790 194 803 204 790 220 790 228 803 238 792 252 792 260 802V822Z"/><path d="M50 794 42 772M182 796 190 772M212 794 206 774" stroke="#1a110d" stroke-width="7" stroke-linecap="round"/>
+          <path fill="#ffc02e" d="M0 822H260V1006H0Z"/><text x="15" y="860" font-size="28" font-weight="900" letter-spacing="-.8" fill="#1a110d">Tickets</text>
+          <path fill="#fff0d2" d="M16 876H244V896a8 8 0 0 0 0 16V926H16V912a8 8 0 0 0 0-16Z"/><path fill="#1a110d" d="M16 936H244V954a8 8 0 0 0 0 16V988H16V970a8 8 0 0 0 0-16Z"/>
+          <path d="M180 880V924" stroke="#1a110d" stroke-width="1.5" stroke-dasharray="3 4"/><path d="M180 940V986" stroke="#ffe7b8" stroke-width="1.5" stroke-dasharray="3 4"/>
+          <text x="34" y="908" font-size="18" font-weight="800" fill="#1a110d">Dance floor</text><text x="212" y="909" font-size="22" font-weight="900" fill="#c5321a" text-anchor="middle">18</text><text x="34" y="969" font-size="18" font-weight="800" fill="#ffe7b8">Balcony</text><text x="212" y="970" font-size="22" font-weight="900" fill="#ffc02e" text-anchor="middle">26</text>
+          <path fill="#1a110d" d="M0 1006H260V1086H0Z"/><path fill="#ffe7b8" d="M48 1027a20 20 0 1 0 12 34 24 24 0 0 1-12-34Z"/><text x="76" y="1043" font-size="15" font-weight="800" fill="#ffe7b8">See you under</text><text x="76" y="1062" font-size="15" font-weight="800" fill="#ffe7b8">the moon</text>
+        </symbol>
+      </defs></svg>
+      <button class="card first" type="button" aria-label="Ovenlark, Bakery: slide through its page">
+        <span class="bar" aria-hidden="true"><i></i><i></i><i></i><span>ovenlark.example</span></span>
+        <span class="win"><svg class="pg" viewBox="0 0 260 712" aria-hidden="true"><use href="#sc-bakery"/></svg><i class="thumb"></i></span>
+        <span class="name"><b>Ovenlark</b> <span>Bakery</span></span>
+      </button>
+      <button class="card second" type="button" aria-label="Pedalfern, Bike tours: slide through its page">
+        <span class="bar" aria-hidden="true"><i></i><i></i><i></i><span>pedalfern.example</span></span>
+        <span class="win"><svg class="pg" viewBox="0 0 260 886" aria-hidden="true"><use href="#sc-bikes"/></svg><i class="thumb"></i></span>
+        <span class="name"><b>Pedalfern</b> <span>Bike tours</span></span>
+      </button>
+      <button class="card third" type="button" aria-label="Moonbrass, Music night: slide through its page">
+        <span class="bar" aria-hidden="true"><i></i><i></i><i></i><span>moonbrass.example</span></span>
+        <span class="win"><svg class="pg" viewBox="0 0 260 1086" aria-hidden="true"><use href="#sc-music"/></svg><i class="thumb"></i></span>
+        <span class="name"><b>Moonbrass</b> <span>Music night</span></span>
+      </button>
+      <div aria-hidden="true"><i class="veil"></i>
+        <span class="tag" data-tag="page" data-hb-caption>The&nbsp;whole&nbsp;page</span><span class="tag" data-tag="window" data-hb-caption>Window:&nbsp;what the&nbsp;card&nbsp;shows</span><span class="tag" data-tag="longer" data-hb-caption>Longer&nbsp;page, longer&nbsp;way</span><span class="tag time" data-tag="t0" data-hb-caption></span><span class="tag time" data-tag="t1" data-hb-caption></span><span class="tag time" data-tag="t2" data-hb-caption></span>
+        <span class="tag half" data-tag="a" data-hb-caption>Squeezed&nbsp;to&nbsp;fit</span><span class="tag half" data-tag="b" data-hb-caption>Scrolls&nbsp;inside</span>
+      </div>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, each page is one tall picture behind a small window. Point at a card and its picture slides up by the length of the arrow, so a longer page takes more time.</p>
+      <p data-hb-for="compare" hidden>Squeezed to fit: the whole page is shrunk into the card, most words too small to read. Scrolls inside: it keeps its size and slides past when you point at it or press Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then try it again or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="speed-lbl">How fast it scrolls</p>
+        <div class="seg" id="speed-seg" role="group" aria-labelledby="speed-lbl">
+          <button type="button" data-speed="130" aria-pressed="false">Slow</button>
+          <button type="button" data-speed="220" class="on" aria-pressed="true">Normal</button>
+          <button type="button" data-speed="380" aria-pressed="false">Fast</button>
+        </div>
+        <p class="hb-hint">Long pages take longer, so all move at the same pace.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="way-lbl">How it moves</p>
+        <div class="seg" id="way-seg" role="group" aria-labelledby="way-lbl">
+          <button type="button" data-way="once" class="on" aria-pressed="true">In one go</button>
+          <button type="button" data-way="stops" aria-pressed="false">Stops at each part</button>
+        </div>
+        <p class="hb-hint">Stops give people time to look.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="leave-lbl">When you leave</p>
+        <div class="seg" id="leave-seg" role="group" aria-labelledby="leave-lbl">
+          <button type="button" data-leave="back" class="on" aria-pressed="true">Goes back up</button>
+          <button type="button" data-leave="stay" aria-pressed="false">Stays there</button>
+        </div>
+        <p class="hb-hint">Staying lets people come back to the same place.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Shows a scroll bar</span><input class="hb-switch" type="checkbox" role="switch" id="bar-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">It says: this page is longer.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a screenshot scroll to [your cards that show websites or long pages]. Put one tall picture of the whole page inside each card, and let the card show only the top of it, like a window. When the visitor points at the card, slide the picture up until its end shows, in the way the settings choose. Work out the time from the picture's length, so long and short pages move at the same pace. Move the picture with a transform, never by scrolling the card. On touch screens, a tap starts it and another sends it back; from the keyboard, start it when the card has focus. If the visitor has reduced motion turned on, fade to the end of the page instead. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A screenshot scroll shows a whole long page inside a small card. The card holds one tall picture of the page and shows only its top, like a window; when the visitor points at the card, the picture slides up until its end shows, and it slides back when they leave. People can look through a website in a few seconds without opening it.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Website galleries</li><li>Template shops</li><li>Case studies</li><li>Theme pickers</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Short pictures</li><li>Pages people need to read in full</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../hover-state/"><b>Hover State Animation</b><span>Smaller ways a card can react to the pointer</span></a><a class="hb-rel" href="../magnifier-lens/"><b>Magnifier Lens</b><span>A lens shows part of a picture up close</span></a><a class="hb-rel" href="../../07-ambient-background/ken-burns/"><b>Ken Burns Effect</b><span>A photo larger than its frame drifts slowly</span></a><a class="hb-rel" href="../hover-image-preview/"><b>Hover Image Preview</b><span>Pointing at a name shows its picture</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $=s=>document.querySelector(s),stage=$('.stage'),slowTog=$('#slow-tog'),RM=matchMedia('(prefers-reduced-motion: reduce)');
+  const U=260;            // every drawn page is 260 units wide; places and speeds below are in these units, so they fit every card size
+  const FRAME=1000/60,GRIP=.13,HOLD=650;   // GRIP: seconds a page takes to get up to speed; HOLD: ms it waits at each part
+  const PARTS=[[262,446,556],[270,534,690],[342,632,822]];   // where each page's sections start
+  let speed=220,stops=false,stay=false,mode='normal',frame=0,last=null,room,calm=RM.matches;   // calm: reduced motion, as the page last saw it
+
+  const cards=[...document.querySelectorAll('.card')].map((el,i)=>{
+    const win=el.querySelector('.win'),pg=win.firstElementChild,fin=pg.cloneNode(true),faint=document.createElement('span');
+    fin.classList.add('fin');pg.after(fin);
+    faint.className='faint';faint.append(pg.cloneNode(true),fin.cloneNode(true));el.prepend(faint);
+    faint.insertAdjacentHTML('beforebegin','<span class="start"></span>');win.insertAdjacentHTML('afterend','<span class="way"></span>');
+    el.insertAdjacentHTML('beforeend','<svg class="ptr" viewBox="-2 -2 24 30" aria-hidden="true"><path d="M0 0V19L5 14.5L8.5 22L11.5 20.7L8 13.3H14.5Z"/><circle cx="10" cy="12" r="10"/></svg>');
+    return {el,win,thumb:win.querySelector('.thumb'),pages:el.querySelectorAll('.pg:not(.fin)'),fins:el.querySelectorAll('.fin'),ways:el.querySelector('.way'),
+      len:pg.viewBox.baseVal.height,parts:PARTS[i],y:0,v:0,goal:0,k:1,way:0,px:1,run:0,on:false,hand:false,hover:false,focus:false,up:false,timer:0};
+  });
+  const first=cards[0],inert=first.el.cloneNode(true);
+
+  // ── Movement ── y is how far a page has slid, v its speed. A page gets up to its cruising speed (k times the chosen one) in a moment and
+  // eases into its goal; the last stretch takes the same time at every speed (half of it on the way back). Turning round on the way is the same sum, so nothing jumps.
+  function step(c,dt){
+    const d=Math.sign(c.goal-c.y),left=Math.abs(c.goal-c.y),top=speed*c.k,soft=top*(c.k===2?.15:.3);
+    if(left<.4){c.y=c.goal;c.v=0;return false}
+    let w=c.v*d;
+    w+=(top-w)*(1-Math.exp(-dt/GRIP));
+    w=Math.min(w,top*Math.min(1,Math.pow(left/soft,2/3)));
+    c.y=Math.max(0,Math.min(c.way,c.y+w*d*dt));c.v=w*d;
+    return true;
+  }
+  function tick(ts){
+    const dt=(last===null?FRAME:Math.min(ts-last,50))/1000/(slowTog.checked?3:1);
+    last=ts;frame=0;
+    if(RM.matches!==calm)return restart();   // Chrome sends no change event for a query that is read in every frame
+    for(const c of cards)if(c.goal!==c.y||c.v){const moving=step(c,dt);paint(c);if(!moving)arrived(c)}
+    if(show==='look'&&first.y>first.way*.45)glance();
+    if(cards.some(c=>c.goal!==c.y))frame=requestAnimationFrame(tick);
+  }
+  function aim(c,goal,k){
+    c.goal=Math.max(0,Math.min(c.way,goal));c.k=k;
+    if(!frame){last=null;frame=requestAnimationFrame(tick)}
+  }
+  document.addEventListener('visibilitychange',()=>{last=null});
+  function paint(c){
+    const t=`translateY(${-c.y*c.px}px)`,at=c.el.classList.contains('end')?c.way:c.y;
+    c.pages.forEach(p=>p.style.transform=t);
+    if(calm)c.fins.forEach(p=>p.style.transform=`translateY(${-c.way*c.px}px)`);
+    c.thumb.style.transform=`translateY(${c.way?at/c.way*c.run:0}px)`;
+  }
+
+  // ── A visit ── go: the page slides to its end, in one go or part by part. leave: it slides back twice as fast, or stays where it is
+  const atEnd=c=>c.y>=c.way-1||c.el.classList.contains('end');
+  const next=c=>stops&&c.stops.find(p=>p>c.y+8)||c.way;
+  function mark(c,on){
+    clearTimeout(c.timer);c.on=on;c.hand=false;c.up=false;c.el.classList.toggle('on',on);
+    if(c===first)inert.classList.toggle('on',on);
+  }
+  function go(c){
+    const up=stay&&atEnd(c);   // a page that stayed at its end goes back up on the next visit
+    mark(c,true);c.up=up;posed=false;
+    if(calm){c.el.classList.toggle('end',!up);if(up)c.y=c.goal=0;paint(c)}else up?aim(c,0,2):aim(c,next(c),1);
+  }
+  function send(c,place){
+    mark(c,false);posed=false;c.el.classList.remove('end');
+    if(calm){c.y=c.goal=place;c.v=0;paint(c)}else aim(c,place,2);
+  }
+  function leave(c){
+    if(!stay)return send(c,0);
+    mark(c,false);
+    if(!calm)aim(c,c.y+c.v*.1,Math.max(.05,Math.abs(c.v)/speed));   // it slows to a stop within a few steps
+  }
+  function arrived(c){
+    if(c.on&&!c.hand&&!c.up&&c.y<c.way)c.timer=setTimeout(()=>aim(c,next(c),1),HOLD);
+    else if(c===first)showOn();
+  }
+
+  // ── Show me ── a pretend pointer comes to the first card, its page slides down, the pointer goes and the page comes back. With Stays there
+  // the pointer goes halfway too, so the page is seen waiting. show names the part of the run that is on ('' for none).
+  let show='',runTimers=[],posed=false,fresh=false;
+  const rest=()=>mode==='compare'?first.way/2:0;   // Compare rests halfway down, so its halves differ in a still picture
+  const later=(fn,move,hold)=>runTimers.push(setTimeout(fn,move*(slowTog.checked?3:1)+(hold||0)));
+  const pointer=on=>[first.el,inert].forEach(el=>el.classList.toggle('shown',on));
+  function enter(part){show='wait';pointer(true);later(()=>{show=part;go(first)},150)}
+  function glance(){show='wait';leave(first);pointer(false);later(()=>enter('down'),0,600)}
+  function showOn(){
+    if(show==='home')enter(stay?'look':'down');
+    else if(show==='down'){show='wait';later(()=>{pointer(false);show='back';send(first,rest())},0,150)}
+    else if(show==='back'){show='';posed=mode==='compare'}
+  }
+  $('#btn-demo').addEventListener('click',()=>{
+    runTimers.forEach(clearTimeout);runTimers=[];pointer(false);
+    cards.forEach(c=>{if(c!==first)send(c,0)});
+    const still=calm;
+    if(fresh||still){mark(first,false);first.el.classList.remove('end');first.y=first.goal=first.v=0;paint(first)}
+    posed=false;
+    if(still){
+      show='wait';pointer(true);go(first);
+      later(()=>{leave(first);pointer(false)},0,1300);
+      later(()=>{send(first,rest());show='';posed=mode==='compare'},0,stay?2600:1300);
+    }else if(first.y){show='home';send(first,0)}
+    else showOn(show='home');
+  });
+  function stopShow(){
+    if(!show)return;
+    runTimers.forEach(clearTimeout);runTimers=[];show='';pointer(false);send(first,0);
+  }
+  document.addEventListener('hb:input',stopShow);
+  stage.addEventListener('pointermove',e=>{if(e.isTrusted&&e.pointerType==='mouse')stopShow()});
+  stage.addEventListener('focusin',e=>{if(e.isTrusted)stopShow()});
+
+  // ── The visitor ── a mouse over a card or keyboard focus starts it; a tap, a click, Enter or Space turns it round; the arrow keys move it by hand
+  cards.forEach(c=>{
+    const el=c.el,free=()=>{if(c.on&&!c.hover&&!c.focus)leave(c)};
+    el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){stopShow();c.hover=true;if(!c.on)go(c)}});
+    el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){c.hover=false;free()}});
+    el.addEventListener('focus',()=>{if(el.matches(':focus-visible')){stopShow();c.focus=true;if(!c.on)go(c)}});
+    el.addEventListener('blur',()=>{c.focus=false;free()});
+    el.addEventListener('click',()=>{
+      const end=atEnd(c);
+      if(stay?end||c.up&&c.y:c.on)send(c,0);
+      else if(c.on&&(c.y||c.goal))leave(c);
+      else{cards.forEach(o=>{if(o!==c&&o.on)leave(o)});go(c)}
+    });
+    el.addEventListener('keydown',e=>{
+      const d=e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;
+      if(!d)return;
+      e.preventDefault();stopShow();
+      const from=calm&&atEnd(c)?c.way:c.hand?c.goal:c.y;
+      mark(c,true);c.hand=true;posed=false;
+      if(!calm)return aim(c,e.repeat?Math.max(c.y-85,Math.min(c.y+85,from+d*70)):from+d*70,2);   // a held key repeats too fast: its goal stays just ahead of the page
+      c.el.classList.remove('end');c.y=c.goal=Math.max(0,Math.min(c.way,from+d*70));paint(c);
+    });
+  });
+  // Compare: a ghost pointer on the shrunk copy, at the same spot as the real one
+  const ghost=inert.querySelector('.ptr');
+  first.el.addEventListener('pointermove',e=>{
+    if(mode!=='compare'||e.pointerType!=='mouse')return;
+    const r=first.el.getBoundingClientRect();
+    ghost.style.left=Math.min(e.clientX-r.left,r.width-18)+'px';ghost.style.top=Math.min(e.clientY-r.top,r.height-26)+'px';
+    inert.classList.add('shown');
+  });
+  first.el.addEventListener('pointerleave',()=>{ghost.style.left=ghost.style.top='';inert.classList.remove('shown')});
+
+  // ── The room ── every size comes from the stage's own: the cards, See inside's scale and Compare's halves
+  const PHONE=matchMedia('(max-width:600px)'),tag=n=>$(`.tag[data-tag="${n}"]`),set=(el,o)=>{for(const k in o)el.style.setProperty('--'+k,o[k]+(k==='len'||o[k]?'px':''))};
+  const put=(el,x,y)=>{el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`};
+  // measure: the sizes, and how far each page can slide. The words need that, and layout, which places everything, needs the words' widths
+  function measure(){
+    const W=stage.clientWidth,H=stage.clientHeight,small=PHONE.matches,n=small?2:3,inside=mode==='inside',compare=mode==='compare';
+    const pad=small?12:24,top=H<300?11:small?14:20,bar=small?18:23,name=small?38:32;
+    let w=Math.floor(Math.min(290,(W-2*pad-(n-1)*pad)/n)),h=H-2*top-bar-name+(small?2:4),left=(W-n*w-(n-1)*pad)/2;
+    const seen=h/w*U;
+    if(compare){w=Math.min(290,W/2-2*pad);h=Math.min(H-42-top-bar,w*1.1)}
+    const name0=(H-32-bar-h)/2,drop=name0+32;   // Compare: each half's name right above its card, the two in the middle of the box
+    const view=compare?h/w*U:seen;
+    cards.forEach(c=>{
+      const old=c.way,ended=c.y===old;
+      c.way=c.len-view;c.stops=c.parts.filter(p=>p<c.way-80);   // no stop just before the end; a page left with none (a tall window) waits halfway
+      if(!c.stops.length)c.stops=[c.way/2];
+      if(old&&c.goal===old)c.goal=c.way;else c.goal=Math.min(c.goal,c.way);
+      if(old&&ended||c.y>c.way)c.y=c.goal;
+    });
+    stage.classList.toggle('tight',w<(small?155:175));stage.classList.toggle('thin',W<310);
+    room={W,H,small,n,inside,compare,pad,top,bar,name,w,h,left,seen,name0,drop,view};
+  }
+  function layout(){
+    let {W,H,small,n,inside,compare,pad,top,bar,name,w,h,left,seen,name0,drop,view}=room;
+    const y0=small?26:28,shown=cards.filter(c=>!small||c!==cards[1]);
+    // See inside: each strip with its arrow and labels is one block; the blocks share the room left over
+    const side=small?20:28,labels=shown.map(c=>Math.max(...(c===first&&!small?['window','t0']:c===cards[2]&&!small?['longer','t2']:['t'+cards.indexOf(c)]).map(k=>tag(k).offsetWidth)));
+    const free=W-n*side-labels.reduce((a,b)=>a+b,0),s=Math.min((H-y0-14)/cards[2].len,(free-(n+1)*(small?6:10))/n/U),air=(free-n*U*s)/(n+1);
+    let along=air;
+    if(inside){w=U*s;h=seen*s}
+    set(stage,{w,h,bar,name,y0});
+    tag('t1').classList.toggle('off',small);tag('longer').classList.toggle('off',small);
+    cards.forEach(c=>{
+      const i=shown.indexOf(c);
+      c.px=w/U;
+      const x=inside?along:compare?W*.75-w/2:left+i*(w+pad);
+      if(inside&&i>=0)along+=w+side+labels[i]+air;
+      set(c.el,{x,y:inside?y0:compare?drop:top,len:c.len*s});
+      const track=h-(inside?4:8),t=Math.max(inside?9:20,track*view/c.len);
+      set(c.thumb,{t});c.run=track-t;
+      c.ways.innerHTML=inside&&stops?c.stops.map(p=>`<i style="top:${(c.way-p)*s}px"></i>`).join(''):'';
+      paint(c);
+      if(!inside||i<0)return;
+      const tx=x+w+side,mid=y0+h+(c.len*s-h)/2,time=tag('t'+cards.indexOf(c));
+      put(time,tx,mid-time.offsetHeight/2);
+      if(c===first){put(tag('window'),small?6:tx,small?3:y0);put(tag('page'),Math.max(6,x+w/2-tag('page').offsetWidth/2),y0+c.len*s+7)}
+      if(c===cards[2])put(tag('longer'),tx,mid+18);
+    });
+    set(inert,{x:W/4-w/2,y:drop});
+    put(tag('a'),W/4-w/2,name0);put(tag('b'),W*.75-w/2,name0);
+  }
+  const NOTES=['inside','compare'].map(m=>$(`[data-hb-for="${m}"]`)),SAY=NOTES.map(p=>p.textContent),CALM=[
+    'Inside, each page is one tall picture behind a small window. With reduced motion on nothing slides: point at a card and the end of its page, one arrow’s length down, fades in.',
+    'Squeezed to fit: the whole page is shrunk into the card, most words too small to read. Scrolls inside: it keeps its size, and its end fades in when you point at it.'];
+  const DOTS='Inside, each page is one tall picture behind a small window. Point at a card and it slides up by the arrow’s length, waiting at each dot.';
+  // How long a page's way down takes, from the same steps the page itself takes
+  function words(){
+    NOTES.forEach((p,i)=>{const t=calm?CALM[i]:!i&&stops?DOTS:SAY[i];if(p.textContent!==t)p.textContent=t});
+    cards.forEach((c,i)=>{
+      const g={...c,y:0,v:0,goal:0,k:1};let t=0;
+      while(g.y<g.way){g.goal=next(g);while(step(g,1/60))t+=1/60;if(g.y<g.way)t+=HOLD/1000/(slowTog.checked?3:1)}
+      const sec=Math.round(t*(slowTog.checked?3:1)*2)/2,text=calm?'End fades\u00a0in':sec+' seconds';
+      if(tag('t'+i).textContent!==text)tag('t'+i).textContent=text;
+    });
+  }
+  // Compare's still: the page waits halfway, unless something is running or the visitor holds it
+  function pose(){
+    if(mode!=='compare'||show||first.on||first.goal!==first.y)return;
+    posed=true;first.el.classList.remove('end');first.y=first.goal=rest();first.v=0;paint(first);
+  }
+  function refresh(){measure();words();layout();pose()}
+  document.addEventListener('hb:mode',e=>{
+    const was=mode;mode=e.detail.mode;
+    if(posed){posed=false;first.y=first.goal=0}
+    const back=show==='back';
+    refresh();
+    if(back&&was!==mode)aim(first,rest(),2);
+    fresh=true;queueMicrotask(()=>{fresh=false});   // Show me's press after a mode press comes at once, before anything is drawn
+  });
+  addEventListener('resize',refresh);
+  if(document.fonts)document.fonts.ready.then(refresh);
+  RM.addEventListener('change',()=>{if(RM.matches!==calm)restart()});
+  function restart(){calm=RM.matches;runTimers.forEach(clearTimeout);show='';pointer(false);cards.forEach(c=>{mark(c,false);c.el.classList.remove('end');c.y=c.goal=c.v=0});refresh()}
+  slowTog.addEventListener('change',()=>{stage.classList.toggle('slow',slowTog.checked);refresh()});
+
+  function choices(id,pick){
+    const buttons=document.querySelectorAll('#'+id+' button');
+    buttons.forEach(b=>b.addEventListener('click',()=>{
+      buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});
+      pick(b.dataset);refresh();
+    }));
+  }
+  choices('speed-seg',d=>{speed=+d.speed});
+  choices('way-seg',d=>{stops=d.way==='stops';cards.forEach(c=>{if(c.on&&!c.hand&&!c.up&&!calm){clearTimeout(c.timer);aim(c,next(c),1)}})});
+  choices('leave-seg',d=>{
+    stay=d.leave==='stay';
+    if(show==='look'&&!stay)show='down';
+    if(!stay&&!show&&!posed)cards.forEach(c=>{if(!c.on&&(c.y||atEnd(c)))send(c,0)});
+  });
+  $('#bar-tog').addEventListener('change',e=>stage.classList.toggle('no-bar',!e.target.checked));
+
+  inert.className='card squeeze';inert.setAttribute('inert','');inert.setAttribute('aria-hidden','true');inert.removeAttribute('aria-label');
+  inert.querySelectorAll('.fin,.faint,.thumb,.start,.way').forEach(el=>el.remove());
+  first.el.before(inert);
+  refresh();
+</script>
+</body>
+</html>

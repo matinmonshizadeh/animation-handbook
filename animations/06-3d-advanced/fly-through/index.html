@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fly-Through: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="You fly forward past floating pictures as you scroll. Best for stories. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/fly-through/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Fly-Through: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="You fly forward past floating pictures as you scroll. Best for stories. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/fly-through/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Fly-Through: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="You fly forward past floating pictures as you scroll. Best for stories. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Fly-Through", "name": "Fly-Through", "description": "You fly forward past floating pictures as you scroll. Best for stories. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/fly-through/", "inLanguage": "en", "articleSection": "3D & Advanced", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, 3D & Advanced, Fly-Through"}</script>
+  <style>
+    :root{--ui-accent:#3fd6c4}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    /* The stage is the scroller: nine screens of scrolling, with the scene pinned in view */
+    .stage{position:relative;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;container-type:size;background:#0a1024}
+    .stage::-webkit-scrollbar{display:none}
+    .run{height:900cqh}
+    .pin{position:sticky;top:0;height:100cqh;overflow:hidden}
+    .view{position:relative;width:100%;height:100%;overflow:hidden}
+    /* The time of day: five skies over each other, each fading in over the one before. The bright middle is where far things come from */
+    .sky,.sky i{position:absolute;inset:0}
+    .sky{background:radial-gradient(60% 62% at 50% 50%,#fffaf0 0,rgba(255,244,222,0) 100%),linear-gradient(#a9cbd0,#ffdcae 45%,#f8b27f)}
+    .sky i{opacity:0}
+    .sky .noon{background:radial-gradient(62% 66% at 50% 50%,#fbfefb 0,rgba(236,249,247,0) 100%),linear-gradient(#6db7d3,#bfe4e6 52%,#cfe6bd)}
+    .sky .late{background:radial-gradient(60% 62% at 50% 50%,#fff8e2 0,rgba(255,240,205,0) 100%),linear-gradient(#8fc3cf,#ffe0a6 48%,#f3b36f)}
+    .sky .dusk{background:radial-gradient(60% 60% at 50% 52%,#ffd096 0,rgba(255,180,115,0) 100%),linear-gradient(#69457a,#e47a72 48%,#a14766)}
+    .sky .night{background:radial-gradient(64% 70% at 50% 50%,#2f5876 0,rgba(30,60,92,0) 100%),linear-gradient(#0a1330,#152b4c 55%,#0b1a30)}
+    /* One transform on .world moves the camera; the things in it stay where they were hung */
+    .lens{position:absolute;inset:0}
+    .world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;will-change:transform}
+    .it{position:absolute;left:0;top:0;will-change:transform}
+    .pic{padding:.62em;background:#fffaf0;border-radius:.24em;box-shadow:0 .9em 2.2em -.3em rgba(38,20,30,.42)}
+    .pic svg{display:block;width:100%;height:auto;border-radius:.1em}
+    .word{font:800 1em/1 var(--hb-font);letter-spacing:-.035em;white-space:nowrap}
+    .word.dark{text-shadow:0 .01em .18em rgba(70,22,52,.55)}
+    /* On Compare's wall every sky passes behind every word, so there each word is a print too, with its own sky */
+    .twin .word{display:grid;place-items:center;aspect-ratio:1.29;border:.16em solid #fffaf0;border-radius:.06em;background:linear-gradient(#ffe9c4,#ffcf9c);box-shadow:0 .22em .55em -.08em rgba(38,20,30,.42)}
+    .twin .end span{display:none}
+    .twin .word.noon{background:linear-gradient(#bfe4e6,#e2f3ec)}
+    .twin .word.dark{background:linear-gradient(#0f1f42,#1f3d63)}
+    .end{color:#2b2f4d}
+    .end p{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 .6em;padding:.62em 0 .1em;font:500 1em/1.35 var(--hb-font);text-align:center}
+    .end b{font-size:1.42em;font-weight:800;letter-spacing:-.02em}
+    .dust{border-radius:50%;background:radial-gradient(closest-side,var(--c) 30%,transparent)}
+    .cloud{background:radial-gradient(closest-side at 32% 62%,rgba(255,255,255,.95),transparent),radial-gradient(closest-side at 56% 44%,rgba(255,255,255,.95),transparent),radial-gradient(closest-side at 74% 66%,rgba(255,255,255,.8),transparent)}
+    /* See inside: the flight from above. The view shrinks into the corner, and the map behind it is drawn from the same numbers */
+    .map,.twin,.half{display:none}
+    .cap{position:absolute;z-index:6;padding:4px 10px;border-radius:999px;background:rgba(11,11,13,.9);color:#f4f4f2;font:600 13px/1.25 var(--hb-font);white-space:nowrap}
+    .stage[data-hb-mode="inside"] .map{display:block}
+    .map{position:absolute;inset:0;overflow:hidden;background:#101a30;color:#f4f4f2}
+    .map>svg:first-child{position:absolute;inset:0;width:100%;height:100%}
+    .route{fill:none;stroke:#f2b53c;stroke-width:2;stroke-dasharray:2 7;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.8}
+    .fog{position:absolute;inset:0}
+    .mk{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+    .mk>*{position:absolute;bottom:0;left:0;transform:translateX(-50%);border-bottom:4px solid #fffaf0}
+    .mk svg{display:block;width:var(--w);border-radius:3px 3px 0 0}
+    .mk b{width:var(--w);padding-bottom:2px;border-color:#f2b53c;color:#ffe3a6;font:700 13px/1.2 var(--hb-font);text-align:right;white-space:nowrap}
+    .mk b i{display:inline-block;padding:0 6px;border-radius:999px;background:#34425a;font-style:normal}
+    .me{position:absolute;width:44px;height:30px;margin:-15px 0 0 -22px}
+    .stage[data-hb-mode="inside"] .view{z-index:4;border-radius:calc(8px / var(--k));outline:calc(2px / var(--k)) solid #fffaf0;transform-origin:100% 100%;transform:translate(-10px,-10px) scale(var(--k))}
+    /* Compare: the same pictures twice, side by side */
+    .stage[data-hb-mode="compare"] .pin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:#0a1024}
+    .stage[data-hb-mode="compare"] :is(.twin,.half){display:block}
+    .half{left:50%;top:10px;translate:-50%}
+    @media(max-width:600px),(max-height:500px){.cap,.mk b{font-size:12px}.cap{padding:3px 8px}.half{top:6px}}
+    @media(prefers-reduced-motion:reduce){.lens{transition:opacity .2s linear}.sky i{transition:opacity .4s linear}.world,.it,.mk{will-change:auto}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="scroll" data-hb-autoplay data-hb-motion-note="The view fades from picture to picture instead of flying">
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../spiral-gallery/" rel="prev" aria-label="Previous: Spiral Gallery"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Spiral Gallery</span></a><a href="../floating-pictures/" rel="next" aria-label="Next: Floating Pictures"><span><span class="hb-dir">Next: </span>Floating Pictures</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">06.30 · 3D &amp; Advanced</p>
+    <h1>Fly-Through</h1>
+    <p class="hb-lede">You fly forward past floating pictures as you scroll. Best for stories.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Scroll it</h2><p>Scroll inside the box, or press Play and it flies for you.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage" tabindex="0" role="region" aria-label="Pictures of one day, hung at different depths, that you fly past as you scroll this box">
+      <div class="run">
+        <div class="pin" id="pin">
+<!-- The pictures: ten moments of one day, and the last one -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g0" x2="0" y2="1"><stop stop-color="#8fbccb"/><stop offset=".34" stop-color="#ffd3a1"/><stop offset=".55" stop-color="#ffeec2"/></linearGradient>
+<linearGradient id="g4" x2="0" y2="1"><stop stop-color="#6d8f9e"/><stop offset=".8" stop-color="#a9c0c4"/></linearGradient>
+<linearGradient id="g5" x2="0" y2="1"><stop stop-color="#ffe9ae"/><stop offset="1" stop-color="#ffbb55"/></linearGradient>
+<linearGradient id="g6" x2="0" y2="1"><stop stop-color="#5a3f73"/><stop offset=".3" stop-color="#d8677a"/><stop offset=".62" stop-color="#ffc07a"/></linearGradient>
+<linearGradient id="g8" x2="0" y2="1"><stop stop-color="#0e2338"/><stop offset=".7" stop-color="#2f6d7c"/></linearGradient>
+<linearGradient id="g9" x2="0" y2="1"><stop stop-color="#0c1a38"/><stop offset=".6" stop-color="#2a4f82"/></linearGradient>
+</defs>
+<symbol id="p0" viewBox="0 0 400 300"><rect width="400" height="300" fill="url(#g0)"/><circle cx="262" cy="150" r="86" fill="#fff3c9" opacity=".45"/><circle cx="262" cy="150" r="58" fill="#fff6d8" opacity=".6"/><circle cx="262" cy="150" r="33" fill="#fffdf0"/>
+  <path d="M0 150Q46 118 96 134T196 140T300 136T400 122V300H0Z" fill="#d99a7c"/><path d="M0 170Q70 142 150 160T292 158T400 146V300H0Z" fill="#a98d62"/>
+  <path d="M0 186Q120 160 250 172T400 168V300H0Z" fill="#e6b04e"/><path d="M262 171L-60 300H8ZM262 171L70 300H128ZM262 171L186 300H240ZM262 171L300 300H356ZM262 171L420 292V262Z" fill="#cf8f33"/><path d="M262 171L128 300H138ZM262 171L240 300H249ZM262 171L356 300H366Z" fill="#fbd27a"/>
+  <path d="M58 176v-26l24-16 24 16v26Z" fill="#fff0d6"/><path d="M106 150v26h34v-24l-14-17H82Z" fill="#c9775a"/><path d="M50 152l32-22 32 22-5 3-27-18-27 18Z" fill="#8c3f35"/><path d="M82 130h42l18 23h-28Z" fill="#a84d3d"/><path d="M76 160h12v16H76Z" fill="#8c3f35"/><path d="M118 159h9v8h-9Z" fill="#ffe7a6"/>
+  <g fill="#5f6b3d"><path d="M34 178q-13-30 0-66 13 36 0 66ZM16 181q-10-22 0-50 10 28 0 50Z"/><path d="M372 170q-13-32 0-72 13 40 0 72ZM392 170q-10-26 0-58 10 32 0 58ZM353 169q-9-22 0-50 9 28 0 50Z"/></g><path d="M372 98q13 40 0 72-3-34 0-72ZM34 112q13 36 0 66-3-30 0-66Z" fill="#8f9850"/>
+  <path d="M150 74q8-8 14 0 6-8 14 0M186 54q6-6 11 0 5-6 11 0M128 48q5-5 9 0 4-5 9 0" fill="none" stroke="#7a4b45" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="p1" viewBox="0 0 400 300"><rect width="400" height="300" fill="#bfe0e2"/><path d="M0 0h400v70H0Z" fill="#d9ecdf"/><path d="M0 44h74v176H0ZM132 20h92v200h-92ZM300 36h100v184H300Z" fill="#efc9a4"/><path d="M74 70h58v150H74ZM224 58h76v162h-76Z" fill="#e0a98a"/><path d="M0 44h74l-8-14H0ZM126 20h104l-10-16h-84ZM294 36h106V20h-94Z" fill="#a85b48"/>
+  <path d="M14 66h16v26H14ZM44 66h16v26H44ZM148 42h16v26h-16ZM192 42h16v26h-16ZM316 58h16v26h-16ZM360 58h16v26h-16Z" fill="#7d8f93"/><path d="M0 218h400v82H0Z" fill="#b9aa98"/><path d="M0 218h400v9H0Z" fill="#d8c9b3"/><path d="M0 262h400v5H0ZM0 284h400v6H0Z" fill="#6d6863"/>
+  <path d="M0 34Q200 46 400 34" fill="none" stroke="#5b5f63" stroke-width="2"/><path d="M118 82l22-22-22-20M168 82l-22-22 22-20M112 40h62" fill="none" stroke="#4a4f55" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="24" y="80" width="236" height="172" rx="20" fill="#d8472f"/><path d="M24 100a20 20 0 0 1 20-20h196a20 20 0 0 1 20 20v76H24Z" fill="#fff1d6"/><path d="M24 172h236v9H24Z" fill="#f2b53c"/><path d="M212 80h28a20 20 0 0 1 20 20v132a20 20 0 0 1-20 20h-28Z" fill="#000" opacity=".1"/>
+  <path d="M38 108a8 8 0 0 1 8-8h38v58H38ZM140 100h46v58h-46ZM200 100h38a10 10 0 0 1 10 10v48h-48Z" fill="#5f9fae"/><path d="M38 134l30-34h16L38 152ZM140 142l38-42h8v10l-44 48h-2ZM200 146l40-44 8 8-40 48h-8Z" fill="#a9d5d8"/><path d="M92 100h40v142H92Z" fill="#f2dcb7"/><path d="M96 106h15v104H96ZM113 106h15v104h-15Z" fill="#5f9fae"/><path d="M96 130l15-18v14l-15 20ZM113 124l15-16v14l-15 18Z" fill="#a9d5d8"/>
+  <rect x="150" y="84" width="82" height="13" rx="4" fill="#33383d"/><text x="191" y="94.5" font-size="11" font-weight="700" text-anchor="middle" fill="#ffd36b">7 Hill Road</text><circle cx="238" cy="206" r="9" fill="#fff6cf"/><circle cx="238" cy="206" r="14" fill="#fff6cf" opacity=".35"/><path d="M34 250h216v10H34Z" fill="#3b3a3c"/><g fill="#2c2b2e"><circle cx="70" cy="258" r="13"/><circle cx="104" cy="258" r="13"/><circle cx="182" cy="258" r="13"/><circle cx="216" cy="258" r="13"/></g>
+  <path d="M284 92h112v10H284Z" fill="#2f5d5a"/><path d="M292 102h6v138h-6ZM384 102h6v138h-6Z" fill="#3c716d"/><path d="M298 108h86v84H298Z" fill="#e6f4ee" opacity=".55"/><path d="M302 206h78v8h-78Z" fill="#9c5f3b"/><path d="M306 214h5v26h-5ZM371 214h5v26h-5Z" fill="#70412a"/>
+  <circle cx="340" cy="146" r="11" fill="#c98660"/><path d="M329 143q1-13 12-12 11 0 11 12-10-5-23 0Z" fill="#43302c"/><path d="M322 206v-30q0-18 18-18t18 18v30Z" fill="#e2a634"/><path d="M326 204h28l2 36h-10l-4-22-6 22h-10Z" fill="#38506b"/><path d="M326 186h28v18h-28Z" fill="#f6f1e4"/><path d="M340 186v18M329 191h8M329 196h8M343 191h8M343 196h8" stroke="#a9a496" stroke-width="1.5"/></symbol>
+<symbol id="p2" viewBox="0 0 400 300"><rect width="400" height="300" fill="#f5dfb6"/><path d="M0 0h400v96H0Z" fill="#a9d3cf"/><path d="M0 60l34-28 40 28v60H0ZM330 60l36-30 34 24v66h-70Z" fill="#dba985"/><path d="M74 78h256v50H74Z" fill="#c99574"/><path d="M0 252h400v48H0Z" fill="#cdb08a"/>
+  <path d="M22 96h170v160H22Z" fill="#8a5237"/><path d="M212 96h170v160H212Z" fill="#7a4631"/><path d="M22 96h170v70H22ZM212 96h170v70H212Z" fill="#5c3225"/>
+  <path d="M10 60h194l10 44H0Z" fill="#fff4de"/><path d="M29 60h20l-6 44H21ZM68 60h20l-2 44H64ZM107 60h20l2 44h-22ZM146 60h20l6 44h-22ZM185 60h19l10 44h-20Z" fill="#d9503a"/><path d="M0 104h21.4a10.7 13 0 0 1-21.4 0ZM42.8 104h21.4a10.7 13 0 0 1-21.4 0ZM85.6 104H107a10.7 13 0 0 1-21.4 0ZM128.4 104h21.4a10.7 13 0 0 1-21.4 0ZM171.2 104h21.4a10.7 13 0 0 1-21.4 0Z" fill="#efe0c4"/><path d="M21.4 104h21.4a10.7 13 0 0 1-21.4 0ZM64.2 104h21.4a10.7 13 0 0 1-21.4 0ZM107 104h21.4a10.7 13 0 0 1-21.4 0ZM149.8 104h21.4a10.7 13 0 0 1-21.4 0ZM192.6 104H214a10.7 13 0 0 1-21.4 0Z" fill="#b93d2b"/>
+  <path d="M206 60h184l10 44H196Z" fill="#fff4de"/><path d="M224 60h19l-6 44h-21ZM262 60h18l-2 44h-20ZM299 60h18l3 44h-20ZM336 60h18l7 44h-20ZM373 60h17l10 44h-18Z" fill="#2f8a7c"/><path d="M196 104h204a10 13 0 0 1-20.4 0 10 13 0 0 1-20.4 0 10 13 0 0 1-20.4 0 10 13 0 0 1-20.4 0 10 13 0 0 1-20.4 0 10 13 0 0 1-20.4 0 10 13 0 0 1-20.4 0 10 13 0 0 1-20.4 0 10 13 0 0 1-20.4 0 10 13 0 0 1-20.4 0Z" fill="#1f6d62"/>
+  <circle cx="108" cy="142" r="14" fill="#d99a73"/><path d="M93 139q1-17 16-16 14 0 14 15-14-7-30 1Z" fill="#fff4de"/><path d="M82 190v-14q2-18 26-18t26 18v14Z" fill="#3f6f8c"/><path d="M98 160h20v30H98Z" fill="#fff4de"/>
+  <path d="M26 190h76l-5 30H31ZM110 190h78l-5 30h-68Z" fill="#c98a4f"/><path d="M26 222h76l-5 34H31ZM110 222h78l-5 34h-68ZM216 192h78l-5 28h-68ZM302 192h76l-5 28h-66ZM216 222h78l-5 34h-68ZM302 222h76l-5 34h-66Z" fill="#b67640"/><path d="M29 202h70M113 202h72M29 238h70M113 238h72M219 204h72M305 204h70M219 238h72M305 238h70" stroke="#8f5630" stroke-width="2.5"/>
+  <g fill="none" stroke-linecap="round" stroke-width="17"><path d="M38 188H94" stroke="#f08a24" stroke-dasharray="0 14"/><path d="M45 177H90" stroke="#ffa63d" stroke-dasharray="0 14"/><path d="M122 188H180" stroke="#c9302c" stroke-dasharray="0 14"/><path d="M129 177H174" stroke="#e64b3c" stroke-dasharray="0 14"/><path d="M228 190H284" stroke="#7fae3d" stroke-dasharray="0 14"/><path d="M235 179H280" stroke="#a5cc55" stroke-dasharray="0 14"/><path d="M314 190H370" stroke="#e8c33a" stroke-dasharray="0 14"/><path d="M321 179H364" stroke="#ffe06a" stroke-dasharray="0 14"/></g>
+  <g fill="none" stroke-linecap="round" stroke-width="13"><path d="M37 221H94M228 221H284" stroke="#7a3f6d" stroke-dasharray="0 11.3"/><path d="M121 221H180" stroke="#4f8a43" stroke-dasharray="0 11.7"/><path d="M313 221H370" stroke="#e8703a" stroke-dasharray="0 11.3"/></g>
+  <path d="M296 104v26" stroke="#e8d9bd" stroke-width="2"/><path d="M280 130h32l-6 14h-20Z" fill="#cfd6d4"/><circle cx="296" cy="124" r="8" fill="#fff4de"/></symbol>
+<symbol id="p3" viewBox="0 0 400 300"><rect width="400" height="300" fill="#cdeaf0"/><path d="M0 128Q40 84 92 104 130 66 186 98 236 62 284 96 340 70 400 106V190H0Z" fill="#9fcf9a"/><path d="M0 148Q60 116 120 138T250 132T400 138V200H0Z" fill="#74b472"/><path d="M0 176h400v124H0Z" fill="#a4cf62"/><path d="M0 176q200 14 400 0v24q-200 12-400 0Z" fill="#7fb552"/>
+  <path d="M400 214Q250 210 170 300H400Z" fill="#f2dcae"/><path d="M400 214Q250 210 170 300h22Q268 222 400 224Z" fill="#dcbf86"/><path d="M40 300q14-60 4-140l-6-50h44l-4 50q-4 70 22 140Z" fill="#7d5237"/><path d="M62 300q-2-90 4-190h16l-4 50q-4 70 22 140Z" fill="#5e3a29"/>
+  <path d="M-20 60Q-10 6 50 10 90-26 140 10q56-4 54 42 0 34-40 38-20 30-60 22-30 22-64 2-50-4-40-54Z" fill="#4f9148"/><path d="M-20 40Q0-6 54 0q40-26 80 6 40 0 44 32-26-10-50 6-26-16-54 4-40-18-58 8-20-10-36-16Z" fill="#74b356"/><g fill="#96cb62"><circle cx="44" cy="22" r="7"/><circle cx="96" cy="14" r="9"/><circle cx="146" cy="30" r="6"/></g>
+  <ellipse cx="222" cy="252" rx="112" ry="10" fill="#6f9c3f" opacity=".75"/><path d="M130 190h8v62h-8ZM296 190h8v62h-8Z" fill="#33413e"/><path d="M124 252h20v5h-20ZM290 252h20v5h-20ZM122 206h24v6h-24ZM288 206h24v6h-24Z" fill="#33413e"/>
+  <path d="M118 156h198v13H118ZM118 174h198v13H118Z" fill="#c97b3f"/><path d="M118 156h198v4H118ZM118 174h198v4H118ZM112 212h210v5H112Z" fill="#eaa35f"/><path d="M112 217h210v9H112Z" fill="#a9602f"/>
+  <path d="M232 208l30-5 28 5v5h-58Z" fill="#fff"/><path d="M232 208l30-4v9h-30Z" fill="#d8472f"/><path d="M176 196h26l-3 16h-20Z" fill="#f2b53c"/><path d="M202 199q9 0 7 6t-9 5" fill="none" stroke="#f2b53c" stroke-width="3"/>
+  <path d="M352 90h6v116h-6Z" fill="#2f4a45"/><path d="M341 66h28l-5 26h-18Z" fill="#fff6d3"/><path d="M337 66l18-13 18 13Z" fill="#2f4a45"/><path d="M346 90h18v5h-18ZM344 204h22v7h-22Z" fill="#2f4a45"/>
+  <path d="M300 272q-2-14 12-16 4-10 12-6l6 4-7 3q3 16-14 17Z" fill="#6f7f92"/><path d="M296 276l16-10 4 6Z" fill="#4d5b6c"/><path d="M311 274v7M317 274v7" stroke="#d8743c" stroke-width="2"/><g fill="#fff"><circle cx="30" cy="262" r="4"/><circle cx="130" cy="284" r="4"/><circle cx="16" cy="284" r="3"/><circle cx="112" cy="266" r="3"/></g></symbol>
+<symbol id="p4" viewBox="0 0 400 300"><rect width="400" height="300" fill="url(#g4)"/><path d="M30 60h58v180H30ZM104 96h44v150h-44ZM236 74h54v170h-54ZM304 40h60v200h-60Z" fill="#4e7282" opacity=".5"/>
+  <g opacity=".8"><circle cx="60" cy="168" r="17" fill="#ffd27a" opacity=".75"/><circle cx="92" cy="186" r="13" fill="#ff9a66" opacity=".7"/><circle cx="126" cy="172" r="19" fill="#ffe6ad" opacity=".5"/><circle cx="246" cy="184" r="18" fill="#ff8a5c" opacity=".7"/><circle cx="280" cy="166" r="14" fill="#ffd27a" opacity=".75"/><circle cx="314" cy="186" r="20" fill="#ffe6ad" opacity=".55"/><circle cx="350" cy="172" r="12" fill="#a8dcd0" opacity=".7"/><circle cx="160" cy="190" r="11" fill="#e85f4e" opacity=".7"/></g>
+  <g fill="none" stroke="#e4f2f4" stroke-linecap="round" opacity=".5" stroke-width="3.5"><path d="M54 26q3 30-1 62M118 60q-3 26 1 48M168 22q3 40 0 84M262 30q-3 40 1 74M330 58q3 30-1 66M296 20v30M82 120q3 20 0 40M230 118q-2 24 1 50M364 24q2 24 0 40"/></g>
+  <g fill="#e9f6f7"><path d="M53 84q9 12 0 18-9-6 0-18ZM119 104q8 11 0 17-8-6 0-17ZM168 102q10 13 0 20-10-7 0-20ZM263 100q9 12 0 19-9-7 0-19ZM329 120q9 13 0 19-9-6 0-19ZM82 156q8 11 0 16-8-5 0-16ZM231 164q9 12 0 18-9-6 0-18ZM296 48q7 10 0 15-7-5 0-15ZM364 62q8 10 0 16-8-6 0-16Z"/><circle cx="36" cy="126" r="4"/><circle cx="98" cy="46" r="4.5"/><circle cx="144" cy="138" r="5"/><circle cx="246" cy="66" r="4"/><circle cx="284" cy="136" r="5"/><circle cx="350" cy="100" r="4"/><circle cx="62" cy="206" r="4"/><circle cx="130" cy="214" r="3.5"/><circle cx="312" cy="92" r="3.5"/><circle cx="354" cy="204" r="4.5"/></g>
+  <g fill="#53798a"><circle cx="55" cy="97" r="2.2"/><circle cx="121" cy="116" r="2"/><circle cx="170.5" cy="116" r="2.5"/><circle cx="265" cy="114" r="2.2"/><circle cx="331" cy="134" r="2.2"/></g>
+  <path d="M0 0h400v14H0ZM0 0h16v250H0ZM384 0h16v250h-16ZM191 0h18v250h-18Z" fill="#f3e9da"/><path d="M203 14h6v230h-6ZM10 14h6v230h-6ZM16 14h175v5H16ZM209 14h175v5H209Z" fill="#cdbda9"/><path d="M0 240h400v24H0Z" fill="#fff7ea"/><path d="M0 262h400v38H0Z" fill="#c4a78a"/><path d="M0 262h400v7H0Z" fill="#a98a6d"/>
+  <path d="M60 206h56l-7 42H67Z" fill="#c8643f"/><path d="M92 206h24l-7 42H94Z" fill="#a64d30"/><path d="M56 200h64v10H56Z" fill="#db7a50"/><path d="M88 202Q44 180 50 140 82 156 88 202ZM88 202Q128 172 128 126 92 146 88 202Z" fill="#3f8a5a"/><path d="M88 202Q74 150 90 112 108 156 88 202Z" fill="#5fab6e"/>
+  <path d="M272 204h66v30q0 14-14 14h-38q-14 0-14-14Z" fill="#fff"/><path d="M316 204h22v30q0 14-14 14h-12Z" fill="#dfe5e6"/><path d="M338 212q18-2 17 12t-18 13" fill="none" stroke="#fff" stroke-width="6"/><path d="M272 214h66v8H272Z" fill="#e2a634"/><path d="M290 194q-8-12 2-22t0-22M314 194q-8-12 2-22t0-22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/></symbol>
+<symbol id="p5" viewBox="0 0 400 300"><rect width="400" height="300" fill="#3f5468"/><path d="M0 0h400v32H0Z" fill="#f0a86c"/><path d="M0 24h400v10H0Z" fill="#2c3d4e"/><path d="M0 34h34v220H0ZM366 34h34v220h-34Z" fill="#334557"/><path d="M34 48h332v206H34Z" fill="#23676a"/><path d="M34 48h332v34H34Z" fill="#1b5357"/>
+  <text x="200" y="73" font-size="24" font-weight="800" letter-spacing="7" text-anchor="middle" fill="#ffe2a0">BAKERY</text><path d="M50 122h196v100H50Z" fill="url(#g5)"/><path d="M50 172h196v6H50ZM50 214h196v8H50Z" fill="#a8602f"/>
+  <g fill="#c9742f"><ellipse cx="80" cy="163" rx="20" ry="11"/><ellipse cx="122" cy="163" rx="20" ry="11"/><path d="M152 172q0-20 18-20t18 20ZM196 172q0-20 18-20t18 20Z"/><ellipse cx="74" cy="206" rx="15" ry="9"/><ellipse cx="104" cy="206" rx="15" ry="9"/><ellipse cx="134" cy="206" rx="15" ry="9"/></g><g fill="none" stroke="#ffd79a" stroke-width="3" stroke-linecap="round"><path d="M72 159l5 7M82 157l5 7M114 159l5 7M124 157l5 7M163 157l3 6M174 157l3 6M207 157l3 6M218 157l3 6M68 203q6-5 12 0M98 203q6-5 12 0M128 203q6-5 12 0"/></g>
+  <path d="M168 214v-16h48v16ZM174 198v-12h36v12Z" fill="#fff4de"/><path d="M168 204h48M174 190h36" stroke="#d8606a" stroke-width="4"/><circle cx="192" cy="183" r="4.5" fill="#c9302c"/><path d="M146 122v100" stroke="#143f42" stroke-width="6"/><path d="M50 122h196v100H50Z" fill="none" stroke="#143f42" stroke-width="7"/>
+  <path d="M272 108h70v146h-70Z" fill="#143f42"/><path d="M281 118h52v78h-52Z" fill="#ffd27a"/><path d="M281 206h52v38h-52Z" fill="#1f5b5e"/><path d="M290 138h34v18h-34Z" fill="#fff4de"/><text x="307" y="151" font-size="11" font-weight="700" text-anchor="middle" fill="#143f42">Open</text><circle cx="328" cy="202" r="3.5" fill="#ffe2a0"/>
+  <path d="M40 90h216l14 34H26Z" fill="#fff0d2"/><path d="M61 90h22l-5 34H51ZM105 90h21l-2 34H100ZM148 90h21l3 34h-24ZM191 90h22l8 34h-25ZM235 90h21l14 34h-25Z" fill="#d9503a"/><path d="M26 124h244q-12 14-24.4 0-12.2 14-24.4 0-12.2 14-24.4 0-12.2 14-24.4 0-12.2 14-24.4 0-12.2 14-24.4 0-12.2 14-24.4 0-12.2 14-24.4 0-12.2 14-24.4 0-12.2 14-24.4 0Z" fill="#b93d2b"/>
+  <path d="M0 254h400v46H0Z" fill="#57586a"/><path d="M0 254h400v6H0Z" fill="#7a7788"/><path d="M50 260h196l34 40H16ZM281 260h52l20 40h-64Z" fill="#ffc765" opacity=".38"/><path d="M352 96h20v4h-20Z" fill="#1c2833"/><path d="M354 100h16l4 26h-24Z" fill="#ffe9ae"/><circle cx="362" cy="116" r="30" fill="#ffd27a" opacity=".22"/>
+  <path d="M352 222h30l-4 34h-22Z" fill="#b5553a"/><circle cx="357" cy="210" r="14" fill="#3f8a5a"/><circle cx="376" cy="208" r="15" fill="#2f7049"/><circle cx="366" cy="196" r="13" fill="#5fab6e"/></symbol>
+<symbol id="p6" viewBox="0 0 400 300"><rect width="400" height="300" fill="url(#g6)"/><circle cx="118" cy="154" r="70" fill="#ffd98a" opacity=".35"/><circle cx="118" cy="154" r="30" fill="#fff0b8"/><path d="M190 52h110q-8-14-26-12-8-16-28-10-18 2-20 14-28-2-36 8ZM40 86h84q-6-11-20-9-8-10-20-6-14 2-16 9-20-1-28 6Z" fill="#ffc59a" opacity=".75"/>
+  <path d="M0 176l26-18 26 18v-10h12v18l28-20 34 24 30-22 34 24v-26h22l12-32 12 32h20v18l34-22 36 26 36-24 48 30v130H0Z" fill="#a8506a"/>
+  <path d="M0 210l40-30 42 32h26l44-34 46 34h34l40-30 46 34h26l38-26 18 12v110H0Z" fill="#6d3a5c"/><path d="M40 180l42 32H60L30 187ZM152 178l46 34h-24l-32-26ZM272 182l46 34h-26l-30-26Z" fill="#8c4a66"/>
+  <path d="M96 168h16v34H96ZM224 178h16v30h-16ZM336 176h15v32h-15Z" fill="#55304f"/><path d="M93 164h22v7H93ZM221 174h22v7h-22ZM333 172h21v7h-21Z" fill="#c4708a"/><path d="M104 158q-12-14 2-26t-2-28" fill="none" stroke="#ffe0c0" stroke-width="7" stroke-linecap="round" opacity=".4"/>
+  <path d="M-10 262l70-50 74 52v36H-10ZM250 268l74-52 90 62v22H250Z" fill="#35233f"/><path d="M60 212l74 52h-24l-62-43ZM324 216l90 62h-26l-76-53Z" fill="#57344f"/><path d="M134 246h116v54H134Z" fill="#2a1d36"/><path d="M128 240h128v9H128Z" fill="#57344f"/>
+  <g fill="#ffd27a"><path d="M40 246h16v22H40ZM66 246h16v22H66ZM152 262h15v20h-15ZM216 262h15v20h-15ZM306 252h16v22h-16ZM138 192h9v11h-9ZM34 192h9v10h-9ZM268 196h9v11h-9ZM20 182h5v7h-5ZM150 180h5v7h-5Z"/></g><path d="M334 252h16v22h-16ZM184 262h15v20h-15Z" fill="#7a5468"/><path d="M47 246h2v22h-2ZM73 246h2v22h-2ZM313 252h2v22h-2Z" fill="#35233f"/>
+  <path d="M190 240v-52M176 196h28M180 206h20" stroke="#2a1d36" stroke-width="3"/><path d="M236 238q-3-11 5-13 3-7 9-4l5 3-5 2q2 12-9 13Z" fill="#1d1428"/><path d="M286 118q8-8 14 0 6-8 14 0M320 100q6-6 11 0 5-6 11 0" fill="none" stroke="#6d3a5c" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="p7" viewBox="0 0 400 300"><rect width="400" height="300" fill="#16244a"/><path d="M130 0h140v190H130Z" fill="#294070"/><g fill="#fff4cf"><circle cx="160" cy="24" r="1.8"/><circle cx="196" cy="42" r="1.4"/><circle cx="238" cy="20" r="1.8"/><circle cx="222" cy="66" r="1.4"/><circle cx="178" cy="78" r="1.5"/></g>
+  <path d="M176 190v-58l24-20 24 20v58Z" fill="#1b2c58"/><path d="M194 150h12v18h-12Z" fill="#ffcf6b"/><path d="M0 0h60l70 66v128L0 262Z" fill="#7d3b3a"/><path d="M400 0h-60l-70 66v128l130 68Z" fill="#54283a"/><path d="M130 66v128l24-8V88ZM270 66v128l-24-8V88Z" fill="#3a2040"/><path d="M60 0l70 66v9L44 0ZM340 0l-70 66v9L356 0Z" fill="#c4683f"/>
+  <path d="M12 60l34 16v56l-34 4ZM66 86l22 10v40l-22 3ZM102 104l14 6v28l-14 2Z" fill="#ffc45e"/><path d="M12 96l34 9M29 68v66M66 110l22 6M77 91v47M102 120l14 4" stroke="#7d3b3a" stroke-width="3"/><path d="M388 60l-34 16v56l34 4ZM334 86l-22 10v40l22 3ZM298 104l-14 6v28l14 2Z" fill="#e89a45"/><path d="M388 96l-34 9M371 68v66M334 110l-22 6M323 91v47M298 120l-14 4" stroke="#54283a" stroke-width="3"/>
+  <path d="M14 168l38-6v72l-38 20ZM76 160l24-4v54l-24 13Z" fill="#3d1c2c"/><path d="M20 174l26-4v28l-26 6Z" fill="#ffe09a"/><path d="M386 168l-38-6v72l38 20ZM324 160l-24-4v54l24 13Z" fill="#32182c"/><path d="M380 174l-26-4v28l26 6Z" fill="#ffd27a"/>
+  <path d="M130 194l24-8h92l24 8 130 68v38H0v-38Z" fill="#3b2c4c"/><path d="M168 186h64l44 114H124Z" fill="#ffb056" opacity=".3"/><path d="M186 186h28l22 114h-72Z" fill="#ffd88a" opacity=".38"/><path d="M118 214h164M84 238h232M34 270h332" stroke="#2a1f3b" stroke-width="2" opacity=".7"/>
+  <g fill="none" stroke="#1a1430" stroke-width="2.5"><path d="M20 14Q200 96 380 14M74 44Q200 104 326 44M112 74Q200 112 288 74"/></g>
+  <g fill="#ff9a3c" opacity=".28"><circle cx="86" cy="60" r="38"/><circle cx="200" cy="76" r="42"/><circle cx="314" cy="60" r="38"/></g>
+  <g id="lan"><path d="M80 40h12v6H80ZM80 78h12v6H80Z" fill="#7a2a20"/><ellipse cx="86" cy="62" rx="20" ry="18" fill="#e8482f"/><ellipse cx="86" cy="62" rx="11" ry="18" fill="#ff7a3c"/><ellipse cx="86" cy="62" rx="4" ry="18" fill="#ffc45e"/><path d="M86 84v11" stroke="#ffc45e" stroke-width="2.5"/></g><use href="#lan" x="114" y="15"/><use href="#lan" x="228"/>
+  <g id="lam"><circle cx="138" cy="90" r="18" fill="#ff9a3c" opacity=".25"/><ellipse cx="138" cy="90" rx="10" ry="9.5" fill="#ffb648"/><ellipse cx="138" cy="90" rx="4" ry="9.5" fill="#ffe39a"/><path d="M134 78h8v4h-8ZM134 98h8v4h-8Z" fill="#7a2a20"/></g><use href="#lam" x="124"/><use href="#lam" x="62" y="14"/>
+  <path d="M192 232q-2-26 8-26t8 26l3 30h-22Z" fill="#241733"/><circle cx="200" cy="199" r="7" fill="#241733"/><path d="M178 198q22-22 44 0Z" fill="#e8482f"/><path d="M200 188v-4" stroke="#e8482f" stroke-width="2.5"/></symbol>
+<symbol id="p8" viewBox="0 0 400 300"><rect width="400" height="300" fill="url(#g8)"/><g fill="#fff4cf"><circle cx="40" cy="40" r="2"/><circle cx="92" cy="76" r="1.6"/><circle cx="134" cy="30" r="2.2"/><circle cx="66" cy="118" r="1.6"/><circle cx="206" cy="26" r="1.6"/><circle cx="262" cy="96" r="1.8"/><circle cx="330" cy="120" r="1.6"/><circle cx="24" cy="86" r="1.5"/></g>
+  <path d="M0 168h36v-40h26v40h32v-58h44v58h28v-34h40v34h54v-50h36v50h34v-28h30v28h40v60H0Z" fill="#1c4256"/><path d="M44 138h7v9h-7ZM104 122h7v9h-7ZM120 122h7v9h-7ZM104 142h7v9h-7ZM180 146h7v9h-7ZM270 128h7v9h-7ZM342 152h7v8h-7Z" fill="#ffd27a"/>
+  <path d="M0 200h400v100H0Z" fill="#7b5a4c"/><path d="M0 188h400v18H0Z" fill="#c9a98c"/><path d="M0 188h400v5H0Z" fill="#f0d9b8"/><path d="M0 206h400v6H0Z" fill="#4e3733"/><path d="M0 236h400M0 262h400M0 288h400M50 212v24M130 212v24M210 212v24M290 212v24M370 212v24M10 236v26M90 236v26M170 236v26M250 236v26M330 236v26M50 262v26M130 262v26M210 262v26M290 262v26M370 262v26" stroke="#5f433b" stroke-width="3"/><path d="M53 214h74v20H53ZM253 238h74v22h-74ZM93 264h74v22H93Z" fill="#94705d"/>
+  <path d="M128 190q-6-46 20-66 4-10 2-34l16 12q12-5 24 0l16-12q0 26-8 38 32 20 30 62Z" fill="#171d2e"/><path d="M128 190q-6-46 20-66 4-10 2-34l5 4q0 26-8 38-18 20-12 58Z" fill="#52708a"/><path d="M218 184q26 8 24 42-2 28-22 30-14 0-14-14 0-10 9-10" fill="none" stroke="#171d2e" stroke-width="11" stroke-linecap="round"/>
+  <path d="M165 116q4-6 9 0-4 5-9 0ZM185 116q4-6 9 0-4 5-9 0Z" fill="#ffe07a"/><path d="M178 122l-3-3h6Z" fill="#e88a8a"/><path d="M158 122l-14-3M158 126l-14 3M200 122l14-3M200 126l14 3" stroke="#8fa9bd" stroke-width="1.4"/>
+  <path d="M400 34Q330 44 288 78" fill="none" stroke="#241f2c" stroke-width="7" stroke-linecap="round"/><path d="M344 48Q330 70 334 92" fill="none" stroke="#241f2c" stroke-width="4" stroke-linecap="round"/><g fill="#2f6a56"><path d="M288 78q-24-4-30 16 22 4 30-16ZM310 60q-6-22-28-18 4 22 28 18ZM334 92q-18 6-14 26 18-6 14-26ZM334 92q18 2 18 22-18 0-18-22ZM362 42q-12-20-32-10 10 18 32 10Z"/></g><g fill="#4c937a"><path d="M288 78q-24-4-30 16 12-12 30-16ZM310 60q-6-22-28-18 14 6 28 18ZM334 92q18 2 18 22-6-14-18-22ZM372 40q4 22 26 22-6-20-26-22Z"/></g></symbol>
+<symbol id="p9" viewBox="0 0 400 300"><rect width="400" height="300" fill="url(#g9)"/><g fill="#fff4cf"><circle cx="40" cy="36" r="2"/><circle cx="86" cy="70" r="1.5"/><circle cx="122" cy="24" r="1.8"/><circle cx="312" cy="30" r="1.8"/><circle cx="356" cy="64" r="2"/><circle cx="340" cy="104" r="1.5"/><circle cx="54" cy="112" r="1.5"/><circle cx="280" cy="14" r="1.4"/></g>
+  <circle cx="204" cy="82" r="84" fill="#ffe9b0" opacity=".1"/><circle cx="204" cy="82" r="64" fill="#ffe9b0" opacity=".14"/><circle cx="204" cy="82" r="45" fill="#fff0c4"/><path d="M204 37a45 45 0 0 1 0 90 58 58 0 0 0 0-90Z" fill="#f0d592"/><g fill="#e8cd8c"><circle cx="188" cy="68" r="8"/><circle cx="196" cy="100" r="6"/><circle cx="176" cy="90" r="4"/></g>
+  <path d="M0 150Q60 108 128 142T270 138T400 116V190H0Z" fill="#23426b"/><path d="M0 168Q70 140 140 166T290 162T400 146V200H0Z" fill="#18315a"/><path d="M0 180h400v120H0Z" fill="#1d3d6b"/>
+  <g fill="#ffe7a8"><path d="M164 186h80l-6 6h-68ZM172 198h66l-8 6h-52ZM154 212h96l-10 7h-72ZM176 228h60l-6 6h-46ZM144 244h110l-12 8h-84ZM170 262h72l-8 7h-54ZM132 280h134l-14 9H148Z" opacity=".85"/></g><g fill="#2f5a8e"><path d="M20 206h64l-8 5H28ZM300 200h70l-8 5h-54ZM40 236h70l-8 6H50ZM292 238h76l-10 6h-58ZM12 268h84l-10 6H24ZM300 272h84l-10 6h-64Z"/></g>
+  <path d="M0 158H400V204H384a40 30 0 0 0-80 0H288a40 30 0 0 0-80 0H192a40 30 0 0 0-80 0H96a40 30 0 0 0-80 0H0Z" fill="#0d1c38"/><path d="M16 204a40 30 0 0 1 80 0h-5a35 25 0 0 0-70 0ZM112 204a40 30 0 0 1 80 0h-5a35 25 0 0 0-70 0ZM208 204a40 30 0 0 1 80 0h-5a35 25 0 0 0-70 0ZM304 204a40 30 0 0 1 80 0h-5a35 25 0 0 0-70 0Z" fill="#2b4a78"/><path d="M0 154h400v5H0Z" fill="#3b5b8a"/>
+  <g fill="#0d1c38"><path d="M58 126h4v30h-4ZM118 126h4v30h-4ZM280 126h4v30h-4ZM340 126h4v30h-4Z"/></g><g fill="#ffd27a"><circle cx="60" cy="123" r="6"/><circle cx="120" cy="123" r="6"/><circle cx="282" cy="123" r="6"/><circle cx="342" cy="123" r="6"/></g><g fill="#ffd27a" opacity=".2"><circle cx="60" cy="123" r="15"/><circle cx="120" cy="123" r="15"/><circle cx="282" cy="123" r="15"/><circle cx="342" cy="123" r="15"/></g>
+  <path d="M288 248h76q-6 18-20 18h-38q-14 0-18-18Z" fill="#0a1428"/><path d="M288 248h76l-2 5H290Z" fill="#c4683f"/><path d="M330 248v-46l-30 40Z" fill="#dfe6ee"/><path d="M334 248v-40l22 34Z" fill="#9fb2c8"/><path d="M331 196v52" stroke="#0a1428" stroke-width="3"/></symbol>
+<symbol id="p10" viewBox="0 0 400 210"><rect width="400" height="210" fill="#27315c"/><path d="M0 168h400v42H0Z" fill="#6b4a4c"/><path d="M0 164h400v5H0Z" fill="#3a2f4e"/><path d="M40 0h150v116H40Z" fill="#f3e3c8"/><path d="M50 0h130v106H50Z" fill="url(#g9)"/><circle cx="140" cy="42" r="19" fill="#fff0c4"/><circle cx="148" cy="37" r="16" fill="#17305c"/><g fill="#fff4cf"><circle cx="72" cy="24" r="2"/><circle cx="98" cy="48" r="1.6"/><circle cx="80" cy="72" r="1.6"/><circle cx="164" cy="80" r="1.8"/><circle cx="106" cy="16" r="1.5"/></g><path d="M50 92q30-16 62-4t68-6v24H50Z" fill="#0f2142"/><path d="M112 0h6v106h-6Z" fill="#f3e3c8"/><path d="M34 112h162v8H34Z" fill="#fff4de"/>
+  <path d="M20 0h34q8 60-14 132H20ZM176 0h34v132h-20q-22-72-14-132Z" fill="#c4563f"/><path d="M36 0h8q4 60-12 132h-6Q42 60 36 0ZM196 0h7v132h-6Q188 60 196 0Z" fill="#a14232"/>
+  <circle cx="352" cy="82" r="76" fill="#ffd27a" opacity=".16"/><circle cx="352" cy="82" r="46" fill="#ffd27a" opacity=".22"/><path d="M338 58h28l12 30h-52Z" fill="#ffe3a0"/><path d="M349 88h6v34h-6Z" fill="#d9a45a"/><path d="M340 120h24v6h-24ZM322 126h62v8h-62Z" fill="#9c6242"/><path d="M328 134h50v42h-50Z" fill="#7d4b36"/><circle cx="353" cy="152" r="3" fill="#ffd27a"/>
+  <path d="M112 88q0-10 10-10h8q10 0 10 10v96h-28Z" fill="#8a5237"/><path d="M118 146h194v36H118Z" fill="#a8623f"/><path d="M118 176h194v8H118ZM296 130q0-8 8-8t8 8v62h-16ZM116 184h12v10h-12Z" fill="#8a5237"/><path d="M134 128q0-14 14-14h28q14 0 14 14v18h-56Z" fill="#fffaf0"/><path d="M136 140h170v12H136Z" fill="#fff4de"/>
+  <path d="M176 152q-2-28 28-30 24-14 54-6 42 0 42 34v14H176Z" fill="#3f7f8c"/><path d="M176 152q-2-28 28-30l10-4q-22 14-16 46h-22Z" fill="#6fb0b4"/><path d="M224 114l-2 50M258 116l2 48M176 144h124" stroke="#2f6470" stroke-width="3"/><circle cx="166" cy="120" r="14" fill="#d99a73"/><path d="M151 122q-2-20 17-19 14 1 13 13-8-6-17 0-5 1-13 6Z" fill="#43302c"/><path d="M168 122q3 3 6 0" fill="none" stroke="#6b3a2c" stroke-width="2"/>
+  <path d="M216 148q-2-20 20-22l2-10 8 7q6-1 9 0l8-7 1 11q12 7 6 21Z" fill="#171d2e"/><path d="M243 131q3 3 5 0M253 131q3 3 5 0" fill="none" stroke="#ffe07a" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</svg>
+          <div class="map" id="map" aria-hidden="true">
+            <svg><defs><linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#cfe6ee" stop-opacity=".42"/><stop offset="1" stop-color="#cfe6ee" stop-opacity=".1"/></linearGradient></defs><path id="cone" fill="url(#beam)"/><path id="route" class="route"/></svg>
+            <div class="fog"></div>
+            <svg class="me" viewBox="0 0 44 30"><path d="M2 15Q22-9 42 15 22 39 2 15Z" fill="#fffaf0"/><circle cx="22" cy="13" r="8.5" fill="#11566f"/><circle cx="22" cy="11" r="4.2" fill="#0b0b0d"/><circle cx="25" cy="8.5" r="1.7" fill="#fff"/></svg>
+            <p class="cap" data-hb-caption id="c-far">Far: small and hazy</p><p class="cap" data-hb-caption id="c-you">You</p><p class="cap" data-hb-caption id="c-past">Passed</p><p class="cap" data-hb-caption id="c-see">What you see</p>
+          </div>
+          <div class="view" id="main">
+            <div class="sky"><i class="noon"></i><i class="late"></i><i class="dusk"></i><i class="night"></i></div>
+            <div class="lens"><div class="world"></div></div>
+            <p class="cap half" data-hb-caption aria-hidden="true">Real depth</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-scroll" data-hb-autoscroll><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>Play</button>
+      <button class="hb-play" type="button" id="btn-top" data-hb-top><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Back to top</button>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the flight from above: every picture hangs at its own distance, and all come down to you as you scroll. The bright wedge is what you see; what slips behind you is gone.</p>
+      <p data-hb-for="compare" hidden>One flat picture: everything hangs on one wall, so it all grows together; Real depth: near pictures slide past while far ones arrive. Scroll the box or press Play to watch.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then scroll again or press Play.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="space-lbl">Space between pictures</p>
+        <div class="seg" id="space-seg" role="group" aria-labelledby="space-lbl">
+          <button type="button" data-space=".62" aria-pressed="false">Small</button>
+          <button type="button" data-space=".95" class="on" aria-pressed="true">Medium</button>
+          <button type="button" data-space="1.4" aria-pressed="false">Large</button>
+        </div>
+        <p class="hb-hint">More space shows fewer pictures at a time.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="path-lbl">Path</p>
+        <div class="seg" id="path-seg" role="group" aria-labelledby="path-lbl">
+          <button type="button" data-path="straight" class="on" aria-pressed="true">Straight</button>
+          <button type="button" data-path="winding" aria-pressed="false">Winding</button>
+        </div>
+        <p class="hb-hint">Winding sways the view from side to side.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="haze-lbl">Haze</p>
+        <div class="seg" id="haze-seg" role="group" aria-labelledby="haze-lbl">
+          <button type="button" data-haze="none" aria-pressed="false">None</button>
+          <button type="button" data-haze="some" class="on" aria-pressed="true">Some</button>
+          <button type="button" data-haze="thick" aria-pressed="false">Thick</button>
+        </div>
+        <p class="hb-hint">Far pictures come out of the haze.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Big words on the way</span><input class="hb-switch" type="checkbox" role="switch" id="words-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">You fly right through them.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a fly-through to [the section that should feel like a journey]. Keep that section in view while the visitor scrolls, and let the scroll fly a camera through one 3D scene. Hang your pictures at different depths, some left, some right, some high, some low, so nothing blocks the way; any big words hang in the middle, and the visitor flies through them. Far pictures start small and faint, grow, slide past the edges and fade just before they pass, so nothing pops. Let the camera follow the scroll softly, and move the whole scene as one. Draw each picture large enough to stay sharp up close. If the visitor has reduced motion turned on, show the pictures one after another with a fade. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A fly-through turns scrolling into flying. Pictures and words hang at different distances in one 3D scene, and the scroll moves the camera forward through it: far things come out of the haze, grow, slide outward and fade just before they pass. Scrolling back up flies the same way in reverse.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Story pages</li><li>Portfolios</li><li>Page intros</li><li>Event pages</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Pages people scan for facts</li><li>Long texts</li></ul>
+
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../infinite-zoom/"><b>Infinite Zoom</b><span>Pictures inside pictures, with no end</span></a><a class="hb-rel" href="../scroll-driven-3d-rotation/"><b>Scroll-Driven 3D Rotation</b><span>The scroll turns one object instead of moving you</span></a><a class="hb-rel" href="../spiral-gallery/"><b>Spiral Gallery</b><span>The scroll carries pictures up a spiral</span></a><a class="hb-rel" href="../../01-scroll-based/parallax-depth-of-field/"><b>Parallax Depth-of-Field</b><span>Depth from layers and blur, without flying in</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+const stage=document.getElementById('stage'),pin=document.getElementById('pin'),main=document.getElementById('main');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)'),phone=matchMedia('(max-width:600px),(max-height:500px)');
+let space=.95,winding=false,haze='some',words=true,mode='normal';
+
+// The ten pictures in the order of the day: which side each hangs on, how high or low, and its place on the way
+const PICS=[[-.97,-.9,0],[1.02,.95,.22],[-.94,.8,2.5],[.96,-.62,4.1],[-1,-.5,5],[.95,.66,5.9],[-.93,.6,6.8],[1,-.66,8.5],[-.95,.62,9.4],[.98,-.6,10.3]];
+const WORDS=[['Morning',1.15,'#a3412a',''],['Noon',3.1,'#11566f','noon'],['Night',7.45,'#fff0c6','dark']];
+const HAZE={none:[99,98],some:[5,2.3],thick:[3.3,1.3]};   // where a thing starts to come out of the haze, and where it is clear of it
+let HAZY=HAZE.some;
+// With large spaces thick haze reaches a little farther, or the box would stand empty between two pictures
+const hazeAt=()=>HAZY=haze==='thick'?[3.3+Math.max(0,space-.95)*3.2,1.3]:HAZE[haze];
+const FIRST=1.15,BIG=1.8;                                    // pictures are drawn 1.8 times larger and scaled down, so they stay sharp up close
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+let end=0,trip=0;                                            // the depth of the last picture, and how far the camera flies: it stops one step before it
+
+// The path: how far it has swung to the side at a depth, in box widths. It bends softly at first and is straight again where the flight ends.
+const bend=d=>smooth((d+.66)/2.6)*smooth((trip-d)/2.4),pathX=d=>winding?.62*Math.sin(d*.68)*bend(d):0,pathY=d=>winding?.13*Math.sin(d*.5)*bend(d):0;
+const LONG=.8;                                               // one step of depth, in box widths
+const yawAt=d=>Math.atan((pathX(d+1.1)-pathX(d))/(1.1*LONG));
+
+function el(cls,html){const e=document.createElement('div');e.className='it '+cls;e.innerHTML=html||'';return e;}
+const art=(i,h)=>`<svg viewBox="0 0 400 ${h||300}" aria-hidden="true"><use href="#p${i}"/></svg>`;
+// A fixed roll of the dice, so the dust hangs in the same places on every visit
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const DUST=Array.from({length:48},(_,i)=>({k:'dust',at:(i+rnd())/48,x:(rnd()<.5?-1:1)*(.12+rnd()*.95),y:(rnd()-.5)*1.5,s:.7+rnd()*1.1}));
+const CLOUDS=[[1.7,.62,-.3],[3.6,-.7,.34],[4.55,.66,.3],[6.35,-.62,-.32],[7.95,.7,.28]].map(([slot,x,y])=>({k:'cloud',slot,x,y}));
+
+const WALL=2,TALL=.86,GAPS={.62:1.06,.95:1.2,1.4:1.5};                  // Compare's wall: how far away it hangs, and the room around each picture
+function makeView(root,flat){
+  const world=root.querySelector('.world'),skies=[...root.querySelectorAll('.sky i')];
+  const things=[
+    ...CLOUDS.map(c=>({...c,el:el('cloud')})),
+    ...DUST.map(d=>({...d,el:el('dust')})),
+    ...WORDS.map(([t,slot,c,cls])=>{const e=el('word '+cls,t);e.style.color=c;return{k:'word',slot,x:0,y:0,el:e,night:cls==='dark'&&!flat};}),
+    ...PICS.map(([x,y,slot],i)=>({k:'pic',slot,x,y,el:el('pic',art(i))})),
+    {k:'end',x:0,y:0,el:el('pic end',art(10,210)+'<p><b>Good night.</b><span>Scroll up to fly back.</span></p>')},
+  ];
+  things.forEach(t=>world.append(t.el));
+  return{root,flat,world,skies,things,lens:root.querySelector('.lens')};
+}
+
+// Hangs everything at its place for the size of the box and the settings. Only here are the things themselves given a transform.
+function hang(v){
+  const W=v.W=v.root.clientWidth,H=v.H=v.root.clientHeight,P=v.P=W*LONG;
+  // As large as the box allows, but at the start of the flight clear of the first word: beside it, or above and below it
+  const w=v.w=Math.min(W*.36,H*.64,Math.max(W*.285,H*.6-W*.06)),card=Math.min(W*.86,H*1.16),few=phone.matches||mode==='compare',[a,b]=hazeAt();
+  v.lens.style.perspective=P+'px';
+  let cells,cols=1,rows=1,cell=0;
+  if(v.flat){
+    cells=v.things.filter(t=>'slot'in t&&t.k!=='cloud'&&(words||t.k!=='word')||t.k==='end').sort((a,b)=>(a.slot??99)-(b.slot??99));
+    for(let c=2;c<8;c++){const r=Math.ceil(cells.length/c),z=Math.min((W-14)/c,(H-44)/r/TALL);if(z>cell/WALL){cell=z*WALL;cols=c;rows=r;}}
+  }
+  let before=null;                                            // the word before this one
+  v.things.forEach((t,i)=>{
+    let size=w,s=1/BIG,turn=0;
+    if(t.k==='pic'){t.d=FIRST+t.slot*space;turn=t.x<0?11:-11;}
+    else if(t.k==='word'){
+      // A word comes out of the haze only when the one before it is as good as gone, so two never show through each other
+      t.d=FIRST+t.slot*space;
+      if(!v.flat){size=W*.185;t.from=before===null?Math.min(a,4):Math.min(a,2.9,t.d-before+.45);t.clear=Math.min(b,t.from-.6);before=t.d;}
+    }
+    else if(t.k==='end'){t.d=end;size=card;s=1;}
+    else if(t.k==='dust'){t.d=.5+t.at*(end-.2);size=clamp(H*.017,4.5,7)*t.s;s=1/2.5;}
+    else{t.d=FIRST+t.slot*space;size=W*.95;s=1;}
+    const px=size/s;
+    if(v.flat){
+      // The flat half: the same things in rows on one wall, in the order of the day
+      const row=cells.indexOf(t);
+      if(row<0){t.d=WALL+.03;turn=0;}
+      else{
+        const c=row%cols,r=row/cols|0,fit=cell/GAPS[space];
+        s*=fit/size;turn=0;t.d=WALL;
+        t.wx=(c-(Math.min(cols,cells.length-r*cols)-1)/2)*cell;t.wy=(r-(rows-1)/2)*cell*TALL+13*WALL;
+      }
+    }
+    t.off=(t.k==='word'&&!words)||(few&&t.k==='dust'&&i%2);
+    const pic=t.k==='pic';
+    t.X=t.x*(pic?(W-w)/2:W)+pathX(t.d)*W;t.Y=t.y*(pic?(H-w*.77)/2:H)+pathY(t.d)*H;
+    if(v.flat){t.X=t.wx??t.x*W;t.Y=t.wy??t.y*H;}
+    const st=t.el.style;
+    if(t.k==='word')st.fontSize=(v.flat?px*.2:px).toFixed(1)+'px';
+    if(t.k!=='word'||v.flat){st.width=px.toFixed(1)+'px';if(t.k==='pic')st.fontSize=(px/26).toFixed(2)+'px';if(t.k==='end')st.fontSize=clamp(card/27,12,17).toFixed(1)+'px';
+      if(t.k==='dust')st.height=st.width;if(t.k==='cloud')st.height=(px*.5).toFixed(1)+'px';}
+    if(t.k==='dust')st.setProperty('--c',t.at<.45?'#fff':'#ffdf94');
+    st.transform=`translate(-50%,-50%) translate3d(${t.X.toFixed(1)}px,${t.Y.toFixed(1)}px,${(-t.d*P).toFixed(1)}px) rotateY(${(v.flat?0:turn-yawAt(t.d-1)*57.3).toFixed(2)}deg) scale(${s.toFixed(4)})`;
+    t.o=null;
+  });
+}
+
+// How clearly a thing shows, from how far ahead it is: out of the haze, then gone just before it passes
+function shows(t,far,day){
+  if(t.off)return 0;
+  const [a,b]=t.from?[t.from,t.clear]:HAZY;
+  if(t.k==='dust')return smooth((4.2-far)/1.6)*smooth((far-.22)/.2)*.9;
+  if(t.k==='cloud')return smooth((5-far)/2)*smooth((far-.45)/.7)*.62*smooth((.54-day)/.16);
+  if(t.k==='word')return smooth((a-far)/(a-b))*smooth((far-.4)/.32)*(t.night?smooth((day-.54)/.05):1);   // the pale word waits for a dark sky
+  return smooth((a-far)/(a-b))*(t.k==='end'?1:smooth((far-.4)/.18));
+}
+
+const SKY=[[.07,.19],[.26,.11],[.38,.11],[.5,.1]];              // when in the day each sky starts to come, and how long it takes
+function draw(v,cam){
+  const day=cam/trip,P=v.P,yaw=yawAt(cam)*(v.flat?.2:1),x=v.flat?0:-pathX(cam)*v.W,y=v.flat?0:-pathY(cam)*v.H,near=v.flat?cam/trip*(WALL-1):cam;
+  v.world.style.transform=`translateZ(${P}px) rotateZ(${(-yaw*8).toFixed(2)}deg) rotateY(${(yaw*57.3).toFixed(2)}deg) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${(near*P).toFixed(1)}px)`;
+  v.things.forEach(t=>{
+    const o=Math.round(shows(t,t.d-near,day)*200)/200;
+    if(o===t.o)return;
+    if(!o!==!t.o||t.o===null)t.el.style.visibility=o?'visible':'hidden';
+    t.el.style.opacity=t.o=o;
+  });
+  v.skies.forEach((s,i)=>{const o=Math.round(smooth((day-SKY[i][0])/SKY[i][1])*200)/200;if(s.o!==o)s.style.opacity=s.o=o;});
+}
+
+// Compare's first half is a second view of the same things: made here once, inert and hidden from screen readers
+const twin=main.cloneNode(true);
+twin.removeAttribute('id');twin.classList.add('twin');twin.inert=true;twin.setAttribute('aria-hidden','true');
+twin.querySelector('.half').textContent='One flat picture';
+main.before(twin);
+const real=makeView(main),flat=makeView(twin,true);
+let views=[real];
+
+// The scroll, from 0 at the top to 1 at the end, as a place on the flight. The last stretch slows down, so the last picture comes to rest softly.
+function camAt(p){const a=.84,k=2/(1+a);return trip*(p<a?p*k:k*(a+(p-a)-(p-a)*(p-a)/(2*(1-a))));}
+
+function hangAll(){
+  end=FIRST+(PICS[9][2]+1)*space+.25;trip=end-1;
+  views.forEach(hang);
+  stops=[0,...PICS.slice(1).map(p=>FIRST+p[2]*space-1),trip];
+  if(mode==='inside')layMap();
+}
+let target=0,at=0,raf=null,last=null,stops=[],shown=-1,swap=0;
+const FRAME=1000/60,EASE=.15;
+function drawAll(){
+  const cam=reduce.matches?stops[shown=Math.round(at*(stops.length-1))]:camAt(at);
+  views.forEach(v=>draw(v,cam));
+  if(mode==='inside')drawMap(cam);
+}
+// Reduced motion: nobody flies. The view fades out, the camera is set down at the next picture, and the view fades in there.
+function fade(){
+  at=target;
+  if(swap||Math.round(at*(stops.length-1))===shown)return;
+  views.forEach(v=>v.lens.style.opacity=0);
+  swap=setTimeout(()=>{drawAll();clear();},200);
+}
+const clear=()=>{clearTimeout(swap);swap=0;real.lens.style.opacity=flat.lens.style.opacity='';};
+function read(){const max=stage.scrollHeight-stage.clientHeight;target=max>0?clamp(stage.scrollTop/max,0,1):0;}
+function tick(now){
+  raf=null;
+  const dt=last===null?FRAME:Math.min(now-last,50);last=now;
+  at+=(target-at)*(1-Math.pow(1-EASE,dt/FRAME));
+  if(Math.abs(target-at)<.00008)at=target;
+  drawAll();
+  if(at!==target)raf=requestAnimationFrame(tick);
+}
+function jump(){read();at=target;drawAll();}
+stage.addEventListener('scroll',()=>{read();if(reduce.matches)fade();else if(!raf){last=null;raf=requestAnimationFrame(tick);}},{passive:true});
+document.addEventListener('click',e=>{if(e.target.closest('#btn-top,#btn-scroll'))jump();});
+function choices(id,pick){
+  const all=document.querySelectorAll('#'+id+' button');
+  all.forEach(b=>b.addEventListener('click',()=>{all.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b));});pick(b.dataset);hangAll();drawAll();}));
+}
+choices('space-seg',d=>{space=+d.space;});
+choices('path-seg',d=>{winding=d.path==='winding';});
+choices('haze-seg',d=>{haze=d.haze;});
+document.getElementById('words-tog').addEventListener('change',e=>{words=e.target.checked;hangAll();drawAll();});
+
+// ── See inside: the map. Everything on it stands where the scene's own numbers put it, seen from above and turned with the camera ──
+const map=document.getElementById('map'),$=q=>map.querySelector(q),route=$('#route'),you=$('#c-you'),far=$('#c-far'),past=$('#c-past'),see=$('#c-see');
+real.things.forEach((t,i)=>{
+  if(t.k==='dust'||t.k==='cloud')return;
+  t.mk=document.createElement('div');t.mk.className='mk';
+  t.mk.innerHTML=t.k==='word'?`<b><i>${t.el.textContent}</i></b>`:t.k==='end'?art(10,210):art(PICS.findIndex(p=>p[2]===t.slot));
+  $('.fog').after(t.mk);                                      // each new one goes under the last, so nearer ones lie on top
+});
+let m={};
+function layMap(){
+  const W=stage.clientWidth,H=stage.clientHeight,small=phone.matches,k=small?.42:.4;
+  m={x:W*(small?.33:.37),y:H-(small?58:66),wide:small?W*.31:Math.min(W*.3,H*.76),step:(H-(small?58:66)-20)/4.9,W,P:real.P};
+  main.style.setProperty('--k',k);
+  const half=.5*m.wide*m.y/m.step,[a,b]=HAZY,yOf=d=>(1-(m.y-d*m.step)/H)*100;
+  $('#cone').setAttribute('d',`M${m.x} ${m.y-8}L${m.x-half} 0H${m.x+half}Z`);
+  $('.fog').style.background=haze==='none'?'none':`linear-gradient(0deg,rgba(205,218,232,0) ${yOf(b).toFixed(1)}%,rgba(205,218,232,.5) ${yOf(a).toFixed(1)}%)`;
+  let d='';for(let i=0;i<=trip*5;i++)d+=(i?'L':'M')+(pathX(i/5)*100).toFixed(1)+' '+(i*20);
+  route.setAttribute('d',d);
+  real.things.forEach(t=>{if(t.mk){t.mk.style.setProperty('--w',(m.wide*(t.k==='word'?.62:t.k==='end'?real.w/W*1.25:real.w/W)).toFixed(1)+'px');t.mk.style.display=t.off?'none':'';}});
+  $('.me').style.cssText=`left:${m.x}px;top:${m.y}px`;
+  far.textContent=haze==='none'?'Far: small':'Far: small and hazy';
+  const put=(c,x,y)=>{c.style.left=c.style.top='0';const w=c.offsetWidth;c.style.left=clamp(x-(c===far||c===see?0:c===you?w/2:w),4,W-w-4)+'px';c.style.top=y+'px';};
+  const side=m.wide*.5;
+  put(you,m.x,m.y+17);put(far,m.x+side+(small?14:22),8);put(past,m.x-side-(small?6:14),H-32);put(see,W-10-W*k,H-10-H*k-see.offsetHeight-8);
+}
+function drawMap(cam){
+  const a=yawAt(cam),c=Math.cos(a),n=Math.sin(a),{x,y,wide,step,W,P}=m,px=pathX(cam)*W;
+  real.things.forEach(t=>{
+    if(!t.mk||t.off)return;
+    const dx=t.X-px,dz=t.d-cam,ahead=dz*c+dx/P*n;
+    t.mk.style.transform=`translate(${(x+(dx*c-dz*P*n)/W*wide).toFixed(1)}px,${(y-ahead*step).toFixed(1)}px)`;
+    t.mk.style.opacity=(t.k==='word'?smooth(ahead*3+.7)*(.5+.5*t.o):.24+.76*t.o).toFixed(3);   // a word is gone once you are through it
+    const out=ahead<-1.4||ahead>6.5;if(out!==t.out)t.mk.style.visibility=(t.out=out)?'hidden':'';
+  });
+  // The dashed route is one drawing, moved and turned by one matrix (100 of its units are one box width or one step of depth)
+  const w=wide/100,s=step/100;
+  route.setAttribute('transform',`matrix(${w*c} ${-s*W/P*n} ${-w*P/W*n} ${-s*c} ${x-px/W*wide*c+cam*P/W*wide*n} ${y+step*(cam*c+px/P*n)})`);
+}
+
+const NAMES={
+  normal:stage.getAttribute('aria-label'),
+  inside:'The flight seen from above: pictures at their depths come down toward you as you scroll, with your view in a corner',
+  compare:'The same pictures twice: on one flat wall that grows, and at real depths that you fly past',
+};
+document.addEventListener('hb:mode',e=>{
+  mode=e.detail.mode;views=mode==='compare'?[flat,real]:[real];clear();stage.setAttribute('aria-label',NAMES[mode]);
+  hangAll();drawAll();
+});
+
+// The notes: the markup holds the moving words; under reduced motion they say what the still picture shows
+const noteIn=document.querySelector('[data-hb-for="inside"]'),noteCmp=document.querySelector('[data-hb-for="compare"]');
+const MOVING=[noteIn.textContent,noteCmp.textContent],STILL=[
+  'The flight from above, shown still: every picture hangs at its own distance. The bright wedge is what you see from this spot; scroll and the view fades to the next one.',
+  'Shown still. One flat picture: everything hangs on one wall, all at the same distance; Real depth: each picture has its own distance, so near ones are large and far ones small.'];
+function describe(){[noteIn,noteCmp].forEach((n,i)=>{const t=(reduce.matches?STILL:MOVING)[i];if(n.textContent!==t)n.textContent=t;});}
+reduce.addEventListener('change',()=>{describe();jump();});
+// A new size makes the way longer or shorter: the box is set to the same place on it
+let tall=0;
+new ResizeObserver(()=>{
+  const h=stage.clientHeight;
+  if(tall&&h!==tall)stage.scrollTop=target*(stage.scrollHeight-h);
+  tall=h;hangAll();jump();
+}).observe(stage);
+document.fonts.ready.then(()=>{if(mode==='inside')layMap();});
+describe();hangAll();jump();
+</script>
+</body>
+</html>

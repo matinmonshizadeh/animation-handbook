@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Floating Pictures: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="Pictures hang in space and turn as you move your pointer. Best for hero sections. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/floating-pictures/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Floating Pictures: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="Pictures hang in space and turn as you move your pointer. Best for hero sections. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/floating-pictures/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Floating Pictures: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="Pictures hang in space and turn as you move your pointer. Best for hero sections. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Floating Pictures", "name": "Floating Pictures", "description": "Pictures hang in space and turn as you move your pointer. Best for hero sections. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/floating-pictures/", "inLanguage": "en", "articleSection": "3D & Advanced", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, 3D & Advanced, Floating Pictures"}</script>
+  <style>
+    :root{--ui-accent:#3fd6c4;--ink:#f6ecd9;--air:#223138}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{position:relative;overflow:hidden;background:radial-gradient(75% 95% at 50% 46%,#40565b 0%,#2a3b41 46%,#172226 100%);touch-action:pan-y;cursor:default;user-select:none;-webkit-user-select:none}
+    /* One scene: --u, its unit of length, and its perspective come from the script; everything in .turn hangs in one 3D space */
+    .scene{position:absolute;inset:0;overflow:hidden}
+    .turn,.rest{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+    .turn{will-change:transform}
+    .title{position:absolute;left:0;top:0;width:max-content;transform:translate(-50%,-50%);text-align:center;color:var(--ink);font:800 calc(var(--u)*var(--ts,12.4))/.86 var(--hb-font);letter-spacing:-.045em;pointer-events:none}
+    .title span{display:block;font-size:max(12px,calc(var(--u)*1.55));line-height:1.2;font-weight:500;letter-spacing:.01em;color:#d3cdbd}
+    .title span:first-child{margin-bottom:.75em}.title span:last-child{margin-top:1.1em}.plain .title span{display:none}
+    .pic{position:absolute;left:0;top:0;will-change:transform;transition:transform .7s cubic-bezier(.16,.84,.3,1)}
+    .pic.off{display:none}.stage.snap *{transition:none!important}
+    .print{position:relative;width:100%;height:100%;border-radius:3px;background:#f3ead8;padding:2.6%;box-shadow:var(--sh)}
+    /* The wider shadow of the one that comes closer fades in; the veil of air over the far ones thins */
+    .print::before{content:"";position:absolute;inset:0;border-radius:3px;box-shadow:0 calc(var(--u)*3.4) calc(var(--u)*5) rgba(4,10,13,.6);opacity:0;transition:opacity .7s cubic-bezier(.16,.84,.3,1)}
+    .print::after{content:"";position:absolute;inset:0;border-radius:3px;background:var(--air);opacity:var(--veil);transition:opacity .7s cubic-bezier(.16,.84,.3,1)}
+    .pic.up .print::before{opacity:1}.pic.up .print::after{opacity:0}
+    .print svg{display:block;position:relative;width:100%;height:100%}
+    /* The pretend pointer of Show me, the arrow keys and the two views, and its pale twin over the first half */
+    .hand{position:absolute;left:0;top:0;width:24px;height:24px;z-index:6;opacity:0;pointer-events:none;will-change:transform;transition:opacity .3s}.hand.on{opacity:1}.hand.ghost.on{opacity:.6}
+    .hand svg{display:block;width:100%;height:100%;fill:#fff;stroke:#10181b;stroke-width:1.4;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+    .cap{display:none;position:absolute;left:0;top:0;z-index:5;padding:3px 8px;border-radius:5px;background:rgba(9,15,18,.92);color:#f7f3e8;font:600 13px/1.3 var(--hb-font);white-space:nowrap;pointer-events:none}
+    .stage[data-hb-mode="inside"] .cap.in,.stage[data-hb-mode="compare"] .cap.half{display:block}
+    /* An arrow as long as the way that picture slides on the screen while the pointer goes from the left side to the right */
+    .way{position:absolute;left:8px;top:calc(100% + 8px);height:4px;border-radius:2px;background:var(--ui-accent);box-shadow:0 0 0 2px rgba(9,15,18,.85)}
+    .way::after{content:"";position:absolute;top:-4px;right:-7px;border:6px solid transparent;border-right:0;border-left:8px solid var(--ui-accent)}.way.back{transform:scaleX(-1)}
+    .cap[data-k=head]::before{content:"";position:absolute;left:var(--lx,50%);bottom:100%;width:2px;height:var(--ly,0);background:rgba(246,236,217,.8)}
+    /* See inside: the same scene seen from its side, standing on a floor with a scale from far to near */
+    .rest,.floor,.pole,.stem{display:none}
+    .stage[data-hb-mode="inside"] :is(.rest,.floor,.pole,.stem){display:block}
+    .stem{position:absolute;left:50%;top:100%;width:4px;margin-left:-2px;background:linear-gradient(#f6ecd9,#b9c4bd)}
+    .floor{position:absolute;left:0;top:0;transform-origin:0 0;background:repeating-linear-gradient(0deg,rgba(246,236,217,.34) 0 1px,transparent 1px var(--tick)),linear-gradient(0deg,rgba(63,214,196,.34),rgba(63,214,196,.05));border:1.5px solid rgba(246,236,217,.6)}
+    .rest .floor{background:none;border:2px dashed rgba(246,236,217,.75)}.floor i{position:absolute;left:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#f6ecd9}
+    .pole{position:absolute;width:4px;margin-left:-2px;border-radius:2px;background:var(--ui-accent)}
+    /* Compare: two scenes under their names; the dashed frames mark where each picture hangs when the scene faces you */
+    .twin,.wall{display:none}
+    .twin .wall{display:block;position:absolute;left:0;top:0;width:calc(var(--w)*.97);height:calc(var(--h)*.95);transform:translate(-50%,-50%) translateZ(-1px);border:1.5px solid rgba(246,236,217,.42);border-radius:4px;background:rgba(246,236,217,.07)}
+    .stage[data-hb-mode="compare"] .scene{top:34px;left:calc(50% + 4px)}
+    .stage[data-hb-mode="compare"] .twin{display:block;left:0;right:calc(50% + 4px)}
+    .stage[data-hb-mode="compare"].stack .scene{left:0;top:calc(50% + 32px)}.stage[data-hb-mode="compare"].stack .twin{top:30px;right:0;bottom:calc(50% + 2px)}
+    .trace{display:none;position:absolute;border:1.5px dashed rgba(246,236,217,.7);border-radius:3px}
+    .stage[data-hb-mode="compare"] .rest,.stage[data-hb-mode="compare"] .trace{display:block}
+    .stage[data-hb-mode="compare"] .trace.off,.stage[data-hb-mode="compare"] .rest .floor{display:none}
+    @media(prefers-reduced-motion:reduce){.pic,.print::before,.print::after{transition:none}.pic.up .print{outline:3px solid #ffd98a;outline-offset:2px}.scene{transition:opacity .2s}.scene.out{opacity:0}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../fly-through/" rel="prev" aria-label="Previous: Fly-Through"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Fly-Through</span></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">06.31 · 3D &amp; Advanced</p>
+    <h1>Floating Pictures</h1>
+    <p class="hb-lede">Pictures hang in space and turn as you move your pointer. Best for hero sections.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Hover it</h2><p>Move your pointer over the pictures, drag a finger sideways (or Tab to them and use the arrow keys), or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage">
+      <svg width="0" height="0" aria-hidden="true" focusable="false"><defs>
+        <linearGradient id="g-dawn" x2="0" y2="1"><stop stop-color="#2d4066"/><stop offset=".42" stop-color="#8b6a86"/><stop offset=".74" stop-color="#e89a74"/><stop offset="1" stop-color="#fcdba6"/></linearGradient><linearGradient id="g-bay" x2="0" y2="1"><stop stop-color="#e3a182"/><stop offset=".45" stop-color="#7d5d79"/><stop offset="1" stop-color="#2b2f50"/></linearGradient>
+        <linearGradient id="g-snow" x2="0" y2="1"><stop stop-color="#54799d"/><stop offset="1" stop-color="#d9e6ec"/></linearGradient><linearGradient id="g-rain" x2="0" y2="1"><stop stop-color="#0f2029"/><stop offset="1" stop-color="#2b4c55"/></linearGradient>
+        <linearGradient id="g-glass" x2=".5" y2="1"><stop stop-color="#fff0bd"/><stop offset="1" stop-color="#f4b04f"/></linearGradient><linearGradient id="g-wet" x2="0" y2="1"><stop stop-color="#e2523d" stop-opacity=".75"/><stop offset="1" stop-color="#e2523d" stop-opacity="0"/></linearGradient>
+        <linearGradient id="g-silk" x2=".4" y2="1"><stop stop-color="#b9c7bf"/><stop offset="1" stop-color="#ecd3c2"/></linearGradient><linearGradient id="g-night" x2="0" y2="1"><stop stop-color="#0d1836"/><stop offset="1" stop-color="#3f5688"/></linearGradient>
+        <linearGradient id="g-pier" x2="0" y2="1"><stop stop-color="#7c86a8"/><stop offset="1" stop-color="#36436c"/></linearGradient><linearGradient id="g-sea" x2="0" y2="1"><stop stop-color="#6fa3a6"/><stop offset=".3" stop-color="#2f7581"/><stop offset="1" stop-color="#143f50"/></linearGradient>
+        <linearGradient id="g-lilac" x2="0" y2="1"><stop stop-color="#8ea3cb"/><stop offset="1" stop-color="#f8d3b8"/></linearGradient><linearGradient id="g-beam" x2="0" y2="1"><stop stop-color="#ffe3a0" stop-opacity=".85"/><stop offset="1" stop-color="#ffcf78" stop-opacity=".12"/></linearGradient>
+        <radialGradient id="g-room" cx=".42" cy=".5" r=".8"><stop stop-color="#8a5a37"/><stop offset=".55" stop-color="#4a2f26"/><stop offset="1" stop-color="#241a1c"/></radialGradient>
+        <linearGradient id="g-morn" x2="0" y2="1"><stop stop-color="#7fb3bd"/><stop offset="1" stop-color="#fdeabb"/></linearGradient>
+        <linearGradient id="g-shade"><stop offset=".45" stop-color="#5a1f2a" stop-opacity="0"/><stop offset="1" stop-color="#5a1f2a" stop-opacity=".55"/></linearGradient>
+        <symbol id="flower" viewBox="-10 -10 20 20" overflow="visible"><g fill="#f6b9b4"><circle cy="-4.6" r="4"/><circle cx="4.4" cy="-1.4" r="4"/><circle cx="2.7" cy="3.7" r="4"/><circle cx="-2.7" cy="3.7" r="4"/><circle cx="-4.4" cy="-1.4" r="4"/></g><g fill="#fdebe4"><circle cy="-5.4" r="2.6"/><circle cx="-5" cy="-2" r="2.6"/><circle cx="-3.2" cy="3" r="2.2"/></g><circle r="2.1" fill="#b93a4d"/><path d="M0-5v2.4M4.6-1.5 2.3-.7M2.9 4 1.5 2M-2.9 4-1.5 2M-4.6-1.5-2.3-.7" stroke="#b93a4d" stroke-width=".6"/></symbol>
+        <symbol id="p-crane" viewBox="0 0 120 150"><path fill="url(#g-dawn)" d="M0 0h120v106H0z"/><circle cx="88" cy="97" r="25" fill="#ffe2ac" opacity=".35"/><circle cx="88" cy="97" r="12" fill="#fff3d6"/>
+          <path d="M8 22h30M62 14h38M78 34h24" stroke="#f2b796" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>
+          <path fill="#8a6579" d="M46 106v-5l12-3 9 2 12-5 14 4 12-3 15 4v6z"/><path fill="url(#g-bay)" d="M0 105h120v45H0z"/>
+          <path d="M78 110h20M82 115h15M74 120h25M84 126h11M80 133h14M103 118h12M62 127h9" stroke="#ffe4b5" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+          <g fill="#231c33"><path d="M99 112h16l-3 6h-11zM103 107h6v5h-6zM106 101h1.4v6H106z"/><path d="M0 126h66v24H0z"/></g><path d="M0 126h66" stroke="#c9826f" stroke-width="1.4"/>
+          <path d="M6 126h13v-8H6z" fill="#2f6d70"/><path d="M20 126h13v-8H20z" fill="#b98637"/><path d="M11 118h13v-8H11z" fill="#a33f35"/><path d="M8 119v6M11 119v6M14 119v6M22 119v6M26 119v6M30 119v6M14 111v6M17 111v6M20 111v6" stroke="#1d1729" stroke-width=".8" opacity=".55"/>
+          <g fill="none" stroke="#231c33"><path d="M37 126 41 62M61 126 57 62" stroke-width="4.2"/><path d="M39 98h20M40 84h18M39 98l18-14M41 84l15-22" stroke-width="1.8"/><path d="M4 60h112" stroke-width="5"/><path d="M43 60l7-36 7 36" stroke-width="3"/><path d="M50 24 112 58M50 24 82 58M50 24 8 58" stroke-width="1.3"/><path d="M78 62v24M90 62v24" stroke-width=".9"/></g>
+          <path fill="#231c33" d="M2 55h16v11H2zM68 62h9v8h-9zM76 84h16v3H76z"/><path fill="#ffcf7d" d="M70 64h5v3h-5z"/><path d="M4 57.6h112" stroke="#f0a07c" stroke-width="1"/><path d="M37 122l3.6-60" stroke="#e08f76" stroke-width="1" transform="translate(-2)"/>
+          <path fill="#d9512f" d="M73 87h22v11H73z"/><path d="M77 88.5v8M81 88.5v8M85 88.5v8M89 88.5v8M92 88.5v8" stroke="#8f2d22" stroke-width="1.1"/><circle cx="50" cy="22" r="1.8" fill="#ff6a4d"/>
+          <path d="M14 40q3-3 5 0q2-3 5 0M27 47q2-2 3.5 0q1.5-2 3.5 0" fill="none" stroke="#2a2440" stroke-width="1.2" stroke-linecap="round"/></symbol>
+        <symbol id="p-fox" viewBox="0 0 160 120"><path fill="url(#g-snow)" d="M0 0h160v84H0z"/><circle cx="34" cy="24" r="9" fill="#f7f4e6"/>
+          <path fill="#7f9fb6" d="M0 72 10 46l8 20 9-28 10 30 9-20 9 22 9-26 9 24 8-18 9 20 10-30 10 26 8-16 9 20 10-28 10 26 7-14 7 16v18H0z"/>
+          <path fill="#33566b" d="M116 84l15-54 15 54zM138 86l12-40 12 40zM-6 86 8 40l14 46z"/><path fill="#eaf2f5" d="m131 30 5 18-5-3-4 4zM150 46l4 14-4-3-4 3zM8 40l4 14-4-3-4 3zM122 62l6-3 4 5 6-4 3 9-6-2-5 4-6-4-5 4zM1 66l5-3 5 4 5-2 2 7-6-2-5 3-6-2z"/>
+          <path fill="#f6fafb" d="M0 82q38-14 82-6t78-4v48H0z"/><path fill="#cddfe9" d="M0 104q50-14 96-4t64-6v26H0z"/><path fill="#a9c5d6" d="M62 106q26-8 62-2 6 5-20 7-34 2-42-5z" opacity=".8"/>
+          <path d="M6 111l5-1M17 107l5-1M28 109l5-1M39 105l5-1M50 107l4-1" stroke="#8fb0c4" stroke-width="2.6" stroke-linecap="round"/>
+          <path fill="#cf5f22" d="M98 105c24 3 40-13 33-34-3-8-10-12-15-10 5 8 1 18-9 22-9 4-14 12-9 22z"/><path fill="#fff6ea" d="M131 71c-3-8-10-12-15-10 3 4 3 9 1 13 4 2 9 1 14-3z"/>
+          <path fill="#e2742c" d="M82 54c-17 9-20 34-15 52h36c4-18 0-43-17-52z"/><path fill="#c25a20" d="M96 62c9 12 10 30 7 44H92c5-14 6-30 4-44z"/><path fill="#fff6ea" d="M84 62c-8 5-11 20-8 32 3 5 12 5 15 0 2-12 0-27-7-32z"/>
+          <path fill="#4a2a22" d="M71 96h9v10H69zM88 96h9l2 10H88z"/><path fill="#fff6ea" d="M69 105h11v2H68zM88 105h11l1 2H88z"/>
+          <path fill="#e2742c" d="M62 18l11 12q11-4 22 0l11-12 1 25q-6 15-23 25-17-10-23-25z"/><path fill="#4a2a22" d="m65 24 7 8-6 5zM103 24l-7 8 6 5z"/>
+          <path fill="#fff6ea" d="M61 43q14-1 23 17 9-18 23-17-6 15-23 25-17-10-23-25z"/><path fill="#33201d" d="M79.5 60h9l-4.5 6zM73 44a2.3 2.6 0 1 0 .1 0zM95 44a2.3 2.6 0 1 0 .1 0z"/><path d="M73.5 45h.1M95.5 45h.1" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M20 20h.1M50 12h.1M58 34h.1M112 16h.1M128 14h.1M146 26h.1M46 60h.1M24 50h.1M116 44h.1M10 90h.1M140 98h.1M54 78h.1M152 70h.1M92 10h.1M36 88h.1M120 96h.1" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/></symbol>
+        <symbol id="p-phone" viewBox="0 0 110 150"><path fill="url(#g-rain)" d="M0 0h110v150H0z"/><path fill="#0c1a22" d="M0 18h26v104H0zM92 34h18v88H92z"/><path fill="#e8b765" d="M5 32h6v9H5zM15 52h6v9h-6zM97 48h5v8h-5z" opacity=".75"/><path fill="#6f8f8c" d="M15 32h6v9h-6zM5 52h6v9H5zM5 72h6v9H5zM97 66h5v8h-5z" opacity=".35"/>
+          <circle cx="99" cy="98" r="6" fill="#ffd37f" opacity=".3"/><circle cx="16" cy="104" r="5" fill="#7fd0c0" opacity=".25"/><circle cx="27" cy="96" r="4" fill="#ff8a5c" opacity=".35"/>
+          <path fill="#1d343c" d="M0 120h110v30H0z"/><path fill="#36565c" d="M0 120h110v2H0z"/><path fill="url(#g-wet)" d="M32 128h50l4 22H28z"/><path fill="#ffd58a" d="M40 130h32l2 18H38z" opacity=".35"/><path d="M8 134h22M88 130h16M4 143h16M92 141h14M30 139h52M34 145h44" stroke="#8fb4b4" stroke-width="1" opacity=".4" stroke-linecap="round"/>
+          <path fill="#8a1d20" d="M80 34l9 4v86l-9 4z"/><path fill="#cf342c" d="M28 34h52v94H28z"/><path fill="#e2523d" d="M28 34h4v94h-4zM26 30h56v5H26z"/><path fill="#cf342c" d="M30 30q24-15 48 0z"/><path fill="#8a1d20" d="M82 30l8 4v4l-8-3z"/>
+          <path fill="#fff3cf" d="M34 38h40v7H34z"/><path d="M39 41.5h30" stroke="#5c2a26" stroke-width="2" stroke-dasharray="2.2 1.4"/>
+          <path fill="url(#g-glass)" d="M36 50h36v68H36z"/><path fill="#f6d28d" d="M82 50l5 2v64l-5 2z" opacity=".7"/>
+          <path fill="#6b3f31" d="M48 74h12q1 0 1 1v17h-14V75q0-1 1-1z"/><circle cx="54" cy="83" r="4.2" fill="#f8e3b4"/><circle cx="54" cy="83" r="1.4" fill="#6b3f31"/><path d="M46 71q8-5 16 0" fill="none" stroke="#38201c" stroke-width="3.4" stroke-linecap="round"/><path d="M47 73q-4 10 0 22 3 5 7 0" fill="none" stroke="#38201c" stroke-width="1.1"/>
+          <path d="M45 50v68M63 50v68M36 61.3h36M36 72.6h36M36 84h36M36 95.3h36M36 106.6h36" stroke="#b72a26" stroke-width="1.7"/><path d="M40 52 37 100" stroke="#fff" stroke-width="2" opacity=".5"/><path fill="#5e1417" d="M26 124h56v5H26zM82 124l8-3v5l-8 3z"/>
+          <path d="M14 6l-4 12M34 10l-5 15M52 2l-3 10M72 8l-5 15M94 4l-4 12M106 26l-4 12M22 44l-4 13M6 84l-4 12M96 78l-4 12M104 108l-3 10M20 116l-3 9M90 50l-3 9M12 62l-3 9M60 14l-3 9" stroke="#cfe6e4" stroke-width="1.1" stroke-linecap="round" opacity=".55"/></symbol>
+        <symbol id="p-plum" viewBox="0 0 140 140"><path fill="url(#g-silk)" d="M0 0h140v140H0z"/><circle cx="88" cy="54" r="37" fill="#fbf3df"/><circle cx="88" cy="54" r="37" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>
+          <path d="M0 118q26-10 52-3t88-9v34H0z" fill="#a9b7ae" opacity=".55"/><path d="M0 128q40-9 70-3t70-5v20H0z" fill="#8fa39b" opacity=".6"/>
+          <g fill="none" stroke="#3a2a2c" stroke-linecap="round" stroke-linejoin="round"><path d="M-4 124 22 100 34 82" stroke-width="8"/><path d="M34 82 60 70 76 50" stroke-width="5.5"/><path d="M76 50 98 44 122 24" stroke-width="3.4"/><path d="M34 82 30 56 40 36 36 18" stroke-width="3.2"/><path d="M60 70 88 76 112 70M98 44l12 6 14-2M40 36l12-10M30 56 16 44" stroke-width="2.2"/></g>
+          <path d="M-2 119 20 98 32 80M36 79 59 67 74 48" fill="none" stroke="#8a6458" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
+          <g fill="#c9455a"><circle cx="122" cy="23" r="3.2"/><circle cx="125" cy="48" r="2.8"/><circle cx="36" cy="17" r="3"/><circle cx="53" cy="25" r="2.8"/><circle cx="15" cy="43" r="2.9"/><circle cx="113" cy="69" r="3"/></g>
+          <use href="#flower" x="24" y="66" width="26" height="26"/><use href="#flower" x="62" y="38" width="24" height="24"/><use href="#flower" x="96" y="26" width="20" height="20"/><use href="#flower" x="32" y="28" width="18" height="18"/><use href="#flower" x="84" y="66" width="19" height="19"/><use href="#flower" x="6" y="90" width="21" height="21"/><use href="#flower" x="44" y="58" width="16" height="16"/>
+          <path fill="#33566b" d="M101 30q8-7 15 0 5 1 4 3l-4 1q1 11-9 13-8 1-12-3l-13 5 11-9q2-7 8-10z" transform="translate(-11 -1)"/><path fill="#f3dcc0" d="M94 46q9-1 11-11 1-3-2-4-6 9-14 11 2 3 5 4z"/><circle cx="102.5" cy="32.5" r="1.2" fill="#1c2024"/><path d="M95 46v4M98 45.5v4" stroke="#3a2a2c" stroke-width="1"/>
+          <path d="M112 98q3-3 5 0-2 3-5 0zM68 106q3-3 5 0-2 3-5 0zM92 118q3-3 5 0-2 3-5 0zM50 98q2-3 5-1-2 3-5 1z" fill="#eda6a4"/></symbol>
+        <symbol id="p-train" viewBox="0 0 180 110"><path fill="url(#g-night)" d="M0 0h180v110H0z"/><path d="M14 12h.1M38 22h.1M56 8h.1M84 18h.1M102 7h.1M128 24h.1M170 30h.1M24 34h.1M70 30h.1M164 8h.1M112 32h.1" stroke="#fff7dc" stroke-width="1.7" stroke-linecap="round"/><path d="M145 10a12 12 0 1 0 12 17 13 13 0 0 1-12-17z" fill="#fdf0c8"/>
+          <path fill="#2c3f6e" d="M0 62 28 38l20 16 26-28 30 32 22-16 26 22 28-20v66H0z"/><path fill="#c8d3ea" d="m74 26-9 10 7-2 3 4 5-3 5 3zM28 38l-6 5 5-1 3 3 4-2z" opacity=".85"/><path fill="#1c2b54" d="M0 78q30-12 60-6t60-4 60 2v40H0z"/>
+          <path d="M160 44q-10-9-22-5-6-9-20-5-9-6-20 0-12-4-22 2-14-2-22 4 14 6 30 3 12 5 24 1 12 5 24 1 12 6 28-1z" fill="#dfe5f2" opacity=".55"/>
+          <path fill="url(#g-pier)" fill-rule="evenodd" d="M0 68h180v42H0zM6 110V92a12 12 0 0 1 24 0v18zM38 110V92a12 12 0 0 1 24 0v18zM70 110V92a12 12 0 0 1 24 0v18zM102 110V92a12 12 0 0 1 24 0v18zM134 110V92a12 12 0 0 1 24 0v18zM166 110V92a12 12 0 0 1 24 0v18z"/><path d="M0 68.5h180" stroke="#b9c2da" stroke-width="2"/><path d="M0 75h180" stroke="#2b365c" stroke-width="1" opacity=".6"/>
+          <path fill="#ffe08a" d="M20 57-8 47v24l28-9z" opacity=".55"/>
+          <path fill="#8e2c33" d="M22 66V53q1-3 5-3h7v-5h12v5h2v16zM51 48h39v18H51zM93 48h39v18H93zM135 48h45v18h-45z"/><path fill="#5d1c28" d="M22 62h26v5H22zM51 62h39v5H51zM93 62h39v5H93zM135 62h45v5h-45z"/><path fill="#e8d9bd" d="M51 46h39v2.6H51zM93 46h39v2.6H93zM135 46h45v2.6h-45zM32 43h16v2.6H32zM24 58h23v1.4H24z"/>
+          <path fill="#3a1a22" d="M26 50h4v-7h-5.5zM48 63h3v2h-3zM90 63h3v2h-3zM132 63h3v2h-3z"/><path d="M55 55h32M97 55h32M139 55h40" stroke="#ffdf86" stroke-width="6.4" stroke-dasharray="5.2 2.4"/><path fill="#ffdf86" d="M37 48h6v5h-6zM20 55h3v5h-3z"/><path d="M25 67h.1M31 67h.1M37 67h.1M44 67h.1M56 67h.1M62 67h.1M79 67h.1M85 67h.1M98 67h.1M104 67h.1M121 67h.1M127 67h.1M140 67h.1M146 67h.1M168 67h.1M174 67h.1" stroke="#171a2e" stroke-width="4" stroke-linecap="round"/></symbol>
+        <symbol id="p-ferry" viewBox="0 0 160 120"><path fill="url(#g-lilac)" d="M0 0h160v72H0z"/><path d="M12 20h40M30 28h34M104 14h36M96 22h22" stroke="#fff3e6" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+          <path fill="#8c93b4" d="M104 72q10-14 26-12 16-6 30 2v10z"/><path fill="#f7efe2" d="m137 60 1.5-18h5L145 60z"/><path fill="#c5473a" d="M138.2 46h5.6l.5 5h-6.5zM137 41h8v-2h-1.5l-2.5-4-2.5 4H137z"/><path fill="#fff0b8" d="M143 38 160 30v14z" opacity=".55"/>
+          <path fill="url(#g-sea)" d="M0 71h160v49H0z"/><path fill="#d9ebe8" d="M30 90q-16 1-30 7v5q20-7 44-6h84l10-4-16-3z" opacity=".75"/>
+          <path fill="#fbf6ea" d="M42 74V60h78l5 14zM52 60V49h58l4 11zM62 49v-9h22l3 9z"/><path fill="#d8d3cf" d="M42 71h82l1 3H42zM52 58h61l1 2H52z"/><path fill="#e08a2e" d="M90 49l2-19h13l1 19z"/><path fill="#24344f" d="M91.5 34 92 30h13l.3 4z"/><path fill="#b96a1e" d="M101 34h4.3l.7 15h-5z"/>
+          <path d="M100 26q8-10 20-6 8-8 20-4-8 8-20 8-10 6-20 2z" fill="#fff" opacity=".6"/>
+          <path fill="#24405f" d="M20 74h124q-2 10-10 18H34q-10-6-14-18z"/><path fill="#c5473a" d="M29 87h110l-5 5H34z"/><path d="M22 77.5h119" stroke="#fbf6ea" stroke-width="1.6"/><path d="M47 66.5h72" stroke="#f3b04c" stroke-width="5" stroke-dasharray="5 3.2"/><path d="M57 54.5h50" stroke="#47617d" stroke-width="4" stroke-dasharray="4 3"/><path d="M65 44.5h18" stroke="#2b3f5c" stroke-width="3.6"/>
+          <path fill="#e2662e" d="M44 57h7v2.5h-7zM115 57h7v2.5h-7z"/><path d="M72 40V27M72 30l-9 10M72 30l16 10" stroke="#4b4a5a" stroke-width="1"/><path fill="#c5473a" d="M72 27h8l-2 2 2 2h-8z"/>
+          <path d="M16 106h18M46 102h26M88 106h30M126 101h20M30 113h22M70 114h20M112 114h24" stroke="#a8d2cf" stroke-width="1.6" stroke-linecap="round" opacity=".65"/><path d="M26 40q4-4 7 0 3-4 7 0M12 50q3-3 5 0 2-3 5 0" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></symbol>
+        <symbol id="p-books" viewBox="0 0 130 140"><path fill="url(#g-room)" d="M0 0h130v140H0z"/><path fill="#1c2c4a" d="M82 10h38v52H82z"/><path fill="#33507c" d="M82 44q18-8 38 0v18H82z"/><path d="M110 18a8 8 0 1 0 3 12 8.5 8.5 0 0 1-3-12z" fill="#fff0c4"/><path d="M90 22h.1M96 36h.1M88 34h.1" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M82 10h38v52H82zM101 10v52M82 36h38" fill="none" stroke="#7a5138" stroke-width="3"/><path fill="#8f6243" d="M78 61h46v4H78z"/>
+          <path fill="url(#g-beam)" d="M34 46h36l32 72H4z"/><path fill="#7c4a2c" d="M0 114h130v26H0z"/><ellipse cx="54" cy="119" rx="50" ry="6" fill="#e6a25a" opacity=".75"/><path fill="#5a331f" d="M0 128h130v12H0z"/><path d="M0 128h130" stroke="#a9683c" stroke-width="1.4"/>
+          <path d="M18 114V60Q18 28 44 26" fill="none" stroke="#c99a4b" stroke-width="3"/><path fill="#c99a4b" d="M8 112h20v4H8z"/><path fill="#2e6e5b" d="M41 22h22q9 8 13 24H28q4-16 13-24z"/><path fill="#4f9a80" d="M43 22h6q-9 9-12 24h-9q4-16 15-24z"/><path fill="#fff2c4" d="M28 46h48v2.6H28z"/><path fill="#c99a4b" d="M47 17h10v5H47z"/>
+          <path fill="#264d63" d="M36 104h54v12H36z"/><path fill="#c74634" d="M40 93h46v11H40z"/><path fill="#ecdcb9" d="M34 83h52v10H34z"/><path fill="#d79a35" d="M44 73h40v10H44z"/><path fill="#5c3b52" d="M41 65h38v8H41z" transform="rotate(-3 60 69)"/>
+          <path d="M42 107v6M46 107v6M80 107v6M46 95.5v6M80 95.5v6M40 85v6M78 85v6M50 75v6M54 75v6" stroke="#fff3d2" stroke-width="1.3" opacity=".75"/><path fill="#f7ecd2" d="M88 105.5h3v9h-3zM84.5 94.5h2.5v8h-2.5zM82.5 74.5h2.5v7h-2.5z"/><path d="M54 110h18M54 98.5h16M50 88h18" stroke="#fff3d2" stroke-width="1.6" opacity=".5"/>
+          <path fill="#f2e7d3" d="M98 100h18v9q0 8-9 8t-9-8z"/><path fill="#d3bfa2" d="M109 100h7v9q0 8-9 8 3-6 2-17z"/><path d="M116 103q7-1 6 4t-8 5" fill="none" stroke="#e3d3b9" stroke-width="2.4"/><path d="M103 95q-3-5 0-9t0-9M110 95q-3-5 0-9t0-9" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".5"/></symbol>
+        <symbol id="p-balloon" viewBox="0 0 120 150"><path fill="url(#g-morn)" d="M0 0h120v150H0z"/><circle cx="22" cy="100" r="22" fill="#fff6d8" opacity=".5"/><circle cx="22" cy="100" r="11" fill="#fffbea"/><path d="M4 26h24M10 33h30M86 86h26M94 93h26" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".6"/>
+          <path fill="#9dbfb4" d="M0 122q18-14 40-6t38-8 42 6v36H0z"/><path fill="#5f9488" d="M0 134q24-12 52-5t68-9v30H0z"/><path fill="#2f6560" d="M0 143q34-9 66-4t54-5v16H0z"/><path fill="#224c4b" d="M96 139l4-13 4 13zM104 139l3-10 4 10zM12 145l4-12 4 12z"/>
+          <path fill="#d9523a" d="M60 10c24 0 37 17 37 36 0 20-18 34-28 46H51C41 80 23 66 23 46c0-19 13-36 37-36z"/><path fill="#f8e8c8" d="M60 10c-16 0-25 17-25 36 0 20 12 34 19 46h4C49 80 47 66 47 46c0-19 4-36 13-36zM60 10c16 0 25 17 25 36 0 20-12 34-19 46h-4c9-12 11-26 11-46 0-19-4-36-13-36z"/>
+          <path fill="#24505a" d="M23 45q6 7 12 1 6 7 12 0 6 7 13 0 6 7 13 0 6 7 12 0 6 6 12-1 0 6-2 10-5 4-11-2-6 6-12 0-6 6-12 0-6 6-12 0-6 6-12 0-6 6-11 2-2-4-2-10z"/><path fill="url(#g-shade)" d="M60 10c24 0 37 17 37 36 0 20-18 34-28 46H51C41 80 23 66 23 46c0-19 13-36 37-36z"/>
+          <path d="M34 28q4-8 12-12" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".6"/><path d="M52 92l3 14M68 92l-3 14M60 92v14" stroke="#5b4032" stroke-width="1"/><path fill="#9a6536" d="M53 105h14l-1.5 11h-11z"/><path fill="#c98d52" d="M52 104h16v3H52z"/><path fill="#ffcf62" d="M58 97q2-6 4 0-2 4-4 0z"/><circle cx="58" cy="102" r="1.8" fill="#3b2a2a"/><circle cx="62.5" cy="101.5" r="1.8" fill="#3b2a2a"/>
+          <path fill="#c98a2f" d="M101 58c5 0 8 4 8 8s-4 7-6 10h-4c-2-3-6-6-6-10s3-8 8-8z"/><path fill="#6b4a33" d="M99.5 78h3v2.6h-3z"/><path d="M12 62q3-3 5 0 2-3 5 0M22 70q2-2 4 0 2-2 4 0" fill="none" stroke="#33605f" stroke-width="1.3" stroke-linecap="round"/></symbol>
+      </defs></svg>
+      <div class="scene" id="scene" tabindex="0" role="img" aria-label="The top of a photo journal called Small Hours: a big headline with drawn pictures hanging around it in space, some near and large, some far and small. The scene turns as the pointer moves. The arrow keys do what the pointer does.">
+        <div class="rest"><div class="floor"></div></div>
+        <div class="turn">
+          <div class="floor"></div><i class="pole"></i><i class="wall"></i>
+          <p class="title"><span>A journal of night pictures</span>Small<br>Hours<span>Issue 14, before the sun is up</span></p>
+        </div>
+      </div>
+      <p class="cap in" data-k="far" data-hb-caption aria-hidden="true">Far: moves less, the other way<i class="way"></i></p>
+      <p class="cap in" data-k="near" data-hb-caption aria-hidden="true">Near: moves most<i class="way"></i></p>
+      <p class="cap in" data-k="head" data-hb-caption aria-hidden="true">Headline: in the middle</p>
+      <p class="cap in" data-k="pole" data-hb-caption aria-hidden="true">All turn around this pole</p>
+      <p class="cap half" data-k="wall" data-hb-caption aria-hidden="true">On one wall</p>
+      <p class="cap half" data-k="own" data-hb-caption aria-hidden="true">Each at its own depth</p>
+      <i class="hand ghost" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3v16.5l4.4-4 2.9 6.3 3-1.4-2.9-6.2h6.1z"/></svg></i>
+      <i class="hand" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3v16.5l4.4-4 2.9 6.3 3-1.4-2.9-6.2h6.1z"/></svg></i>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo="css" autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, you see the scene from its side: every picture has its own depth, and all turn around one pole. The arrows show how a near and a far picture slide as you point right.</p>
+      <p data-hb-for="compare" hidden>On one wall, the scene turns like a board; Each at its own depth, near pictures slide past far ones. Move over the second one, or press Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then try it again or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="deep-lbl">How deep it is</p>
+        <div class="seg" id="deep-seg" role="group" aria-labelledby="deep-lbl">
+          <button type="button" data-deep="13" aria-pressed="false">Shallow</button>
+          <button type="button" data-deep="24" class="on" aria-pressed="true">Medium</button>
+          <button type="button" data-deep="34" aria-pressed="false">Deep</button>
+        </div>
+        <p class="hb-hint">Deeper spreads the pictures more.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="turn-lbl">How much it turns</p>
+        <div class="seg" id="turn-seg" role="group" aria-labelledby="turn-lbl">
+          <button type="button" data-turn="6" aria-pressed="false">A little</button>
+          <button type="button" data-turn="11" class="on" aria-pressed="true">Medium</button>
+          <button type="button" data-turn="16" aria-pressed="false">A lot</button>
+        </div>
+        <p class="hb-hint">A little is calmer behind text.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="way-lbl">Which way it turns</p>
+        <div class="seg" id="way-seg" role="group" aria-labelledby="way-lbl">
+          <button type="button" data-way="1" class="on" aria-pressed="true">Toward your pointer</button>
+          <button type="button" data-way="-1" aria-pressed="false">Away from it</button>
+        </div>
+        <p class="hb-hint">Away feels like looking through a window.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>The one you point at comes closer</span><input class="hb-switch" type="checkbox" role="switch" id="lift-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">The others stay where they are.</p>
+        </div>
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Pictures bob gently</span><input class="hb-switch" type="checkbox" role="switch" id="bob-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">Slow, so it stays calm. They rest when you leave.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add floating pictures to [your hero section]. Hang the pictures around the headline in one 3D scene, each at its own depth: some close and large, some far and small. When the pointer moves, turn the whole scene a little, as one piece, so close pictures move more than far ones and the space feels real. Ease toward the pointer instead of jumping, and turn back to the front when it leaves. Keep the headline at a middle depth and never let a picture cover it. On touch screens, turn the scene with a sideways finger drag; from the keyboard, with the arrow keys. If the visitor has reduced motion turned on, keep the scene still. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>Floating pictures hang around a headline in one 3D scene, each at its own depth: some close and large, some far and small. Moving the pointer turns the whole scene a little, as one piece, so close pictures slide far, distant ones slide less, and near ones pass in front of the ones behind them. The headline stands in the middle, where everything turns around, so it hardly moves and stays easy to read.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Hero sections</li><li>Portfolios</li><li>Photo sites</li><li>Event pages</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Pages that need calm</li><li>Very small boxes</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../2-5d-pseudo-3d/"><b>2.5D / Pseudo-3D</b><span>Flat layers that slide by different amounts</span></a><a class="hb-rel" href="../depth-map-photo/"><b>Depth-Map Photo</b><span>One photo whose near parts shift more</span></a><a class="hb-rel" href="../parallax-3d-tilt/"><b>Parallax 3D Tilt</b><span>A single card leans toward the pointer</span></a><a class="hb-rel" href="../carousel-3d/"><b>3D Carousel</b><span>Pictures in a ring that turns in 3D</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+const stage=document.getElementById('stage'),scene=document.getElementById('scene'),slow=document.getElementById('slow-tog');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)'),PHONE=matchMedia('(max-width:600px),(max-height:500px)');
+// The pictures: name, width and height of the drawing, depth (1 nearest, 0 the headline, -.7 farthest), then where they hang in a wide
+// and in a narrow box: across and down from the middle (shares of the box) and width (in units, a hundredth of the box's width).
+// Phones and the halves of Compare leave out the two without a place in the narrow box.
+const PICS=[
+  ['train',180,110,-.4,[-.44,-.37,18]],
+  ['fox',160,120,-.7,[-.33,.255,14.5],[.01,.37,25]],
+  ['balloon',120,150,-.55,[.31,-.26,12],[.05,-.37,18]],
+  ['ferry',160,120,.15,[.3,.32,16],[.33,.35,26]],
+  ['plum',140,140,.4,[-.285,-.26,13.5],[-.3,-.31,21]],
+  ['books',130,140,.6,[.42,.36,13.5]],
+  ['phone',110,150,.85,[.35,-.12,14],[.355,-.3,17.5]],
+  ['crane',120,150,1,[-.34,.15,16.5],[-.33,.355,20]]];
+const BOB=PICS.map((p,i)=>({w:2*Math.PI/(6400+i*1370%3200),at:i*2.4,y:.85+.3*p[3]})); // how fast each picture bobs, where it starts and how far it goes: near ones farther
+const VIEW=110,LIFT=.12,RUN_MS=3500,PARK=[.9,.3]; // the eye's distance in units, and the share of the way to the eye that the one you point at comes closer
+let DEEP=24,TURN=11,way=1,lifts=true,mode='normal';
+let ax=0,ay=0,sx=0,sy=0,vx=0,vy=0,src='',raf=0,lastT=null,t=0,clock=0,sway=0,turnNo=0,bobs=true,holdTimer=0,tapTimer=0,up=-1,drag=null,from=null,px=.5,py=.5; // a: where the pointer aims (-1 to 1), s: where the scene is
+// posed: where the scene rests (the side view on its clearest side, whichever way it turns); most: the largest turn, less in a deep scene, whose near pictures would leave the box
+const posed=()=>mode==='normal'?[0,0]:mode==='inside'?[PARK[0]*way,PARK[1]*way]:PARK,most=()=>DEEP>30?Math.min(TURN,13):TURN;
+const clamp=v=>Math.max(-1,Math.min(1,v));
+
+const make=(cls,parent,html='')=>{const d=document.createElement('div');d.className=cls;d.innerHTML=html;parent.append(d);return d;};
+const turnBox=scene.querySelector('.turn'),restBox=scene.querySelector('.rest');
+PICS.forEach(([id,w,h],i)=>{
+  const p=make('pic',turnBox,`<div class="print"><svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><use href="#p-${id}"/></svg></div><i class="stem"></i>`);
+  p.dataset.i=i;
+  make('trace',restBox);turnBox.querySelector('.floor').append(document.createElement('i'));
+});
+const part=el=>({el,turn:el.querySelector('.turn'),rest:el.querySelector('.rest'),pics:[...el.querySelectorAll('.pic')],traces:[...el.querySelectorAll('.trace')],dots:[...el.querySelectorAll('.turn .floor i')]});
+const scenes=[part(scene)];
+const hand=stage.querySelector('.hand:not(.ghost)'),ghost=stage.querySelector('.ghost');
+
+// Places every picture for the box's size, the settings and the view: once per change, never per frame (only: just the ones that come closer or go back). The first half of Compare hangs
+// them all at the headline's depth, each scaled so that it looks the same size as in the second half when the scene faces you.
+function place(snap,only){
+  if(!only)stage.classList.toggle('stack',stage.clientWidth<480);
+  if(snap)stage.classList.add('snap');
+  scenes.forEach((s,n)=>{
+    if(n&&mode!=='compare')return;
+    if(!only)s.at=[s.el.offsetLeft,s.el.offsetTop,s.el.clientWidth,s.el.clientHeight];
+    const [,,W,H]=s.at,wide=W/H>1.3,u=Math.min(W/100,H/(wide?39:87)),k=wide?1:1.3,rise=wide?LIFT:LIFT*.6,P=VIEW*k*u*(mode==='inside'?3:1),flat=n===1,inside=mode==='inside';
+    if(!only){
+      s.u=u;s.P=P;s.k=k;s.side=inside?sideView(W,H,u,wide):null;
+      s.el.style.perspective=P+'px';for(const [k,v] of [['--u',u],['--w',W],['--h',H]])s.el.style.setProperty(k,v+'px');s.el.style.setProperty('--ts',wide?12.4:16);s.el.classList.toggle('plain',!wide||mode!=='normal');
+      s.el.querySelector('.title').style.transform=`translate(-50%,-50%) translateY(${inside?s.side.lift:0}px) scale(${inside?s.side.head:1})`;
+    }
+    const I=s.side;
+    PICS.forEach(([,w,h,d,big,small],i)=>{
+      if(only&&!only.includes(i))return;
+      const at=wide?big:small,off=!at||(PHONE.matches||mode==='compare')&&!small,p=s.pics[i];
+      p.classList.toggle('off',off);s.traces[i].classList.toggle('off',off);
+      if(s.dots[i])s.dots[i].style.display=off?'none':'';
+      p.box=p.home=null;if(off)return;
+      let z=d*DEEP*k*u,x=at[0]*W,y=at[1]*H,dz=i===up&&lifts&&!reduce.matches?Math.min(rise*(VIEW*k*u-z),38.5*k*u-z):0; // the nearest of a Deep scene come less closer, so they stay clear of the headline
+      const f=P/(P-z),pw=at[2]*u,ph=pw*h/w,f2=P/(P-z-dz);
+      // A Deep scene would push its nearest pictures out of a wide box: they hang as far out as in a Medium one
+      const M=VIEW/(VIEW-d*24);if(wide&&f>M)x*=M/f;
+      if(!only){const st=s.traces[i].style;st.width=pw*f+'px';st.height=ph*f+'px';st.transform=`translate(-50%,-50%) translate(${x*f}px,${y*f}px)`;}
+      let sc=1;if(inside){sc=I.size;[x,y]=I.at[i]?[I.at[i][0]*W,I.at[i][1]*H]:[x*I.x,y*I.y+I.lift];z*=I.z;dz=Math.min(dz*I.z*.8,I.near*.98-z);}
+      else if(flat){x*=f;y*=f;sc=f;z=0;x*=(P-dz)/P;y*=(P-dz)/P;sc*=f2/f*(P-dz)/P;}
+      p.home=[x,y,z,pw*sc/2,ph*sc/2];
+      if(dz&&!inside&&!flat){x*=f/f2;y*=f/f2;x+=Math.sign(x)*pw*(1-f/f2)/(wide?4:2);} // it grows in its place, a little away from the headline
+      // Drawn as large as it can get on the screen, then scaled down, so a near picture stays sharp
+      const D=inside?1:Math.max(1,f/(1-rise));
+      p.style.width=pw*D+'px';p.style.height=ph*D+'px';
+      p.style.transform=`translate(-50%,-50%) translate3d(${x}px,${y}px,${z+dz}px) scale(${sc/D})`;
+      p.box=[x,y,z+dz,pw*sc/2,ph*sc/2]; // where it hangs now; home: where it hangs when nobody points at it
+      if(inside){p.lastChild.style.height=(I.floor-y)/sc-ph/2+'px';s.dots[i].style.top=I.far+z+dz+'px';s.dots[i].style.marginLeft=x-4.5+'px';}
+      if(only)return;
+      const near=(d+.7)/1.7,b=p.firstChild.style;
+      b.setProperty('--sh',`0 ${u*(.5+near*1.5)}px ${u*(1+near*3)}px rgba(4,10,13,${.5-.08*near})`);
+      b.setProperty('--veil',Math.max(0,-d*DEEP*.015+.01).toFixed(3));
+    });
+  });
+  if(snap){void stage.offsetWidth;stage.classList.remove('snap');}
+}
+// See inside: how the scene stands when seen from its side
+function sideView(W,H,u,wide){
+  const s=scenes[0],I=wide?{size:.7,x:.19,y:.46,z:1.22,cam:[-.03*W,-.015*H,-13,56],lift:-.04*H,floor:.28*H,wide:.23*W,head:.68,at:{3:[.103,.165],4:[.01,-.225]}}
+    :{size:.64,x:.12,y:.2,z:.98,cam:[-.03*W,-.02*H,-30,48],lift:-.13*H,floor:.12*H,wide:.22*W,head:.62,at:{3:[.09,.055],4:[.02,-.235]}}; // at: the ferry and the plum hang clear of the headline
+  const m=34*s.k*u*I.z;I.far=m*.86;const near=I.near=m*1.12;
+  s.el.querySelectorAll('.floor').forEach(f=>{
+    f.style.cssText=`width:${I.wide}px;height:${I.far+near}px;--tick:${(I.far+near)/12}px;transform:translate3d(${-I.wide/2}px,${I.floor}px,${-I.far}px) rotateX(90deg)`;});
+  const top=I.top=(wide?.42:.4)*H,pole=s.el.querySelector('.pole').style;pole.height=I.floor+top+'px';pole.transform=`translate3d(0,${-top}px,-1px)`;
+  I.css=`translate(${I.cam[0]}px,${I.cam[1]}px) rotateX(${I.cam[2]}deg) rotateY(${I.cam[3]}deg) `;
+  return I;
+}
+
+function draw(){
+  const T=`rotateX(${(-way*sy*most()*.62).toFixed(3)}deg) rotateY(${(way*sx*most()).toFixed(3)}deg)`;
+  scenes.forEach((s,n)=>{const I=s.side?s.side.css:'';s.rest.style.transform=I;if(!n||mode==='compare')s.turn.style.transform=I+T;});
+}
+// The pretend pointer shows wherever no real one does the pointing
+function hands(){
+  const fake=src==='run'||src==='keys'||(!src&&mode!=='normal'),end=src==='run'&&t>RUN_MS-320;
+  [[hand,scenes[0],fake],[ghost,scenes[1],mode==='compare']].forEach(([h,s,on])=>{
+    if(h.shown!==(on&&!end))h.classList.toggle('on',h.shown=on&&!end);
+    if(s&&s.at)h.style.transform=`translate(${s.at[0]+Math.min(px*s.at[2]-4,s.at[2]-20)}px,${s.at[1]+Math.min(py*s.at[3]-3,s.at[3]-24)}px)`; // whole inside its half
+  });
+}
+function lift(i){
+  if(!lifts)i=-1;if(i===up)return;const both=[up,i];up=i;
+  scenes.forEach(s=>s.pics.forEach((p,k)=>p.classList.toggle('up',k===i)));place(false,both);
+}
+// Where a point of a scene lands on the screen (from the scene's middle) and how near it is, worked out here because asking the browser every frame would cost it a layout
+function spin([x,y,z],a,b){ // around the up-down axis by b, then around the left-right one by a
+  const X=x*Math.cos(b)+z*Math.sin(b),Z=z*Math.cos(b)-x*Math.sin(b);
+  return [X,y*Math.cos(a)-Z*Math.sin(a),y*Math.sin(a)+Z*Math.cos(a)];
+}
+function seen(s,p,tx,ty){
+  const R=most()*way*Math.PI/180,c=s.side&&s.side.cam;p=spin(p,-ty*R*.62,tx*R);
+  if(c){p=spin(p,c[2]*Math.PI/180,c[3]*Math.PI/180);p[0]+=c[0];p[1]+=c[1];}
+  const f=s.P/(s.P-p[2]);return [p[0]*f,p[1]*f,p[2]];
+}
+const corners=(s,g,tx,ty)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>seen(s,[g[0]+a*g[3],g[1]+b*g[4],g[2]],tx,ty));
+// The nearest picture under the pointer comes closer. It is found by where it hangs at home, and it stays while the pointer is over its home
+// or over where it has come to; looking only at the moved one would make it shake at its edges.
+function hit(){
+  const s=scenes[0],x=(px-.5)*s.at[2],y=(py-.5)*s.at[3],on=q=>q.every((p,k)=>{const n=q[(k+1)%4];return (p[0]-x)*(n[1]-y)-(p[1]-y)*(n[0]-x)>=0;});
+  let best=-1,near=-1e9;
+  s.pics.forEach((p,i)=>{
+    if(!p.home)return;const q=corners(s,p.home,sx,sy),z=q[0][2]+q[2][2];
+    if(z>near&&(on(q)||i===up&&on(corners(s,p.box,sx,sy)))){best=i;near=z;}
+  });
+  lift(best);
+}
+// The scene follows like a heavy thing on a soft spring (no overshoot), worked out exactly for the time that passed
+function follow(dt){
+  const w=.0072,e=Math.exp(-w*dt);
+  let d=sx-ax,q=(vx+w*d)*dt;vx=(vx-w*q)*e;sx=ax+(d+q)*e;
+  d=sy-ay;q=(vy+w*d)*dt;vy=(vy-w*q)*e;sy=ay+(d+q)*e;
+}
+// While somebody points at the scene the pictures bob; the bobbing swells and fades (sway), so it never starts or stops with a jump.
+// It moves a few pixels a second, so each picture is written every second frame, and in Compare, with twice as many, every fourth
+function bob(dt){
+  const on=bobs&&src&&!(src==='run'&&t>RUN_MS-500)&&!reduce.matches?1:0,every=mode==='compare'?4:2;if(!on&&!sway)return false;
+  clock+=dt;turnNo=(turnNo+1)%4;sway+=(on-sway)*(1-Math.exp(-dt/(on?350:200)));if(!on&&sway<.004)sway=0;
+  scenes.forEach((s,n)=>{if(!n||!sway||mode==='compare')s.pics.forEach((p,i)=>{if(!sway||i%every===turnNo%every)p.style.translate=sway?`0 ${(Math.sin(clock*BOB[i].w+BOB[i].at)*BOB[i].y*Math.max(4.4,s.u)*sway).toFixed(2)}px`:'';});});
+  return true;
+}
+function wake(){if(!raf){lastT=null;raf=requestAnimationFrame(tick);}}
+function tick(ts){
+  raf=0;const dt=(lastT===null?0:Math.min(ts-lastT,50))*(slow.checked?1/3:1);lastT=ts;
+  if(src==='run'){
+    t+=dt;
+    if(t>=RUN_MS)release();
+    else{const p=t/RUN_MS,a=2*Math.PI*(p*p*(3-2*p)*.55+p*.45),k=from?Math.max(0,1-t/600)**2*(1+t/300):0;ax=.88*Math.sin(a);ay=.8*Math.cos(a);if(k){ax+=(from[0]-ax)*k;ay+=(from[1]-ay)*k;}point(ax,ay);if(t>RUN_MS-300)[ax,ay]=posed();}
+  }
+  follow(dt);const bobbing=bob(dt);
+  const still=src!=='run'&&Math.abs(ax-sx)+Math.abs(ay-sy)<.003&&Math.abs(vx)+Math.abs(vy)<3e-5;
+  if(still){sx=ax;sy=ay;vx=vy=0;}
+  draw();
+  if(src==='run'||src==='mouse'||src==='keys')hit();
+  if(!still||bobbing)raf=requestAnimationFrame(tick);
+}
+document.addEventListener('visibilitychange',()=>{lastT=null;});
+function point(x,y){px=.5+x*.44;py=.5+y*.42;hands();}
+// Nothing points any more: the scene turns back to the front (in the two views, to the side they rest on)
+function release(){src='';drag=null;clearTimeout(tapTimer);lift(-1);[ax,ay]=posed();if(mode!=='normal')point(ax,ay);hands();if(!reduce.matches)wake();}
+function jump(x,y){cancelAnimationFrame(raf);raf=0;ax=sx=x;ay=sy=y;vx=vy=0;draw();}
+
+// Show me: the drawn pointer goes once around the headline (from where it stands, when it shows already). Under reduced motion the turned scene fades in, then the front again.
+document.getElementById('btn-demo').addEventListener('click',()=>{
+  clearTimeout(holdTimer);clearTimeout(tapTimer);
+  if(reduce.matches){
+    if(src==='drag')release();   // a tapped picture lets go first
+    const fade=(to,then)=>{scenes.forEach(s=>s.el.classList.add('out'));holdTimer=setTimeout(()=>{to();scenes.forEach(s=>s.el.classList.remove('out'));holdTimer=setTimeout(then,1400);},220);};
+    fade(()=>{jump(-.9,-.6);if(mode!=='normal')point(-.9,-.6);},()=>fade(()=>{const h=posed();jump(h[0],h[1]);if(mode!=='normal')point(h[0],h[1]);},()=>{}));return;
+  }
+  from=hand.shown?[(px-.5)/.44,(py-.5)/.42]:null;drag=null;src='run';t=0;wake();
+});
+function stopStill(){clearTimeout(holdTimer);scenes.forEach(s=>s.el.classList.remove('out'));if(reduce.matches){const h=posed(),k=[ax,ay];jump(h[0],h[1]);if(src==='keys')[ax,ay]=k;}}
+document.addEventListener('hb:input',()=>{stopStill();if(src==='run')release();});
+
+// A mouse or pen aims by where it is; a finger by how far it is dragged, so a tap never makes the scene jump.
+// In Compare the first half is only a picture: a pointer over it aims nothing.
+function where(e){const r=scene.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,on=x>=0&&x<=1&&y>=0&&y<=1;if(on||drag){px=Math.max(0,Math.min(1,x));py=Math.max(0,Math.min(1,y));}return on;}
+function aim(e){
+  if(!where(e)){if(src==='mouse')release();return;}
+  src='mouse';hands();
+  if(reduce.matches){hit();return;}ax=clamp(px*2-1);ay=clamp(py*2-1);wake();
+}
+// A picture under a finger comes closer after a moment, so a swipe that scrolls the page does not lift it, and goes back when the finger drags; a second finger does nothing.
+const mine=e=>drag&&drag.id===e.pointerId;
+stage.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'){aim(e);return;}
+  if(drag||!where(e))return;
+  clearTimeout(tapTimer);src='drag';drag={id:e.pointerId,x:e.clientX,y:e.clientY};hands();tapTimer=setTimeout(hit,90);
+});
+stage.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='touch'){if(e.movementX||e.movementY||src!=='run')aim(e);return;}
+  if(!mine(e)||reduce.matches)return;
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;clearTimeout(tapTimer);lift(-1);where(e);hands();
+  ax=clamp((e.clientX-drag.x)/scene.clientWidth*2.6);ay=clamp((e.clientY-drag.y)/scene.clientHeight*2);wake();
+});
+stage.addEventListener('pointerleave',()=>{if(src==='mouse')release();});stage.addEventListener('pointercancel',e=>{if(mine(e))release();});
+// A finger that lifts turns the scene back; a picture that was only tapped stays close for a moment
+stage.addEventListener('pointerup',e=>{
+  if(!mine(e))return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>=8){release();return;}
+  clearTimeout(tapTimer);drag=null;hit();tapTimer=setTimeout(release,1100);
+});
+// The arrow keys move the pretend pointer (under reduced motion the scene stays, the picture under it is still marked); Escape, or leaving the scene, sends it away
+const KEYS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+scene.addEventListener('keydown',e=>{
+  const d=!e.altKey&&!e.ctrlKey&&!e.metaKey&&KEYS[e.key];
+  if(d){
+    e.preventDefault();if(src!=='keys'){if(src||mode==='normal')ax=ay=0;src='keys';}
+    ax=clamp(ax+.22*d[0]);ay=clamp(ay+.22*d[1]);point(ax,ay);hit();if(!reduce.matches)wake();
+  }else if(e.key==='Escape'&&src==='keys')release();
+});
+scene.addEventListener('focusout',()=>{if(src==='keys')release();});
+
+// The words. In See inside they are placed once per size, setting and view, from where the parts stand.
+const CAP={};stage.querySelectorAll('.cap').forEach(c=>CAP[c.dataset.k]=c);
+const put=(el,x,y)=>{el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;};
+function words(){
+  const s=scenes[0],W=stage.clientWidth,H=stage.clientHeight;
+  if(mode==='compare'){[scenes[1],s].forEach((o,i)=>put(CAP[i?'own':'wall'],o.el.offsetLeft+8,o.el.offsetTop-28));return;}
+  if(mode!=='inside')return;
+  // How far a picture slides on the screen in Normal when the pointer goes from one side to the other
+  const go=d=>{const a=most()*Math.PI/180,z=d*DEEP*s.k*s.u;return Math.abs(2*z*Math.sin(a)*s.P/(s.P-z*Math.cos(a)));};
+  const long=[go(1),go(-.7)].map(l=>Math.max(10,l));[CAP.near,CAP.far].forEach((c,i)=>{c.lastChild.style.width=long[i]+'px';c.lastChild.classList.toggle('back',i?way>0:way<0);});
+  // Placed from where the parts will stand at rest, not from where they are on their way there
+  const h0=posed(),I=s.side,T=s.el.querySelector('.title'),tw=T.offsetWidth*I.head,X=p=>seen(s,p,h0[0],h0[1])[0]+W/2,size=el=>[el.offsetWidth,el.offsetHeight];
+  const mid=(x,w,a,z)=>Math.max(a,Math.min(z-w,x-w/2)),far=X(s.pics[1].home),near=X(s.pics[7].home),pole=X([0,-I.top,0]);
+  const [fw,h]=size(CAP.far),[nl]=size(CAP.near),nw=Math.max(nl,long[0]+17),[pw]=size(CAP.pole),[hw]=size(CAP.head);
+  // A thin line ties the headline's label to its foot; three labels stand over their parts, on phones they step down
+  const foot=seen(s,[-tw*.2,I.lift+T.offsetHeight*I.head*.47,0],h0[0],h0[1]),fx=foot[0]+W/2,head=(x,y)=>{put(CAP.head,x,y);CAP.head.style.setProperty('--lx',fx-x-1+'px');CAP.head.style.setProperty('--ly',Math.max(0,y-foot[1]-H/2)+'px');};
+  if(W<560){
+    put(CAP.far,10,10);put(CAP.pole,W-pw-10,h+18);put(CAP.near,W-nw-10,H-h-28);
+    head(mid(fx,hw,10,W-10),H-2*h-36);
+  }else{
+    const x=mid(pole,pw,Math.max(fw,long[1]+17)+20,W-nw-20);
+    put(CAP.pole,x,10);put(CAP.far,mid(far,fw,10,x-10),10);put(CAP.near,mid(near,nw,x+pw+10,W-10),10);head(mid(fx,hw,10,W-10),H-h-10);
+  }
+}
+
+function show(){place(true);draw();words();hands();}
+const NAMES={
+  normal:'The top of a photo journal called Small Hours: a big headline with drawn pictures hanging around it in space, some near and large, some far and small. The scene turns as the pointer moves. The arrow keys do what the pointer does.',
+  inside:'The same scene seen from its side, turned a little: every picture stands on a floor at its own depth, from far on the left to near on the right, with the headline in the middle at the pole everything turns around. The arrow keys turn it.',
+  compare:'The scene twice, turned the same way: first with every picture on one wall, where all move like one board, then with each picture at its own depth, where near ones have moved most. The arrow keys turn both.'};
+document.addEventListener('hb:mode',e=>{
+  if(src==='mouse')release(); // still in the old view: the new one is not placed yet
+  mode=e.detail.mode;scene.setAttribute('aria-label',NAMES[mode]);
+  if(mode==='compare'&&scenes.length<2){
+    const c=scene.cloneNode(true);c.classList.add('twin');['id','tabindex','role','aria-label'].forEach(a=>c.removeAttribute(a));
+    c.inert=true;c.setAttribute('aria-hidden','true');scene.before(c);scenes.push(part(c));
+  }
+  stopStill();if(!src){const h=posed();if(mode!=='normal')point(h[0],h[1]);jump(h[0],h[1]);}
+  show();if(sway)wake();
+});
+const NOTES=[...document.querySelectorAll('[data-hb-for]')],WORDS=NOTES.map(n=>n.textContent);
+const STILL=['Shown still, from the side and turned a little: every picture has its own depth around one pole. The arrows show how a near and a far picture would slide if you pointed right.',
+  'Shown still, turned to one side. On one wall, all pictures have moved like one board; Each at its own depth, near ones have moved far and far ones the other way.'];
+function notes(){NOTES.forEach((n,i)=>{const x=reduce.matches?STILL[i]:WORDS[i];if(n.textContent!==x)n.textContent=x;});}
+
+function choices(id,pick){ // the scene stays as it is turned and eases from there to what the new choice asks for
+  const buttons=document.querySelectorAll('#'+id+' button');
+  buttons.forEach(b=>b.addEventListener('click',()=>{
+    buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b));});
+    const was=way*most();pick(b.dataset);const k=was/(way*most());sx*=k;sy*=k;vx*=k;vy*=k;
+    if(!src){[ax,ay]=posed();if(mode!=='normal')point(ax,ay);}
+    place();words();if(reduce.matches)jump(ax,ay);else wake();
+  }));
+}
+choices('deep-seg',d=>{DEEP=+d.deep;});choices('turn-seg',d=>{TURN=+d.turn;});choices('way-seg',d=>{way=+d.way;});
+document.getElementById('lift-tog').addEventListener('change',e=>{lifts=e.target.checked;lift(-1);});
+document.getElementById('bob-tog').addEventListener('change',e=>{bobs=e.target.checked;wake();});
+notes();reduce.addEventListener('change',()=>{notes();release();show();});
+show();new ResizeObserver(show).observe(stage);document.fonts.ready.then(words);
+</script>
+</body>
+</html>

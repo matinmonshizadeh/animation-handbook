@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dot Grid Glow: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="Dots in a grid light up and swell around your pointer. Best for tech backgrounds. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/07-ambient-background/dot-grid-glow/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Dot Grid Glow: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="Dots in a grid light up and swell around your pointer. Best for tech backgrounds. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/07-ambient-background/dot-grid-glow/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dot Grid Glow: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="Dots in a grid light up and swell around your pointer. Best for tech backgrounds. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dot Grid Glow", "name": "Dot Grid Glow", "description": "Dots in a grid light up and swell around your pointer. Best for tech backgrounds. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/07-ambient-background/dot-grid-glow/", "inLanguage": "en", "articleSection": "Ambient & Background", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Ambient & Background, Dot Grid Glow"}</script>
+  <style>
+    :root{--ui-accent:#ffce5a;--ground:#0c0b0a;--ink:#f6f1e7;--lit:255,178,52}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    /* pan-y: a finger lights the dots while an up-and-down swipe still scrolls the page */
+    .stage{position:relative;overflow:hidden;background:var(--ground);touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;forced-color-adjust:none}
+    #cvs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    /* The keyboard's way in: a layer over the box that Tab focuses (the pointer passes through it) */
+    .keys{position:absolute;inset:0;border-radius:11px;pointer-events:none;z-index:4}
+    /* The top of a made-up tool's page, in front of the dots */
+    .site{position:absolute;inset:0;display:flex;flex-direction:column;padding:clamp(14px,2.4vw,24px) clamp(18px,3.4vw,38px);color:var(--ink);pointer-events:none}
+    .site nav{display:flex;align-items:center;gap:clamp(14px,2vw,26px);font-size:14px;line-height:1.2;color:rgba(246,241,231,.74)}
+    .brand{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+    .brand svg{width:22px;height:22px;color:rgb(var(--lit))}
+    .hero{margin:auto 0;display:flex;flex-direction:column;align-items:flex-start}
+    .hero h2{font-size:clamp(35px,6.4vw,64px);font-weight:800;line-height:1;letter-spacing:-.04em;white-space:nowrap}
+    .hero p{margin:clamp(10px,1.4vw,16px) 0 clamp(14px,1.8vw,22px);max-width:20em;font-size:clamp(14px,1.6vw,17px);line-height:1.4;color:rgba(246,241,231,.78)}
+    .go{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 20px;border-radius:10px;background:var(--ink);color:#16130e;font-size:15px;font-weight:650}
+    .go svg{width:16px;height:16px}
+    .log{display:flex;gap:clamp(14px,2vw,24px);font-size:13px;line-height:1.2;color:rgba(246,241,231,.66)}
+    .log b{font-weight:600;color:var(--ink)}
+    .log i{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:rgb(var(--lit))}
+    @media(max-width:600px){.site nav span:not(.brand):not(.keep){display:none}.hero{margin:auto 0 0}.hero h2{margin-bottom:16px}.hero p,.log{display:none}}
+    @media(min-width:601px) and (max-height:700px){.site{padding-block:14px 18px}.log{display:none}.hero{margin:auto 0 0}.hero h2{font-size:44px}.hero p{max-width:none;margin:8px 0 14px}}
+    /* The pretend pointer (Show me, the keys and the two views); its tip is at the spot. The second one belongs to Compare. */
+    .pt{position:absolute;left:0;top:0;z-index:6;width:20px;height:26px;opacity:0;transition:opacity .18s;pointer-events:none;will-change:transform}
+    .pt.on{opacity:1}
+    /* See inside and Compare: plain words over the picture; the canvas draws the rest */
+    .cap,.edge{display:none}
+    .cap.in{will-change:transform}
+    .cap{position:absolute;left:0;top:0;z-index:5;padding:3px 9px;border-radius:6px;border:1px solid rgba(246,241,231,.2);background:rgba(12,11,10,.94);color:var(--ink);font:600 13px/1.3 var(--hb-font);white-space:nowrap;pointer-events:none}
+    .stage[data-hb-mode="inside"] .site,.stage[data-hb-mode="compare"] .site{visibility:hidden}
+    .stage[data-hb-mode="inside"] .cap.in,.stage[data-hb-mode="compare"] .cap.half,.stage[data-hb-mode="compare"] .edge{display:block}
+    .cap.half{left:10px;top:10px}
+    .cap.two{left:calc(50% + 10px)}
+    .edge{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(246,241,231,.28)}
+    @media(max-width:600px){.cap{padding:2px 7px;font-size:12.5px}.cap.half{left:7px}.cap.two{left:calc(50% + 7px)}}
+    @media(max-width:340px){.cap{padding:2px 6px;font-size:12.25px}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../lightning/" rel="prev" aria-label="Previous: Lightning"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Lightning</span></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">07.27 · Ambient &amp; Background</p>
+    <h1>Dot Grid Glow</h1>
+    <p class="hb-lede">Dots in a grid light up and swell around your pointer. Best for tech backgrounds.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Hover it</h2><p>Move your pointer or a finger across it and click or tap for a ring (or use Tab, the arrow keys and Enter), or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="cvs" role="img" aria-label="A grid of dots behind the top of a web page; the dots near the pointer light up"></canvas>
+      <div class="site" aria-hidden="true">
+        <nav><span class="brand"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 15a8 8 0 0 1 16 0z"/><path d="M2 17.4h20v2.2H2zM11 2h2v3.2h-2zM3.5 5.6l1.5-1.4 2.2 2.4-1.5 1.4zM20.500 5.6 19 4.200l-2.200 2.400 1.500 1.400z"/></svg>Noonbell</span><span>Guides</span><span>Prices</span><span class="keep">Log in</span></nav>
+        <div class="hero">
+          <h2>Ship it<br>before lunch</h2>
+          <p>Noonbell tests, builds and releases your app while you pour a coffee.</p>
+          <span class="go">Start a release<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 8h11M9 3.500 13.500 8 9 12.500"/></svg></span>
+        </div>
+        <div class="log"><span>11:38 Tests pass</span><span>11:41 Built</span><span><i></i><b>11:42 Live</b></span></div>
+      </div>
+      <div class="edge" aria-hidden="true"></div>
+      <span class="cap in" aria-hidden="true" data-hb-caption>Reach: dots in here react</span>
+      <span class="cap in" aria-hidden="true" data-hb-caption>Close: full strength</span>
+      <span class="cap in" aria-hidden="true" data-hb-caption>Edge: almost nothing</span>
+      <span class="cap half" aria-hidden="true" data-hb-caption>All or nothing</span>
+      <span class="cap half two" aria-hidden="true" data-hb-caption>By distance</span>
+      <svg class="pt" viewBox="0 0 20 26" aria-hidden="true"><path d="M1.500 1.500v19l4.900-4.500 3.300 7.700 3.900-1.700-3.300-7.500h6.900z" fill="#fffdf8" stroke="#16130e" stroke-width="1.500" stroke-linejoin="round"/></svg>
+      <svg class="pt" viewBox="0 0 20 26" aria-hidden="true"><path d="M1.500 1.500v19l4.900-4.500 3.300 7.700 3.900-1.700-3.300-7.500h6.900z" fill="#fffdf8" stroke="#16130e" stroke-width="1.500" stroke-linejoin="round"/></svg>
+      <div class="keys" id="keys" tabindex="0" role="group" aria-label="Dot grid: use the arrow keys to move the light and Enter to send out a ring"></div>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the dashed ring is how far the light reaches. The hill is one row of those dots from the side: the closer a dot, the taller its bar and the brighter it glows.</p>
+      <p data-hb-for="compare" hidden>All or nothing switches each dot fully on or off, so the light has a hard edge that jumps from dot to dot. By distance lets dots fade toward the edge, so it looks soft.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then try it again or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="reach-lbl">How far the light reaches</p>
+        <div class="seg" id="reach-seg" role="group" aria-labelledby="reach-lbl">
+          <button type="button" data-v="small" aria-pressed="false">Small</button>
+          <button type="button" data-v="medium" class="on" aria-pressed="true">Medium</button>
+          <button type="button" data-v="large" aria-pressed="false">Large</button>
+        </div>
+        <p class="hb-hint">How many dots around the pointer react.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="act-lbl">What the dots do</p>
+        <div class="seg" id="act-seg" role="group" aria-labelledby="act-lbl">
+          <button type="button" data-v="swell" class="on" aria-pressed="true">Swell</button>
+          <button type="button" data-v="aside" aria-pressed="false">Step aside</button>
+          <button type="button" data-v="light" aria-pressed="false">Only light up</button>
+        </div>
+        <p class="hb-hint">Step aside makes room for your pointer.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="calm-lbl">How fast it calms down</p>
+        <div class="seg" id="calm-seg" role="group" aria-labelledby="calm-lbl">
+          <button type="button" data-v="quick" aria-pressed="false">Quickly</button>
+          <button type="button" data-v="soft" class="on" aria-pressed="true">Softly</button>
+          <button type="button" data-v="slow" aria-pressed="false">Slowly</button>
+        </div>
+        <p class="hb-hint">Slowly leaves a longer trail.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <p class="hb-setting-name" id="color-lbl">Color</p>
+          <div class="swatches" id="color-sw" role="group" aria-labelledby="color-lbl">
+            <button type="button" class="on" aria-pressed="true" aria-label="Amber" data-v="amber" style="background:#ffb234"></button>
+            <button type="button" aria-pressed="false" aria-label="Mint" data-v="mint" style="background:#40dca6"></button>
+            <button type="button" aria-pressed="false" aria-label="White" data-v="white" style="background:#f4f4f2"></button>
+          </div>
+          <p class="hb-hint">The color of the lit dots.</p>
+        </div>
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>A press sends a ring</span><input class="hb-switch" type="checkbox" role="switch" id="ring-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">A press, a tap or Enter sends a wave of light outward.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a dot grid that glows to the background of [the section you want to bring to life]. Draw an even grid of small, dim dots on a canvas. Give each dot a strength from its distance to the pointer: full under it, falling softly to nothing at the edge of its reach. It changes the dots as the settings choose and sinks back gradually, so a moving light leaves a trail. If a press sends a ring, one wave of light spreads from there and fades. Draw only while something changes. Keep text in front easy to read. On touch screens, light dots under a finger without blocking scrolling. With reduced motion on, light nearby dots at once, without growing, trail or ring. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A dot grid glow covers a background with an even grid of small, dim dots that wake up around the pointer. Every dot takes its strength from how close the pointer is: full right under it, falling softly to nothing a little way out. The strength sinks back over a moment, so a moving pointer pulls a short trail of light through the grid, and a press can send a ring outward.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Tech sites</li><li>Hero backgrounds</li><li>Sign-up pages</li><li>Pricing sections</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Text-heavy pages</li><li>Photo backgrounds</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../grid-dot-pattern-parallax/"><b>Grid / Dot Pattern Parallax</b><span>The whole grid shifts against the pointer instead</span></a><a class="hb-rel" href="../../04-micro-interactions/spotlight-hover/"><b>Spotlight Hover Glow</b><span>One soft glow that lights the edges of cards</span></a><a class="hb-rel" href="../../05-text-typography/text-particles/"><b>Text Particles</b><span>A word made of dots that scatter from the pointer</span></a><a class="hb-rel" href="../ambient-ripple/"><b>Ambient Ripple Effect</b><span>Rings that spread by themselves</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $=id=>document.getElementById(id),stage=$('stage'),cvs=$('cvs'),ctx=cvs.getContext('2d',{alpha:false}),keys=$('keys'),slowTog=$('slow-tog'),ringTog=$('ring-tog');
+  const site=stage.querySelector('.site'),pts=[...stage.querySelectorAll('.pt')],caps=[...stage.querySelectorAll('.cap.in')];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),PHONE=matchMedia('(max-width:600px),(max-height:500px)'),NARROW=matchMedia('(max-width:600px)');
+  const GROUND='#0c0b0a',FRAME=1000/60,TAU=Math.PI*2,RING=1700;   // RING: how long a ring takes to cross the box, in ms
+  const REACH={small:84,medium:136,large:204},CALM={quick:150,soft:480,slow:1300};   // pixels; ms a lit dot needs to lose most of its light
+  const COLORS={amber:[[255,178,52],[255,243,214]],mint:[[64,220,166],[226,255,244]],white:[[214,218,228],[255,255,255]]};   // lit, and at full strength
+  let reach='medium',act='swell',calm='soft',color='amber',mode='normal';
+  let calmed=reduce.matches,W=0,H=0,DPR=1,GAP=23,R=120,worlds=[],hw=0;           // hw: the width a pointer moves in (the box, or one half of it in Compare)
+  let run=null,runTimer=0,finger=null,mouse=null,key=null,park={x:0,y:0};   // who may hold the light: Show me, a finger, the mouse, the keys, the two views
+  let lx=0,ly=0,px=0,py=0,on=0,jump=true,dip=0,rings=[],raf=0,lastT=null;   // the light now and a frame ago, how lit it is (0 to 1), and the rings on their way
+  let bh=0,up=0,bandA=1;                                   // See inside's strip: its height, whether it is at the top, and how visible it is
+  let half=0,side=[1,1],want=[1,1],seen=[1,1];             // Compare's half under the pointer; the side of the light the reach's caption and the hill's two stand on, where they belong, how visible they are
+
+  /* ---- The grid ---- */
+  // Full strength at the light, a soft fall to nothing at the edge of the reach
+  const fall=u=>u>=1?0:(1-u)*(1-u)*(1+2*u);
+  // A grid of dots for one part of the box, z times its size, with a dot exactly at (ax,ay). Each dot keeps its home, its strength,
+  // the part a ring adds, how far it stepped aside and how quiet it stays under the words. The resting grid is drawn once.
+  function grid(x,w,h,z,ax,ay,hard,rects){
+    const x0=(ax/z)%GAP,y0=(ay/z)%GAP,nx=Math.floor((w/z-x0)/GAP)+1,ny=Math.floor((h/z-y0)/GAP)+1,n=nx*ny,k=DPR*z;
+    const [hx,hy,s,v,ox,oy,q]=Array.from({length:7},()=>new Float64Array(n)),base=document.createElement('canvas');
+    base.width=Math.round(w*DPR);base.height=Math.round(h*DPR);
+    const g=base.getContext('2d',{alpha:false});g.fillStyle=GROUND;g.fillRect(0,0,base.width,base.height);g.scale(k,k);
+    for(let i=0;i<n;i++){
+      hx[i]=Math.round((x0+i%nx*GAP)*k)/k;hy[i]=Math.round((y0+Math.floor(i/nx)*GAP)*k)/k;q[i]=1;   // on whole pixels of the screen: sharper, and copied faster
+      for(const b of rects){const d=Math.hypot(Math.max(b[0]-hx[i],0,hx[i]-b[2]),Math.max(b[1]-hy[i],0,hy[i]-b[3]));q[i]=Math.min(q[i],1-.8*fall(d/(PHONE.matches?34:52)));}
+      g.fillStyle=`rgba(246,238,224,${.07+.15*q[i]})`;g.beginPath();g.arc(hx[i],hy[i],1.3,0,TAU);g.fill();
+    }
+    return {x,w,h,z,n,nx,hx,hy,s,v,ox,oy,q,hard,base};
+  }
+  // One moment of a grid: t ms pass (snap: straight to where it ends). The light counts along its whole way since the last frame, so
+  // a fast pointer leaves no gaps. A dot takes the light on quickly and lets it go at the chosen pace. True while anything changes.
+  function step(w,t,snap){
+    const k=1/w.z,x=lx*k,y=ly*k,ex=px*k-x,ey=py*k-y,e2=ex*ex+ey*ey,tau=CALM[calm],take=1-Math.pow(.7,t/FRAME),keep=Math.exp(-t/tau),back=1-Math.exp(-t/(tau*.7)),aside=act==='aside'&&!reduce.matches;
+    let busy=false;
+    for(let i=0;i<w.n;i++){
+      const X=w.hx[i],Y=w.hy[i],dx=X-x,dy=Y-y,c=e2?Math.max(0,Math.min(1,(dx*ex+dy*ey)/e2)):0,u=Math.hypot(dx-c*ex,dy-c*ey)/R;
+      let to=on*fall(u),s=w.s[i],r=0,tx=0,ty=0;
+      if(w.hard){to=on>.5&&u<=1?1:0;s=to;}
+      else if(snap)s=to;
+      else if(to>s){s+=(to-s)*take;if(to-s<.004)s=to;}
+      else if(to<s){s=Math.max(to,(s+.12)*keep-.12);if(s-to<.004)s=to;}
+      if(aside&&to){const d=Math.hypot(dx,dy),m=on*fall(u)*R*.27;tx=d<.5?0:dx/d*m;ty=d<.5?-m:dy/d*m;}   // a dot right under the light steps up
+      for(const o of rings){   // a ring: a sharp front, a softer tail behind it, fading as it spreads
+        const rx=X-o.x*k,ry=Y-o.y*k,d=Math.hypot(rx,ry)||1,p=o.t/RING,far=(1-Math.pow(1-p,1.4))*o.far*k,gap=d-far,b=fall(gap>0?gap/22:-gap/70)*Math.pow(1-p,.8)*o.a;
+        const a=w.hard?(Math.abs(gap+10)<20&&p<.85?1:0):b;
+        if(a>r)r=a;
+        if(aside){tx+=rx/d*a*9;ty+=ry/d*a*9;}
+      }
+      if(aside||w.ox[i]||w.oy[i]){
+        const ax=tx-w.ox[i],ay=ty-w.oy[i],a=snap||w.hard||Math.abs(ax)+Math.abs(ay)<.2?1:tx*tx+ty*ty>w.ox[i]**2+w.oy[i]**2?take:back;
+        if(ax||ay)busy=true;w.ox[i]=a===1?tx:w.ox[i]+ax*a;w.oy[i]=a===1?ty:w.oy[i]+ay*a;
+      }
+      if(s!==w.s[i])busy=true;
+      w.s[i]=s;w.v[i]=Math.max(s,r)*w.q[i];
+    }
+    return busy;
+  }
+
+  /* ---- Drawing ---- */
+  // 48 steps from a resting dot to a fully lit one: its color, its size and the soft glow behind it, stamped once side by side on a hidden
+  // canvas at the size the screen needs. A frame then only copies one stamp for each dot. A stamp fills its dot's own square of the grid and
+  // no more, so it can hold the ground too, which copies faster; dots that step aside may meet, so theirs are see-through.
+  const LV=47,SIDE=22;let tones=[],wide=[],stamps=null;
+  function paint(){
+    const [c,hot]=COLORS[color],mix=(a,b,f)=>a.map((n,i)=>Math.round(n+(b[i]-n)*f)),px=2*Math.floor(SIDE/2*DPR*worlds[0].z);
+    const how=reduce.matches?'light':act,grow={swell:3.7,aside:2,light:0}[how],shine=how==='light'?9.5:5.5,mid=how==='light'?.8:.62;   // what the dots do
+    tones=Array.from({length:LV+1},(_,i)=>{const f=i/LV,m=f<.72?mix([246,238,224],c,Math.min(1,f*6)):mix(c,hot,(f-.72)/.28);return `rgba(${m},${(.22+.78*Math.pow(f,.62)).toFixed(3)})`});
+    stamps=document.createElement('canvas');stamps.width=px*(LV+1);stamps.height=px;
+    const g=stamps.getContext('2d',{alpha:act==='aside'});if(act!=='aside'){g.fillStyle=GROUND;g.fillRect(0,0,stamps.width,px);}
+    stage.style.setProperty('--lit',c);
+    tones.forEach((tone,i)=>{
+      const f=i/LV,size=1.3+grow*f,far=Math.min(SIDE/2,size*1.75+shine*f),k=px/SIDE;g.setTransform(k,0,0,k,px*(i+.5),px/2);wide[i]=f>.1?far:size+1;
+      if(f>.1){const r=g.createRadialGradient(0,0,0,0,0,far);[[0,mid],[.4,mid*.58],[.72,mid*.16],[1,0]].forEach(([p,a])=>r.addColorStop(p,`rgba(${c},${a*f})`));g.fillStyle=r;g.fillRect(-far,-far,2*far,2*far);}
+      g.fillStyle=tone;g.beginPath();g.arc(0,0,size,0,TAU);g.fill();
+    });
+  }
+  const level=v=>v>=1?LV:Math.round(v*LV);
+  // The resting grid, then only the dots with some strength (or away from home) over it
+  function drawGrid(w){
+    const X=Math.round(w.x*DPR),{hx,hy,ox,oy,v}=w,k=DPR*w.z,px=stamps.height,B=w.base,cover=mode==='inside'&&bandA===1?H-bh+12:H+99;   // See inside's strip hides what lies under it
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);
+    if(w.w<W){ctx.beginPath();ctx.rect(X,0,B.width,B.height);ctx.clip();}
+    ctx.drawImage(B,X,0);
+    ctx.fillStyle=GROUND;for(let i=0;i<w.n;i++)if(ox[i]||oy[i])ctx.fillRect(X+(hx[i]-2.5)*k,(hy[i]-2.5)*k,5*k,5*k);
+    for(let i=0;i<w.n;i++){
+      const l=level(v[i]);if(!l&&!ox[i]&&!oy[i]||!up&&hy[i]*w.z>cover)continue;   // as faint as a resting dot
+      const h=Math.min(px/2,Math.ceil(wide[l]*k));   // only as much of the stamp as this step fills
+      ctx.drawImage(stamps,px*l+px/2-h,px/2-h,2*h,2*h,X+(ox[i]?(hx[i]+ox[i])*k:Math.round(hx[i]*k))-h,(oy[i]?(hy[i]+oy[i])*k:Math.round(hy[i]*k))-h,2*h,2*h);
+    }
+    ctx.restore();
+  }
+  // The reach as a dashed ring (in See inside with two fainter ones at two thirds and one third of it), drawn once and copied to the light's place
+  const reachArt=document.createElement('canvas');
+  function drawReach(){
+    const z=worlds[0].z,r=R*z,d=2*Math.ceil((r+3)*DPR),g=reachArt.getContext('2d');reachArt.width=reachArt.height=d;g.translate(d/2,d/2);g.scale(DPR,DPR);g.lineWidth=1.25;
+    (mode==='inside'?[[1,.85],[.667,.36],[.333,.36]]:[[1,.42]]).forEach(([k,a],i)=>{g.setLineDash(i?[]:[6,5]);g.strokeStyle=ink(a);g.beginPath();g.arc(0,0,r*k,0,TAU);g.stroke();});
+  }
+  function putReach(w){
+    const d=reachArt.width,X=Math.round(w.x*DPR);ctx.save();ctx.setTransform(1,0,0,1,0,0);
+    if(w.w<W){ctx.beginPath();ctx.rect(X,0,w.base.width,w.base.height);ctx.clip();}
+    ctx.globalAlpha=on;ctx.drawImage(reachArt,X+Math.round(lx*DPR-d/2),Math.round(ly*DPR-d/2));ctx.restore();
+  }
+  const ink=a=>`rgba(246,241,231,${a})`;
+  function draw(){
+    worlds.forEach(drawGrid);
+    if(mode==='inside'){putReach(worlds[0]);hill(worlds[0]);}
+    if(mode==='compare')worlds.forEach(putReach);
+    // The pretend pointer: at the light when Show me, the keys or a view holds it; in Compare also as the visitor's twin in the other half
+    const own=!run&&(finger||mouse),shown=own?mode==='compare':!!holder();
+    pts.forEach((p,i)=>{const w=worlds[i],vis=!!w&&shown&&!(own&&own.half===i);p.classList.toggle('on',vis);
+      if(vis)p.style.transform=`translate(${(w.x+Math.min(lx,w.w-15)-1.5).toFixed(1)}px,${(Math.min(ly,H-22)-1.5).toFixed(1)}px) scale(${(1-.2*dip).toFixed(3)})`;});
+  }
+  // See inside: the row of dots nearest the light framed, and straight under it that same row seen from the side: a bar as tall as each dot's strength right now, and the curve they settle on
+  function hill(w){
+    const z=w.z,r=R*z,top=up?0:H-bh,base=top+bh-17,tall=bh-54,from=w.nx*Math.max(0,Math.min(w.n/w.nx-1,Math.round((ly/z-w.hy[0])/GAP))),row=w.hy[from],dy=(row*z-ly)/r;
+    const span=Math.sqrt(Math.max(0,1-dy*dy))*r,line=(x1,y1,x2,y2)=>{ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()};
+    ctx.save();ctx.globalAlpha=on;ctx.lineWidth=1.25;
+    ctx.strokeStyle=ink(.6);ctx.beginPath();ctx.roundRect(lx-span-6,row*z-9*z-1,2*span+12,18*z+2,9*z+1);ctx.stroke();
+    ctx.globalAlpha=bandA;ctx.fillStyle='#141210';ctx.fillRect(0,top,W,bh);ctx.fillStyle=ink(.2);ctx.fillRect(0,up?bh-1:top,W,1);
+    ctx.globalAlpha=bandA*on;ctx.setLineDash([3,4]);ctx.strokeStyle=ink(.42);
+    const rim=row*z+(up?-10:10)*z;   // from where the ring cuts the row straight to the ends of the hill
+    [-1,1].forEach(k=>line(lx+k*span,rim,lx+k*span,base));ctx.setLineDash([]);
+    ctx.strokeStyle=ink(.3);line(Math.max(0,lx-r-26),base+.5,Math.min(W,lx+r+26),base+.5);
+    // the curve, filled softly
+    ctx.beginPath();ctx.moveTo(lx-span,base);
+    for(let i=-30;i<=30;i++){const f=i/30;ctx.lineTo(lx+f*span,base-tall*fall(Math.hypot(f*span/r,dy)));}
+    ctx.strokeStyle=ink(.7);ctx.lineWidth=1.5;ctx.stroke();ctx.closePath();ctx.fillStyle=`rgba(${COLORS[color][0]},.1)`;ctx.fill();
+    const grow=act==='swell'&&!reduce.matches?4.2:0,bar=Math.max(3,5*z),aside=act==='aside'&&!reduce.matches,ring=(x,y,q)=>{ctx.beginPath();ctx.arc(x,y,q,0,TAU);ctx.stroke()};
+    ctx.lineWidth=1;
+    for(let i=from;i<from+w.nx;i++){
+      const x=w.hx[i]*z,s=w.v[i];   // a dot that steps aside leaves its bar and an outline at its home
+      if(aside&&Math.abs(x-lx)<span){ctx.strokeStyle=ink(.45);ring(x,base,3.6);ctx.globalAlpha=on;ring(x,row*z,3.2);ctx.globalAlpha=bandA*on;}
+      ctx.fillStyle=tones[level(s)];if(tall*s>3)ctx.fillRect(x-bar/2,base-tall*s,bar,tall*s);
+      ctx.beginPath();ctx.arc(x+w.ox[i]*z,base,2.2+grow*s*Math.max(.7,z),0,TAU);ctx.fill();
+    }
+    words(r,span,base,base-tall*fall(Math.abs(dy)));ctx.restore();
+  }
+  // The three captions: the reach's beside its ring (above it where neither side has room), the other two in a row above the hill, each with
+  // a short line to the part it names. One that has to change sides fades out and comes back there.
+  let sizes=[];
+  function words(r,span,base,peak){
+    if(!sizes.length)sizes=caps.map(c=>[c.offsetWidth,c.offsetHeight]);   // measured again after a resize, a mode press or a new font
+    const [A,B,C]=sizes,lo=up?bh:0,hi=up?H:H-bh,M=6,T=(up?0:H-bh)+M,within=(v,a,b)=>Math.max(a,Math.min(b,v));
+    const put=(c,x,y,o)=>{c.style.opacity=o;c.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;};
+    const Y=Math.min(hi-M-A[1],Math.max(lo+M,ly-r*.72-A[1]/2)),off=Math.max(0,Math.abs(ly-Y-A[1]/2)-A[1]/2),d=Math.max(Math.sqrt(Math.max(0,r*r-off*off)),up?span:0)+11;
+    const room=k=>k>0?lx+d+A[0]<=W-M:k<0&&lx-d-A[0]>=M;
+    want[0]=[side[0],1,-1].find(room)||0;
+    if(side[0])put(caps[0],within(side[0]>0?lx+d:lx-d-A[0],M,W-M-A[0]),Y,seen[0]);
+    else put(caps[0],within(lx-A[0]/2,M,W-M-A[0]),Math.min(hi-M-A[1],Math.max(lo+M,ly-r-A[1]-5)),seen[0]);
+    const fits=k=>k>0?Math.max(lx+span,lx+18+C[0])<=W-M:Math.min(lx-span,lx-18-C[0])>=M,k=side[1],end=lx+k*span;
+    want[1]=fits(k)||!fits(-k)?k:-k;
+    let e=within(end-C[0]/2,M,W-M-C[0]),b=k>0?Math.max(lx+12-B[0],Math.min(lx-B[0]/2,e-6-B[0])):Math.min(lx-12,Math.max(lx-B[0]/2,e+C[0]+6));
+    b=within(b,M,W-M-B[0]);e=within(k>0?Math.max(e,b+B[0]+6):Math.min(e,b-6-C[0]),M,W-M-C[0]);b=k>0?Math.min(b,e-6-B[0]):Math.max(b,e+C[0]+6);
+    put(caps[1],b,T,bandA*seen[1]);put(caps[2],e,T,bandA*seen[1]);
+    ctx.globalAlpha=bandA*on*seen[1];ctx.strokeStyle=ctx.fillStyle=ink(.92);ctx.lineWidth=1.25;
+    for(const [x,w,h,tx,ty] of [[b,B[0],B[1],lx,peak],[e,C[0],C[1],end,base]]){
+      ctx.beginPath();ctx.moveTo(within(tx,x+6,x+w-6),T+h);ctx.lineTo(tx,ty);ctx.stroke();ctx.beginPath();ctx.arc(tx,ty,2.6,0,TAU);ctx.fill();
+    }
+  }
+
+  /* ---- The frame loop ---- */
+  // Where a point of the box falls: in Compare, in its own half
+  const local=p=>{const half=mode==='compare'&&p.x>=W/2?1:0;return {x:p.x-half*W/2,y:p.y,half}};
+  // Who holds the light now, and where: Show me, a finger, the mouse, the keys, or in the two views the spot it rests on
+  function holder(){return run?run.at(run.t):finger?local(finger):mouse?local(mouse):key||(mode!=='normal'?park:null)}
+  function advance(t,snap){
+    const f=t/FRAME,red=reduce.matches;let busy=false;
+    if(run&&run.dur){run.t+=t;busy=true;if(run.press&&run.t>=run.press){run.press=0;send();}if(run.t>=run.dur)run=null;}
+    const p=holder(),to=p?1:0;px=lx;py=ly;
+    if(p){
+      if(p.half>=0&&p.half!==half){half=p.half;jump=true;}   // over the middle line of Compare: no way is counted from one half to the other
+      if(jump||snap||red){lx=px=p.x;ly=py=p.y;jump=false;}
+      else if(lx!==p.x||ly!==p.y){const a=1-Math.pow(.6,f);lx+=(p.x-lx)*a;ly+=(p.y-ly)*a;if(Math.abs(p.x-lx)+Math.abs(p.y-ly)<.2){lx=p.x;ly=p.y;}busy=true;}
+    }else jump=true;
+    if(on!==to){on=snap||red?to:to?Math.min(1,on+t/160):0;busy=true;}
+    if(dip){dip=red?0:Math.max(0,dip-t/260);busy=true;}
+    if(rings.length){rings.forEach((o,i)=>{o.t+=t;if(i<rings.length-5)o.a-=t/220;});rings=red?[]:rings.filter(o=>o.t<RING&&o.a>0);busy=true;}
+    if(mode==='inside'){   // the strip leaves the light's way: it fades out and comes back at the other end of the box
+      const hit=up?ly<bh:ly>H-bh;
+      if(hit&&(snap||red||!bandA)){up=1-up;if(snap||red)bandA=1;}
+      else if(hit){bandA=Math.max(0,bandA-t/110);busy=true;}
+      else if(bandA<1){bandA=Math.min(1,bandA+t/160);busy=true;}
+      for(let i=0;i<2;i++){
+        if(side[i]!==want[i]){if(snap||red||!seen[i]){side[i]=want[i];if(snap||red)seen[i]=1;}else seen[i]=Math.max(0,seen[i]-t/90);busy=true;}
+        else if(seen[i]<1){seen[i]=Math.min(1,seen[i]+t/140);busy=true;}
+      }
+    }
+    worlds.forEach(w=>{if(step(w,t,snap||red))busy=true});
+    return busy||px!==lx||py!==ly;
+  }
+  // Runs only while something changes, by elapsed time (a third of it in Slow motion)
+  function motion(){if(reduce.matches===calmed)return;calmed=reduce.matches;clearTimeout(runTimer);run=null;rings=[];deal();}   // reduced motion switched on or off
+  function frame(ts){
+    motion();   // a loop that reads the setting can swallow its change event
+    const t=(lastT===null?FRAME:Math.min(ts-lastT,50))*(slowTog.checked?1/3:1),busy=advance(t,false);lastT=ts;draw();
+    raf=busy||mode==='inside'&&(side[0]!==want[0]||side[1]!==want[1])?requestAnimationFrame(frame):0;if(!raf)lastT=null;
+  }
+  function wake(){if(!raf&&worlds.length){lastT=null;raf=requestAnimationFrame(frame);}}
+  document.addEventListener('visibilitychange',()=>{lastT=null});
+  // A ring of light from the light's own place
+  function send(){if(!ringTog.checked||reduce.matches)return;dip=1;rings.push({x:lx,y:ly,t:0,a:1,far:Math.min(640,Math.hypot(hw,H)*.8)});wake();}   // more than five at once: the oldest fade
+
+  /* ---- The visitor: mouse, finger, keys ---- */
+  const at=e=>{const b=cvs.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top}};
+  function stopRun(){clearTimeout(runTimer);run=null;wake();}
+  stage.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'){if(finger&&e.pointerId===finger.id){Object.assign(finger,at(e));wake();}return;}
+    if(e.isTrusted&&run)stopRun();mouse=at(e);wake();
+  });
+  stage.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'){mouse=null;wake();}});
+  stage.addEventListener('pointerdown',e=>{
+    const p=at(e);
+    if(e.pointerType==='touch'){if(finger)return;finger={...p,id:e.pointerId,x0:p.x,y0:p.y};wake();return;}
+    if(e.button)return;mouse=p;press(p);
+  });
+  // A press puts the light right there and sends the ring; a finger's press counts when it lifts, so a swipe that scrolls the page sends none
+  function press(p){const l=local(p);if(jump)px=l.x,py=l.y;lx=l.x;ly=l.y;jump=false;send();wake();}
+  stage.addEventListener('pointerup',e=>{if(finger&&e.pointerId===finger.id){const p=at(e);if(Math.hypot(p.x-finger.x0,p.y-finger.y0)<12)press(p);finger=null;wake();}});
+  // Once a swipe scrolls the page the browser takes the pointer away, but the finger is still there: the dots go on lighting under it
+  stage.addEventListener('touchmove',e=>{if(finger){Object.assign(finger,at(e.targetTouches[0]));wake();}},{passive:true});
+  ['touchend','touchcancel'].forEach(k=>stage.addEventListener(k,e=>{if(!e.targetTouches.length){finger=null;wake();}}));
+  document.addEventListener('hb:input',()=>{if(run)stopRun()});
+  // The keyboard: Tab shows the light, the arrow keys move it (further with Shift), Enter or Space sends a ring; Escape or leaving puts it out
+  const ARROWS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};let kept=null;
+  const clamp=(p)=>({x:Math.min(hw-4,Math.max(4,p.x)),y:Math.min(H-4,Math.max(4,p.y))});
+  function hold(p){run&&stopRun();mouse=null;key=kept=clamp(p);wake();}
+  keys.addEventListener('focus',()=>hold(kept||spot()));keys.addEventListener('blur',()=>{key=null;wake()});
+  keys.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    const d=ARROWS[e.key],p=key||kept||spot(),s=e.shiftKey?96:36;
+    if(d){e.preventDefault();hold({x:p.x+d[0]*s,y:p.y+d[1]*s});}
+    else if(e.key==='Enter'||e.key===' '){e.preventDefault();hold(p);if(!e.repeat)send();}
+    else if(e.key==='Escape'){key=null;wake();}
+  });
+
+  /* ---- Show me ---- */
+  // The open part of the page, right of the words (on phones above them); in the two views the resting spot
+  const spot=()=>mode!=='normal'?park:NARROW.matches?{x:W*.62,y:H*.33}:{x:W*.73,y:H*.5};
+  // A pretend pointer draws a soft S, presses once and leaves; under reduced motion it rests in one place for a moment
+  function showMe(){
+    clearTimeout(runTimer);jump=true;on=0;
+    if(reduce.matches){run={t:0,at:()=>mode==='normal'?spot():{x:hw*.3,y:spot().y}};runTimer=setTimeout(stopRun,1400);return wake();}
+    run={t:0,dur:3500,press:2450,at:t=>{   // from the box as it is now, so a resize in mid-run carries it along
+      const n=mode==='normal',m=NARROW.matches,e=Math.min(1,t/2350),u=e*e*(3-2*e)*2-1,wave=Math.sin(Math.PI*u*1.12);
+      if(n&&m)return {x:W*(.47+.35*u),y:H*(.3-.13*wave)};   // on phones the S lies on its side, above the words
+      return {x:n?W*(.71+.17*wave):hw*(.5+(mode==='inside'&&!m?.3:.2)*wave),y:spot().y+(n?H*.28:mode==='inside'?(H-bh)*.2:H*.24)*u*1.12};
+    }};wake();
+  }
+  $('btn-demo').addEventListener('click',showMe);
+  // A setting changed while nobody holds the light: it circles once, so the change shows
+  function poke(){
+    if(run||finger||mouse||key)return wake();
+    clearTimeout(runTimer);
+    if(reduce.matches){run={t:0,at:spot};runTimer=setTimeout(stopRun,900);}
+    else run={t:0,dur:1000,at:t=>{const s=spot(),e=Math.min(1,t/900),a=TAU*e*e*(3-2*e),r=Math.min(46,hw*.12);return {x:s.x-r+r*Math.cos(a),y:s.y+r*Math.sin(a)}}};
+    wake();
+  }
+
+  /* ---- Settings ---- */
+  function choices(id,pick){const buttons=document.querySelectorAll('#'+id+' button');
+    buttons.forEach(b=>b.addEventListener('click',()=>{if(b.classList.contains('on'))return;
+      buttons.forEach(o=>{o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',String(o===b))});pick(b.dataset.v);}));}
+  choices('reach-seg',v=>{reach=v;if(mode==='normal')R=REACH[reach]*(PHONE.matches?.8:1);else{build();paint();drawReach();settle();}poke();});
+  choices('act-seg',v=>{act=v;paint();draw();poke();});
+  choices('calm-seg',v=>{calm=v;poke();});
+  choices('color-sw',v=>{color=v;paint();draw();poke();});
+  ringTog.addEventListener('change',()=>{poke();if(run&&run.dur&&ringTog.checked)run.press=500;});
+
+  /* ---- The box and the mode switch ---- */
+  // The grids for the mode on show. In the two views the whole reach is kept in the picture: where it is wider than the room, everything is drawn smaller.
+  function build(){
+    sizes=[];side=[1,1];want=[1,1];seen=[1,1];R=REACH[reach]*(PHONE.matches?.8:1);GAP=PHONE.matches?25:23;hw=W;const m=NARROW.matches;
+    if(mode==='compare'){
+      hw=W/2;const z=Math.min(1,Math.min(hw-12,H-54)/(2*R));park={x:hw/2,y:46+(H-54)/2};
+      worlds=[true,false].map((hard,i)=>grid(i*hw,hw,H,z,park.x,park.y,hard,[]));
+    }else if(mode==='inside'){
+      bh=m?108:Math.round(Math.max(92,Math.min(114,H*.29)));up=0;bandA=1;const room=H-bh-(m?40:18),z=Math.min(1,room/(2*R));park={x:W/2,y:(m?32:9)+room/2};
+      worlds=[grid(0,W,H,z,park.x,park.y,false,[])];
+    }else{
+      const b=stage.getBoundingClientRect(),g=document.createRange(),X=b.left+stage.clientLeft,Y=b.top+stage.clientTop;
+      const rects=[...site.querySelectorAll('nav>span,h2,p,.go,.log')].flatMap(el=>{g.selectNodeContents(el);const r=el.matches('.go')?el.getBoundingClientRect():g.getBoundingClientRect();return r.width?[[r.left-X-4,r.top-Y-2,r.right-X+4,r.bottom-Y+2]]:[]});
+      worlds=[grid(0,W,H,1,W/2,H/2,false,rects)];
+    }
+  }
+  const NAMES={normal:cvs.getAttribute('aria-label'),inside:'The grid of dots with the reach drawn as a dashed ring around the pointer, and under it one row of the dots as a hill of bars',compare:'Two grids of dots: on the left each dot is fully on or off, on the right the light fades with distance'};
+  function settle(){for(let i=0;i<2;i++){advance(0,true);draw();}}   // straight to where everything ends (twice: the first drawing finds the captions' sides)
+  function deal(){build();paint();if(mode!=='normal')drawReach();
+    pts.forEach(p=>{p.style.transition='none'});settle();void stage.offsetWidth;pts.forEach(p=>{p.style.transition=''});wake();}   // the current state at once, with nothing left over from before
+  document.addEventListener('hb:mode',e=>{
+    if(e.detail.mode===mode)return;
+    clearTimeout(runTimer);run=null;rings=[];dip=0;key=kept=null;mode=e.detail.mode;cvs.setAttribute('aria-label',NAMES[mode]);deal();
+    if(document.activeElement===keys)hold(spot());
+  });
+  function layout(){
+    const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(window.devicePixelRatio||1,2);if(!w||!h||(w===W&&h===H&&d===DPR&&worlds.length))return;
+    if(kept)kept={x:kept.x*w/W,y:kept.y*h/H};   // the keyboard's light keeps its share of the box
+    W=w;H=h;DPR=d;cvs.width=Math.round(W*DPR);cvs.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);if(key)key=kept;deal();
+  }
+  layout();new ResizeObserver(layout).observe(stage);
+  if(document.fonts)document.fonts.ready.then(()=>{sizes=[];if(mode==='normal')build();draw();});
+  reduce.addEventListener('change',motion);
+</script>
+</body>
+</html>

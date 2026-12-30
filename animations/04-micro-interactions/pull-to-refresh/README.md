@@ -55,3 +55,4 @@ On `pointerup`, if `pull >= threshold` the view enters the refreshing state: the
 - [Swipe to Dismiss](../swipe-to-dismiss/) — the sideways drag that removes an item
 - [Loading Spinner](../loading-spinner/) — spinners on their own
 - [Drawer / Panel Slide](../drawer-slide/) — a panel that slides in from an edge
+- [Stretchy Header](../../01-scroll-based/stretchy-header/) — the same pull, but the top picture stretches

@@ -62,3 +62,4 @@ Because the throw is the pointer's speed times the easing's time constant, the e
 - [Parallax 3D Tilt](../parallax-3d-tilt/) — a card leans toward the pointer
 - [Snap Scrolling](../../01-scroll-based/snap-scrolling/) — a flat gallery that settles on one card at a time
 - [Swipe to Dismiss](../../04-micro-interactions/swipe-to-dismiss/) — a card that follows a drag and flies off on a flick
+- [Spiral Gallery](../spiral-gallery/) — the ring drawn out into a spiral, turned by the scroll

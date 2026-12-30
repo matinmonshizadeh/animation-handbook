@@ -65,3 +65,4 @@ The keyboard leaves the trail too: Tab focuses a see-through layer over the hero
 - [Spotlight Hover Glow](../spotlight-hover/) — a soft light that follows the pointer over cards
 - [Image Distortion on Hover](../../06-3d-advanced/image-distortion-hover/) — a picture that ripples and bends under the pointer
 - [Heart / Like Burst](../heart-burst/) — small hearts that pop out and fade
+- [Hover Image Preview](../hover-image-preview/) — one picture for the name you point at

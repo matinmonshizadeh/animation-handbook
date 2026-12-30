@@ -31,3 +31,5 @@ Animations driven by scroll position — parallax, sticky, scrub, snap, and stor
 - [Scrollspy Navigation](scrollspy-nav/) — A menu highlights the section you are reading. Best for long docs.
 - [Scroll-Driven Background Color](scroll-background-color/) — The background color changes as you scroll through sections. Best for stories.
 - [Hide-on-Scroll Header](hide-on-scroll-header/) — Scrolling down hides the top bar; scrolling up shows it. Best for mobile pages.
+- [Stretchy Header](stretchy-header/) — Pull the page down and the top picture stretches like rubber. Best for profile pages.
+- [Solid Header](solid-header/) — A see-through menu bar turns solid as you scroll down. Best for hero pages.

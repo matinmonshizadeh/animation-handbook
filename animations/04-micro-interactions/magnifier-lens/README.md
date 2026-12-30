@@ -41,3 +41,4 @@ The copy is drawn at its full bigger size, not scaled up with a transform: a lay
 - [Cursor Follower](../cursor-follower/) — a shape trails the pointer, from the keyboard too
 - [Liquid Glass](../../06-3d-advanced/liquid-glass/) — a panel bends the picture behind it at its rim
 - [Before/After Slider](../before-after-slider/) — a line dragged across two pictures uncovers one over the other
+- [X-Ray Lens](../x-ray-lens/) — a lens that shows what is inside, not bigger

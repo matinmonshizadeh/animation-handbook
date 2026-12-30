@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solid Header: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="A see-through menu bar turns solid as you scroll down. Best for hero pages. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/solid-header/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Solid Header: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="A see-through menu bar turns solid as you scroll down. Best for hero pages. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/solid-header/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Solid Header: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="A see-through menu bar turns solid as you scroll down. Best for hero pages. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Solid Header", "name": "Solid Header", "description": "A see-through menu bar turns solid as you scroll down. Best for hero pages. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/solid-header/", "inLanguage": "en", "articleSection": "Scroll-Based", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Scroll-Based, Solid Header"}</script>
+  <style>
+    :root{--ui-accent:#6ea8ff;--ink:#1d333e;--paper:#f7f1e5;--coral:#b5472c;--word:#10222b;--bar-h:60px;--slim:16px;--lead:24px}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{position:relative;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;container-type:size;background:#17384a}
+    .stage::-webkit-scrollbar{display:none}
+    /* --u: a hundredth of the box's height. Every section is so many of them tall, so the scroll is as long in every view */
+    .site{--u:max(1cqh,3px);--pad:clamp(12px,5cqw,48px);position:relative;color:var(--ink);line-height:1.45}
+    .half{container:site/inline-size;min-width:0}
+    .site svg{display:block}
+    .site h3,.site h4{font-weight:750;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+
+    /* The bar: a zero-height row that stays at the top of the box. Behind its words lies the panel, a layer of its own */
+    .bar{position:sticky;top:0;height:0;z-index:5}
+    .panel,.hair,.row{position:absolute;left:0;right:0;top:0}
+    .panel,.hair,.row,.gfill{transition:opacity .28s cubic-bezier(.35,.25,.3,1),transform .36s cubic-bezier(.2,.8,.2,1)}
+    .panel{height:var(--bar-h);opacity:0;background:var(--panel);transform-origin:50% 0;will-change:opacity,transform}
+    .hair{height:12px;top:calc(var(--bar-h) - 1px);opacity:0;border-top:1px solid var(--edge);background:linear-gradient(rgba(29,51,62,.13),transparent);will-change:opacity,transform}
+    .row{height:var(--bar-h);display:flex;align-items:center;gap:clamp(12px,3cqw,28px);padding:0 var(--pad);color:#fff;font:600 14.5px/1 var(--hb-font);white-space:nowrap;will-change:transform}
+    /* the words change color in one step, at the moment the panel is strong enough: even a quick change would pass through the panel's own gray */
+    .row>*{transition:color 0s var(--out)}
+    .on .row>*{transition-delay:var(--in)}
+    .brand{display:flex;align-items:center;gap:8px;margin-right:auto;font-size:17px;font-weight:750;letter-spacing:-.015em}
+    .brand svg{width:24px;height:24px}
+    .book{position:relative;padding:9px 15px;border-radius:999px;border:1.5px solid rgba(255,255,255,.85);color:#fff}
+    .book::before{content:"";position:absolute;inset:-1.5px;border-radius:inherit;background:var(--coral);opacity:0;transition:opacity .24s ease-out}
+    .book span{position:relative}
+    .nav{display:flex;gap:clamp(14px,2.6cqw,26px)}
+    .menu{display:none;width:20px;height:12px;border:solid currentColor;border-width:2px 0}
+    .on .book::before{opacity:1}
+    .on.dark-words .row>:not(.book){color:var(--word)}
+    .stage,.stage[data-look="white"]{--in:.07s;--out:.11s;--panel:#fffdf9;--edge:rgba(29,51,62,.16)}
+    .stage[data-look="frost"]{--in:.1s;--out:.08s;--panel:rgba(255,252,245,.66);--edge:rgba(255,255,255,.6)}
+    .stage[data-look="frost"] :is(.panel,.gfill){-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+    .stage[data-look="dark"]{--panel:#0f1f28;--edge:rgba(255,255,255,.18)}
+    /* Little by little follows the scroll by itself (a changed setting still eases: .soft); a jump shows its new place at once */
+    .follow .row>*{transition-delay:0s}
+    .follow:not(.soft) :is(.panel,.hair,.row,.gfill),.snap *,.snap *::before{transition:none!important}
+
+    /* The picture stays where it is and the page slides up over it, so nothing in it ever runs into the words of the bar */
+    .pic{position:sticky;top:0;height:100cqh;overflow:hidden;background:linear-gradient(#14323f,#1f4756 26%,#365b65 48%,#9a7f71 57%,#eab07c 62%,#f8cd94 64.4%)}
+    .pic>*{position:absolute}
+    .clouds{inset:0;width:100%;height:100%}
+    .sun{left:43%;top:64.4%;width:24cqh;height:24cqh;margin:-13.5cqh 0 0 -12cqh}
+    .sun::before{content:"";position:absolute;inset:-100%;border-radius:50%;background:radial-gradient(rgba(255,214,150,.6),rgba(255,190,120,.24) 46%,transparent 70%)}
+    .sun::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(#fff0c4,#ffd08a 62%)}
+    .sea{left:0;right:0;top:64.4%;bottom:0;background:linear-gradient(#d99c74,#8d8478 9%,#4a7076 30%,#214a58 66%,#143441)}
+    .sea svg{position:absolute;top:0;height:100%}
+    .sea .swell{left:0;width:100%}
+    .sea .glint{left:43%;width:44cqh;margin-left:-22cqh}
+    .land{right:0;bottom:0;width:min(132cqh,max(62cqw,220px));aspect-ratio:520/400}
+    .reeds{left:0;bottom:-1px;height:25cqh;width:42cqh}
+    .hello{left:var(--pad);right:var(--pad);top:calc(var(--bar-h) + 4cqh);color:#fff}
+    .hello h3{font-size:clamp(24px,min(6.2cqw,13cqh),50px)}
+    .hello p{margin-top:.6em;font-size:clamp(13px,1.8cqw,16px)}
+
+    @container (max-height:290px){.hello{top:var(--bar-h)}.hello h3{font-size:clamp(22px,11cqh,30px)}}
+
+    .page{position:relative;z-index:1;background:var(--paper);box-shadow:0 -10px 30px rgba(13,32,41,.28)}
+    .page>div{overflow:hidden}
+    .page h4{font-size:clamp(17px,3.2cqw,29px)}
+    .page p{font-size:clamp(12px,1.65cqw,15px);color:#4d616a}
+    .rooms{height:calc(80*var(--u));padding:calc(9*var(--u)) var(--pad) calc(8*var(--u));display:flex;flex-direction:column;gap:calc(4*var(--u))}
+    .rooms header{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+    .cards{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr) auto auto/repeat(3,minmax(0,1fr));column-gap:clamp(8px,2cqw,18px)}
+    .card{display:grid;grid-row:1/4;grid-template-rows:subgrid;min-height:0;font-size:clamp(12px,1.7cqw,15px)}
+    .card svg{height:calc(100% - 8px);min-height:0;width:100%;border-radius:clamp(8px,1.2cqw,12px)}
+    .card b{font-weight:700}
+    .card small{font-size:clamp(12px,1.5cqw,13.5px);color:#4d616a}
+    .walks{height:calc(72*var(--u));display:grid;grid-template-columns:54% minmax(0,1fr);background:#dfe8e2}
+    .walks>svg,.table>svg{width:100%;height:100%;min-height:0}
+    .words{align-self:center;padding:0 var(--pad) 0 clamp(14px,4.5cqw,44px)}
+    .words p{margin-top:.7em;max-width:24em}
+    .table{height:calc(65*var(--u));display:grid;grid-template-columns:minmax(0,1fr) 52%;background:#fbf7ee}
+    .table .words{padding:0 clamp(12px,3cqw,30px) 0 var(--pad)}
+    .foot{height:calc(24*var(--u));display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 var(--pad);background:var(--ink)}
+    .page .foot p{color:#d9e2dd}
+    @container site (max-width:460px){
+      .nav{display:none}.menu{display:block}.brand{font-size:16px}.brand svg{width:21px;height:21px}
+      .book{padding:8px 13px;font-size:13.5px}.card small,.rooms header p{display:none}}
+    @container site (max-width:240px){
+      .row .book,.hello p,.card:nth-child(3),.foot p+p{display:none}.brand{font-size:15px;gap:6px}
+      .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.hello h3{font-size:21px}
+      .walks,.table{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+      .page .words{padding:10px var(--pad) 14px;align-self:start}.page .words p{margin-top:3px}.table>svg{order:-1}}
+
+    /* See inside and Compare. Normal never shows any of this: the layer, the veil and the first half are display none */
+    .hud,.veil,.in,.hname,.first{display:none}
+    .hud{position:sticky;top:0;height:0;z-index:30;pointer-events:none}
+    .stage[data-hb-mode="inside"] :is(.hud,.veil,.in),.stage[data-hb-mode="compare"] .hud{display:block}
+    .cap{position:absolute;padding:4px 9px;border-radius:9px;background:rgba(11,11,13,.92);border:1px solid rgba(244,244,242,.4);color:#f4f4f2;font:600 13px/1.25 var(--hb-font)}
+    /* See inside: a veil dims the page under the bar. The dashed frame is the panel's own layer, taken out and drawn below the bar */
+    .veil{position:sticky;top:0;height:0;z-index:4;pointer-events:none}
+    .veil::before{content:"";position:absolute;left:0;right:0;top:0;height:100cqh;background:rgba(9,20,26,.36)}
+    .stage[data-hb-mode="inside"] .hello{display:none}
+    .in{position:absolute;left:0;right:0;top:0;height:100cqh}
+    .in>i,.gfill{position:absolute;left:0;right:0;top:0}
+    .ghost{position:absolute;left:12px;right:12px;top:calc(var(--bar-h) + var(--lead) + 18px);height:var(--bar-h)}
+    .ghost::after{content:"";position:absolute;inset:-2px;border:2px dashed #fff;border-radius:3px;filter:drop-shadow(0 0 1px #000)} /* not on .ghost: a parent's filter would hide the page from the frosted glass */
+    .gfill{height:100%;opacity:0;background:var(--panel);transform-origin:50% 0}
+    .ln,.mk{height:3px;margin-top:-1.5px;box-shadow:0 0 0 1px rgba(11,11,13,.75)}
+    .ln{background:var(--ui-accent)}
+    .mk{background:#fff}
+    .band{margin-top:-1.5px;border:solid var(--ui-accent);border-width:0 0 3px 8px;filter:drop-shadow(0 0 1px #0b0b0d)}
+    .arw{position:absolute;left:52%;top:calc(var(--bar-h) - 14px);width:24px;height:calc(var(--lead) + 38px);margin-left:-12px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .arw path{stroke:#0b0b0d;stroke-width:8}.arw path+path{stroke:var(--ui-accent);stroke-width:4}
+    .c-pan{left:20px;top:calc(var(--bar-h)*1.5 + var(--lead) + 18px);translate:0 -50%}
+    .c-ln,.c-st,.c-mk{top:0;margin-top:-13px;white-space:nowrap}
+    .c-ln,.c-st{left:12px}.c-mk{right:8px}
+    /* Compare: the page twice in one scroll. The first half is a copy whose bar never changes */
+    .stage[data-hb-mode="compare"] .rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .stage[data-hb-mode="compare"] .first{display:block}
+    .stage[data-hb-mode="compare"] .half{overflow:clip}
+    .stage[data-hb-mode="compare"] .hud::after{content:"";position:absolute;left:calc(50% - 1px);width:2px;top:0;height:100cqh;background:#0b0b0d}
+    .stage[data-hb-mode="compare"] .hname{display:block;top:calc(var(--bar-h) + 8px);white-space:nowrap}
+    .stage[data-hb-mode="compare"] .hello{top:calc(var(--bar-h) + 38px)}
+    @container (max-height:300px){.stage[data-hb-mode="compare"] .hello p{display:none}
+      /* a short, wide box comes to rest with this text right under the names of the halves */
+      @container site (min-width:241px){.stage[data-hb-mode="compare"] .table .words{align-self:end;padding-bottom:10px}}
+      @container site (min-width:241px) and (max-width:460px){.stage[data-hb-mode="compare"] .table .words p{display:none}}}
+    .hn1{left:8px}.hn2{left:calc(50% + 9px)}
+    @media(max-width:600px){:root{--bar-h:54px;--slim:12px;--lead:18px}
+      .arw{width:19px;height:49px;margin-left:-9px;top:calc(var(--bar-h) - 11px)}
+      .cap{font-size:12px;padding:3px 7px}.c-pan{left:18px;max-width:132px}.c-ln,.c-st,.c-mk{margin-top:-11px}}
+    /* two blurs at once are too much for a phone, also one held sideways: the copy below the bar is a whiter glass without one */
+    @media(max-width:600px),(max-height:500px){.stage[data-look="frost"] .gfill{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,252,245,.84)}}
+    @media(prefers-reduced-motion:reduce){.panel,.hair,.row,.row>*,.book::before,.gfill{transition:none}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="scroll" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../stretchy-header/" rel="prev" aria-label="Previous: Stretchy Header"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Stretchy Header</span></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">01.29 · Scroll-Based</p>
+    <h1>Solid Header</h1>
+    <p class="hb-lede">A see-through menu bar turns solid as you scroll down. Best for hero pages.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Scroll it</h2><p>Scroll inside the box, or press Play and it scrolls for you.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage" data-look="white" tabindex="0" role="region" aria-label="The page of a guesthouse by the sea, with a menu bar that turns solid once the picture has passed">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <linearGradient id="g-rock" x1="0" x2="1"><stop offset=".1" stop-color="#c4835f"/><stop offset=".45" stop-color="#7f6654"/><stop offset=".72" stop-color="#46504e"/><stop offset="1" stop-color="#2f4145"/></linearGradient>
+        <linearGradient id="g-grass" x1="0" x2="1"><stop offset="0" stop-color="#b9a95f"/><stop offset=".35" stop-color="#6f8052"/><stop offset="1" stop-color="#3c5a49"/></linearGradient>
+        <linearGradient id="g-dusk" x2="0" y2="1"><stop stop-color="#8fb4b8"/><stop offset="1" stop-color="#f8cf9c"/></linearGradient>
+        <radialGradient id="g-lamp"><stop stop-color="#fff0bd" stop-opacity=".75"/><stop offset=".35" stop-color="#ffe39b" stop-opacity=".3"/><stop offset="1" stop-color="#ffe39b" stop-opacity="0"/></radialGradient>
+        <symbol id="s-mark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6.5 11.5a5.5 5.5 0 0 1 11 0M2 15.5q2.5-2.4 5 0t5 0 5 0 5 0M5 20q2.3-2.2 4.7 0t4.7 0 4.7 0"/></g></symbol>
+        <symbol id="s-clouds" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice">
+          <g fill="#33596a" opacity=".7"><path d="M40 92C130 76 250 74 350 86 262 98 130 102 40 92ZM620 60C700 48 820 50 900 60 810 70 700 70 620 60Z"/></g>
+          <path fill="#f0b58a" opacity=".6" d="M580 172C660 162 790 160 880 171 790 182 660 184 580 172ZM70 219C130 211 220 210 280 217 220 225 130 227 70 219ZM420 206C480 200 580 199 640 205 580 212 480 213 420 206Z"/>
+          <path fill="#ffd9a6" opacity=".8" d="M310 229C360 224 430 224 490 228 430 233 360 234 310 229ZM640 223C680 219 720 219 760 222 720 226 680 227 640 223Z"/>
+        </symbol>
+        <symbol id="s-swell" viewBox="0 0 1000 136" preserveAspectRatio="xMidYMin slice"><g fill="none" stroke-linecap="round"><path stroke="#f6c897" stroke-width="1.6" opacity=".5" d="M40 9h120M230 14h70M560 8h150M760 15h90M110 21h60M640 22h80"/><path stroke="#a9c1bb" stroke-width="2" opacity=".32" d="M20 36h140M280 44h90M590 38h120M160 58h110M700 56h160M40 76h180M520 80h130"/><path stroke="#0d2833" stroke-width="3" opacity=".4" d="M90 48h130M620 50h90M240 70h150M60 98h210M560 102h200M330 118h180"/></g></symbol>
+        <symbol id="s-glint" viewBox="0 0 160 136" preserveAspectRatio="xMidYMin meet"><g stroke="#ffe3ae" stroke-linecap="round" fill="none"><path stroke-width="3.4" d="M56 4h48M44 10.500h70"/><path stroke-width="3.6" opacity=".88" d="M62 18h50M40 24.500h42M96 25h24"/><path stroke-width="4" opacity=".7" d="M54 34h62M36 42h40M94 43h34"/><path stroke-width="4.4" opacity=".5" d="M64 54h52M30 64h52M102 65h30"/><path stroke-width="5" opacity=".32" d="M50 78h66M72 93h62M28 95h26"/><path stroke-width="5" opacity=".18" d="M54 111h58M36 126h40"/></g></symbol>
+        <symbol id="s-land" viewBox="0 0 520 400">
+          <path fill="url(#g-rock)" d="M520 400V196C470 188 380 202 312 205L284 211 277 234 262 241 256 270 236 280 231 307 204 318 197 343 160 354 149 373 112 382 96 400Z"/>
+          <path fill="#eeb186" d="M284 211 277 234 262 241 256 270 236 280 231 307 204 318 197 343 160 354 149 373 112 382 96 400h62l18-22 40-9 14-26 26-10 8-30 20-14 6-34Z"/>
+          <path fill="#2b3b3f" opacity=".5" d="M330 232l-14 44 10 30-22 40 8 54h40l-12-48 20-46-12-34 8-40ZM430 224l-16 60 14 36-10 80h52l-14-70 12-52-18-54Z"/>
+          <path fill="#a5795d" opacity=".55" d="M378 226l-14 40 12 40-10 60 14 34 12-70-10-36 12-42ZM484 214l-8 46 12 40-6 60 14-54-8-40 6-52Z"/>
+          <path fill="url(#g-grass)" d="M520 192C474 184 384 198 312 200L282 207C278 211 281 217 288 218L306 222 322 218 340 227 362 219 386 230 412 219 440 226 462 217 492 225 520 216Z"/>
+          <path fill="none" stroke="#e8d49b" stroke-width="4" stroke-linecap="round" opacity=".75" d="M346 209C370 212 392 208 412 206"/>
+          <path fill="#f4e6cd" d="M319 206 325 112H351L357 206Z"/><path fill="#c95a3b" d="M322.7 150 321 176H355L353.4 150ZM325 112 324 125H352L351 112Z"/>
+          <path fill="#15313d" opacity=".34" d="M341 112H351L357 206H342Z"/><path fill="#fff6e0" opacity=".7" d="M325 112H329L324 206H319Z"/>
+          <path fill="#284450" d="M334 137h6v8h-6ZM333 190q4-7 8 0v16h-8ZM334 162h6v7h-6Z"/>
+          <path fill="#fff0bd" d="M328 90H348V107H328Z"/><circle cx="338" cy="98" r="44" fill="url(#g-lamp)"/>
+          <path fill="none" stroke="#223c47" stroke-width="1.8" d="M328 90V107M334.6 90V107M341.4 90V107M348 90V107"/>
+          <path fill="#1d3641" d="M320 106H356V112H320Z"/><path fill="#a8452b" d="M324 91Q338 70 352 91Z"/><path stroke="#1d3641" stroke-width="2" d="M338 79V71M321 106V100H355V106"/>
+          <path fill="#fbe9ca" d="M394 205V172L412 151 430 172V204Z"/><path fill="#b9b3a2" d="M430 172H486V199L430 204Z"/>
+          <path fill="#3a5560" d="M412 147 468 147 491 173H432Z"/><path fill="#24404b" d="M412 145 389 172 392 176 412 153 431 176 435 173Z"/><path fill="#8c4a35" d="M450 134h12v17h-12Z"/><path fill="#24404b" d="M448 132h16v4h-16Z"/>
+          <path fill="#ffd479" d="M439 180h11v12h-11ZM456 180h11v12h-11ZM472 180h9v12h-9Z"/><path fill="none" stroke="#6b6250" stroke-width="1.3" d="M444.5 180v12M461.5 180v12M476.5 180v12"/>
+          <circle cx="412" cy="169" r="4" fill="#35525d"/><path fill="#c95a3b" d="M407 184h10v21h-10Z"/>
+          <path fill="none" stroke="#e9dfc6" stroke-width="2" opacity=".8" d="M492 190v12M501 189v12M510 188v12M519 187v12M490 194l30-3"/>
+          <path fill="none" stroke="#17323e" stroke-width="2.4" stroke-linecap="round" d="M214 116q7-7 12 0 6-7 13 0M250 134q5-5 9 0 5-5 9 0M188 138q4-4 7 0 4-4 7 0"/>
+          <path fill="#1a333d" d="M52 400c2-12 14-18 26-16 8-10 24-8 30 2l14 14ZM186 400l12-16 18-4 16 20Z"/><path fill="none" stroke="#f7dcbb" stroke-width="3" stroke-linecap="round" opacity=".75" d="M20 396h30M128 393q12-6 24 0M170 398h24M236 396q14-6 30 0M300 398h60"/>
+        </symbol>
+        <symbol id="s-reeds" viewBox="0 0 200 120" preserveAspectRatio="xMinYMax meet"><path fill="#0d2430" d="M0 120V70C10 82 16 90 20 100 18 70 12 46 2 26 20 44 29 68 31 94 34 62 44 34 62 12 52 38 44 66 45 98 52 78 64 62 82 52 68 70 60 86 58 102 66 92 80 84 98 82 84 92 78 100 76 107 90 102 112 102 130 108 150 112 176 114 200 120Z"/></symbol>
+        <symbol id="s-r1" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid slice"><path fill="#ecd8b8" d="M0 0h240v150H0Z"/><path fill="#d9bf98" d="M0 118h240v32H0Z"/><path fill="#fbf4e6" d="M80 10h80v70H80Z"/><path fill="url(#g-dusk)" d="M86 16h68v58H86Z"/><path fill="#3f7480" d="M86 52h68v22H86Z"/><circle cx="106" cy="50" r="8" fill="#fff0c4"/><path fill="#3f7480" d="M94 52h24v7H94Z"/><path fill="#fff" d="M133 34v20h-12Z"/><path fill="#c95a3b" d="M135 38v16h8ZM119 56h26l-4 6h-18Z"/><path fill="#fbf4e6" d="M118 16h4v58h-4ZM76 80h88v5H76Z"/>
+          <path fill="#e9b48c" opacity=".55" d="M72 4h12v82H68ZM156 4h12l4 82h-16Z"/><g transform="translate(27)"><path fill="#7a4b32" d="M46 84h7v58h-7ZM190 104h7v38h-7Z"/><path fill="#fffaf0" d="M53 112h137v16H53Z"/><path fill="#c95a3b" d="M94 106q48-7 96 2v26H94Z"/><path fill="#a9432a" d="M94 122h96v12H94Z"/><path fill="none" stroke="#f3d3ae" stroke-width="3" d="M112 104v30M120 103v31M166 105v29M174 106v28"/><rect x="55" y="95" width="38" height="18" rx="8" fill="#fff"/><path fill="#d9d2c4" d="M58 108q17 6 34 0v3q-17 5-34 1Z"/></g>
+          <g transform="translate(-192)"><path fill="#7a4b32" d="M208 116h26v4h-26ZM212 120h3v24h-3ZM227 120h3v24h-3Z"/><path fill="#f8d48d" d="M213 84h16l5 18h-26Z"/><path fill="#7a4b32" d="M219.5 102h3v14h-3Z"/></g></symbol>
+        <symbol id="s-r2" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid slice"><path fill="#bfd0cc" d="M0 0h240v150H0Z"/><path fill="#f1e7d3" d="M0 0h96L22 118H0Z"/><path fill="#dccfb6" d="M240 0h-96l74 118h22Z"/><path fill="#a98058" d="M92 0h8L25 118h-6ZM140 0h8l73 118h-6Z"/><path fill="#c79a6c" d="M0 118h240v32H0Z"/><path fill="none" stroke="#b0845a" stroke-width="1.5" d="M0 128h240M0 139h240"/>
+          <circle cx="120" cy="42" r="28" fill="#fbf4e6"/><circle cx="120" cy="42" r="23" fill="#23495a"/><path fill="#ffeec2" d="M126 26a13 13 0 1 0 9 21 11 11 0 0 1-9-21Z"/><path fill="#ffeec2" d="M107 36h2v2h-2ZM111 52h2v2h-2ZM133 56h2v2h-2Z"/><path fill="#fbf4e6" d="M118.5 19h3v46h-3ZM97 40.500h46v3H97Z" opacity=".9"/>
+          <path fill="#6f4a33" d="M78 138V92q0-12 12-12h60q12 0 12 12v46Z"/><path fill="#fffaf0" d="M82 108h76v30H82Z"/><rect x="86" y="95" width="32" height="17" rx="7" fill="#fff"/><rect x="122" y="95" width="32" height="17" rx="7" fill="#efe9dc"/><path fill="#2f6373" d="M78 112q42-7 84 0v30H78Z"/><path fill="#244f5d" d="M78 128h84v14H78Z"/><path fill="none" stroke="#9fc2c0" stroke-width="2.5" d="M78 119q42-7 84 0"/>
+          <path fill="#6f4a33" d="M178 120h24v4h-24ZM182 124h3v18h-3ZM195 124h3v18h-3Z"/><path fill="#c95a3b" d="M183 109h14v3h-14ZM181 112h18v4h-18Z"/><path fill="#f2e3c4" d="M184 116h13v4h-13Z"/></symbol>
+        <symbol id="s-r3" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid slice"><path fill="#e4d9be" d="M0 0h240v150H0Z"/><path fill="#c08a5b" d="M0 122h240v28H0Z"/><path fill="#fbf4e6" d="M78 8h84v116H78Z"/><path fill="#cfe3dc" d="M83 13h74v109H83Z"/><path fill="#8fb08a" d="M83 58q12-14 24-6 10-16 26-4 12-8 24 4v70H83Z"/><path fill="#5f8a62" d="M83 84q16-14 30 0 12 6 14 38H83ZM157 78q-16-4-22 12-6 10-4 32h26Z"/><path fill="#f0dcb0" d="M112 122q2-22 8-34 4 14 14 34Z"/><path fill="#c95a3b" d="M92 92h4v4h-4ZM101 86h4v4h-4ZM98 101h4v4h-4ZM146 90h4v4h-4ZM150 101h4v4h-4Z"/><circle cx="143" cy="30" r="9" fill="#fff0c4"/>
+          <path fill="#fbf4e6" d="M78 8 58 2v132l20-10ZM162 8l20-6v132l-20-10Z"/><path fill="#a9c9c1" d="M74 16 62 12v52l12-4ZM74 68l-12 4v46l12-6ZM166 16l12-4v52l-12-4ZM166 68l12 4v46l-12-6Z"/><path fill="#f7ddb0" opacity=".7" d="M83 122h74l26 28H60Z"/>
+          <path fill="#b5472c" d="M24 116h26l-4 26H28Z"/><path fill="#4f7d57" d="M36 116C30 96 20 88 10 86c14-4 24 4 27 14-1-16 2-28 12-36 0 14-2 24-8 38 6-8 14-10 22-8-10 4-17 10-20 22Z"/><path fill="none" stroke="#6f4a33" stroke-width="4" stroke-linecap="round" d="M198 86v56M198 116h26v26"/><path fill="#c95a3b" d="M196 110h30v7h-30Z"/></symbol>
+        <symbol id="s-walk" viewBox="0 0 440 300" preserveAspectRatio="xMidYMid slice"><path fill="#cfe2df" d="M0 0h440v300H0Z"/><circle cx="120" cy="66" r="26" fill="#fff3d0"/><path fill="#fff" opacity=".7" d="M210 52c30-10 70-9 100 0-30 9-70 9-100 0ZM30 100c24-7 52-7 76 0-24 6-52 6-76 0Z"/><path fill="#6ba0a5" d="M0 120h440v180H0Z"/><path fill="none" stroke="#d7ebe6" stroke-width="2.5" stroke-linecap="round" opacity=".7" d="M20 136h60M110 146h50M40 164h90M150 176h40M14 196h70"/>
+          <path fill="#8ba08c" d="M250 128c20-22 44-30 70-32 40-3 80 2 120 0v60H240Z"/><path fill="#fbf4e6" d="M316 97l3-34h10l3 34Z"/><path fill="#c95a3b" d="M317 84h14l1 7h-15.500ZM317 63q7-12 14 0Z"/><path fill="#c98f68" d="M250 128l-14 18-4 22 40-10 30-20Z"/>
+          <path fill="#6f8f63" d="M440 134c-60-4-110 4-150 26-30 18-58 40-74 62L160 300h280Z"/><path fill="#d79a6e" d="M290 160c-30 18-58 40-74 62L160 300h-44l20-34 30-14 10-32 32-14 14-24 40-14Z"/><path fill="#a9765a" d="M216 222 160 300h-26l30-32 14-28 26-12 12-24 30-22Z" opacity=".7"/>
+          <path fill="#f3e2ba" d="M440 246c-60-8-110-6-120-24-8-16 40-22 70-34 16-8 14-18-4-22l-12 1c12 5 10 10-2 15-32 12-88 20-84 46 4 28 70 26 152 46Z"/>
+          <path fill="#517049" d="M440 268c-60-14-130-16-180-4-34 8-60 20-78 36h258Z"/><g fill="#fbf4e6"><circle cx="232" cy="284" r="3.5"/><circle cx="262" cy="290" r="3"/><circle cx="306" cy="276" r="3"/><circle cx="204" cy="294" r="3"/></g><g fill="#f0b33f"><circle cx="246" cy="278" r="3"/><circle cx="286" cy="288" r="3.5"/><circle cx="332" cy="284" r="3"/></g>
+          <path fill="#6f4a33" d="M306 150h38v4h-38ZM306 158h38v4h-38ZM310 162h4v9h-4ZM336 162h4v9h-4Z"/><path fill="#6f4a33" d="M236 188h6v64h-6Z"/><path fill="#8d6243" d="M214 194h48l10 8-10 8h-48ZM258 216h-42l-9 7 9 7h42Z"/><path stroke="#fbf4e6" stroke-width="2.5" d="M222 202h32M222 223h28"/>
+          <path fill="none" stroke="#24404b" stroke-width="2.5" stroke-linecap="round" d="M176 92q8-8 14 0 7-8 15 0M214 108q5-5 9 0 5-5 9 0"/></symbol>
+        <symbol id="s-table" viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice"><path fill="#d6a273" d="M0 0h480v240H0Z"/><path fill="none" stroke="#bd8759" stroke-width="2" d="M0 48h480M0 100h480M0 152h480M0 204h480M90 0v48M300 48v52M60 100v52M400 152v52M180 204v36"/><path fill="#f4efe2" d="M112 0h206v240H112Z"/><path fill="#5f8f97" d="M124 0h6v240h-6ZM134 0h2v240h-2ZM300 0h6v240h-6ZM294 0h2v240h-2Z"/>
+          <g fill="#4a2f1c" opacity=".2"><circle cx="225" cy="130" r="80"/><circle cx="378" cy="82" r="43"/><circle cx="386" cy="184" r="27"/></g>
+          <circle cx="216" cy="120" r="80" fill="#fffdf7"/><circle cx="216" cy="120" r="60" fill="#eee7d8"/><circle cx="216" cy="120" r="57" fill="#faf6ec"/>
+          <path fill="#fff" stroke="#e8dfcc" stroke-width="2" d="M176 108c4-20 28-24 40-14 16-6 26 8 20 22 4 16-14 26-28 20-18 6-38-8-32-28Z"/><circle cx="206" cy="114" r="13" fill="#f0a92e"/><path fill="none" stroke="#ffe0a0" stroke-width="3" stroke-linecap="round" d="M199 110q3-5 8-5"/>
+          <path fill="#a9683a" d="M222 142c-6-12 8-20 16-16l18 10c12 6 8 20-2 20l-12 16c-6 6-32-8-30-18Z"/><path fill="#e8b877" d="M226 142c-4-8 6-14 12-11l16 9c8 4 6 12-2 12l-13 16c-5 3-22-6-21-12Z"/><path fill="#ffe9a8" d="M232 143l12 6-6 9-11-6Z"/>
+          <circle cx="248" cy="96" r="10" fill="#c9412c"/><circle cx="262" cy="108" r="8.5" fill="#d9553a"/><path fill="none" stroke="#ffb7a0" stroke-width="2.5" stroke-linecap="round" d="M243 93q2-3 5-3M258 105q2-2 4-2"/><path fill="#5f8a52" d="M180 142c10-6 22 0 24 10-10 4-22 0-24-10Z"/>
+          <path fill="none" stroke="#8e9a9c" stroke-width="5" stroke-linecap="round" d="M322 126v80"/><path fill="none" stroke="#b9c4c4" stroke-width="3" stroke-linecap="round" d="M96 58v22q0 8 7 8t7-8V58M103 58v116"/>
+          <circle cx="370" cy="74" r="43" fill="#fffdf7"/><circle cx="370" cy="74" r="33" fill="#e6dccb"/><path fill="none" stroke="#fffdf7" stroke-width="8" stroke-linecap="round" d="M394 54l14-12"/><circle cx="370" cy="74" r="29" fill="#fffdf7"/><circle cx="370" cy="74" r="24" fill="#6b3f26"/><path fill="none" stroke="#c99566" stroke-width="3.5" stroke-linecap="round" d="M356 72q4-12 16-12M362 84q10 4 18-4"/>
+          <circle cx="380" cy="178" r="27" fill="#f3ead8"/><circle cx="380" cy="178" r="22" fill="#a5273a"/><path fill="#d24a57" d="M366 172q6-12 18-10-10 4-12 14ZM384 190q8 0 10-8 2 10-10 8Z"/><path fill="none" stroke="#cbd3d0" stroke-width="4.5" stroke-linecap="round" d="M386 180l34 20"/>
+          <path fill="#4a2f1c" opacity=".2" d="M29 184c-6-22 10-46 32-46 18 0 26 16 20 34-6 20-22 34-36 30-8-2-14-10-16-18Z"/><path fill="#c98c4e" d="M22 176c-6-22 10-46 32-46 18 0 26 16 20 34-6 20-22 34-36 30-8-2-14-10-16-18Z"/><path fill="none" stroke="#f0cf9a" stroke-width="5" stroke-linecap="round" d="M34 162l24-14M36 178l28-16"/></symbol>
+      </svg>
+      <!-- Shown only in See inside (the parts) and Compare (the half names); one zero-height layer that stays at the top of the box -->
+      <div class="hud" aria-hidden="true">
+        <div class="in">
+          <i class="band"></i><i class="ln"></i>
+          <div class="ghost"><i class="gfill"></i></div>
+          <svg class="arw" viewBox="0 0 24 62"><path d="M12 58V5M4 13l8-9 8 9"/><path d="M12 58V5M4 13l8-9 8 9"/></svg>
+          <i class="mk"></i>
+          <p class="cap c-pan" data-hb-caption>The bar’s panel: see-through</p>
+          <p class="cap c-ln" data-hb-caption>Switches at this line</p><p class="cap c-st" data-hb-caption>Starts to show here</p>
+          <p class="cap c-mk" data-hb-caption>End of the picture</p>
+        </div>
+        <p class="cap hname hn1" data-hb-caption>Always clear</p><p class="cap hname hn2" data-hb-caption>Turns solid</p>
+      </div>
+      <div class="rows" id="rows">
+        <div class="half"><div class="site" id="site">
+          <div class="bar" id="bar"><i class="panel"></i><i class="hair"></i>
+            <div class="row"><span class="brand"><svg aria-hidden="true"><use href="#s-mark"/></svg>Saltwind</span><span class="nav"><span>Rooms</span><span>Walks</span><span>Breakfast</span></span><span class="book"><span>Book</span></span><i class="menu"></i></div>
+          </div>
+          <div class="veil"></div>
+          <div class="pic">
+            <svg class="clouds" aria-hidden="true"><use href="#s-clouds"/></svg><i class="sun"></i>
+            <div class="sea"><svg class="swell" aria-hidden="true"><use href="#s-swell"/></svg><svg class="glint" aria-hidden="true"><use href="#s-glint"/></svg></div>
+            <svg class="land" aria-hidden="true"><use href="#s-land"/></svg><svg class="reeds" aria-hidden="true"><use href="#s-reeds"/></svg>
+            <div class="hello"><h3>Sleep by the sea</h3><p>Saltwind, a guesthouse at the road’s end.</p></div>
+          </div>
+          <div class="page">
+            <div class="rooms"><header><h4>Rooms</h4><p>Nine of them, and every one hears the waves.</p></header>
+              <div class="cards"><div class="card"><svg aria-hidden="true"><use href="#s-r1"/></svg><b>Harbor</b><small>Sea view, red blanket</small></div><div class="card"><svg aria-hidden="true"><use href="#s-r2"/></svg><b>Attic</b><small>One bed, round window</small></div><div class="card"><svg aria-hidden="true"><use href="#s-r3"/></svg><b>Garden</b><small>Doors onto the grass</small></div></div></div>
+            <div class="walks"><svg aria-hidden="true"><use href="#s-walk"/></svg><div class="words"><h4>The lighthouse path</h4><p>An hour along the cliffs, with a bench halfway and gulls for company.</p></div></div>
+            <div class="table"><div class="words"><h4>Breakfast until eleven</h4><p>Eggs from the yard, bread still warm, plum jam from the pantry.</p></div><svg aria-hidden="true"><use href="#s-table"/></svg></div>
+            <div class="foot"><p>Saltwind guesthouse</p><p>The light stays on all night.</p></div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-scroll" data-hb-autoscroll><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>Play</button>
+      <button class="hb-play" type="button" id="btn-top" data-hb-top><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Back to top</button>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the hidden panel is drawn just below the bar; when the end of the picture meets the blue line, the panel fades in behind the words. Scroll the box or press Play to watch.</p>
+      <p data-hb-for="compare" hidden>Always clear loses its white words over the light page; Turns solid puts a panel behind the words in time. Scroll the box or press Play to watch.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then scroll again or press Play.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="when-lbl">When it turns solid</p>
+        <div class="seg" id="when-seg" role="group" aria-labelledby="when-lbl">
+          <button type="button" data-v="right" aria-pressed="false">Right away</button>
+          <button type="button" data-v="after" class="on" aria-pressed="true">After the picture</button>
+          <button type="button" data-v="little" aria-pressed="false">Little by little</button>
+        </div>
+        <p class="hb-hint">Little by little follows the scroll; the others switch with a short fade.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="look-lbl">Look when solid</p>
+        <div class="seg" id="look-seg" role="group" aria-labelledby="look-lbl">
+          <button type="button" data-v="white" class="on" aria-pressed="true">White</button>
+          <button type="button" data-v="frost" aria-pressed="false">Frosted glass</button>
+          <button type="button" data-v="dark" aria-pressed="false">Dark</button>
+        </div>
+        <p class="hb-hint">Frosted glass lets the page show through, blurred.</p>
+      </div>
+      <div class="hb-setting">
+        <label class="hb-switch-row"><span>Gets slimmer too</span><input class="hb-switch" type="checkbox" role="switch" id="slim-tog" checked autocomplete="off"></label>
+        <p class="hb-hint">A slimmer bar leaves more room for the page.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a header that turns solid to [the page with a large picture at the top]. Start with the menu bar see-through, lying over the picture, with light words that read well on it. As the visitor scrolls, fade in a solid panel behind the words at the point the settings choose, and change the words to a color that reads well on it. Scrolling back to the top makes the bar see-through again. Keep the panel as its own layer and fade only that, never the words. A slimmer bar must not move the page. Check that the words can be read over every part of the page. If the visitor has reduced motion turned on, switch at once without a fade. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A solid header starts as a see-through menu bar that lies over a large picture, with only its light words showing. As you scroll, a solid panel fades in behind the words and the words change to a color that reads well on it, so the menu stays readable over the rest of the page. Back at the top the bar is clear again.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Hero pages</li><li>Travel and photo sites</li><li>Landing pages</li><li>Portfolios</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Pages without a top picture</li><li>Dense app screens</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../stretchy-header/"><b>Stretchy Header</b><span>The top picture stretches when you pull the page down</span></a><a class="hb-rel" href="../hide-on-scroll-header/"><b>Hide-on-Scroll Header</b><span>The bar slides away as you scroll down and back as you scroll up</span></a><a class="hb-rel" href="../cover-card-to-fixed-header/"><b>Cover Card to Fixed Header</b><span>A tall cover folds into a slim bar</span></a><a class="hb-rel" href="../scroll-background-color/"><b>Scroll-Driven Background Color</b><span>The whole page changes color from section to section</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $ = q => document.querySelector(q), stage = $('#stage'), site = $('#site'), bar = $('#bar');
+  const panel = bar.querySelector('.panel'), hair = bar.querySelector('.hair'), row = bar.querySelector('.row'), gfill = $('.gfill');
+  const band = $('.band'), line = $('.ln'), mark = $('.mk'), capPanel = $('.c-pan'), capLine = $('.c-ln'), capMark = $('.c-mk'), capStart = $('.c-st');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+  const ease = t => t * t * (3 - 2 * t);                       // soft at both ends
+
+  // Compare's first half: a copy of the site, made once, whose bar never changes. The pictures are shared symbols, so no id is doubled
+  const first = site.parentNode.cloneNode(true);
+  first.classList.add('first'); first.inert = true; first.setAttribute('aria-hidden', 'true');
+  first.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  first.querySelectorAll('.panel,.hair,.veil').forEach(n => n.remove());
+  $('#rows').prepend(first);
+
+  // The three ways to turn solid are one rule: the panel grows from 0 to 1 between two places of the scroll. "from" and "to" are
+  // the same place where it switches; the short fade then comes from the transitions in the stylesheet
+  let when = 'after', look = 'white', slims = true, mode = 'normal';
+  let H = 0, BAR = 0, SLIM = 0, from = 0, to = 0, lastY = 0, p = -1, snapping = 0, softening = 0;
+  function measure() {
+    if (BAR !== row.offsetHeight) { BAR = row.offsetHeight; p = -1; snap(); } // another bar height: draw it again
+    H = stage.clientHeight;
+    const css = getComputedStyle(stage), size = name => parseFloat(css.getPropertyValue(name));
+    SLIM = size('--slim');
+    to = when === 'right' ? 20 : H - BAR - size('--lead');     // just before the end of the picture reaches the bar
+    from = when === 'little' ? Math.round(to * .3) : to;
+    if (calm.matches) from = to = Math.round((from + to) / 2); // reduced motion: one switch, no growing
+    stage.classList.toggle('follow', from < to);
+    placeInside();
+  }
+
+  // Only opacity and transform change, each on a layer of its own, and nothing is written while the value stays the same
+  function draw() {
+    const y = stage.scrollTop, next = from < to ? ease(clamp((y - from) / (to - from), 0, 1)) : +(y >= to - .5);
+    if (Math.abs(y - lastY) > H * .6) snap();                  // a jump shows its new place at once
+    lastY = y;
+    if (next !== p) { p = next; paint(); }
+    moveMark(y);
+  }
+  function paint() {
+    const up = slims ? SLIM * p : 0, solid = p > (look === 'frost' ? .55 : .38); // past this the other words read better
+    panel.style.opacity = hair.style.opacity = gfill.style.opacity = p;
+    panel.style.transform = gfill.style.transform = `scaleY(${1 - up / BAR})`;
+    hair.style.transform = `translateY(${-up}px)`;
+    row.style.transform = `translateY(${-up / 2}px)`;
+    bar.classList.toggle('on', solid);
+    bar.classList.toggle('dark-words', look !== 'dark');
+    say(capPanel, 'The bar’s panel: ' + (p < .05 ? 'see-through' : p > .95 ? 'now solid' : 'partly solid'));
+  }
+  const say = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+  function snap() {
+    stage.classList.add('snap');
+    cancelAnimationFrame(snapping);
+    snapping = requestAnimationFrame(() => { snapping = requestAnimationFrame(() => stage.classList.remove('snap')); });
+  }
+  function soften() {                                          // a changed setting eases, also where the bar follows the scroll
+    stage.classList.add('soft');
+    clearTimeout(softening);
+    softening = setTimeout(() => stage.classList.remove('soft'), 400);
+  }
+
+  // See inside: the line (or the two lines) sits where the end of the picture is when the bar turns solid, and the marker rides on that end
+  function placeInside() {
+    const a = H - to, b = H - from;
+    line.style.transform = `translateY(${a}px)`;
+    band.style.cssText = `top:${a}px;height:${b - a}px;display:${b > a ? 'block' : 'none'}`;
+    capLine.style.transform = `translateY(${Math.min(a, H - 16)}px)`;
+    capStart.style.cssText = `transform:translateY(${b}px);display:${b > a ? 'block' : 'none'}`;
+    say(capLine, b > a ? 'Fully solid here' : 'Switches at this line');
+  }
+  function moveMark(y) {
+    if (mode !== 'inside') return;
+    const at = H - y, gone = clamp((BAR - at) / 16, 0, 1);     // past the bar the picture has gone, and its marker with it
+    mark.style.transform = `translateY(${Math.min(Math.max(at, 0), H - 2)}px)`;
+    capMark.style.transform = `translateY(${clamp(at, BAR, H - 16)}px)`;
+    mark.style.opacity = capMark.style.opacity = 1 - gone;
+  }
+
+  const note = $('.hb-mode-notes').firstElementChild, noteText = note.textContent;
+  function describe() {
+    say(note, from < to ? noteText.replace('when the end of the picture meets the blue line, the panel fades in', 'while the end of the picture passes the blue lines, the panel grows solid')
+      : calm.matches ? noteText.replace('fades in behind', 'appears behind') : noteText);
+    stage.setAttribute('aria-label', mode === 'inside' ? 'The guesthouse page with the solid panel of its menu bar drawn just below the bar, and a mark where it switches'
+      : mode === 'compare' ? 'The guesthouse page twice: with a menu bar that stays clear, and with one that turns solid'
+      : 'The page of a guesthouse by the sea, with a menu bar that turns solid as you scroll');
+  }
+  function refresh() { measure(); draw(); describe(); }
+  document.addEventListener('hb:mode', e => { mode = e.detail.mode; refresh(); });
+
+  stage.addEventListener('scroll', draw, { passive: true });
+  // Back to top, and Play from the end, jump the box before the click gets here: the bar jumps with it
+  document.addEventListener('click', e => {
+    const button = e.target.closest('#btn-top,#btn-scroll');
+    if (button && button.id === 'btn-top') snap();
+    if (button) draw();
+  });
+  function choices(id, pick) {
+    const buttons = document.querySelectorAll(id + ' button');
+    buttons.forEach(b => b.addEventListener('click', () => {
+      buttons.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+      pick(b.dataset.v); refresh();
+    }));
+  }
+  choices('#when-seg', v => { when = v; soften(); });
+  choices('#look-seg', v => { snap(); stage.dataset.look = look = v; paint(); });
+  $('#slim-tog').addEventListener('change', e => { slims = e.target.checked; soften(); paint(); });
+  calm.addEventListener('change', refresh);
+  new ResizeObserver(refresh).observe(stage);
+  refresh();
+</script>
+</body>
+</html>

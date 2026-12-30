@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X-Ray Lens: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="A round window follows your pointer and shows what is inside. Best for products. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/x-ray-lens/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="X-Ray Lens: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="A round window follows your pointer and shows what is inside. Best for products. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/x-ray-lens/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="X-Ray Lens: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="A round window follows your pointer and shows what is inside. Best for products. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "X-Ray Lens", "name": "X-Ray Lens", "description": "A round window follows your pointer and shows what is inside. Best for products. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/x-ray-lens/", "inLanguage": "en", "articleSection": "Micro-Interactions", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Micro-Interactions, X-Ray Lens"}</script>
+  <style>
+    :root{--ui-accent:#ff9d5c}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    /* --r: the window's radius when open; --edge: the window's rim */
+    .stage{--r:80px;--edge:#e8fbfd;position:relative;overflow:hidden;background:#0d1114;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+    .defs{position:absolute;width:0;height:0;overflow:hidden}
+    .mag{position:absolute;inset:0;overflow:hidden;cursor:crosshair}
+    .sheet{position:absolute;overflow:hidden}
+    .pic{position:absolute;display:block;overflow:visible}
+    .mag:focus-visible{outline:none}
+    .mag:focus-visible::after{content:"";position:absolute;inset:3px;z-index:3;border:2px solid var(--ui-accent);border-radius:12px;pointer-events:none}
+    /* The window: a round hole moved to the pointer by a transform. The inside picture in it moves the other way by the same
+       amount, so it stands still over the outside. The rim is a disc 2.5px wider behind it, so it keeps its width at every size. */
+    .rim,.glass{position:absolute;left:0;top:0;width:calc(var(--r) * 2);height:calc(var(--r) * 2);border-radius:50%;pointer-events:none;will-change:transform}
+    .rim{background:var(--edge);box-shadow:0 8px 24px rgba(0,0,0,.6)}
+    .glass{overflow:hidden;background:#04090b}
+    .behind{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+    .soft .rim{display:none}
+    .soft .glass{border-radius:0;background:none;-webkit-mask-image:radial-gradient(closest-side,#000 48%,transparent);mask-image:radial-gradient(closest-side,#000 48%,transparent)}
+    .off .rim,.off .glass,.off .hole,.off .beam,.off .ray{visibility:hidden}
+    /* A pretend pointer: for Show me, for the arrow keys and for the half of Compare the real one is not over */
+    .ptr{position:absolute;left:0;top:0;width:22px;height:26px;opacity:0;transition:opacity .18s;pointer-events:none;z-index:4;will-change:transform}
+    .ptr path{transform-origin:3px 2px;transition:transform .16s}
+    .ptr.on{opacity:1}
+    .wide .ptr path{transform:scale(.82)}
+    .dim,.hole,.beam,.ray,.twin,.cap{display:none}
+    .cap{position:absolute;left:0;top:0;z-index:3;max-width:var(--cap,none);padding:3px 8px;border-radius:6px;background:rgba(9,12,14,.92);color:#f1f6f6;font:600 13px/1.25 var(--hb-font);pointer-events:none}
+    .stage[data-hb-mode="inside"] .cap.in,.stage[data-hb-mode="compare"] .cap.half{display:block}
+    /* See inside: the two pictures as two sheets, the outside in front with a real hole, the inside behind it, dim but for the spot */
+    .stage[data-hb-mode="inside"] .sheet{border-radius:10px;box-shadow:0 0 0 1.5px rgba(232,251,253,.38),0 14px 30px rgba(0,0,0,.5)}
+    .stage[data-hb-mode="inside"] .front{z-index:1;will-change:mask-image}
+    .stage[data-hb-mode="inside"] .dim{display:block;opacity:.4}
+    .stage[data-hb-mode="inside"] :is(.hole,.beam,.ray){display:block;position:absolute;left:0;top:0;z-index:2;pointer-events:none;will-change:transform}
+    .hole{width:calc(var(--r) * 2);height:calc(var(--r) * 2);border-radius:50%;border:2.5px solid var(--edge)}
+    .stage[data-hb-mode="inside"] .beam{z-index:0;width:calc(var(--len) + var(--r) * 2);height:calc(var(--r) * 2);border-radius:var(--r);background:rgba(150,232,240,.13);transform-origin:var(--r) 50%}
+    .stage[data-hb-mode="inside"] .mag::before{content:"";position:absolute;left:var(--x);top:var(--y);width:var(--w);height:calc(var(--w) / 1.6);border:1.5px dashed rgba(232,251,253,.5);border-radius:10px}
+    .ray{width:var(--len);height:1.5px;background:var(--edge);opacity:.75;transform-origin:0 50%}
+    .soft .hole{border-style:dashed;opacity:.6}
+    /* Compare: a copy whose inside picture is stuck to the window beside the real one; one pointer moves both */
+    .stage[data-hb-mode="compare"] .twin{display:block}
+    .cap.half{white-space:nowrap}
+    @media(max-width:600px),(max-height:500px){.cap{font-size:12px;padding:2px 7px}.ptr{width:17px;height:20px}}
+    @media(prefers-reduced-motion:reduce){.ptr,.ptr path{transition:none}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../hover-image-preview/" rel="prev" aria-label="Previous: Hover Image Preview"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Hover Image Preview</span></a><a href="../spotlight-tour/" rel="next" aria-label="Next: Spotlight Tour"><span><span class="hb-dir">Next: </span>Spotlight Tour</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">04.46 · Micro-Interactions</p>
+    <h1>X-Ray Lens</h1>
+    <p class="hb-lede">A round window follows your pointer and shows what is inside. Best for products.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Hover it</h2><p>Point at the suitcase and hold to see it all, drag a finger across it (or Tab to it and use the arrow keys), or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage off">
+      <svg class="defs" aria-hidden="true"><defs>
+        <linearGradient id="xr-lea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cf8a55"/><stop offset=".45" stop-color="#ae673c"/><stop offset="1" stop-color="#7d4325"/></linearGradient>
+        <linearGradient id="xr-dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b4227"/><stop offset="1" stop-color="#572b16"/></linearGradient>
+        <linearGradient id="xr-br" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7ae"/><stop offset=".5" stop-color="#d0a04a"/><stop offset="1" stop-color="#8d6123"/></linearGradient>
+        <pattern id="xr-belt" width="150" height="40" patternUnits="userSpaceOnUse" x="-5"><path fill="#3b424a" d="M0 0h150v40H0z"/><path fill="#444c55" d="M4 0h52v40H4z"/><path fill="#23282e" d="M0 0h3v40H0z"/><path fill="#59626c" d="M3 0h1.5v40H3z"/></pattern>
+        <pattern id="xr-roll" width="75" height="40" patternUnits="userSpaceOnUse" x="-5"><path fill="#0a171c" d="M10 0h40v40H10z"/><path fill="#12303a" d="M10 0h1.5v40H10zM48.500 0h1.500v40h-1.500z"/></pattern>
+        <!-- Shapes both pictures use, so they line up exactly: corner caps, straps, buckles, locks, the handle and its tag -->
+        <path id="xr-cor" d="M50 136V100A36 36 0 0 1 86 64H122Q120 134 50 136Z"/>
+        <path id="xr-cors" d="M57 128Q112 124 114 71"/>
+        <g id="xr-riv"><circle cx="66" cy="112" r="3.200"/><circle cx="74" cy="88" r="3.200"/><circle cx="98" cy="78" r="3.200"/></g>
+        <path id="xr-tip" d="M151 118H185V236L168 252 151 236Z"/>
+        <path id="xr-buc" fill-rule="evenodd" d="M147 128H189A6 6 0 0 1 195 134V162A6 6 0 0 1 189 168H147A6 6 0 0 1 141 162V134A6 6 0 0 1 147 128ZM150 136V160H186V136Z"/>
+        <path id="xr-lock" d="M208 58H236A3 3 0 0 1 239 61V84A6 6 0 0 1 233 90H211A6 6 0 0 1 205 84V61A3 3 0 0 1 208 58Z"/>
+        <path id="xr-han" d="M264 60V46Q264 23 288 23H352Q376 23 376 46V60"/>
+        <path id="xr-mnt" d="M252 52H276V68H252ZM364 52H388V68H364Z"/>
+        <path id="xr-tag" d="M414 13 424 5H482A5 5 0 0 1 487 10V36A5 5 0 0 1 482 41H424L414 33Z"/>
+        <g id="xr-out">
+          <path fill="#1b1f24" d="M-900-500H1540V900H-900Z"/><path fill="#8d979f" d="M-900-126H1540V-104H-900ZM-900 504H1540V526H-900Z"/><path fill="#c9d1d6" d="M-900-126H1540V-121H-900ZM-900 504H1540V509H-900Z"/>
+          <path fill="url(#xr-belt)" d="M-900-104H1540V504H-900Z"/>
+          <g fill="#0c0f12" opacity=".2"><rect x="48" y="70" width="560" height="334" rx="46"/><rect x="52" y="72" width="550" height="324" rx="42"/><rect x="54" y="74" width="542" height="317" rx="38"/></g>
+          <use href="#xr-han" fill="none" stroke="#3d1d0e" stroke-width="20"/><use href="#xr-han" fill="none" stroke="#7b4227" stroke-width="15"/>
+          <path d="M260 46Q261 19 288 18.500H352" fill="none" stroke="#b9764c" stroke-width="2.500" stroke-linecap="round"/><path d="M288 25H352" stroke="#e6bd8e" stroke-width="1.500" stroke-dasharray="6 4"/>
+          <rect x="50" y="64" width="540" height="320" rx="36" fill="url(#xr-lea)" stroke="#4b2512" stroke-width="3"/>
+          <path d="M53 108Q53 67 94 67H546" fill="none" stroke="#efb98a" stroke-width="2.500" stroke-linecap="round" opacity=".75"/>
+          <!-- Wear: rubbed patches and scratches -->
+          <g fill="#e0a573" opacity=".2"><path d="M214 340Q250 330 300 344 290 358 240 356 212 354 214 340Z"/><path d="M402 262Q430 250 438 276 434 300 414 294 398 284 402 262Z"/><path d="M506 210Q540 196 556 220 548 244 520 238Z"/></g>
+          <g fill="none" stroke="#e9b384" stroke-width="1.600" stroke-linecap="round" opacity=".6"><path d="M206 128 232 118M212 134 226 129M508 300 536 316M518 298 548 315M92 214 112 238M424 106 440 122"/></g>
+          <rect x="64" y="78" width="512" height="292" rx="25" fill="none" stroke="#ecc598" stroke-width="1.800" stroke-dasharray="7 5" opacity=".8"/>
+          <!-- Stickers: a mountain, a palm at sunset, a wave and a worn star -->
+          <g transform="translate(262 186) rotate(-9)"><circle cx="2" cy="4" r="51" fill="#3a1b0c" opacity=".35"/><circle r="50" fill="#f6eedb"/><circle r="44" fill="#4aa3a8"/><circle cx="17" cy="-17" r="11" fill="#f6eedb"/>
+            <path d="M-40 18-13-24 6 8 17-6 40 19A44 44 0 0 1-40 18Z" fill="#234a5e"/><path d="M-13-24-24-7-17-10-12-4-6-9-2-6Z" fill="#f6eedb"/><path d="M17-6 9 4 15 2 20 6 25 2Z" fill="#f6eedb"/><path d="M-42 13Q-14 6 6 20T43 10A44 44 0 0 1-42 13Z" fill="#e9774f"/></g>
+          <g transform="translate(382 176) rotate(7)"><rect x="-42" y="-55" width="90" height="118" rx="7" fill="#3a1b0c" opacity=".35"/><rect x="-45" y="-59" width="90" height="118" rx="7" fill="#f6eedb"/><rect x="-38" y="-52" width="76" height="104" rx="3" fill="#f4a944"/>
+            <path d="M-38-6H38V52H-38Z" fill="#e9774f"/><circle cx="8" cy="0" r="21" fill="#f9dc8c"/><path d="M-38 18H38V49Q38 52 35 52H-35Q-38 52-38 49Z" fill="#b8434f"/><path d="M-6 24H22M-2 31H18M2 38H14" stroke="#f9dc8c" stroke-width="2.600" stroke-linecap="round"/>
+            <path d="M-19 52Q-15 16-8-16L-3-15Q-10 18-11 52Z" fill="#2b2233"/><path d="M-6-17Q-22-34-34-18-20-24-6-17-26-18-29 0-18-12-6-17-14-4-8 8-3-6-6-17 6-14 9 1 13-14-6-17 14-30 23-13 14-37-6-17-2-38-16-42-6-34-6-17Z" fill="#2b2233"/></g>
+          <g transform="translate(318 306) rotate(-4)"><rect x="-64" y="-31" width="134" height="68" rx="34" fill="#3a1b0c" opacity=".35"/><rect x="-67" y="-35" width="134" height="68" rx="34" fill="#f6eedb"/><rect x="-61" y="-29" width="122" height="56" rx="28" fill="#f3cf9b"/>
+            <path d="M-60 6Q-44-26-12-24 14-22 14-6 12 4 2 1 10 12 26 8 44 2 60 6 56 27 33 27H-33Q-56 27-60 6Z" fill="#1f6d86"/><path d="M-46 14Q-34-14-10-15 6-14 5-5 0-9-7-6-18 0-10 12 2 22 26 17L50 14Q44 27 33 27H-33Q-42 24-46 14Z" fill="#4aa3a8"/><path d="M-51-7Q-36-25-12-24 14-22 14-6 12 4 2 1 8-6 2-12-10-22-51-7Z" fill="#f6eedb"/><path d="M-30 20Q-18 14-6 20M16 23Q26 17 38 21" fill="none" stroke="#f6eedb" stroke-width="2.200" stroke-linecap="round"/></g>
+          <path d="M102 262 108 277 124 278 112 288 116 304 102 295 88 304 92 288 80 278 96 277Z" fill="#f1c260" stroke="#f6eedb" stroke-width="4" stroke-linejoin="round" opacity=".9"/>
+          <!-- Straps, buckles, corners, locks: the left ones drawn, the right ones mirrored -->
+          <g id="xr-side"><path d="M148 64H188V384H148Z" fill="url(#xr-dk)"/><path d="M148 64V384M188 64V384" stroke="#3d1d0e" stroke-width="1.500"/><path d="M190 66V382" stroke="#3a1b0c" stroke-width="4" opacity=".3"/><path d="M153 64V384M183 64V384" stroke="#d9a877" stroke-width="1.400" stroke-dasharray="6 5"/>
+            <use href="#xr-tip" fill="#8a4c2c" stroke="#3d1d0e" stroke-width="1.500"/><path d="M155 170V234L168 246 181 234V170" fill="none" stroke="#e0b183" stroke-width="1.400" stroke-dasharray="6 5"/><g fill="#341708"><circle cx="168" cy="184" r="3"/><circle cx="168" cy="202" r="3"/><circle cx="168" cy="220" r="3"/></g>
+            <use href="#xr-buc" y="2.500" fill="#2c1408" opacity=".5"/><use href="#xr-buc" fill="url(#xr-br)" stroke="#6f4a17" stroke-width="1"/><path d="M168 134V166" stroke="#f3d68f" stroke-width="4.500" stroke-linecap="round"/><rect x="144" y="258" width="48" height="13" rx="3" fill="#6a3820" stroke="#3d1d0e" stroke-width="1.500"/></g>
+          <use href="#xr-side" transform="matrix(-1 0 0 1 640 0)"/>
+          <g id="xr-two"><g id="xr-one"><use href="#xr-cor" fill="url(#xr-dk)" stroke="#3d1d0e" stroke-width="2"/><use href="#xr-cors" fill="none" stroke="#d9a877" stroke-width="1.500" stroke-dasharray="6 5"/><use href="#xr-riv" fill="url(#xr-br)" stroke="#4b2512" stroke-width=".8"/></g><use href="#xr-one" transform="matrix(-1 0 0 1 640 0)"/></g>
+          <use href="#xr-two" transform="matrix(1 0 0 -1 0 448)"/>
+          <use href="#xr-lock" fill="url(#xr-br)" stroke="#6f4a17"/><use href="#xr-lock" transform="matrix(-1 0 0 1 640 0)" fill="url(#xr-br)" stroke="#6f4a17"/><path d="M222 70V79M418 70V79" stroke="#4b2f0b" stroke-width="3.500" stroke-linecap="round"/>
+          <use href="#xr-mnt" fill="url(#xr-br)" stroke="#6f4a17"/><path d="M374 34Q398 40 423 24" fill="none" stroke="#e9dfc8" stroke-width="2.200"/>
+          <g transform="rotate(13 414 23)"><use href="#xr-tag" y="4" fill="#0c0f12" opacity=".3"/><use href="#xr-tag" fill="#f6eedb"/><circle cx="423" cy="23" r="3.200" fill="#3b424a"/><path d="M434 5H444V41H434Z" fill="#e9774f"/><path d="M452 16H478M452 23H470M452 30H476" stroke="#8b8574" stroke-width="2.400" stroke-linecap="round"/></g>
+        </g>
+        <!-- The inside, on the same outline: thin things faint, metal bright, as an x-ray shows them; the duck is the one warm thing -->
+        <g id="xr-in">
+          <path fill="#04090b" d="M-900-500H1540V900H-900Z"/><path fill="url(#xr-roll)" d="M-900-104H1540V504H-900Z"/><path d="M-900-104H1540M-900 504H1540" stroke="#1d4a55" stroke-width="3"/>
+          <rect x="50" y="64" width="540" height="320" rx="36" fill="#0b2a33" stroke="#8fe0e6" stroke-width="3"/><rect x="60" y="74" width="520" height="300" rx="27" fill="none" stroke="#4fa9b5" stroke-width="1.500" opacity=".8"/>
+          <g fill="#57c3cf" stroke="#8fe0e6" stroke-width="1.200">
+            <g id="xi-side"><path d="M148 64H188V384H148Z" fill-opacity=".07" stroke-opacity=".3"/><use href="#xr-tip" fill-opacity=".1" stroke-opacity=".35"/><use href="#xr-buc" fill="#dff8fb" style="fill-opacity:var(--bf,.42);stroke-opacity:var(--bs,.7)"/><path d="M168 134V166" stroke="#dff8fb" style="stroke-opacity:var(--bs,.6)" stroke-width="4" stroke-linecap="round"/><use href="#xr-lock" fill-opacity=".4"/><path d="M211 65V83M233 65V83" stroke="#dff8fb" stroke-width="2.600" stroke-linecap="round"/><path d="M222 65A4.500 4.500 0 0 1 224.500 73.200L226 82H218L219.500 73.200A4.500 4.500 0 0 1 222 65Z" fill="#04090b" fill-opacity=".9" stroke="#dff8fb"/></g>
+            <use href="#xi-side" transform="matrix(-1 0 0 1 640 0)" style="--bf:.12;--bs:.34"/>
+            <g id="xi-two"><g id="xi-one"><use href="#xr-cor" fill-opacity=".12" stroke-opacity=".5"/><use href="#xr-riv" fill="#dff8fb" stroke="none"/></g><use href="#xi-one" transform="matrix(-1 0 0 1 640 0)"/></g><use href="#xi-two" transform="matrix(1 0 0 -1 0 448)"/>
+            <g fill="#dff8fb" fill-opacity=".55"><path d="M204 366H240V390H204ZM400 366H436V390H400Z"/><path d="M200 384H244M396 384H440" stroke-width="5" stroke="#dff8fb" stroke-linecap="round"/><use href="#xr-mnt" fill-opacity=".8"/></g>
+          </g>
+          <use href="#xr-han" fill="none" stroke="#57c3cf" stroke-width="17" opacity=".22"/><use href="#xr-han" fill="none" stroke="#dff8fb" stroke-width="3.500"/>
+          <path d="M374 34Q398 40 423 24" fill="none" stroke="#4fa9b5" stroke-width="1.500"/><use href="#xr-tag" transform="rotate(13 414 23)" fill="#57c3cf" fill-opacity=".08" stroke="#4fa9b5" stroke-width="1.500"/>
+          <g fill="#57c3cf" stroke="#9be6ec" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <!-- shirt -->
+            <g fill-opacity=".1" stroke-opacity=".55" stroke-width="1.600"><path d="M250 106H390V262Q320 270 250 262Z"/><path d="M250 118H262V262M390 118H378V263" fill="none" stroke-opacity=".3"/><path d="M296 104Q320 122 344 104L354 118 332 140 320 122 308 140 286 118Z" fill-opacity=".2"/><path d="M315 128V266M325 128V266" fill="none"/><path d="M342 160H370V190L356 197 342 190Z" fill-opacity=".1"/><g fill="#dff8fb" fill-opacity=".8" stroke="none"><circle cx="320" cy="146" r="2.600"/><circle cx="320" cy="174" r="2.600"/><circle cx="320" cy="202" r="2.600"/><circle cx="320" cy="230" r="2.600"/></g></g>
+            <!-- umbrella -->
+            <g transform="translate(92 340) rotate(-40)"><path d="M0-4A13 13 0 0 0 26-4M26-4V-6" fill="none" stroke="none"/><path d="M-2-6Q-6 12 8 13 20 13 22 0H182" fill="none" stroke="#dff8fb" stroke-width="3.500"/><path d="M52-4 58-10Q110-15 164-2V2Q110 15 58 10L52 4Z" fill-opacity=".22" stroke-width="1.600"/><path d="M58-5Q110-8 164 0 110 8 58 5" fill="none" stroke-width="1.300"/></g>
+            <!-- camera -->
+            <g transform="translate(86 104)"><path d="M12 16H44L54 2H92L102 16H134A12 12 0 0 1 146 28V88A12 12 0 0 1 134 100H12A12 12 0 0 1 0 88V28A12 12 0 0 1 12 16Z" fill-opacity=".3"/><rect x="13" y="8" width="20" height="8" rx="2" fill-opacity=".5"/><rect x="112" y="6" width="22" height="10" rx="2" fill-opacity=".6"/><path d="M59 22 73 6 87 22Z" fill="#dff8fb" fill-opacity=".55"/>
+              <g fill-opacity=".35" stroke-width="1.600"><rect x="7" y="32" width="22" height="58" rx="4"/><rect x="117" y="32" width="22" height="58" rx="4"/><path d="M12 32V90M18 32V90M24 32V90M122 32V90M128 32V90M134 32V90" stroke-opacity=".6"/></g><path d="M29 36H117M29 86H117" stroke-width="1.300" stroke-dasharray="3 3"/>
+              <circle cx="73" cy="60" r="35" fill="#0b2a33" fill-opacity=".65" stroke="#dff8fb" stroke-width="3"/><circle cx="73" cy="60" r="28" fill-opacity=".25"/><circle cx="73" cy="60" r="19" fill-opacity=".3" stroke="#dff8fb"/><path d="M73 41 81 54M89.500 50.500 82 63M89.500 69.500 75 70M73 79 65 66M56.500 69.500 64 57M56.500 50.500 71 50" stroke-width="1.600"/><circle cx="73" cy="60" r="8" fill="#dff8fb" fill-opacity=".9" stroke="none"/><g fill="#dff8fb" stroke="none"><circle cx="40" cy="26" r="2"/><circle cx="106" cy="26" r="2"/><circle cx="40" cy="94" r="2"/><circle cx="106" cy="94" r="2"/></g></g>
+            <!-- shoes -->
+            <g transform="translate(410 96)"><g id="xi-shoe"><path d="M6 10Q8 3 18 6L46 8Q54 24 74 29L114 37Q140 42 143 56H7Q1 34 6 10Z" fill-opacity=".2"/><path d="M4 56H144Q146 65 138 67H60L54 63H40V74H8Q4 66 4 56Z" fill-opacity=".45"/><path d="M12 12Q16 34 34 40 60 50 134 50" fill="none" stroke-width="1.300" stroke-opacity=".7"/><path d="M56 20 48 32M66 25 58 38M77 29 70 42" stroke-width="2.600"/><g stroke="#dff8fb" stroke-width="2"><path d="M14 60V70M22 60V70M30 60V70M50 59 88 60" /></g><g fill="#dff8fb" stroke="none"><circle cx="54" cy="19" r="2.400"/><circle cx="64" cy="24" r="2.400"/><circle cx="75" cy="28" r="2.400"/></g></g></g>
+            <use href="#xi-shoe" transform="matrix(-1 0 0 1 560 166)"/>
+            <!-- book -->
+            <g transform="translate(336 196) rotate(9)"><rect width="80" height="112" rx="4" fill-opacity=".28"/><path d="M12 0V112" /><path d="M76 5V107M72 5V107M68 5V107" stroke-width="1.200" stroke-opacity=".7"/><path d="M24 22H58M24 31H50" stroke-width="3" stroke-opacity=".7"/><path d="M50 60V120L55 114 60 120V60" fill="#dff8fb" fill-opacity=".25" stroke-width="1.300"/></g>
+            <!-- headphones -->
+            <path d="M438 300V292A46 46 0 0 1 530 292V300" fill="none" stroke-width="10" stroke-opacity=".35"/><path d="M438 300V292A46 46 0 0 1 530 292V300" fill="none" stroke="#dff8fb" stroke-width="2.600"/><path d="M438 332Q436 356 460 352T500 350" fill="none" stroke-width="1.800"/>
+            <g id="xi-cup"><rect x="426" y="290" width="24" height="46" rx="10" fill-opacity=".35"/><rect x="448" y="295" width="9" height="36" rx="4.500" fill-opacity=".2"/><rect x="434" y="302" width="9" height="22" rx="2" fill="#dff8fb" fill-opacity=".9" stroke="none"/><path d="M431 298V328" stroke-width="1.300"/></g><use href="#xi-cup" transform="matrix(-1 0 0 1 968 0)"/>
+            <!-- toothbrush -->
+            <path d="M308 350Q346 343 376 348L410 349A5 5 0 0 1 410 358L376 358Q344 361 308 358A4 4 0 0 1 308 350Z" fill-opacity=".3" stroke-width="1.600"/><path d="M382 348V338M387 348V338M392 348V338M397 348V338M402 348V338M407 348V338" stroke-width="2.200"/>
+          </g>
+          <!-- the rubber duck: hollow, with its squeaker -->
+          <g fill="#ffb43a" stroke="#ffdf8e" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"><path id="xi-duck" d="M208 283Q222 294 243 285 234 276 235 262 238 243 257 243 277 244 279 262 279 272 273 280 296 290 293 312 289 336 251 336 216 336 209 312 205 297 208 283Z" fill-opacity=".66"/><path d="M216 296Q214 330 251 330 284 330 287 310M241 262Q243 249 257 249" fill="none" stroke-width="1.300" stroke-opacity=".7"/><path d="M279 256 297 260Q298 269 279 270Z" fill="#ff9d5c" fill-opacity=".7" stroke="#ffc59b"/><path d="M228 302Q244 294 262 302 258 320 240 320 230 316 228 302Z" fill-opacity=".3" stroke-width="1.800"/><circle cx="264" cy="258" r="3.600" fill="#fff6dc" stroke="none"/><path d="M244 328H258V336H244Z" fill="#fff6dc" fill-opacity=".85" stroke-width="1.300"/></g>
+        </g>
+      </defs></svg>
+      <div class="mag" id="mag" tabindex="0" role="img" aria-label="A closed leather suitcase with stickers: point at it, touch it or use the arrow keys to see what is packed inside through a round window">
+        <div class="sheet front"><svg class="pic" viewBox="0 0 640 400" aria-hidden="true"><use href="#xr-out"/></svg></div>
+        <div class="sheet back"><svg class="pic dim" viewBox="0 0 640 400" aria-hidden="true"><use href="#xr-in"/></svg>
+          <span class="rim"></span><div class="glass"><div class="behind"><svg class="pic" viewBox="0 0 640 400" aria-hidden="true"><use href="#xr-in"/></svg></div></div></div>
+        <span class="beam"></span><span class="ray"></span><span class="ray"></span><span class="hole"></span>
+        <svg class="ptr" viewBox="0 0 22 26" aria-hidden="true"><path d="M3 2V20.500L7.600 16.400 10.700 23.500 14.200 22 11.200 15.100H17.400Z" fill="#fff" stroke="#14181c" stroke-width="1.600" stroke-linejoin="round"/></svg>
+      </div>
+      <p class="cap in" id="c-out" aria-hidden="true" data-hb-caption>Outside: what you see first</p>
+      <p class="cap in" id="c-in" aria-hidden="true" data-hb-caption>Inside: same size, right behind</p>
+      <p class="cap in" id="c-hole" aria-hidden="true" data-hb-caption>Only the hole moves</p>
+      <p class="cap half" id="c-one" aria-hidden="true" data-hb-caption>Moves with the window</p>
+      <p class="cap half" id="c-two" aria-hidden="true" data-hb-caption>Stays in place</p>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the closed case and its x-ray are two pictures of the same size. The one in front has a round hole that follows your pointer; the one behind never moves.</p>
+      <p data-hb-for="compare" hidden>Moves with the window: the x-ray slides along, so every spot shows the same things. Stays in place: only the window moves, so both pictures line up; move over either one, or press Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then point at the suitcase or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="size-lbl">Window size</p>
+        <div class="seg" id="size-seg" role="group" aria-labelledby="size-lbl">
+          <button type="button" data-r="60" aria-pressed="false">Small</button>
+          <button type="button" data-r="84" class="on" aria-pressed="true">Medium</button>
+          <button type="button" data-r="116" aria-pressed="false">Large</button>
+        </div>
+        <p class="hb-hint">A bigger window shows more at once.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="edge-lbl">Edge</p>
+        <div class="seg" id="edge-seg" role="group" aria-labelledby="edge-lbl">
+          <button type="button" data-edge="ring" class="on" aria-pressed="true">Clear ring</button>
+          <button type="button" data-edge="soft" aria-pressed="false">Soft</button>
+        </div>
+        <p class="hb-hint">Soft fades out like a flashlight.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="follow-lbl">How it follows</p>
+        <div class="seg" id="follow-seg" role="group" aria-labelledby="follow-lbl">
+          <button type="button" data-follow="now" class="on" aria-pressed="true">Right with you</button>
+          <button type="button" data-follow="soft" aria-pressed="false">Softly behind</button>
+        </div>
+        <p class="hb-hint">Softly glides after your pointer.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Opens wide while you press</span><input class="hb-switch" type="checkbox" role="switch" id="wide-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">Hold the button down, or Enter, or keep a finger still, to see it all.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add an x-ray lens to [the picture you want people to look inside]. Prepare two pictures of the same size that line up exactly: the outside, which everyone sees, and the inside. While the pointer is over the picture, show the inside through a window that follows it, with the size and edge the settings choose. Keep the inside picture still and move only the window: shift the window one way and the picture in it the other way by the same amount, with transforms. On touch screens, show the window just above the finger; from the keyboard, show it on focus and move it with the arrow keys. If the visitor has reduced motion turned on, show it without growing or gliding. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>An x-ray lens lets people look inside a picture: a window follows the pointer and shows a second picture of the same thing, such as its inner parts, exactly where the first one hides them. The two pictures have the same size and outline, so an edge that starts on the outside goes on in the window. Only the window moves; the picture in it stands still.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Product pages</li><li>Tech and repair sites</li><li>Teaching</li><li>Before-and-after pictures</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Pictures with nothing to hide</li><li>Long reading pages</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../magnifier-lens/"><b>Magnifier Lens</b><span>A lens shows the same picture, only bigger</span></a><a class="hb-rel" href="../before-after-slider/"><b>Before/After Slider</b><span>A line dragged across two pictures uncovers one over the other</span></a><a class="hb-rel" href="../spotlight-hover/"><b>Spotlight Hover Glow</b><span>A light follows the pointer across cards</span></a><a class="hb-rel" href="../cursor-follower/"><b>Cursor Follower</b><span>A shape trails the pointer, from the keyboard too</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const stage=document.querySelector('.stage'),mag=document.getElementById('mag'),slowTog=document.getElementById('slow-tog'),wideTog=document.getElementById('wide-tog');
+  const reduceMQ=matchMedia('(prefers-reduced-motion: reduce)'),phoneMQ=matchMedia('(max-width:600px),(max-height:500px)');
+  const cap=id=>({el:document.getElementById(id),w:0,h:0}),cOut=cap('c-out'),cIn=cap('c-in'),cHole=cap('c-hole'),cOne=cap('c-one'),cTwo=cap('c-two');
+  const LABELS={normal:mag.getAttribute('aria-label'),
+    inside:'Two sheets: the closed suitcase in front with a round hole in it, and behind it the x-ray of the same suitcase, bright only where the hole is',
+    compare:'The suitcase twice: a window whose x-ray slides along with it, so every spot shows the same things, and a window whose x-ray stays in place'};
+  // The drawing's own units (640 by 400): its middle, the things Show me visits, and the spot by which
+  // Compare's first half has its x-ray stuck to the window (the headphones)
+  const FRAME=1000/60,MID=[320,224],CAMERA=[159,164],DUCK=[250,292],SHOES=[484,168],STUCK=[484,308];
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const parts=el=>{const q=s=>el.querySelector(s);return{el,front:q('.front'),back:q('.back'),pics:[...el.querySelectorAll('.pic')],rim:q('.rim'),glass:q('.glass'),behind:q('.behind'),hole:q('.hole'),beam:q('.beam'),rays:[...el.querySelectorAll('.ray')],ptr:q('.ptr')}};
+  const real=parts(mag),aim={x:320,y:224},now={x:320,y:224,r:0},vel={x:0,y:0,r:0};
+  // aim: where the window should be; now: where it is and how open (1 is its size), both in the drawing's units. g: the picture's
+  // box (w,h), the drawing's place and scale in it (px,py,k) and, in See inside, where the front and the back sheet lie
+  let size=84,mode='normal',twin=null,g={w:1,h:1,px:0,py:0,k:1,fx:0,fy:0,bx:0,by:0},R=80,X=0,Y=0,on=false,soft=false,glides=false,wide=false,chase=0;
+  let mouseIn=null,keyed=false,touchId=null,holdId=0,tapId=0,last=null,tween=null,raf=0,lastT=null,low=false,side=0;
+  let runId=0,plan=[],pause=0,span=0;
+  const frames=()=>twin&&mode==='compare'?[twin,real]:[real];
+  const box=(el,x,y,w,h)=>{const s=el.style;s.left=x+'px';s.top=y+'px';s.width=w+'px';s.height=h+'px'};
+
+  // Sizes, on a resize, a mode or a setting. See inside lays the two sheets on a diagonal; Compare puts its halves side by side, or
+  // one above the other when the box is narrow. The pictures share one box, so they line up everywhere.
+  function measure(){
+    const W=stage.clientWidth,H=stage.clientHeight,small=phoneMQ.matches;if(!W||!H)return;
+    let w=W,h=H,pl=0,pt=0;Object.assign(g,{fx:0,fy:0,bx:0,by:0});
+    if(mode==='inside'){
+      const flat=W/H>1.7,m=small?8:12;
+      w=flat?Math.min((W-2*m+16)/2,(H-2*m-(small?34:42))*1.6):Math.min(W*.64,(H-2*m-8)/2*1.6);h=w/1.6;
+      const far=flat?Math.min(W-2*m-w,w*1.06):W-2*m-w,x=(W-w-far)/2;Object.assign(g,{flat,fx:x,fy:m,bx:x+far,by:H-m-h});
+    }else if(mode==='compare'){
+      const side=W/2>=230;
+      if(side){w=(W-4)/2;pt=30}else{h=(H-4)/2;pl=92}
+      box(twin.el,0,0,w,h);box(mag,W-w,H-h,w,h);
+      for(const [c,x,y] of [[cOne,8,8],[cTwo,W-w+8,H-h+8]]){c.el.style.width=side?'':'84px';c.el.style.whiteSpace=side?'':'normal';c.el.style.transform=`translate(${x}px,${y}px)`}
+    }
+    if(mode!=='compare')box(mag,0,0,W,H);
+    const k=Math.min((w-pl)/640,(h-pt)/400);
+    Object.assign(g,{w,h,k,px:pl+(w-pl-640*k)/2,py:pt+(h-pt-400*k)/2});
+    R=size*k*(small&&mode==='normal'?1.25:1)*(soft?1.3:1);
+    stage.style.setProperty('--r',R+'px');if(mode==='inside'){stage.style.setProperty('--x',g.fx+'px');stage.style.setProperty('--y',g.fy+'px');stage.style.setProperty('--w',w+'px')}stage.style.setProperty('--len',Math.hypot(g.bx-g.fx,g.by-g.fy)+'px');
+    for(const f of frames()){box(f.front,g.fx,g.fy,w,h);box(f.back,g.bx,g.by,w,h);f.behind.style.width=w+'px';f.behind.style.height=h+'px';for(const p of f.pics)box(p,g.px,g.py,640*k,400*k)}
+    if(mode==='inside')placeCaps(W,H);
+    draw(true);
+  }
+  // The window's middle in the box, in px. In See inside it keeps its whole ring on the front sheet, so the hole is always a hole
+  function place(){
+    X=g.px+now.x*g.k;Y=g.py+now.y*g.k;
+    if(mode==='inside'){const r=R*clamp(now.r,1,1.9),a=Math.min(r,g.w/2),b=Math.min(r,g.h/2);X=clamp(X,a,g.w-a);Y=clamp(Y,b,g.h-b)}
+  }
+  // The window over its spot. The inside picture in it is moved back by the same amount, so it stands still on the case; in
+  // Compare's first half it is stuck to the window instead. The rim shrinks away with the window. snap: a mode or a size is new.
+  function draw(snap){
+    place();const s=now.r,x=X,y=Y;
+    stage.classList.toggle('off',s<.01);stage.classList.toggle('wide',wide);
+    for(const f of frames()){
+      const ghost=(running()||keyed||mode!=='normal'&&!mouseIn)&&touchId===null||mouseIn&&mouseIn!==f;
+      f.ptr.classList.toggle('on',!!ghost&&on);
+      f.ptr.style.transform=`translate(${g.fx+g.px+aim.x*g.k-3}px,${g.fy+g.py+aim.y*g.k-2}px)`;
+      if(s<.01)continue;
+      const cx=f===real?x:g.px+STUCK[0]*g.k,cy=f===real?y:g.py+STUCK[1]*g.k;
+      f.rim.style.transform=`translate(${x-R}px,${y-R}px) scale(${s+2.5/R*Math.min(1,s*5)})`;
+      f.glass.style.transform=`translate(${x-R}px,${y-R}px) scale(${s})`;
+      f.behind.style.transform=`translate(${R-cx/s}px,${R-cy/s}px) scale(${1/s})`;
+    }
+    if(mode==='inside')drawHole(x,y,s,snap||reduceMQ.matches);
+  }
+  // See inside: a real hole in the front sheet, and lines from its edges to the same spot on the sheet behind. As the hole opens
+  // wide, ring, lines and name fade and a faint print of the case stays, so the front sheet never goes missing.
+  function drawHole(x,y,s,snap){
+    const r=R*s,dx=g.bx-g.fx,dy=g.by-g.fy,a=Math.atan2(dy,dx),nx=-Math.sin(a)*r,ny=Math.cos(a)*r,sx=g.fx+x,sy=g.fy+y,shut=clamp((1.9-s)/.7,0,1);
+    const left=`rgba(0,0,0,${.24*(1-shut)})`,m=s<.01?'none':`radial-gradient(circle at ${x}px ${y}px,${left} ${soft?r*.48:r}px,#000 ${r+.7}px)`;
+    real.front.style.webkitMaskImage=m;real.front.style.maskImage=m;
+    real.hole.style.transform=`translate(${sx-R}px,${sy-R}px) scale(${s})`;real.hole.style.opacity=shut*(soft?.6:1);
+    real.beam.style.transform=`translate(${sx-R}px,${sy-R}px) rotate(${a}rad) scaleY(${s})`;real.beam.style.opacity=shut;
+    for(let i=0;i<2;i++){const d=i?1:-1,el=real.rays[i].style;el.transform=`translate(${sx+nx*d}px,${sy+ny*d}px) rotate(${a}rad)`;el.opacity=.75*shut}
+    // Its name sits over the hole, or under it where there is no room; it fades from one side to the other
+    const cw=cHole.w,ch=cHole.h,above=sy-r-ch-8;low=above<g.fy+(low?16:4)&&y<g.h/2+1;if(snap)side=+low;
+    cHole.el.style.opacity=shut*Math.abs(2*side-1);
+    cHole.el.style.transform=`translate(${clamp(sx-cw/2,g.fx+4,g.fx+g.w-cw-4)}px,${clamp(side<.5?above:sy+r+8,g.fy+4,g.fy+g.h-ch-4)}px)`;
+  }
+  // The two sheets' names in the free corners: under the front sheet and over the back one, as far off as
+  // the lines need to pass, or beside each on a narrow box, where a name that
+  // wraps is made as wide as its longest line and goes into the corner
+  function placeCaps(W,H){
+    const flat=g.flat,tight=!flat&&W-g.w<200,room=flat?g.w:W-g.w-2*g.fx-8,off=c=>clamp((c.w-R)*(g.by-g.fy)/(g.bx-g.fx)+7,8,Math.max(8,g.by-g.fy-c.h));
+    for(const c of [cOut,cIn,cHole]){c.el.style.transform='none';c.el.style.setProperty('--cap',c===cHole?'none':room+'px')}
+    if(tight)for(const c of [cOut,cIn]){const r=document.createRange();r.selectNodeContents(c.el);c.el.style.setProperty('--cap',Math.ceil(r.getBoundingClientRect().width)+15+'px')}
+    for(const c of [cOut,cIn,cHole]){c.w=c.el.offsetWidth;c.h=c.el.offsetHeight}
+    cOut.el.style.transform=`translate(${flat?g.fx:tight?W-g.fx-cOut.w:g.fx+g.w+8}px,${flat?g.fy+g.h+off(cOut):g.fy}px)`;
+    cIn.el.style.transform=`translate(${flat?g.bx+g.w-cIn.w:tight?g.fx:g.bx-cIn.w-8}px,${flat?g.by-cIn.h-off(cIn):g.by+g.h-cIn.h}px)`;
+  }
+
+  // One frame loop moves everything by the time that passed (a third of it in slow motion) and stops when all is at rest. The
+  // springs never swing past their goal and can be turned around at any moment; under reduced motion they jump. chase: the speed at
+  // which a window that waits elsewhere catches up with a new pointer; it rises until the window has arrived and sticks.
+  const reach=()=>{place();return Math.hypot(Math.max(X,g.w-X),Math.max(Y,g.h-Y))/R*(soft?2.1:1)+.05},goal=()=>on?wide?reach():1:0;
+  function spring(k,to,speed,dt){const d=now[k]-to,e=Math.exp(-speed*dt),t=(vel[k]+speed*d)*dt;now[k]=to+(d+t)*e;vel[k]=(vel[k]-speed*t)*e}
+  function stick(){now.x=aim.x;now.y=aim.y;vel.x=vel.y=chase=0}
+  function jump(){stick();now.r=goal();vel.r=0}
+  function step(ts){
+    const dt=(lastT===null?FRAME:Math.min(ts-lastT,50))/1000/(slowTog.checked?3:1),still=reduceMQ.matches;lastT=ts;raf=0;
+    if(tween){
+      const p=tween.p,t=tween.t=still?1:Math.min(1,tween.t+dt/tween.s),e=t*t*t*(t*(t*6-15)+10),q=1-e;
+      aim.x=q*q*p[0][0]+2*q*e*p[1][0]+e*e*p[2][0];aim.y=q*q*p[0][1]+2*q*e*p[1][1]+e*e*p[2][1];if(t>=1)tween=null;
+    }
+    let done=true;
+    if(still)jump();
+    else{
+      if((glides||chase)&&now.r>.02){
+        const v=glides?8:chase;spring('x',aim.x,v,dt);spring('y',aim.y,v,dt);
+        if(!glides&&((chase+=dt*170)>150||Math.hypot(aim.x-now.x,aim.y-now.y)<1))stick();
+      }else stick();
+      const to=goal();spring('r',to,wide||now.r>1.3?9:17,dt);
+      done=!tween&&Math.abs(now.r-to)+Math.abs(vel.r)/20<.004&&Math.abs(now.x-aim.x)+Math.abs(now.y-aim.y)<.4;if(done)jump();
+      side=clamp(side+(low?dt:-dt)/.2,0,1);
+    }
+    draw();if(!done||mode==='inside'&&side!==+low)raf=requestAnimationFrame(step);else lastT=null;
+  }
+  const kick=()=>{if(!raf){lastT=null;raf=requestAnimationFrame(step)}};
+  document.addEventListener('visibilitychange',()=>{lastT=null});
+  // The pointer's way to a spot in s seconds, on a slight bow as a hand moves it
+  function glide(to,s){const x=aim.x,y=aim.y,dx=to[0]-x,dy=to[1]-y;tween={t:0,s,p:[[x,y],[x+dx/2+dy*.16,y+dy/2-dx*.16],to]};kick()}
+
+  // At rest: no window in Normal; See inside holds it on the duck, Compare on the camera
+  const pose=()=>mode==='inside'?[250,278]:CAMERA;
+  function rest(at){
+    wide=false;on=mode!=='normal';
+    if(on){if(at){tween=null;[aim.x,aim.y]=pose();jump()}else glide(pose(),.5)}else if(at)jump();
+    at?draw(true):kick();
+  }
+  const running=()=>runId!==0,idle=()=>!mouseIn&&touchId===null&&!keyed&&!tapId&&!running(),untap=()=>{clearTimeout(tapId);tapId=0};
+  // A new spot for the window. When it lies further off than the pointer went (it came into the box, or from the other half), the
+  // window catches up instead of leaping there.
+  function point(x,y,went=0){
+    aim.x=clamp(x,-g.px/g.k,(g.w-g.px)/g.k);aim.y=clamp(y,-g.py/g.k,(g.h-g.py)/g.k);tween=null;on=true;
+    if(!chase&&now.r>.02&&Math.hypot(aim.x-now.x,aim.y-now.y)*g.k-went>R*.8)chase=20;
+    kick();
+  }
+  // The pointer's spot on the picture under it: in Compare either half, in See inside either sheet; one pointer moves both windows.
+  // A finger that is down has the window just above it, near the top beside it, so it never leaps to the other side.
+  function aimAt(e){
+    const f=frames().find(f=>{const b=f.el.getBoundingClientRect();return e.clientX<=b.right+2&&e.clientY<=b.bottom+2})||real,b=f.el.getBoundingClientRect();
+    let x=e.clientX-b.left,y=e.clientY-b.top;
+    if(mode==='inside'&&Math.hypot(x-g.bx-g.w/2,y-g.by-g.h/2)<Math.hypot(x-g.fx-g.w/2,y-g.fy-g.h/2)){x-=g.bx;y-=g.by}else{x-=g.fx;y-=g.fy}
+    if(touchId!==null)y=Math.max(Math.min(y,R*.5),y-R-(mode==='normal'?28:16));
+    point((x-g.px)/g.k,(y-g.py)/g.k,last?Math.hypot(e.clientX-last[0],e.clientY-last[1]):0);last=[e.clientX,e.clientY];return f;
+  }
+  const open=yes=>{wide=yes&&wideTog.checked;kick()};
+  // A mouse shows the window where it points, and holding its button opens it wide; a finger shows it while it is down, above the
+  // finger, and opens it wide when it stays still (touch-action none keeps the drag on the picture). A tap opens it on the spot for a
+  // moment. A run under way stops first.
+  stage.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'){if(e.pointerId===touchId){if(Math.hypot(e.clientX-hold[0],e.clientY-hold[1])>10){holdStill(e);wide=false;moved=true}aimAt(e)}return}
+    if(e.isTrusted&&running())stopRun();
+    untap();keyed=false;mouseIn=aimAt(e);if(!(e.buttons&1))wide=false;
+  });
+  stage.addEventListener('pointerleave',e=>{if(e.pointerType==='touch')return;mouseIn=last=null;if(e.isTrusted&&running())stopRun();if(idle())rest()});
+  let hold=[0,0],moved=false,downT=0;
+  function holdStill(e){hold=[e.clientX,e.clientY];clearTimeout(holdId);holdId=setTimeout(()=>{if(touchId!==null)open(true)},700)}
+  stage.addEventListener('pointerdown',e=>{
+    untap();
+    if(e.pointerType!=='touch'){if(e.button===0){mouseIn=aimAt(e);open(true)}return}
+    if(touchId!==null)return;
+    touchId=e.pointerId;try{stage.setPointerCapture(touchId)}catch(_){}
+    if(running())stopRun();keyed=moved=false;mouseIn=last=null;downT=performance.now();holdStill(e);aimAt(e);
+  });
+  ['pointerup','pointercancel'].forEach(t=>stage.addEventListener(t,e=>{
+    if(e.pointerId===touchId){
+      touchId=last=null;clearTimeout(holdId);
+      if(t==='pointerup'&&!moved&&performance.now()-downT<300){aimAt(e);last=null;tapId=setTimeout(()=>{tapId=0;if(idle())rest()},1500)}else rest();
+    }else if(e.pointerType!=='touch')open(false);
+  }));
+  stage.addEventListener('contextmenu',e=>{if(touchId!==null)e.preventDefault()});
+  // The keyboard: focus shows the window in the middle (in Compare over the camera), the arrows move it (Shift for bigger steps), Enter held down opens it wide,
+  // Escape puts it away
+  mag.addEventListener('focus',()=>{if(!mag.matches(':focus-visible'))return;if(running())stopRun();untap();keyed=true;point(...(mode==='compare'?CAMERA:MID))});
+  mag.addEventListener('blur',()=>{if(keyed){keyed=false;if(idle())rest()}});
+  mag.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){if(keyed){keyed=false;rest()}return}
+    const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],press=e.key==='Enter'||e.key===' ';
+    if(!d&&!press||e.altKey||e.ctrlKey||e.metaKey)return;
+    e.preventDefault();if(running())stopRun();untap();keyed=true;
+    if(press){on=true;open(true);return}
+    const st=e.shiftKey?.15:.04;point(aim.x+d[0]*st*g.w/g.k,aim.y+d[1]*st*g.h/g.k);
+  });
+  mag.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')open(false)});
+
+  // Show me: over the camera, the duck and the shoes, then once wide open (if that is on), then away, or back to its place in See
+  // inside and Compare. A step starts when the move before it is over, however slow, and its pause, which waits on a timer, too.
+  function stopRun(){clearTimeout(runId);runId=0;plan=[];pause=0;tween=null;wide=false}
+  function next(){
+    if(tween||Math.abs(now.r-goal())>span*.08+.004){runId=setTimeout(next,30);return}
+    if(pause){runId=setTimeout(next,pause);pause=0;return}
+    const go=plan.shift();
+    if(!go){runId=0;if(idle()&&mode!=='normal')rest();else draw();return}
+    runId=setTimeout(next,30);pause=go[1]+(reduceMQ.matches?500:0);go[0]();span=Math.abs(now.r-goal());
+  }
+  document.getElementById('btn-demo').addEventListener('click',()=>{
+    stopRun();untap();keyed=false;on=true;
+    if(mode==='normal'&&now.r<.02){aim.x=-20;aim.y=330;stick()}
+    plan=[[()=>glide(DUCK,.6),400],[()=>glide(SHOES,.65),300]];
+    if(Math.hypot(aim.x-CAMERA[0],aim.y-CAMERA[1])>20)plan.unshift([()=>glide(CAMERA,.55),250]);else pause=250;
+    if(wideTog.checked)plan.push([()=>open(true),300],[()=>open(false),0]);
+    plan.push([()=>{if(mode==='normal'){on=false;kick()}else glide(pose(),.6)},0]);
+    span=99;runId=setTimeout(next,0);kick();draw();
+  });
+  document.addEventListener('hb:input',()=>{if(running()){stopRun();if(idle())rest()}});
+  stage.addEventListener('focusin',e=>{if(e.isTrusted&&running())stopRun()});
+
+  // Compare's first half: a copy of the suitcase, made once, with no id, name or focus
+  function makeTwin(){
+    const el=mag.cloneNode(true);el.removeAttribute('id');el.classList.add('twin');el.inert=true;el.setAttribute('aria-hidden','true');
+    ['tabindex','role','aria-label'].forEach(a=>el.removeAttribute(a));stage.insertBefore(el,mag);twin=parts(el);
+  }
+  // The mode switch draws the mode at once: its layout, then its picture at rest
+  document.addEventListener('hb:mode',e=>{
+    mode=e.detail.mode;mag.setAttribute('aria-label',LABELS[mode]);if(mode!=='inside')real.front.style.webkitMaskImage=real.front.style.maskImage='';
+    if(mode==='compare'&&!twin)makeTwin();
+    if(reduceMQ.matches&&running())stopRun();
+    untap();measure();if(idle())rest(true);
+  });
+  new ResizeObserver(()=>{measure();if(idle()&&mode!=='normal')rest(true)}).observe(stage);
+  document.fonts?.ready.then(measure);
+
+  // A setting: the window eases from the size it had to its new one
+  function choices(id,pick){
+    const buttons=document.querySelectorAll('#'+id+' button');
+    buttons.forEach(b=>b.addEventListener('click',()=>{
+      buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});
+      const was=R;pick(b.dataset);measure();now.r*=was/R;draw();kick();
+    }));
+  }
+  choices('size-seg',d=>{size=+d.r});
+  choices('edge-seg',d=>{soft=d.edge==='soft';stage.classList.toggle('soft',soft)});
+  choices('follow-seg',d=>{glides=d.follow==='soft'});
+  measure();
+</script>
+</body>
+</html>

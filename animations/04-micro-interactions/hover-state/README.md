@@ -61,3 +61,4 @@ Each card also takes keyboard focus (`tabindex="0"`), and `:focus-visible` sits 
 - [Tooltip Reveal](../tooltip-reveal/) — pointing at an item shows a short note
 - [Click / Tap Ripple](../click-ripple/) — a ripple spreads from the spot you press
 - [Spotlight Hover Glow](../spotlight-hover/) — a soft light follows the pointer across a grid of cards
+- [Screenshot Scroll](../screenshot-scroll/) — a card whose long page scrolls by as you point

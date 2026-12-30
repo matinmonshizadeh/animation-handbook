@@ -74,3 +74,4 @@ Show me scrolls the box itself, one and a half boxes down and back, with each fr
 - [Scrollspy Navigation](../scrollspy-nav/) — a menu highlights the section you are reading
 - [Progress Bar](../progress-bar/) — a bar fills as you read down the page
 - [Smooth (Inertia) Scroll](../smooth-scroll/) — scrolling glides to a stop instead of jumping
+- [Solid Header](../solid-header/) — the bar stays and turns solid instead of hiding

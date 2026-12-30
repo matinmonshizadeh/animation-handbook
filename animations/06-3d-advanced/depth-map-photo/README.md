@@ -71,3 +71,4 @@ The picture also takes keyboard focus, and the keys stand in for the pointer: ea
 - [Image Distortion on Hover](../image-distortion-hover/) — a shader that moves pixels around the pointer
 - [Parallax 3D Tilt](../parallax-3d-tilt/) — a card leans toward the pointer
 - [3D Carousel](../carousel-3d/) — cards in a ring that turns in 3D
+- [Floating Pictures](../floating-pictures/) — whole pictures at different depths turn with your pointer

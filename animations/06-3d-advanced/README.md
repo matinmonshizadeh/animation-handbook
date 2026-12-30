@@ -34,6 +34,9 @@ WebGL, shaders, particles, 3D transforms, simulations, and other heavier effects
 | [Infinite Zoom](infinite-zoom/) | The view keeps zooming into pictures inside pictures. Best for page intros. |
 | [Water Ripple](water-ripple/) | Ripples spread from your finger and bend the picture below. Best for hero images. |
 | [Audio Visualizer](audio-visualizer/) | Bars dance to the music, from bass to treble. Best for music players. |
+| [Spiral Gallery](spiral-gallery/) | Pictures climb a spiral, like a winding staircase, as you scroll. Best for portfolios. |
+| [Fly-Through](fly-through/) | You fly forward past floating pictures as you scroll. Best for stories. |
+| [Floating Pictures](floating-pictures/) | Pictures hang in space and turn as you move your pointer. Best for hero sections. |
 
 ## Key concepts
 

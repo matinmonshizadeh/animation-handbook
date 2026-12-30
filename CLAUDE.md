@@ -249,7 +249,7 @@ keeps the page still. A scroll the page makes by itself, after a press or a key,
 it, and under reduced motion it fades. Its line lies inside it: a shadow outside would cost its letters their fine edges. An animation
 page's own bar always stays.
 
-The home page ends with one question and one button: "176 so far. Which one is missing?" and Tell me, which opens the GitHub issue that
+The home page ends with one question and one button: "186 so far. Which one is missing?" and Tell me, which opens the GitHub issue that
 asks it. Between them a wall of previews goes by in two rows (`WALL` in the script; `.wall` says how many cards a window needs). It takes
 only previews that move by transform and opacity alone and never stand empty: one that has to be drawn again in every frame costs the whole
 wall its smooth way, so measure a new one, on a phone too. Under reduced motion the wall stands still.

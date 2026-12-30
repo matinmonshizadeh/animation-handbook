@@ -90,3 +90,4 @@ function autoLoop(now) {
 - [Floating Elements](../floating-elements/) — shapes that drift on their own instead
 - [2.5D / Pseudo-3D](../../06-3d-advanced/2-5d-pseudo-3d/) — many layers moving at different depths
 - [Parallax 3D Tilt](../../06-3d-advanced/parallax-3d-tilt/) — a card that tilts toward the pointer
+- [Dot Grid Glow](../dot-grid-glow/) — the dots light up around your pointer
