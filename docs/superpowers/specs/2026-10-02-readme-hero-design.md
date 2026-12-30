@@ -75,3 +75,18 @@ their two stills).
   plays at 0.972× speed so seven repeats fill 6 s. Fire Effect never repeats, so its first 0.5 s fades into its last
   frames. Water Ripple needs about 6.4 s to go still, so its last 0.5 s fades into its rest frame.
 - **Encoding:** Pillow, lossy WebP. Desktop 2.97 MB, phone 1.46 MB.
+
+## Remake, 2026-12-30
+Both moving pictures were made again after the search, the new home page and the 32 animations of December (same files in
+`docs/`).
+- **The wall** now shows six of the newest animations as cards like the site's own, each with its name under it: Zoom
+  Through a Letter (01), Dot Globe (06), X-Ray Lens (04), Swirl to Clear (01), Bubble Push (06), Gray to Color (04).
+  The ground between the cards is see-through, so the wall fits GitHub's light and dark pages.
+- **Its loop:** 120 pictures, 8 s. The two scroll animations go there and back, the globe makes one whole turn, and the
+  other three run once from rest to rest; they take turns, so never all six move at once. Every tile lives through one
+  whole loop before it is recorded, so nothing jumps at the seam.
+- **The walkthrough** (14.6 s, 20 pictures a second) tells the site's main story: "a plane flies along a line" typed in the
+  search, the matches playing under it, Motion Path, See inside, Copy prompt.
+- **Recording:** the virtual clock in 60 Hz steps, at double size, because at 1.25 a scrolling stage shakes by one pixel.
+- **Encoding:** a small animated WebP writer that repaints only the 16×16 blocks that changed, with one ring of the real
+  picture coded around them, so still parts never flicker. Wall 4.09 MB (phones 2.78 MB), walkthrough 3.29 MB (2.98 MB).

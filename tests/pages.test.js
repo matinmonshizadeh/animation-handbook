@@ -993,10 +993,10 @@ test('the counts written in the root README match the cards', () => {
   assert.equal(numberIn(readme, /<img src="docs\/hero\.webp" alt="[^"]*?(\d+) web animation techniques/), cards, "README: the picture's alt text");
   // Every picture the README shows (img src and source srcset) is in the repository.
   for (const [, file] of readme.matchAll(/\s(?:src|srcset)="(docs\/[^"]+)"/g)) assert.ok(fs.existsSync(path.join(ROOT, file)), `README: ${file} is in the repository`);
-  assert.equal(numberIn(readme, /^\*\*A visual reference of (\d+) web animation techniques/m), cards, 'README: the intro line');
+  assert.equal(numberIn(readme, /^\*\*The complete visual handbook of web animation: (\d+) animations in one place\.\*\*$/m), cards, 'README: the intro line');
   assert.equal(numberIn(readme, /badge\/techniques-(\d+)-/), cards, 'README: the techniques badge');
   assert.equal(numberIn(readme, /^All (\d+) techniques, each linked to its live demo\.$/m), cards, 'README: the Full catalog line');
-  for (const [said] of readme.matchAll(/\d+ web animation techniques/gi)) assert.equal(numberIn(said, /(\d+)/), cards, `README: "${said}"`);
+  for (const [said] of readme.matchAll(/\d+ (?:web animation techniques|animations)/gi)) assert.equal(numberIn(said, /(\d+)/), cards, `README: "${said}"`);
   // Each category's count, in the Categories table, in its heading in the Full catalog and in the summary that opens its list.
   const rows = table(sections(readme)['Categories']);
   const headings = [...readme.matchAll(/^### (\d{2}) · (.+?) · (\d+) techniques$/gm)];

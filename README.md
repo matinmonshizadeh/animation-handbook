@@ -1,14 +1,17 @@
 <div align="center">
 
-<a href="https://matinmonshizadeh.github.io/animation-handbook/"><picture><source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="docs/hero-phone-still.webp"><source media="(prefers-reduced-motion: reduce)" srcset="docs/hero-still.webp"><source media="(max-width: 600px)" srcset="docs/hero-phone.webp"><img src="docs/hero.webp" alt="Six animations from the handbook playing at once: Text Particles, Water Ripple, Synthwave Grid, Liquid Glass, Fire Effect, and Before/After Slider, six of its 208 web animation techniques" width="820"></picture></a>
+<a href="https://matinmonshizadeh.github.io/animation-handbook/"><picture><source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="docs/hero-phone-still.webp"><source media="(prefers-reduced-motion: reduce)" srcset="docs/hero-still.webp"><source media="(max-width: 600px)" srcset="docs/hero-phone.webp"><img src="docs/hero.webp" alt="Six animations from the handbook, each playing with its name under it: Zoom Through a Letter, Dot Globe, X-Ray Lens, Swirl to Clear, Bubble Push, and Gray to Color, six of its 208 web animation techniques" width="820"></picture></a>
 
 # Animation Handbook
 
-**A visual reference of 208 web animation techniques: watch each one play live, change most of them with plain settings, and copy a ready-made prompt for your AI assistant. Free to use, with no sign-up.**
+**The complete visual handbook of web animation: 208 animations in one place.**
+
+Watch each animation, play with it, learn its name and see how it is built.<br>
+Then make it your own and use it on your website, for free.
 
 [**Open the live handbook →**](https://matinmonshizadeh.github.io/animation-handbook/)
 
-[![Live site](https://img.shields.io/website?url=https%3A%2F%2Fmatinmonshizadeh.github.io%2Fanimation-handbook%2F&label=live%20demo&up_message=online&color=91bdff)](https://matinmonshizadeh.github.io/animation-handbook/) [![Stars](https://img.shields.io/github/stars/matinmonshizadeh/animation-handbook?style=flat&color=79de9d)](https://github.com/matinmonshizadeh/animation-handbook) [![License](https://img.shields.io/github/license/matinmonshizadeh/animation-handbook?color=c6a1ff)](LICENSE) [![Techniques](https://img.shields.io/badge/techniques-208-ff9d5c)](#full-catalog) [![Dependencies](https://img.shields.io/badge/dependencies-0-ff94a9)](#design-principles) [![Build](https://img.shields.io/badge/build-none-62ddcf)](#design-principles)
+[![Stars](https://img.shields.io/github/stars/matinmonshizadeh/animation-handbook?style=flat&color=79de9d)](https://github.com/matinmonshizadeh/animation-handbook) [![License](https://img.shields.io/github/license/matinmonshizadeh/animation-handbook?color=c6a1ff)](LICENSE) [![Techniques](https://img.shields.io/badge/techniques-208-ff9d5c)](#full-catalog)
 
 <a href="https://trendshift.io/repositories/302707?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-302707" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/302707/daily?language=HTML" alt="matinmonshizadeh%2Fanimation-handbook | Trendshift" width="250" height="55"/></a>
 
@@ -16,21 +19,23 @@
 
 ---
 
-## What this is
+## Why I made it
 
-Here are 208 web animation techniques in one place, each shown working. Every page plays its animation live and gives you a ready-made prompt to paste into your AI assistant, so you can add the animation to your own site without writing the code yourself. Most pages also let you change the animation with a few plain settings, and the prompt you copy lists your choices. Each folder's `README.md` explains how the technique works, the values that matter, and the production gotchas, for anyone who wants to build it by hand.
+I could not find one complete place to see the different kinds of web animation, learn their names and see how they are built. The names matter: when you build a website with an AI assistant, you have to tell it what you want, and that is hard when you do not know what the animation is called.
 
-Everything is plain HTML, CSS, and JavaScript: no build step, no frameworks, no CDN. Open any page's `index.html` from a copy of this repository and its demo runs offline; [Run it locally](#run-it-locally) covers the one part that needs a local server. Built to *inspire* and *teach*, not to sell a library.
+So I made this handbook. Every animation has its own page, which plays it live, shows how it is built and gives you a ready-made prompt for your AI assistant. There is nothing to install and nothing to sign up for.
 
 ## How to use it
 
-1. **Pick an animation.** On the [home page](https://matinmonshizadeh.github.io/animation-handbook/), describe what you saw or want in your own words, like "cards pile up when I scroll": the animations that match play right under the search box as you type, with their names. Or pick the part of your page it goes on: Buttons, Text, Images & cards, Backgrounds, Menus & forms, Loading & alerts, Page intros, Scrolling, or Page changes.
-2. **See it move.** Every animation plays live. Open its page to watch it big and try a few simple settings, such as speed or direction, so you see exactly what you will get. Above the demo, **See inside** shows the parts that make the effect (guides, hidden layers, the numbers made visible), and **Compare** shows it beside a version without its key idea.
-3. **Copy the prompt.** Paste it into your AI assistant. It describes the animation in plain words, with your settings. Every card on the home page has a Copy prompt button too.
+<p align="center"><a href="https://matinmonshizadeh.github.io/animation-handbook/"><picture><source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="docs/demo-phone-still.webp"><source media="(prefers-reduced-motion: reduce)" srcset="docs/demo-still.webp"><source media="(max-width: 600px)" srcset="docs/demo-phone.webp"><img src="docs/demo.webp" alt="Screen recording of the handbook: on the home page, someone types &quot;a plane flies along a line&quot; and the animations that match play under the search box; Motion Path opens and its paper plane flies through a town, See inside shows the line it follows, and Copy prompt shows Copied" width="820"></picture></a></p>
 
-<div align="center">
-<a href="https://matinmonshizadeh.github.io/animation-handbook/"><picture><source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="docs/demo-phone-still.webp"><source media="(prefers-reduced-motion: reduce)" srcset="docs/demo-still.webp"><source media="(max-width: 600px)" srcset="docs/demo-phone.webp"><img src="docs/demo.webp" alt="Screen recording of the handbook: on the home page, pressing Buttons brings up cards with live previews, Success Confetti opens and plays its demo, and Copy prompt shows Copied" width="820"></picture></a>
-</div>
+1. **Describe what you saw.** On the [home page](https://matinmonshizadeh.github.io/animation-handbook/), type it in your own words, like "a plane flies along a line". The animations that match play right under the search box, with their names. You can also pick a place, such as Buttons, Text or Backgrounds, or go through [all 208 animations](https://matinmonshizadeh.github.io/animation-handbook/?view=all) group by group.
+2. **See how it is built.** Open an animation to watch it big and try its settings. **See inside** shows the parts that make the effect, and **Compare** shows it beside a version without its key idea.
+3. **Make it your own.** Copy the prompt and paste it into your AI assistant. It describes the animation in plain words, with the settings you chose.
+
+If you write the code yourself, the `README.md` in each animation's folder explains how the technique works, with code, the values that matter and what to watch out for.
+
+If the handbook helps you, a ⭐ makes it easier for others to find.
 
 ## Famous effects
 
@@ -339,17 +344,11 @@ Each technique's code and README are in its folder under [animations/](animation
 
 </details>
 
-## Design principles
+## How it is made
 
-**One technique, one folder.** One HTML file holds the demo's markup, CSS, and JavaScript, and a README explains it. The page around the demo comes from two shared files, `assets/css/demo-page.css` and `assets/js/demo-page.js`. No build step, no frameworks, no external dependencies.
+Every animation is one HTML file with its own markup, styles and script. It sits in its own folder, next to a README that explains it. The page around the animation comes from two shared files, `assets/css/demo-page.css` and `assets/js/demo-page.js`. All of it is plain HTML, CSS and JavaScript, so there is nothing to build and no library to load.
 
-**Show, then explain.** The demo is the main artifact. Each technique's README supports it.
-
-**Technique over tool.** GSAP, Framer Motion, and Three.js are mentioned in production notes — they are never the subject of an entry.
-
-**Plain words, not code.** The pages explain each animation in plain words and give a prompt instead of code. The code is still there for anyone who wants it, in each page's source and its README.
-
-**Works for everyone.** Every page works on phones, by touch, and with the keyboard (where an effect follows the pointer, the arrow keys move it too), and it respects the reduced-motion setting.
+The handbook collects techniques, not tools: GSAP, Framer Motion and Three.js appear only in the notes for real projects. Every page works on phones, by touch and with the keyboard (where an effect follows the pointer, the arrow keys move it too), and respects the reduced-motion setting.
 
 ## Run it locally
 
@@ -367,21 +366,24 @@ Without a server you can still open any page's `index.html` straight from the fo
 
 ## Browser support
 
-The handbook is made for current versions of Chrome, Edge, Firefox, and Safari. A few pages depend on a feature that an older browser or some devices lack. This is what each one does without it:
+The handbook is made for current versions of Chrome, Edge, Firefox, and Safari. A few pages depend on a feature that an older browser or some devices lack.
 
-- **WebGL.** Eight pages in 3D & Advanced draw with it: 3D Model Orbit, Depth-Map Photo, Fluid Simulation, GPGPU Particle System, Image Distortion on Hover, Ray Marching / SDF, Volumetric Smoke, and WebGL Shader Animation. Without it, Depth-Map Photo moves its layers on a plain 2D canvas instead, and the other seven show a short note in place of the animation. GPGPU Particle System needs WebGL 2 with floating-point color buffers, and shows its note without them.
+<details><summary>What each of these pages does without it</summary>
+
+- **WebGL.** Nine pages draw with it: Swirl to Clear in Scroll-Based, and in 3D & Advanced 3D Model Orbit, Depth-Map Photo, Fluid Simulation, GPGPU Particle System, Image Distortion on Hover, Ray Marching / SDF, Volumetric Smoke, and WebGL Shader Animation. Without it, Swirl to Clear turns its picture in rings and Depth-Map Photo moves its layers, both on a plain 2D canvas, and the other seven show a short note in place of the animation. Swirl to Clear needs WebGL 2; GPGPU Particle System needs it with floating-point color buffers, and shows its note without them.
 - **View Transitions API.** Where a browser does not have it, the View Transitions API page switches between its pages with a simple fade, whatever transition style and speed you choose.
 - **CSS scroll-driven animations.** Only Stacking Cards uses them, to shrink each card as the next one covers it. Where they are missing, a small script does the same as you scroll.
-- **Frosted glass (CSS `backdrop-filter`).** Glassmorphism Animated and Liquid Glass are built on it, and Scrollspy Navigation, seven Ambient & Background demos, and the top bar of every animation page use it for a light blur behind a menu, a text card, or the bar. Without it, each panel keeps its see-through tint but nothing behind it blurs; the Off choice of Glassmorphism Animated's Frost setting shows that look.
+- **Frosted glass (CSS `backdrop-filter`).** Glassmorphism Animated and Liquid Glass are built on it, and Scrollspy Navigation, the Frosted glass choice of Solid Header, seven Ambient & Background demos, and the top bar of every animation page use it for a light blur behind a menu, a text card, or the bar. Without it, each panel keeps its see-through tint but nothing behind it blurs; the Off choice of Glassmorphism Animated's Frost setting shows that look.
 - **Liquid Glass's bend.** Liquid Glass also bends the picture at its edges, but only in Chrome, Edge, and other Chromium browsers on a computer or Android; elsewhere it is frosted glass.
+- **A reading voice.** Read-Along Text can read its text aloud with a voice of the device. Without one it has no Hear it button, and the words light up in silence.
+
+</details>
 
 ## Contributing
 
-Contributions are welcome — new techniques, fixes, and improvements. Each animation lives under `animations/<category>/<slug>/` with its `index.html` and `README.md`, and optionally a preview image. See [CONTRIBUTING.md](CONTRIBUTING.md) for the authoring guide and [CLAUDE.md](CLAUDE.md) for the full spec, which is written for AI coding assistants.
+Is an animation missing? [Tell me which one](https://github.com/matinmonshizadeh/animation-handbook/issues/2). Pull requests are welcome too: new techniques, fixes, and improvements. Each animation lives under `animations/<category>/<slug>/` with its `index.html` and `README.md`, and optionally a preview image. See [CONTRIBUTING.md](CONTRIBUTING.md) for the authoring guide and [CLAUDE.md](CLAUDE.md) for the full spec, which is written for AI coding assistants.
 
 Ask questions and share ideas in [Discussions](https://github.com/matinmonshizadeh/animation-handbook/discussions). For what's new, see [CHANGELOG.md](CHANGELOG.md).
-
-If this handbook helped you, a ⭐ makes it easier for others to find.
 
 ## Credits
 
