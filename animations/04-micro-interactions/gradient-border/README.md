@@ -63,3 +63,4 @@ document.documentElement.style.setProperty('--dur', next + 's');
 - [Text Gradient Animation](../../05-text-typography/text-gradient-animation/) — colors that flow through letters
 - [Animated Gradient Background](../../07-ambient-background/animated-gradient-background/) — a whole background that slowly shifts color
 - [Spotlight Hover Glow](../spotlight-hover/) — card edges that light up near the pointer
+- [Border Draw](../border-draw/) — one line that runs around the box when you point at it

@@ -98,3 +98,4 @@ drawer.addEventListener('pointerup',   e => { if (e.clientX - dragStartX < -50) 
 - [Modal Expand](../modal-expand/) — a window that grows out of the button you pressed
 - [Accordion Open/Close](../accordion/) — sections that open in place instead of over the page
 - [Tooltip Reveal](../tooltip-reveal/) — a small label for a short explanation
+- [Push Menu](../push-menu/) — the menu pushes the page aside instead of covering it

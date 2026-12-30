@@ -98,3 +98,4 @@ document.addEventListener('keydown', e => {
 - [Notification Badge Pulse](../badge-pulse/) — a dot that pulses to draw the eye
 - [Modal Expand](../modal-expand/) — a full window for content too big for a tooltip
 - [Spotlight Tour](../spotlight-tour/) — tips one after another, with the page dimmed
+- [Mega Menu](../mega-menu/) — a big panel under a menu word instead of a small label

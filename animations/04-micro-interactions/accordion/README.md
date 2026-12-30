@@ -93,3 +93,4 @@ trigger.addEventListener('click', () => {
 - [Toggle / Switch Slide](../toggle-switch/) — a simple on and off with no height change
 - [Drawer / Panel Slide](../drawer-slide/) — a panel that slides in over the page instead
 - [FLIP Technique](../../03-page-transitions/flip-technique/) — moves other elements smoothly when a layout changes
+- [Read-More Fade](../read-more-fade/) — one long text that fades out until a button opens the rest

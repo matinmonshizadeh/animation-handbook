@@ -64,3 +64,4 @@ The palettes keep one rule: the sky glows lightest at the horizon and every laye
 - [Aurora / Northern Lights](../aurora/) — soft bands of light that sway instead of slide
 - [Parallax Scrolling](../../01-scroll-based/parallax-scrolling/) — the same near-fast, far-slow rule, driven by scroll
 - [Marquee / Ticker](../../05-text-typography/marquee-ticker/) — the same seamless half-width loop, with text
+- [Dot Wave](../dot-wave/) — the sea is a field of dots instead of flat layers

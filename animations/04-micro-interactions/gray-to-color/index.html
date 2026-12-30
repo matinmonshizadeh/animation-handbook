@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gray to Color: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="A gray picture gets its colors when you point at it. Best for team pages. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/gray-to-color/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Gray to Color: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="A gray picture gets its colors when you point at it. Best for team pages. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/gray-to-color/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Gray to Color: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="A gray picture gets its colors when you point at it. Best for team pages. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Gray to Color", "name": "Gray to Color", "description": "A gray picture gets its colors when you point at it. Best for team pages. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/gray-to-color/", "inLanguage": "en", "articleSection": "Micro-Interactions", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Micro-Interactions, Gray to Color"}</script>
+  <style>
+    :root{--ui-accent:#ff9d5c}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{--hb-stage-h-phone:410px;--paper:#f3ecdd;position:relative;overflow:hidden;background:#131110;color:var(--paper);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+    .defs{position:absolute;width:0;height:0;overflow:hidden}
+    /* The drawings' colors: one letter each, f for a filled shape and s for a line. Every copy of a portrait sets the letters */
+    .fb{fill:var(--b)}.fc{fill:var(--c)}.fd{fill:var(--d)}.fg{fill:var(--g)}.fh{fill:var(--h)}.fi{fill:var(--i)}.fj{fill:var(--j)}.fk{fill:var(--k)}.fl{fill:var(--l)}.fm{fill:var(--m)}.fn{fill:var(--n)}.fo{fill:var(--o)}.fq{fill:var(--q)}.fr{fill:var(--r)}.fs{fill:var(--s)}.ft{fill:var(--t)}.fu{fill:var(--u)}.fw{fill:var(--w)}.fF{fill:var(--F,var(--s))}.fT{fill:var(--T,var(--t))}
+    :is(.sF,.sT,.sb,.sc,.sd,.sh,.si,.sj,.sk,.sl,.sm,.sn,.so,.sq,.sr,.ss,.st,.sv,.sw){fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .sb{stroke:var(--b)}.sc{stroke:var(--c)}.sd{stroke:var(--d)}.sh{stroke:var(--h)}.si{stroke:var(--i)}.sj{stroke:var(--j)}.sk{stroke:var(--k)}.sl{stroke:var(--l)}.sm{stroke:var(--m)}.sn{stroke:var(--n)}.so{stroke:var(--o)}.sq{stroke:var(--q)}.sr{stroke:var(--r)}.ss{stroke:var(--s)}.st{stroke:var(--t)}.sv{stroke:var(--v)}.sw{stroke:var(--w)}.sF{stroke:var(--F,var(--s))}.sT{stroke:var(--T,var(--t))}
+    .bt{stroke-linecap:butt}
+    .glove{--F:var(--w);--T:var(--v)}
+    /* The band: a title line, then the four portraits. Each is a button with a frame, a name, an instrument and a line */
+    .band{position:absolute;inset:0;display:flex;flex-direction:column;gap:var(--gap);padding:var(--pad);--pad:18px;--gap:15px}
+    .head{margin-bottom:5px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;line-height:1.2;white-space:nowrap}
+    .head b{font-size:clamp(16px,2vw,20px);font-weight:700;letter-spacing:-.01em}
+    .head span{font-size:13px;color:#b6ac9c}
+    .cards{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:var(--gap) 14px}
+    .card{display:flex;flex-direction:column;min-width:0;min-height:44px;background:none;border:0;border-radius:8px;color:inherit;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation}
+    .card>*{pointer-events:none}
+    .stage .card:is(:focus,:focus-visible){outline:none}
+    .frame{position:relative;flex:1;min-height:0;display:block;transform-origin:50% 100%;will-change:transform}
+    .card:focus-visible .frame{z-index:1}
+    .card:focus-visible .frame::after{content:"";position:absolute;inset:-5px;border:2.5px solid var(--ui-accent);border-radius:9px}
+    .sheet{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;border-radius:5px;background:#3a3633}
+    .sheet.color{background:none}
+    .pic{position:absolute;display:block;overflow:visible}
+    /* The color copy lies in a window (round, straight or the whole frame) that moves while the picture in it stays still */
+    .win{position:absolute;left:0;top:0;overflow:hidden;opacity:0;will-change:transform,opacity}
+    .back{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+    .name{display:block;margin-top:9px;font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap}
+    .role{display:block;font-size:13px;line-height:1.35;color:#b6ac9c;white-space:nowrap}
+    .rule{display:block;height:2px;margin-top:6px;background:rgba(243,236,221,.2);overflow:hidden}
+    .rule i{display:block;height:100%;background:var(--acc);transform:scaleX(0);transform-origin:0 50%;will-change:transform}
+    /* A pretend pointer: for Show me, for the pose of a view and for the half of Compare the real one is not over */
+    .ptr{position:absolute;left:0;top:0;width:22px;height:26px;opacity:0;transition:opacity .18s;pointer-events:none;z-index:4;will-change:transform}
+    .ptr.on{opacity:1}
+    .edge,.cap{display:none}
+    .cap{position:absolute;left:0;top:0;z-index:3;padding:3px 8px;border-radius:6px;background:#2b2724;color:var(--paper);font:600 13px/1.25 var(--hb-font);white-space:nowrap;text-wrap:balance;pointer-events:none}
+    .cap.in::after{content:"";position:absolute;left:var(--lx);top:100%;width:1.5px;height:var(--ll);background:var(--paper)}
+    .cap.in::before{content:"";position:absolute;left:calc(var(--lx) - 2.75px);top:calc(100% + var(--ll) - 3px);width:7px;height:7px;border-radius:50%;background:var(--paper)}
+    .stage[data-hb-mode="inside"] .cap.in,.stage[data-hb-mode="compare"] .cap.half{display:block}
+    /* See inside: the two copies as two sheets on a diagonal, the color one cut to what shows now, a dashed line for its full size */
+    .stage[data-hb-mode="inside"] .head{visibility:hidden}
+    .stage[data-hb-mode="inside"] .two .card>:not(.frame){position:absolute;opacity:0}
+    .stage[data-hb-mode="inside"] .two .cards{row-gap:36px}
+    .stage[data-hb-mode="inside"] .sheet{width:calc(100% - var(--off));height:calc(100% - var(--off))}
+    .stage[data-hb-mode="inside"] .sheet.gray{top:var(--off)}
+    .stage[data-hb-mode="inside"] .sheet.color{left:var(--off);box-shadow:0 0 0 1px rgba(19,17,16,.5)}
+    .stage[data-hb-mode="inside"] .edge{display:block;position:absolute;left:var(--off);top:0;width:calc(100% - var(--off));height:calc(100% - var(--off));border:1.5px dashed var(--paper);border-radius:5px}
+    /* Compare: the band twice; in the first half every portrait keeps its colors */
+    .stage[data-hb-mode="compare"] .head,.stage[data-hb-mode="compare"] .role{display:none}
+    .twin{display:none}
+    .stage[data-hb-mode="compare"] .twin{display:flex}
+    .stage[data-hb-mode="compare"]{background:#4a443d}
+    .stage[data-hb-mode="compare"] .band{inset:auto;overflow:hidden;background:#131110;--pad:36px 10px 10px;--gap:8px}
+    .stage[data-hb-mode="compare"] .cards{column-gap:10px}
+    .stage[data-hb-mode="compare"] .name{margin-top:6px;font-size:13px}
+    .stage[data-hb-mode="compare"] .rule{margin-top:4px}
+    @media(max-width:600px),(max-height:500px){.band{--pad:12px;--gap:10px}.head{margin-bottom:0}.head b{font-size:15px}.head span{font-size:12px}.cards{column-gap:11px}.name{margin-top:6px;font-size:14px}.role{font-size:12px}.rule{margin-top:4px}.cap{font-size:12px;padding:2px 7px}.stage[data-hb-mode="compare"] .band{--pad:32px 9px 9px}.stage[data-hb-mode="compare"] .name{font-size:12px;letter-spacing:-.01em}.stage[data-hb-mode="compare"] .cards{column-gap:8px}}
+    @media(prefers-reduced-motion:reduce){.ptr{transition:none}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../read-more-fade/" rel="prev" aria-label="Previous: Read-More Fade"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Read-More Fade</span></a><a href="../border-draw/" rel="next" aria-label="Next: Border Draw"><span><span class="hb-dir">Next: </span>Border Draw</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">04.56 · Micro-Interactions</p>
+    <h1>Gray to Color</h1>
+    <p class="hb-lede">A gray picture gets its colors when you point at it. Best for team pages.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Hover it</h2><p>Point at a player, tap one, use Tab and the arrow keys, or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage">
+      <svg class="defs" aria-hidden="true"><defs>
+        <!-- Each portrait is drawn once, with its colors as letters. A gray copy and a color copy use the same shapes, so they lie exactly on each other -->
+        <path id="gc-face" d="M-28-24Q-29 14-19 27-9 39 0 39 9 39 19 27 29 14 28-24Q0-44-28-24Z"/>
+        <path id="gc-dusk" d="M9-36Q17 0 12 16 8 32-6 38 9 41 19 27 29 14 28-24Q20-34 9-36Z"/>
+        <g id="gc-fist"><rect class="fF" x="-13" y="-17" width="26" height="34" rx="9"/><path class="sT" d="M-11-8.500H12M-12 0H12M-11 8.500H12" stroke-width="1.600"/><path class="sF" d="M-9-15Q-1-21 7-15" stroke-width="7"/></g>
+        <g id="gc-bass">
+          <path class="fg" d="M-170-90H410V470H-170Z"/><path class="fh" d="M10 470V108A110 110 0 0 1 230 108V470Z"/><path class="sq bt" d="M0 470V108A120 120 0 0 1 240 108V470" stroke-width="20" stroke-dasharray="28 3.500"/>
+          <path class="sd" d="M142 176Q180 192 203 218L182 142" stroke-width="34"/><path class="sc" d="M140 174Q178 190 201 216L180 140" stroke-width="31"/>
+          <path class="sv bt" d="M181 142 178 131" stroke-width="27"/>
+          <path class="ft" d="M80 104H112V150Q96 166 80 150Z"/>
+          <path class="fc" d="M28 470V212Q30 162 78 147L96 200 114 147Q154 156 162 204V470Z"/><path class="fd" d="M114 147Q154 156 162 204V470H118Q140 300 114 147Z"/>
+          <path class="fw" d="M78 147 96 214 114 147 96 158Z"/><path class="fr" d="M96 159 88 151 84 167 96 163 108 167 104 151Z"/><path class="fd" d="M78 147 66 158 72 176 66 180 96 226V212Z"/><path class="fq" d="M114 147 126 158 120 176 126 180 96 226V212Z"/>
+          <path class="fw" d="M52 200 70 196 69 207 53 211Z"/><path class="fr" d="M54 200 57 190 62 196 68 188 68 197Z"/>
+          <ellipse class="ft" cx="67" cy="85" rx="6" ry="9"/><ellipse class="ft" cx="125" cy="85" rx="6" ry="9"/>
+          <use href="#gc-face" class="fs" x="96" y="84"/><use href="#gc-dusk" class="ft" x="96" y="84"/>
+          <path class="fn" d="M67 82Q63 112 76 125 96 142 116 125 129 112 125 82 121 98 110 101 96 95 82 101 71 98 67 82Z"/><path class="fm" d="M125 82Q129 112 116 125 106 134 94 134 110 126 114 101 122 96 125 82Z"/>
+          <path class="fo" d="M86 108Q96 104 106 108 103 118 96 118 89 118 86 108Z"/><path class="fw" d="M88 108Q96 105 104 108L103 111H89Z"/><path class="fn" d="M95 98Q84 94 77 105 86 111 96 105 106 111 115 105 108 94 95 98Z"/>
+          <path class="ft" d="M95 74 90 93Q96 99 103 94L99 74Z"/>
+          <path class="so" d="M77 84Q83 89 89 84M103 84Q109 89 115 84" stroke-width="2.400"/><path class="sn" d="M74 70Q82 65 90 70M102 70Q110 65 118 70" stroke-width="4"/>
+          <path class="sl" d="M73 82A10.500 10.500 0 1 0 94 82 10.500 10.500 0 1 0 73 82M98 82A10.500 10.500 0 1 0 119 82 10.500 10.500 0 1 0 98 82M94 80Q96 78 98 80M73 80 66 78M119 80 126 78" stroke-width="2"/>
+          <path class="fk" d="M68 60Q64 20 84 17 96 26 108 17 128 20 124 60Q96 52 68 60Z"/><path class="fb" d="M67 58Q66 50 67 44 96 34 125 44 126 50 125 58 96 48 67 58Z"/><path class="fk" d="M48 58Q72 62 96 54 120 62 144 58 146 64 136 70 118 74 96 66 74 74 56 70 46 64 48 58Z"/>
+          <g transform="translate(172 176) rotate(-4) scale(.82)">
+            <g transform="translate(0 38)"><path class="sj" d="M-17-192H17M-16-206H18" stroke-width="5.500"/><path class="fj" d="M-8-178H8L10-212Q12-238-6-238-20-236-19-222-16-210-4-214L-8-204Z"/><path class="sl" d="M4-212Q6-230-6-230-13-228-11-221-8-218-5-222" stroke-width="2.400"/></g>
+            <path class="fi" d="M9 0C14 20 60 20 66 68 69 96 46 104 47 128 49 152 78 158 80 206 82 252 50 272 0 272S-82 252-80 206C-78 158-49 152-47 128-46 104-69 96-66 68-60 20-14 20-9 0Z"/>
+            <path class="fj" d="M30 26C56 32 64 46 66 68 69 96 46 104 47 128 49 152 78 158 80 206 82 252 50 272 0 272 40 264 60 248 61 208 60 170 34 156 28 128 28 100 50 96 51 70 50 48 40 34 30 26Z"/>
+            <path class="sl" d="M-56 62Q-52 40-30 34M-70 200Q-66 172-46 160" stroke-width="4"/><path class="sj" d="M-62 68Q-58 26-12 22M12 22Q58 26 62 68" stroke-width="1.600"/>
+            <path class="sk" d="M-28 116Q-38 120-34 136T-40 160M28 116Q38 120 34 136T40 160" stroke-width="5"/><path class="fl" d="M-20 148H20L17 158H-17Z"/><path class="fk" d="M-9 176H9L15 250H-15Z"/>
+            <path class="fk" d="M-7.500-146H7.500L12 92H-12Z"/><path class="sw" d="M-4.500-144-7.500 178M-1.500-144-2.500 178M1.500-144 2.500 178M4.500-144 7.500 178" stroke-width="1.300"/>
+          </g>
+          <path class="sT" d="M181 108 157 104M181 117 156 113M180 126 157 122" stroke-width="10.500"/><path class="sF" d="M181 107 158 103M181 116 157 112M180 125 158 121M178 133 161 130" stroke-width="8"/>
+          <path class="sd" d="M52 180Q26 216 34 242 40 258 62 257L120 250" stroke-width="38"/><path class="sc" d="M54 178Q30 212 37 238 42 252 62 251L118 244" stroke-width="33"/><path class="sv bt" d="M121 246 129 245" stroke-width="29"/><path class="sd" d="M46 232Q54 236 58 246" stroke-width="2.500"/>
+          <path class="fs" d="M129 232Q148 226 158 234L160 250Q148 262 130 258Z"/><path class="sT" d="M152 240 173 241Q178 246 175 256" stroke-width="10"/><path class="sF" d="M150 236 171 235Q179 238 177 248M150 247 164 250Q168 254 166 262M140 235 154 226" stroke-width="7.500"/>
+        </g>
+        <g id="gc-horn">
+          <path class="fg" d="M-170-90H410V470H-170Z"/><circle class="fq" cx="132" cy="104" r="104"/><circle class="sh" cx="132" cy="104" r="122" stroke-width="4"/><circle class="sh" cx="132" cy="104" r="140" stroke-width="2"/>
+          <path class="sd" d="M112 186Q150 220 166 214L166 136" stroke-width="30"/><path class="sT bt" d="M166 142V124" stroke-width="19"/>
+          <path class="ft" d="M54 108 94 116V160Q74 176 54 158Z"/>
+          <path class="fw" d="M20 470V214Q24 166 58 154 76 172 96 154 126 166 130 206L136 470Z"/><path class="sr bt" d="M22 206H130M20 226H132M20 246H133M20 266H133M20 286H134M22 306H134M22 326H135M22 346H135M22 366H135" stroke-width="6"/><path class="sr bt" d="M44 172Q76 190 114 172M32 188Q76 206 124 188" stroke-width="6"/>
+          <path class="fk" d="M50 356H136V470H50Z"/><path class="fc" d="M8 470V216Q12 166 56 152 50 210 66 260L64 470Z"/><path class="fc" d="M98 154Q136 164 140 208L146 470H112Q124 280 98 154Z"/><path class="fd" d="M56 152Q42 160 40 172L52 184 46 192 66 260Q50 210 56 152ZM98 154 112 166 106 184 114 188 120 250Q116 196 98 154Z"/>
+          <g class="fk"><circle cx="88" cy="32" r="17"/><circle cx="64" cy="30" r="21"/><circle cx="42" cy="44" r="21"/><circle cx="30" cy="67" r="20"/><circle cx="30" cy="91" r="19"/><circle cx="42" cy="111" r="17"/><circle cx="60" cy="66" r="32"/><circle cx="104" cy="42" r="11"/></g>
+          <path class="fs" d="M52 62Q56 40 86 40 104 44 107 62L108 73Q111 81 118 87 119 92 112 93L111 97Q115 99 113 102 114 106 110 108 111 119 102 123 90 127 74 118L58 112Q46 90 52 62Z"/>
+          <path class="ft" d="M110 108Q111 119 102 123 90 127 74 118L58 112Q56 106 55 100 74 116 92 112 102 114 110 108Z"/><circle class="fu" cx="95" cy="100" r="8"/><path class="st" d="M103 92Q108 99 104 107" stroke-width="2"/>
+          <ellipse class="ft" cx="69" cy="86" rx="7" ry="9.500"/><path class="fk" d="M50 74Q50 38 88 38 104 40 107 54 96 58 84 56 78 60 77 72 72 78 66 74L60 104Q48 100 50 74Z"/>
+          <path class="so" d="M91 76Q98 82 105 76M93 79 90 82M98 81 97 84" stroke-width="2.400"/><path class="sk" d="M89 66Q97 60 106 64" stroke-width="3.600"/><circle class="sb" cx="69" cy="102" r="6.500" stroke-width="2.600"/>
+          <path class="sr bt" d="M103 33Q82 26 66 36 46 48 40 72" stroke-width="9"/><path class="sn" d="M58 19Q66 16 74 20M28 52Q24 58 24 66M24 98Q26 106 32 111M44 34Q40 38 38 42" stroke-width="2.600"/>
+          <g transform="translate(113 100) rotate(-6)"><path class="fT" d="M44 44Q34 8 39-20 42-34 56-35 74-36 78-18 80 14 70 44Z"/>
+            <path class="sj" d="M4 0H82Q92 0 92 11T82 22H28Q18 22 18 13T28 4H40" stroke-width="8"/><path class="si" d="M4 0H82Q92 0 92 11T82 22H28Q18 22 18 13T28 4H40" stroke-width="5"/>
+            <path class="fj" d="M62-5H70Q92-8 104-25V25Q92 8 70 5H62Z"/><path class="fi" d="M62-3.500H70Q92-6 104-22V8Q92 4 70 3.500H62Z"/><ellipse class="fj" cx="104" cy="0" rx="6.500" ry="26"/><ellipse class="fl" cx="103" cy="0" rx="4.500" ry="23"/><path class="fj" d="M103-14Q106 0 103 14 98 0 103-14Z"/>
+            <path class="fj" d="M-5-6H1L10-3V3L1 6H-5Z"/><path class="fl" d="M-3.500-4H1L9-1.500V1H-3.500Z"/>
+            <path class="fj" d="M37-13H47V32H37ZM49-13H59V32H49ZM61-13H71V32H61Z"/><path class="fi" d="M38.500-11H43V30H38.500ZM50.500-11H55V30H50.500ZM62.500-11H67V30H62.500Z"/><path class="sl" d="M42-14V-22M54-14V-20M66-14V-22M38-22H46M50-20H58M62-22H70" stroke-width="3"/>
+            <path class="sT" d="M42-20 44-29M54-18 55-30M66-20 67-29" stroke-width="10"/><path class="sj" d="M48.500-17 49.500-29M60.500-17 61-29" stroke-width="1.600"/><path class="sl" d="M72-2.500Q88-4 98-13" stroke-width="2"/>
+          </g>
+          <path class="sd" d="M60 184Q56 232 78 242 92 244 104 222L142 146" stroke-width="37"/><path class="sc" d="M58 180Q54 226 76 236 90 238 102 216L139 142" stroke-width="32"/><path class="sv bt" d="M138 146 143 136" stroke-width="29"/><path class="sd" d="M64 222Q74 218 80 208" stroke-width="2.500"/>
+          <path class="fs" d="M132 134Q132 112 142 102L158 106 160 126 152 144Z"/><path class="sT" d="M150 105 178 101M151 114 180 111M152 123 179 121" stroke-width="10.500"/><path class="sF" d="M150 104 178 100M151 113 180 110M152 122 179 120M151 131 172 130" stroke-width="8"/><path class="sF" d="M142 112Q142 100 150 92" stroke-width="9"/>
+        </g>
+        <g id="gc-voice">
+          <path class="fg" d="M-170-90H410V470H-170Z"/><path class="fq" d="M-144-90q12 280 0 560h18q8-280 0-560zM-94-90q-10 280 0 560h16q8-280 0-560zM-44-90q12 280 0 560h18q8-280 0-560zM6-90q-10 280 0 560h16q8-280 0-560zM56-90q12 280 0 560h18q8-280 0-560zM106-90q-10 280 0 560h16q8-280 0-560zM156-90q12 280 0 560h18q8-280 0-560zM206-90q-10 280 0 560h16q8-280 0-560zM256-90q12 280 0 560h18q8-280 0-560zM306-90q-10 280 0 560h16q8-280 0-560zM356-90q12 280 0 560h18q8-280 0-560z"/><circle class="fh" cx="118" cy="104" r="98"/>
+          <path class="fk" d="M72 74Q66 24 112 22 162 24 160 74 160 94 170 112 182 138 164 156 148 166 122 160L84 162Q54 164 52 138 52 120 62 106 72 92 72 74Z"/><path class="sn" d="M66 146Q58 128 72 112M160 148Q172 134 162 114M150 152Q160 140 154 122" stroke-width="3"/>
+          <path class="fs" d="M99 112V142Q86 152 58 160 36 170 34 200V262H192V200Q190 170 168 160 142 152 129 142V112Z"/><path class="ft" d="M99 118Q112 134 129 122V142Q140 151 160 157 138 166 124 158 108 150 99 126Z"/><path class="st" d="M76 170Q92 176 104 172M124 172Q138 176 152 170" stroke-width="2"/>
+          <path class="sb" d="M95 150Q113 180 133 150" stroke-width="4" stroke-dasharray=".1 6.500"/>
+          <path class="fc" d="M50 212Q74 186 94 206 112 220 132 206 152 186 176 212 172 262 182 300 196 380 200 470H26Q32 380 46 300 56 262 50 212Z"/><path class="fd" d="M132 206Q152 186 176 212 172 262 182 300 196 380 200 470H136Q160 300 132 206Z"/><path class="sd" d="M94 206Q100 250 92 300M112 216Q116 260 112 320" stroke-width="2.500"/>
+          <g transform="translate(113 84) rotate(7)">
+            <use href="#gc-face" class="fs"/><use href="#gc-dusk" class="ft"/><path class="fu" d="M-24 10Q-18 4-10 10-16 18-24 10Z"/>
+            <path class="ft" d="M-1-6-5 9Q0 14 6 10L3-6Z"/><path class="so" d="M-19-3Q-12 4-5-3M-18 0-21 2M-13 2-14 5M7-3Q14 4 21-3M20 0 23 2M15 2 16 5" stroke-width="2.400"/><path class="sk" d="M-21-14Q-13-20-5-14M7-15Q15-20 22-13" stroke-width="3"/>
+            <path class="fr" d="M-11 21Q-5 16 0 18 5 16 11 21 10 35 0 35-10 35-11 21Z"/><path class="fo" d="M-7 22Q0 19 7 22 6 31 0 31-6 31-7 22Z"/><path class="fw" d="M-6 21.500Q0 19 6 21.500L5 24H-5Z"/>
+            <path class="fk" d="M12-46Q-38-50-36 10-32 2-28-8-8-10 6-28 14-16 24-10 30 0 31 14 42-40 12-46Z"/><path class="sn" d="M4-38Q-22-36-28-14M10-32Q0-20-14-16" stroke-width="2.800"/>
+            <g transform="translate(-27 -24)"><circle class="fr" cx="-5" cy="-3" r="6"/><circle class="fr" cx="5" cy="-4" r="6"/><circle class="fr" cx="-6" cy="6" r="6"/><circle class="fr" cx="4" cy="7" r="6"/><circle class="fb" r="4"/></g><circle class="fb" cx="-30" cy="20" r="4"/><circle class="fb" cx="30" cy="22" r="4"/>
+          </g>
+          <path class="sj bt" d="M171 160V470" stroke-width="8"/><path class="sl bt" d="M169.500 160V470" stroke-width="3"/>
+          <g transform="translate(169 134) rotate(10)"><path class="sj" d="M-20 2V18Q-20 32 0 34 20 32 20 18V2" stroke-width="4"/><path class="fj" d="M-18-22Q-18-34 0-34T18-22V14Q18 27 0 28-18 27-18 14Z"/><path class="fi" d="M-18-22Q-18-34 0-34T9-30V26Q-18 28-18 14Z"/><path class="sk" d="M-11-27V20M-4-30V23M4-30V23M11-27V20" stroke-width="3.200"/><path class="fl" d="M-19-9H19V0H-19Z"/><path class="fj" d="M8-9H19V0H8Z"/></g>
+          <path class="st" d="M52 186Q30 214 38 238" stroke-width="29"/><path class="ss" d="M54 184Q34 210 41 236" stroke-width="25"/><path class="sv bt" d="M37 212Q34 262 70 257L154 237" stroke-width="29"/><path class="sw bt" d="M39 212Q38 254 70 251L154 232" stroke-width="24"/><path class="sv" d="M27 213 51 213" stroke-width="4"/>
+          <path class="st" d="M173 184Q196 200 204 228" stroke-width="27"/><path class="sv bt" d="M199 211Q212 246 202 252 194 252 172 216" stroke-width="27"/><path class="sw bt" d="M198 212Q209 243 200 247 194 247 173 214" stroke-width="21"/><path class="sv" d="M187 215 210 207" stroke-width="4"/>
+          <g class="glove"><use href="#gc-fist" x="171" y="202"/><use href="#gc-fist" x="171" y="237"/></g>
+        </g>
+        <g id="gc-drums">
+          <path class="fg" d="M-170-90H410V470H-170Z"/><path class="fh" d="M120 96-170-90H-40ZM120 96 40-90H150ZM120 96 230-90H410V-60ZM120 96 410 40V150ZM120 96 410 260V400ZM120 96 330 470H190ZM120 96 90 470H-50ZM120 96-170 420V270ZM120 96-170 150V40Z"/>
+          <path class="sn" d="M20 146 26 470M-4 470 26 400 56 470" stroke-width="5"/>
+          <path class="ft" d="M104 112H136V152Q120 168 104 152Z"/>
+          <path class="fw" d="M44 470V206Q48 164 90 152L104 148Q120 164 136 148L150 152Q192 164 196 206V470Z"/><path class="sc bt" d="M54 184Q120 204 186 184M46 206Q120 226 194 206M44 228Q120 248 196 228M44 250Q120 270 196 250M44 272Q120 292 196 272M44 294Q120 314 196 294M80 162Q120 184 160 162" stroke-width="10"/><path class="sc" d="M104 149Q120 167 136 149" stroke-width="5"/>
+          <ellipse class="ft" cx="91" cy="86" rx="6" ry="9"/><ellipse class="ft" cx="149" cy="86" rx="6" ry="9"/>
+          <g transform="translate(120 84) rotate(-5)">
+            <path class="fk" d="M-32-6Q-46-52-12-54 0-68 20-56 46-50 32-4Q0-30-32-6Z"/><use href="#gc-face" class="fs"/><use href="#gc-dusk" class="ft"/>
+            <path class="fk" d="M-29-4Q-28 20-18 29-8 40 0 40 8 40 18 29 28 20 29-4 24 12 15 14 0 7-15 14-24 12-29-4Z"/><path class="fw" d="M-11 17Q0 21 11 17 9 29 0 29-9 29-11 17Z"/><path class="so" d="M-12 16Q0 21 12 16" stroke-width="2.200"/>
+            <path class="ft" d="M-1-8-5 8Q0 13 6 9L3-8Z"/><path class="so" d="M-19-3Q-12-9-5-3M7-3Q14-9 21-3" stroke-width="2.800"/><path class="sk" d="M-21-13Q-13-19-5-14M7-14Q15-19 22-13" stroke-width="4"/>
+            <path class="fb" d="M-31-13Q0-32 31-13L30-25Q0-44-30-25Z"/><path class="fk" d="M-30-24Q-36-48-12-46-2-58 16-48 38-46 30-24 20-34 8-31-4-38-14-30-24-32-30-24Z"/><path class="sn" d="M-18-40Q-10-47-2-44M8-44Q18-46 24-38" stroke-width="2.600"/>
+          </g>
+          <path class="fc" d="M46 304H195L199 470H42Z"/>
+          <g transform="translate(20 142) rotate(-13)"><path class="fm" d="M-50 1Q0-14 50 1 0 17-50 1Z"/><path class="fb" d="M-50 0Q0-14 50 0 0 9-50 0Z"/><path class="fl" d="M-12-6Q0-16 12-6 0-2-12-6Z"/><path class="sm" d="M-34-1Q0 5 34-1" stroke-width="1.300"/></g>
+          <g transform="translate(0 -30)"><path class="fj" d="M160 266V360Q206 380 252 360V266Z"/><path class="fi" d="M160 266V360Q180 370 214 372V276Z"/><ellipse class="fl" cx="206" cy="265" rx="48" ry="11"/><ellipse class="fw" cx="206" cy="263" rx="43" ry="8"/>
+          <path class="fi" d="M50 254V330Q112 354 174 330V254Z"/><path class="fj" d="M134 262V345Q160 340 174 330V254Z"/><path class="fl" d="M48 252H176V264Q112 286 48 264ZM50 326Q112 350 174 326V336Q112 360 50 336Z"/><path class="sl" d="M70 276V336M112 282V344M154 276V336" stroke-width="4.500"/><ellipse class="fl" cx="112" cy="252" rx="64" ry="15"/><ellipse class="fw" cx="112" cy="250" rx="58" ry="11.500"/><path class="sv" d="M70 254Q90 260 112 260" stroke-width="2"/></g>
+          <path class="st" d="M44 196Q38 214 52 218L74 212" stroke-width="25"/><path class="ss" d="M45 194Q40 210 53 213L74 207" stroke-width="20"/><path class="sd" d="M64 184 46 206" stroke-width="37"/><path class="sw" d="M65 182 48 203" stroke-width="32"/><path class="sc bt" d="M40 184 62 202M54 170 74 190" stroke-width="6"/>
+          <path class="sm" d="M60 197 126 221" stroke-width="7.500"/><path class="sl" d="M60 196 126 220" stroke-width="4.500"/><g transform="translate(82 204) rotate(-70)"><use href="#gc-fist"/></g>
+          <path class="st" d="M198 202 199 150" stroke-width="26"/><path class="ss" d="M196 202 197 150" stroke-width="21"/><path class="sd" d="M176 182 197 206" stroke-width="37"/><path class="sw" d="M175 181 195 204" stroke-width="32"/><path class="sc bt" d="M164 190 186 172M178 206 202 188" stroke-width="6"/>
+          <path class="sm" d="M205 168 178 44" stroke-width="7.500"/><path class="sl" d="M204 168 177 44" stroke-width="4.500"/><circle class="fl" cx="177.500" cy="43" r="4.500"/><g transform="translate(199 140) rotate(-12)"><use href="#gc-fist"/></g>
+        </g>
+      </defs></svg>
+      <div class="band" id="band">
+        <p class="head"><b>The house band</b><span>The Blue Door cellar</span></p>
+        <div class="cards" role="group" aria-label="The house band: point at a player, tap one or use Tab to see it in color">
+          <button type="button" class="card" data-art="bass"><span class="frame"></span><span class="name">Otis Varr</span><span class="role">Double bass</span><span class="rule"><i></i></span></button>
+          <button type="button" class="card" data-art="horn"><span class="frame"></span><span class="name">Nell Adu</span><span class="role">Trumpet</span><span class="rule"><i></i></span></button>
+          <button type="button" class="card" data-art="voice"><span class="frame"></span><span class="name">Ida Lorne</span><span class="role">Voice</span><span class="rule"><i></i></span></button>
+          <button type="button" class="card" data-art="drums"><span class="frame"></span><span class="name">Joon Falk</span><span class="role">Drums</span><span class="rule"><i></i></span></button>
+        </div>
+        <svg class="ptr" viewBox="0 0 22 26" aria-hidden="true"><path d="M3 2V20.500L7.600 16.400 10.700 23.500 14.200 22 11.200 15.100H17.400Z" fill="#fff" stroke="#14181c" stroke-width="1.600" stroke-linejoin="round"/></svg>
+      </div>
+      <p class="cap in" id="c-gray" aria-hidden="true" data-hb-caption>Gray copy: always there</p>
+      <p class="cap in" id="c-color" aria-hidden="true" data-hb-caption>Color copy: only where you point</p>
+      <p class="cap in" id="c-same" aria-hidden="true" data-hb-caption>Color copy: same size, on top</p>
+      <p class="cap half" id="c-one" aria-hidden="true" data-hb-caption>All in color</p>
+      <p class="cap half" id="c-two" aria-hidden="true" data-hb-caption>Color where you point</p>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, every portrait is there twice: a gray copy and a color copy of the same size, one exactly on the other. The gray one never changes; the effect shows or hides the color one.</p>
+      <p data-hb-for="compare" hidden>All in color: four bright pictures all want your eye at once. Color where you point: the others stay calm, so one stands out; point at a player in either half, or press Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then point at a player or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="way-lbl">How the color comes</p>
+        <div class="seg" id="way-seg" role="group" aria-labelledby="way-lbl">
+          <button type="button" data-way="fade" aria-pressed="false">Fades in</button>
+          <button type="button" data-way="spread" class="on" aria-pressed="true">Spreads from your pointer</button>
+          <button type="button" data-way="rise" aria-pressed="false">Rises from below</button>
+        </div>
+        <p class="hb-hint">Spreads grows a circle of color around your pointer.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="gray-lbl">How gray the others are</p>
+        <div class="seg" id="gray-seg" role="group" aria-labelledby="gray-lbl">
+          <button type="button" data-gray="all" class="on" aria-pressed="true">All gray</button>
+          <button type="button" data-gray="half" aria-pressed="false">Half gray</button>
+        </div>
+        <p class="hb-hint">Half gray keeps a hint of color.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="speed-lbl">Speed</p>
+        <div class="seg" id="speed-seg" role="group" aria-labelledby="speed-lbl">
+          <button type="button" data-speed="3.4" aria-pressed="false">Slow</button>
+          <button type="button" data-speed="7.5" class="on" aria-pressed="true">Normal</button>
+          <button type="button" data-speed="15" aria-pressed="false">Fast</button>
+        </div>
+        <p class="hb-hint">How long the colors take to come and go.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>The one you point at comes closer</span><input class="hb-switch" type="checkbox" role="switch" id="closer-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">The picture grows a little while it has its colors.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a gray-to-color effect to [your team photos or pictures]. Show the pictures as gray as the settings say. When the visitor points at one, bring in its colors softly, the way the settings say, and turn it gray the same way when they leave, with no jump. Lay a gray and a color copy of each picture exactly on top of each other and show or hide the color copy, instead of changing a filter on the picture. On touch, a tap brings the color and a second takes it away; from the keyboard, the picture with the focus has its colors. Keep the names readable in both states. If the visitor has reduced motion turned on, change the colors with a quick fade. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>Gray to color shows a group of pictures in gray and gives one of them its colors when you point at it. Each picture is there twice, a gray copy and a color copy of the same size, one exactly on the other, and only the color copy is shown or hidden. The gray makes pictures of different people or places look like one set, and the color says which one you are on.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Team pages</li><li>Speaker lists</li><li>Portfolios</li><li>Partner pages</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Pictures whose color matters most</li><li>Maps and charts</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../x-ray-lens/"><b>X-Ray Lens</b><span>A round window over two pictures follows the pointer</span></a><a class="hb-rel" href="../dim-the-others/"><b>Dim the Others</b><span>The rest of a group steps back while one is pointed at</span></a><a class="hb-rel" href="../hover-state/"><b>Hover State Animation</b><span>A card answers the pointer with a small move</span></a><a class="hb-rel" href="../hover-image-preview/"><b>Hover Image Preview</b><span>A picture appears beside the name you point at</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const stage=document.querySelector('.stage'),band=document.getElementById('band'),slowTog=document.getElementById('slow-tog'),closerTog=document.getElementById('closer-tog');
+  const reduceMQ=matchMedia('(prefers-reduced-motion: reduce)'),phoneMQ=matchMedia('(max-width:600px),(max-height:500px)');
+  const [cGray,cColor,cSame,cOne,cTwo]=['gray','color','same','one','two'].map(id=>document.getElementById('c-'+id));
+  // What each letter of a drawing means: g, h, q the ground; s, t, u skin; k, n, m hair; w, v white cloth; c, d the clothes;
+  // i, j, l the instrument; r, b bright things; o the lines of a face
+  const PAL={
+    bass:'acc:#d58bc4 g:#6b2f5c h:#874278 q:#542349 s:#94593a t:#73402a u:#a8674a k:#2a1826 n:#f4ede0 m:#cfc3b4 w:#fbf5e6 v:#d9cdb8 c:#2f7f7a d:#1f5f5e i:#c8713a j:#8f4522 l:#f0b27a r:#e5533f b:#f0b73e o:#2c1511',
+    horn:'acc:#f0b73e g:#e2a42a h:#f1bf50 q:#bb7a14 s:#c58358 t:#a0623d u:#d9906a k:#2b1a1c n:#5a3a3a m:#2b1a1c w:#fdf6e6 v:#d8cbb2 c:#2f5688 d:#213f69 i:#ffe08c j:#7a4210 l:#fffbe8 r:#d8452f b:#fff3c9 o:#38190f',
+    voice:'acc:#4cc2ba g:#1f7376 h:#35979a q:#185c60 s:#f3c4a2 t:#d9977a u:#ea9a84 k:#a33a1c n:#d4683a m:#7d2a14 w:#fdf3e1 v:#d3bfa6 c:#d8374a d:#a92138 i:#e3e9ea j:#4d5b63 l:#ffffff r:#c81f33 b:#f7c64b o:#43160f',
+    drums:'acc:#f58468 g:#d65a40 h:#e66f53 q:#b4452f s:#efbf92 t:#cf9468 u:#e8a07c k:#1c1b26 n:#4a4a63 m:#96571f w:#fbf2de v:#d4c4a8 c:#27406e d:#d9c9ad i:#1f8f8c j:#176461 l:#f6e3b0 r:#f0b73e b:#f4b93c o:#3a1a12'};
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+  // The gray of a color: its lightness on a warm scale, as on an old print. The grounds are pulled together, so the four look calm side by side
+  function gray(key,hex,half){
+    const c=rgb(hex);let y=(c[0]*.3+c[1]*.59+c[2]*.11)/255;if('ghq'.includes(key))y+=(({g:.5,h:.57,q:.36})[key]-y)*.75;
+    const print=mix([26,24,22],[240,234,222],y);return`rgb(${(half?mix(print,c,.42):print).map(Math.round)})`;
+  }
+  const FRAME=1000/60,CLOSER=.045,LOW=.06,FULL=1/1.06,PART={spread:.45,rise:.52,fade:.55};
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  // What shows of p: a spring creeps through its first and last few hundredths, and a picture that followed it there would leave a crumb of color behind
+  const shown=p=>clamp((p-LOW)/(FULL-LOW),0,1);
+  const SVG=a=>`<svg class="pic" viewBox="0 0 240 280" aria-hidden="true"><use href="#gc-${a}"/></svg>`;
+  for(const el of band.querySelectorAll('.card')){
+    el.querySelector('.frame').innerHTML=`<span class="sheet gray">${SVG(el.dataset.art)}</span><span class="sheet color"><span class="win"><span class="back">${SVG(el.dataset.art)}</span></span></span><span class="edge"></span>`;
+    for(const set of PAL[el.dataset.art].split(' ')){const [k,v]=set.split(':');(k==='acc'?el:el.querySelector('.back')).style.setProperty('--'+k,v)}
+  }
+  const parts=el=>({el,ptr:el.querySelector('.ptr'),cells:[...el.querySelectorAll('.card')].map(card=>{const q=s=>card.querySelector(s);return{card,frame:q('.frame'),win:q('.win'),back:q('.back'),pics:[...card.querySelectorAll('.pic')],line:q('.rule i')}})});
+  // One number for each portrait says how far its colors are in (p, 0 to 1; v is its speed). x, y: the spot they spread from, in shares of the picture; ax, ay: where that spot is going
+  const S=[0,1,2,3].map(()=>({p:0,v:0,x:.5,y:.5,ax:.5,ay:.5}));
+  // P: the pointer, real or drawn, from the band's corner; on: it is over the band; lit: the portrait under it
+  const P={x:0,y:0};
+  const real=parts(band);
+  let twin=null,mode='normal',way='spread',speed=7.5,half=false,on=false,lit=-1,g={w:1,h:1,sw:1,sh:1,grow:0,off:0,cols:4,at:[]};
+  let mouse=null,over=null,tap=-1,key=-1,tween=null,raf=0,lastT=null,runId=0,plan=[],pause=0,size='';
+  const views=()=>mode==='compare'?[twin,real]:[real],running=()=>runId!==0,idle=()=>!mouse&&tap<0&&key<0&&!running();
+  const box=(el,x,y,w,h)=>Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+
+  // Sizes, on a resize or a mode: four in a row or two by two, whichever draws the players larger
+  function measure(){
+    const W=stage.clientWidth,H=stage.clientHeight,small=phoneMQ.matches;if(!W||!H)return;
+    if(mode==='compare'){const side=W>=560,w=side?(W-3)/2:W,h=side?H:(H-3)/2;box(twin.el,0,0,w,h);box(band,W-w,H-h,w,h);cTwo.style.left=W-w+8+'px';cTwo.style.top=H-h+7+'px';cOne.style.left='8px';cOne.style.top='7px'}
+    else box(band,0,0,W,H);
+    const fit=(w,h)=>Math.min(w/206,h/250);let best=0;
+    for(const cols of [4,2]){
+      stage.style.setProperty('--cols',cols);band.classList.toggle('two',cols===2);const f=real.cells[0].frame,off=mode==='inside'?Math.round(clamp(f.offsetWidth*.13,10,28)):0,k=fit(f.offsetWidth-off,f.offsetHeight-off);
+      if(k>best){best=k;g={cols,k,off,w:f.offsetWidth,h:f.offsetHeight}}
+    }
+    stage.style.setProperty('--cols',g.cols);band.classList.toggle('two',g.cols===2);stage.style.setProperty('--off',g.off+'px');
+    g.sw=g.w-g.off;g.sh=g.h-g.off;g.at=real.cells.map(({card:c,frame:f})=>({x:c.offsetLeft,y:c.offsetTop,w:c.offsetWidth,h:c.offsetHeight,fx:f.offsetLeft+g.off,fy:f.offsetTop}));
+    g.grow=Math.min(CLOSER,(mode==='normal'?11:mode==='compare'?4:small?3:7)/g.h);const D=Math.hypot(g.sw,g.sh),spread=how()==='spread',free=Math.max(0,g.sh/g.k-250);g.D=D;
+    for(const f of views())for(const c of f.cells){
+      for(const p of c.pics)box(p,(g.sw-240*g.k)/2,(-6+free*.32)*g.k,240*g.k,280*g.k);
+      const round=spread&&f===real;box(c.win,0,0,round?2*D:g.sw,round?2*D:g.sh);c.win.style.borderRadius=round?'50%':'0';box(c.back,0,0,g.sw,g.sh);
+    }
+    if(mode==='inside')placeCaps(small);
+  }
+  const how=()=>reduceMQ.matches?'fade':way;
+  const reach=c=>Math.hypot(Math.max(c.x,1-c.x)*g.sw,Math.max(c.y,1-c.y)*g.sh);
+  // One portrait: the window moves one way and the color copy in it the other by the same amount, so the picture stands still
+  function draw(i){
+    const c=S[i],kind=how(),still=reduceMQ.matches,q=shown(c.p),{win,back}=real.cells[i];
+    for(const f of views()){
+      const e=f.cells[i];e.frame.style.transform=closerTog.checked&&!still?`scale(${1+g.grow*q})`:'none';
+      e.line.style.transform=still?'none':`scaleX(${q})`;e.line.style.opacity=still?q:1;
+    }
+    // At rest the color copy waits in full, unseen, so the browser has it ready before it is needed
+    win.style.opacity=kind==='fade'?q:q?1:0;
+    if(kind==='spread'){
+      const s=q?q*reach(c)/g.D:1,x=c.x*g.sw,y=c.y*g.sh;
+      win.style.transform=`translate(${x-g.D}px,${y-g.D}px) scale(${s})`;back.style.transform=`translate(${g.D-x/s}px,${g.D-y/s}px) scale(${1/s})`;
+    }else{const y=kind==='rise'&&q?(1-q)*g.sh:0;win.style.transform=`translateY(${y}px)`;back.style.transform=`translateY(${-y}px)`}
+  }
+  function drawPointer(){
+    for(const f of views()){f.ptr.classList.toggle('on',on&&(running()||mode!=='normal'&&f!==over));f.ptr.style.transform=`translate(${P.x-3}px,${P.y-2}px)`}
+  }
+  // The portrait under the pointer, found by where it rests, so one that comes closer never slips from under it
+  const under=()=>on?g.at.findIndex(a=>P.x>=a.x&&P.x<=a.x+a.w&&P.y>=a.y&&P.y<=a.y+a.h):-1;
+  const goal=i=>i!==lit?0:mode==='inside'&&idle()&&!tween&&!reduceMQ.matches?PART[way]:1;
+  // Colors come in from the pointer's spot and go back to where it left. A change of mind on the way glides the middle over
+  function look(){
+    const next=under(),spot=i=>[clamp((P.x-g.at[i].fx)/g.sw,-.05,1.05),clamp((P.y-g.at[i].fy)/g.sh,-.05,1.05)];
+    if(next===lit){if(lit>=0&&goal(lit)<1){const c=S[lit];[c.ax,c.ay]=spot(lit);if(c.p>FULL){c.p=FULL;c.x=c.ax;c.y=c.ay}}return}
+    if(lit>=0){const c=S[lit];[c.ax,c.ay]=spot(lit);if(c.p>=FULL){c.p=FULL;c.x=c.ax;c.y=c.ay}c.v=-speed*.3*c.p}
+    lit=next;
+    if(lit>=0){const c=S[lit];lay(lit,true);[c.ax,c.ay]=spot(lit);if(c.p<=LOW){c.p=LOW;c.x=c.ax;c.y=c.ay}c.v=Math.max(c.v,0)+speed*.35}
+    else if(mode==='inside'&&places[named])cColor.style.setProperty('--ll',places[named].color.edge); // nobody in color: the line ends on the frame
+  }
+  // One frame loop, by the time that passed (a third of it in slow motion). The spring never swings past its goal and can turn around at any moment
+  function step(ts){
+    const dt=(lastT===null?FRAME:Math.min(ts-lastT,50))/1000/(slowTog.checked?3:1),still=reduceMQ.matches;lastT=ts;raf=0;
+    if(tween){const t=tween.t=still?1:Math.min(1,tween.t+dt/tween.s),e=t*t*t*(t*(t*6-15)+10),q=1-e,[a,b,c]=tween.p;P.x=q*q*a[0]+2*q*e*b[0]+e*e*c[0];P.y=q*q*a[1]+2*q*e*b[1]+e*e*c[1];if(t>=1)tween=null}
+    look();let busy=!!tween;const w=still?22:speed,near=1-Math.exp(-dt*9);
+    S.forEach((c,i)=>{
+      const to=goal(i),d=c.p-to;if(!d&&!c.v)return;
+      const e=Math.exp(-w*dt),t=(c.v+w*d)*dt;c.p=to+(d+t)*e;c.v=(c.v-w*t)*e;c.x+=(c.ax-c.x)*near;c.y+=(c.ay-c.y)*near;
+      if(Math.abs(c.p-to)<.003&&Math.abs(c.v)<.05){c.p=to;c.v=0}else busy=true;draw(i);
+    });
+    drawPointer();if(busy)raf=requestAnimationFrame(step);else lastT=null;
+  }
+  const kick=()=>{if(!raf){lastT=null;raf=requestAnimationFrame(step)}};
+  document.addEventListener('visibilitychange',()=>{lastT=null});
+  function snap(){tween=null;look();S.forEach((c,i)=>{c.p=goal(i);c.v=0;c.x=c.ax;c.y=c.ay;draw(i)});drawPointer()}
+  function point(x,y){P.x=x;P.y=y;on=true;tween=null;kick()}
+  function glide([x,y],s){const dx=x-P.x,dy=y-P.y;tween={t:0,s,p:[[P.x,P.y],[P.x+dx/2+dy*.14,P.y+dy/2-dx*.14],[x,y]]};kick()}
+  const inCard=(i,x,y)=>[g.at[i].fx+x*g.sw,g.at[i].fy+y*g.sh],poseCard=()=>g.cols===4?2:1,pose=()=>inCard(poseCard(),.52,mode!=='inside'?.5:how()==='rise'?.76:.42);
+  // Nobody points any more: back to the focused portrait, all gray in Normal, or the view's own picture
+  function rest(now){
+    tween=null;
+    if(key>=0||tap>=0)[P.x,P.y]=inCard(Math.max(key,tap),.5,.5),on=true;
+    else if(mode==='normal')on=false;
+    else if(now||!on)[P.x,P.y]=pose(),on=true;
+    else return glide(pose(),.5);
+    now?snap():kick();
+  }
+
+  // A mouse colors what it points at, in Compare in both halves; a finger's tap colors one until a second tap or a tap elsewhere
+  function aim(){
+    const b=stage.getBoundingClientRect(),x=mouse[0]-b.left,y=mouse[1]-b.top;over=mode!=='compare'||x>=band.offsetLeft&&y>=band.offsetTop?real:twin;
+    point(x-over.el.offsetLeft,y-over.el.offsetTop);
+  }
+  for(const t of ['pointermove','pointerover'])stage.addEventListener(t,e=>{if(e.pointerType==='touch')return;if(running())stopRun();mouse=[e.clientX,e.clientY];tap=-1;aim()});
+  stage.addEventListener('pointerleave',e=>{if(e.pointerType==='touch'||!mouse)return;aim();mouse=over=null;rest()});
+  addEventListener('scroll',()=>{if(mouse)aim()},{passive:true});
+  let finger=false;
+  document.addEventListener('pointerdown',e=>{finger=e.pointerType==='touch';if(finger&&tap>=0&&!stage.contains(e.target)&&!e.target.closest('a,button,label,summary')){tap=-1;rest()}});
+  stage.addEventListener('click',e=>{
+    const card=real.cells.findIndex(c=>c.card===e.target.closest('.card'));
+    if(e.detail===0&&card>=0){if(key===card&&lit===card){key=-1;on=false;rest()}else{key=card;mouse=over=null;rest()}return}
+    if(running())stopRun();const was=tap;mouse=[e.clientX,e.clientY];aim();
+    // The visitor's own press, also in Compare's first half or beside the portraits, gives the arrow keys and Escape a place to go on from
+    const far=g.at.map(a=>Math.hypot(P.x-a.x-a.w/2,P.y-a.y-a.h/2));real.cells[far.indexOf(Math.min(...far))].card
+      .focus({preventScroll:true,focusVisible:false});
+    if(!finger)return;
+    mouse=over=null;tap=under();if(tap<0||tap===was){tap=-1;rest()}
+  });
+  // The keyboard: focus colors a portrait from its middle, the arrow keys go to the next one, Enter switches it, Escape turns it gray
+  band.addEventListener('focusin',e=>{const i=real.cells.findIndex(c=>c.card===e.target);if(i<0||!e.target.matches(':focus-visible'))return;if(running())stopRun();mouse=over=null;tap=-1;key=i;rest()});
+  band.addEventListener('focusout',()=>{if(key>=0){key=-1;if(!mouse)rest()}});
+  band.addEventListener('keydown',e=>{
+    if(e.repeat&&e.key==='Enter'){e.preventDefault();return}
+    if(e.key==='Escape'){key=tap=-1;if(running())stopRun();rest();return}
+    const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-g.cols,ArrowDown:g.cols}[e.key],to=d&&real.cells[real.cells.findIndex(c=>c.card===e.target)+d];
+    if(!to||e.altKey||e.ctrlKey||e.metaKey)return;e.preventDefault();to.card.focus();
+  });
+
+  // Show me: a drawn pointer visits three portraits and goes. A step starts when the one before is over, however slow; its pause waits on a timer
+  function stopRun(){clearTimeout(runId);runId=0;plan=[];pause=0;tween=null}
+  function next(){
+    if(tween||lit>=0&&S[lit].p<.9){runId=setTimeout(next,30);return}
+    if(pause){runId=setTimeout(next,pause);pause=0;return}
+    const go=plan.shift();if(!go){runId=0;rest();return}
+    runId=setTimeout(next,30);pause=go[1]+(reduceMQ.matches?350:0);go[0]();
+  }
+  function show(){
+    stopRun();mouse=over=null;tap=key=-1;const a=g.at[0],last=g.cols===4?2:3,hold=speed<5?80:200;
+    if(!on){P.x=a.x-24;P.y=a.y+a.h*.8;on=true}
+    plan=[[()=>glide(inCard(0,.55,.5),.45),hold],[()=>glide(inCard(1,.5,.56),.45),hold],[()=>glide(inCard(last,.5,.46),.45),hold+100]];
+    if(mode==='normal')plan.push([()=>glide(g.cols===4?inCard(2,.72,-.3):[stage.clientWidth+20,g.at[3].fy+g.sh*.3],.4),0]);
+    runId=setTimeout(next,0);kick();
+  }
+  document.getElementById('btn-demo').addEventListener('click',show);
+  document.addEventListener('hb:input',()=>{if(running()){stopRun();if(!mouse)rest()}});
+
+  // See inside: three names in the strip over the portraits, each with a line down to its part. Their places over every portrait are
+  // worked out here, so the color copy's name can go along to the one in color without measuring again
+  let places=[],named=0;
+  function placeCaps(small){
+    const kind=how(),words='Color copy: '+{spread:'only where you point',rise:'rises where you point',fade:'fades in as you point'}[kind];if(cColor.textContent!==words)cColor.textContent=words;
+    const r=Math.hypot(.52*g.sw,.58*g.sh)*shown(PART.spread),top={spread:Math.max(6,.42*g.sh-r+7),rise:(1-shown(PART.rise))*g.sh+10,fade:12}[kind];
+    const place=(el,i,x,y)=>{
+      const a=g.at[i],lower=g.cols===2&&i>1;Object.assign(el.style,{left:0,top:0,width:'',whiteSpace:'nowrap'});
+      if(!lower&&el.offsetWidth>a.w+4){Object.assign(el.style,{width:a.w+'px',whiteSpace:'normal'});const r=document.createRange();r.selectNodeContents(el);el.style.width=Math.ceil(r.getBoundingClientRect().width)+17+'px'}
+      const h=el.offsetHeight,left=clamp(a.fx-g.off,4,stage.clientWidth-el.offsetWidth-4),t=a.fy-h-(small?4:10);
+      return{left:left+'px',top:t+'px',width:el.style.width,whiteSpace:el.style.whiteSpace,lx:a.fx+x-left+'px',ll:a.fy+y-t-h+'px',edge:a.fy-t-h+'px'};
+    };
+    places=[0,1,2,3].map(i=>({gray:place(cGray,i,-g.off/2,g.off+10),color:i===poseCard()?place(cColor,i,(kind==='rise'?.1:.52)*g.sw,top):place(cColor,i,.5*g.sw,12)}));
+    put(cSame,place(cSame,3,.4*g.sw,0));lay(lit<0?poseCard():lit);
+  }
+  function put(el,to,fade){
+    const{lx,ll,edge,...css}=to,same=el.style.left===to.left&&el.style.top===to.top;el.style.setProperty('--lx',lx);el.style.setProperty('--ll',ll);
+    if(fade&&same)return;Object.assign(el.style,css);if(fade&&!reduceMQ.matches)el.animate([{opacity:0},{opacity:1}],220);
+  }
+  // The color copy's name stands over the portrait in color; the gray one makes room over the first. The last portrait has its own color name, which on phones gives its row to the third
+  function lay(i,fade){
+    if(mode!=='inside')return;
+    named=i;cColor.style.opacity=i===3?0:1;cSame.style.opacity=g.cols===2&&i===2?0:1;
+    if(i<3)put(cColor,places[i].color,fade);put(cGray,places[i?0:1].gray,fade);
+  }
+  // Compare's first half: a copy of the band, made once, always in color
+  function makeTwin(){
+    const el=band.cloneNode(true);el.removeAttribute('id');el.classList.add('twin');el.inert=true;el.setAttribute('aria-hidden','true');el.querySelectorAll('.card').forEach(b=>b.tabIndex=-1);
+    el.querySelectorAll('.sheet.gray').forEach(x=>x.remove());el.querySelectorAll('.win,.back').forEach(x=>{x.style.transform='none';x.style.opacity=1});stage.insertBefore(el,band);twin=parts(el);
+  }
+  document.addEventListener('hb:mode',e=>{
+    mode=e.detail.mode;if(mode==='compare'&&!twin)makeTwin();
+    stopRun();tap=-1;if(mode!=='compare')band.style.cssText='';measure();mouse?(aim(),snap()):rest(true);
+  });
+  new ResizeObserver(()=>{const now=stage.clientWidth+'x'+stage.clientHeight;if(now===size)return;size=now;const was=running();stopRun();measure();mouse?(aim(),snap()):rest(true);if(was)show()}).observe(stage);
+  document.fonts?.ready.then(()=>{if(!running()){measure();S.forEach((c,i)=>draw(i))}});
+  reduceMQ.addEventListener?.('change',()=>{stopRun();measure();rest(true)});
+
+  function tint(){for(const c of real.cells)for(const set of PAL[c.card.dataset.art].split(' ')){const [k,v]=set.split(':');if(k!=='acc')c.pics[0].style.setProperty('--'+k,gray(k,v,half))}}
+  // A setting: the portrait in color now, if there is one, shows it at once
+  function choices(id,pick){
+    const buttons=document.querySelectorAll('#'+id+' button');
+    buttons.forEach(b=>b.addEventListener('click',()=>{buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});pick(b.dataset)}));
+  }
+  function again(){
+    measure();if(mode!=='normal'&&idle())[P.x,P.y]=pose();
+    if(lit>=0&&!reduceMQ.matches&&!running()){look();const c=S[lit];Object.assign(c,{p:LOW,v:speed*.35,x:c.ax,y:c.ay});kick()}
+    S.forEach((c,i)=>draw(i));drawPointer();
+  }
+  choices('way-seg',d=>{way=d.way;again()});
+  choices('speed-seg',d=>{speed=+d.speed;again()});
+  choices('gray-seg',d=>{half=d.gray==='half';tint()});
+  closerTog.addEventListener('change',again);
+  tint();measure();
+</script>
+</body>
+</html>

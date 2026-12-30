@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Read-Along Text: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="Words light up one by one while a voice reads them. Best for stories. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/05-text-typography/read-along-text/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Read-Along Text: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="Words light up one by one while a voice reads them. Best for stories. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/05-text-typography/read-along-text/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Read-Along Text: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="Words light up one by one while a voice reads them. Best for stories. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Read-Along Text", "name": "Read-Along Text", "description": "Words light up one by one while a voice reads them. Best for stories. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/05-text-typography/read-along-text/", "inLanguage": "en", "articleSection": "Text & Typography", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Text & Typography, Read-Along Text"}</script>
+  <style>
+    :root{--ui-accent:#ff6f8b;--dim:#a6c0b3;--lit:#ffd15c;--page:#0f2f2b;--paper:#e9dfc2}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{position:relative;--hb-stage-h-phone:380px;padding:7px 9px 13px;background:#0a1210;--slow:1}
+    /* The open book: two pages with a fold, and the edges of the pages under it */
+    .book{position:relative;height:100%;container:book/size;overflow:hidden;border-radius:5px;background:var(--page)}
+    .edge{position:absolute;inset:7px 9px 13px;border-radius:5px;box-shadow:0 0 0 2px var(--paper),0 4px 0 1px #b9ab86,0 5px 0 1px #6f6549,0 8px 0 0 #a89b78,0 9px 0 0 #5c533c;pointer-events:none}
+    .scene,.sky,.scene>*{position:absolute}
+    .scene{--g:34cqh;--moon:clamp(44px,21cqh,84px);--gate:min(56cqh,26cqw);inset:0;overflow:hidden;pointer-events:none}
+    .scene svg{overflow:visible}.scene div>svg,.stars{display:block;width:100%;height:100%}
+    .sky{inset:0;background:linear-gradient(#0b2425,#123c37 calc(82% - var(--g)),#2f6a55 calc(91% - var(--g)),#c9b26a calc(101% - var(--g)))}
+    .late{inset:0;background:linear-gradient(#071719,#0b2727 50%,#143c37 78%,#1d4a40);opacity:var(--night,0);transition:opacity calc(1.6s*var(--slow)) ease}
+    .scene>.stars{left:62%;top:0;width:38%;opacity:calc(.35 + .65*var(--night,0));transition:opacity calc(1.6s*var(--slow)) ease}
+    .moon{will-change:transform;left:72%;bottom:calc(var(--g)*.9);width:var(--moon);height:var(--moon)}
+    .moon::before{content:"";position:absolute;inset:-110%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,240,190,.34),rgba(255,240,190,.1) 45%,transparent)}
+    .far{left:0;width:100%;bottom:calc(var(--g)*.72);height:calc(var(--g)*1.3)}
+    .shade{left:0;top:0;width:62%;height:calc(100% - var(--g));background:linear-gradient(90deg,rgba(8,30,28,.45) 74%,transparent);mask:linear-gradient(transparent,#000 60%,#000 92%,transparent)}
+    .fence{left:62%;right:0;bottom:calc(var(--g)*.62);height:calc(var(--g)*.62);background:var(--fence) left bottom/auto 100% repeat-x}
+    .ground{left:0;right:0;bottom:0;height:var(--g);background:linear-gradient(#2d6446,#1c4a37 45%,#0f2c23)}
+    .ground::before{content:"";position:absolute;left:0;right:0;bottom:99%;height:12%;background:var(--grass) left bottom/auto 100% repeat-x}
+    .path{left:0;right:0;bottom:calc(var(--g)*.13);height:calc(var(--g)*.42);background:var(--stones) left bottom/auto 100% repeat-x}
+    .gate{right:3.5%;bottom:calc(var(--g)*.5);width:calc(var(--gate)*.75);height:var(--gate)}
+    .glow{opacity:0;transition:opacity calc(.9s*var(--slow)) ease}.home .glow{opacity:1}
+    .can{left:var(--can,34%);bottom:calc(var(--g)*.5);width:calc(var(--g)*.86);height:calc(var(--g)*.68)}
+    .snail{left:1.5%;bottom:calc(var(--g)*.26);width:calc(var(--g)*.86);height:calc(var(--g)*.72);will-change:transform}
+    .snail div{position:absolute;inset:0;overflow:hidden;will-change:transform}#eyes{transform-origin:84% 57%}
+    .snail,.moon{transition:opacity .22s ease}.turn .snail{opacity:0}
+    .front{bottom:-3px;height:calc(var(--g)*.66)}.f1,.f2{left:-6px;width:calc(var(--g)*1.32)}.f2{left:auto;right:-6px}
+    .fold{position:absolute;top:0;bottom:0;left:58%;width:90px;margin-left:-45px;pointer-events:none;
+      background:linear-gradient(90deg,transparent,rgba(0,0,0,.2) 46%,rgba(0,0,0,.42) 50%,rgba(255,255,255,.07) 51%,transparent 78%)}
+    /* The words: dimmed but readable; a second, bright copy lies on each word and only its opacity (or how much of it shows) changes */
+    .story{position:absolute;left:0;top:0;width:57cqw;height:calc(100cqh - 38cqh);padding-left:3cqw;display:flex;flex-direction:column;justify-content:center;border-radius:4px;
+      color:var(--dim);font:650 min(2.6cqw,7.5cqh)/1.5 var(--hb-font);letter-spacing:-.005em}
+    .w{position:relative;display:inline-block;cursor:pointer;white-space:nowrap;transition:color calc(.25s*var(--slow)) ease}
+    .w i{position:absolute;left:0;top:0;font-style:normal;color:var(--lit);text-shadow:0 0 .7em color-mix(in srgb,var(--lit) 55%,transparent);opacity:0;transition:opacity calc(.15s*var(--slow)) ease;-webkit-user-select:none;user-select:none}
+    .w.now i{opacity:1;transition-duration:calc(.09s*var(--slow))}
+    .w.read{transition:none;color:color-mix(in srgb,var(--lit) 34%,#fffaf0)}
+    .line{width:fit-content}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .hear{position:absolute;z-index:4;right:10px;top:10px;display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:44px;padding:0 15px 0 12px;border:1px solid rgba(255,250,235,.3);
+      border-radius:999px;background:rgba(7,24,23,.86);color:#fbf6e6;font:600 14px/1 var(--hb-font);cursor:pointer}
+    .hear[hidden]{display:none}.hear svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .hear.on{border-color:var(--lit);color:var(--lit)}
+    @media(hover:hover){.hear:hover{border-color:rgba(255,250,235,.7)}.w:hover{text-decoration:underline dotted .07em var(--dim);text-underline-offset:.2em}}
+    /* A narrower book: the words over the whole width, the picture under them */
+    @container book (max-aspect-ratio:2/1){
+      .fold{display:none}.scene{--g:29cqh;--moon:clamp(44px,min(19cqh,10.4cqw),80px);--gate:min(41cqh,28cqw)}
+      .moon{left:auto;right:4.5%}.shade{width:100%;background:linear-gradient(90deg,rgba(8,30,28,.55) 68%,transparent 88%)}
+      .scene>.stars{left:88%;width:12%}.stars circle:nth-child(3n){display:none}
+      .story{width:100cqw;height:67cqh;padding-top:50px;font-size:min(3.95cqw,6.2cqh)}
+    }
+    @container book (max-width:479px){
+      .scene{--g:27cqh;--moon:46px;--gate:34cqh}.moon{right:9px}.shade{background:linear-gradient(90deg,rgba(8,30,28,.55) 48%,transparent 78%)}.scene>.stars{left:71%;width:29%}
+      .scene>:is(.can,.snail){width:min(calc(var(--g)*.7),17.5cqw)}.can{height:calc(var(--g)*.55)}.snail{height:calc(var(--g)*.59);left:2.5%}
+      .front{height:calc(var(--g)*.44)}.f1,.f2{width:calc(var(--g)*.88)}.f1{left:-16px}
+      .story{height:70cqh;padding-left:12px;font-size:min(5.55cqw,5.2cqh);line-height:1.2;gap:.2em;padding-top:4px}
+      .line{max-width:13em;text-wrap:balance}
+    }
+    @container book (max-width:319px){
+      .hear{padding:0;width:44px;justify-content:center}
+      .hear span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    }
+    .ruler,.thread,.cmp,.voice,.cap{display:none}
+    .scene{--stones:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='60' viewBox='0 0 320 60'%3E%3Cpath d='M11.0 15.5Q6.0 12.2 7.2 9.6Q8.4 7.0 13.2 5.7Q18.0 4.3 25.6 4.2Q33.2 4.0 38.6 5.7Q44.0 7.3 45.0 10.2Q46.0 13.0 44.0 15.2Q42.0 17.5 36.0 18.2Q30.0 19.0 23.0 18.9Q16.0 18.7 11.0 15.5Z' fill='%230b241d' transform='translate(1 3)' opacity='.6'/%3E%3Cpath d='M11.0 15.5Q6.0 12.2 7.2 9.6Q8.4 7.0 13.2 5.7Q18.0 4.3 25.6 4.2Q33.2 4.0 38.6 5.7Q44.0 7.3 45.0 10.2Q46.0 13.0 44.0 15.2Q42.0 17.5 36.0 18.2Q30.0 19.0 23.0 18.9Q16.0 18.7 11.0 15.5Z' fill='%235d7f73'/%3E%3Cellipse cx='22.8' cy='8.5' rx='12.0' ry='2.4' fill='%23789a8b'/%3E%3Cpath d='M80.2 15.5Q76.5 18.7 71.2 18.9Q66.0 19.0 61.5 18.2Q57.0 17.5 55.5 15.2Q54.0 13.0 54.8 10.2Q55.5 7.3 59.5 5.7Q63.6 4.0 69.3 4.2Q75.0 4.3 78.6 5.7Q82.2 7.0 83.1 9.6Q84.0 12.2 80.2 15.5Z' fill='%230b241d' transform='translate(1 3)' opacity='.6'/%3E%3Cpath d='M80.2 15.5Q76.5 18.7 71.2 18.9Q66.0 19.0 61.5 18.2Q57.0 17.5 55.5 15.2Q54.0 13.0 54.8 10.2Q55.5 7.3 59.5 5.7Q63.6 4.0 69.3 4.2Q75.0 4.3 78.6 5.7Q82.2 7.0 83.1 9.6Q84.0 12.2 80.2 15.5Z' fill='%235d7f73'/%3E%3Cellipse cx='66.6' cy='8.5' rx='9.0' ry='2.4' fill='%23789a8b'/%3E%3Cpath d='M97.5 15.5Q92.0 12.2 93.3 9.6Q94.6 7.0 99.9 5.7Q105.2 4.3 113.6 4.2Q121.9 4.0 127.9 5.7Q133.8 7.3 134.9 10.2Q136.0 13.0 133.8 15.2Q131.6 17.5 125.0 18.2Q118.4 19.0 110.7 18.9Q103.0 18.7 97.5 15.5Z' fill='%230b241d' transform='translate(1 3)' opacity='.6'/%3E%3Cpath d='M97.5 15.5Q92.0 12.2 93.3 9.6Q94.6 7.0 99.9 5.7Q105.2 4.3 113.6 4.2Q121.9 4.0 127.9 5.7Q133.8 7.3 134.9 10.2Q136.0 13.0 133.8 15.2Q131.6 17.5 125.0 18.2Q118.4 19.0 110.7 18.9Q103.0 18.7 97.5 15.5Z' fill='%235d7f73'/%3E%3Cellipse cx='110.5' cy='8.5' rx='13.2' ry='2.4' fill='%23789a8b'/%3E%3Cpath d='M173.8 15.5Q169.5 18.7 163.6 18.9Q157.6 19.0 152.5 18.2Q147.4 17.5 145.7 15.2Q144.0 13.0 144.8 10.2Q145.7 7.3 150.3 5.7Q154.9 4.0 161.3 4.2Q167.8 4.3 171.9 5.7Q176.0 7.0 177.0 9.6Q178.0 12.2 173.8 15.5Z' fill='%230b241d' transform='translate(1 3)' opacity='.6'/%3E%3Cpath d='M173.8 15.5Q169.5 18.7 163.6 18.9Q157.6 19.0 152.5 18.2Q147.4 17.5 145.7 15.2Q144.0 13.0 144.8 10.2Q145.7 7.3 150.3 5.7Q154.9 4.0 161.3 4.2Q167.8 4.3 171.9 5.7Q176.0 7.0 177.0 9.6Q178.0 12.2 173.8 15.5Z' fill='%235d7f73'/%3E%3Cellipse cx='158.3' cy='8.5' rx='10.2' ry='2.4' fill='%23789a8b'/%3E%3Cpath d='M191.2 15.5Q186.0 12.2 187.3 9.6Q188.5 7.0 193.6 5.7Q198.6 4.3 206.6 4.2Q214.6 4.0 220.2 5.7Q225.9 7.3 226.9 10.2Q228.0 13.0 225.9 15.2Q223.8 17.5 217.5 18.2Q211.2 19.0 203.8 18.9Q196.5 18.7 191.2 15.5Z' fill='%230b241d' transform='translate(1 3)' opacity='.6'/%3E%3Cpath d='M191.2 15.5Q186.0 12.2 187.3 9.6Q188.5 7.0 193.6 5.7Q198.6 4.3 206.6 4.2Q214.6 4.0 220.2 5.7Q225.9 7.3 226.9 10.2Q228.0 13.0 225.9 15.2Q223.8 17.5 217.5 18.2Q211.2 19.0 203.8 18.9Q196.5 18.7 191.2 15.5Z' fill='%235d7f73'/%3E%3Cellipse cx='203.6' cy='8.5' rx='12.6' ry='2.4' fill='%23789a8b'/%3E%3Cpath d='M264.0 15.5Q260.0 18.7 254.4 18.9Q248.8 19.0 244.0 18.2Q239.2 17.5 237.6 15.2Q236.0 13.0 236.8 10.2Q237.6 7.3 241.9 5.7Q246.2 4.0 252.3 4.2Q258.4 4.3 262.2 5.7Q266.1 7.0 267.0 9.6Q268.0 12.2 264.0 15.5Z' fill='%230b241d' transform='translate(1 3)' opacity='.6'/%3E%3Cpath d='M264.0 15.5Q260.0 18.7 254.4 18.9Q248.8 19.0 244.0 18.2Q239.2 17.5 237.6 15.2Q236.0 13.0 236.8 10.2Q237.6 7.3 241.9 5.7Q246.2 4.0 252.3 4.2Q258.4 4.3 262.2 5.7Q266.1 7.0 267.0 9.6Q268.0 12.2 264.0 15.5Z' fill='%235d7f73'/%3E%3Cellipse cx='249.4' cy='8.5' rx='9.6' ry='2.4' fill='%23789a8b'/%3E%3Cpath d='M280.8 15.5Q276.0 12.2 277.1 9.6Q278.3 7.0 282.8 5.7Q287.4 4.3 294.6 4.2Q301.8 4.0 307.0 5.7Q312.1 7.3 313.1 10.2Q314.0 13.0 312.1 15.2Q310.2 17.5 304.5 18.2Q298.8 19.0 292.1 18.9Q285.5 18.7 280.8 15.5Z' fill='%230b241d' transform='translate(1 3)' opacity='.6'/%3E%3Cpath d='M280.8 15.5Q276.0 12.2 277.1 9.6Q278.3 7.0 282.8 5.7Q287.4 4.3 294.6 4.2Q301.8 4.0 307.0 5.7Q312.1 7.3 313.1 10.2Q314.0 13.0 312.1 15.2Q310.2 17.5 304.5 18.2Q298.8 19.0 292.1 18.9Q285.5 18.7 280.8 15.5Z' fill='%235d7f73'/%3E%3Cellipse cx='292.0' cy='8.5' rx='11.4' ry='2.4' fill='%23789a8b'/%3E%3Cpath d='M58.2 45.9Q50.5 51.5 39.6 51.7Q28.8 52.0 19.5 50.7Q10.2 49.4 7.1 45.5Q4.0 41.6 5.6 36.7Q7.1 31.7 15.5 28.9Q23.8 26.0 35.6 26.3Q47.4 26.5 54.8 28.9Q62.3 31.2 64.1 35.8Q66.0 40.3 58.2 45.9Z' fill='%230b241d' transform='translate(1 3)' opacity='.6'/%3E%3Cpath d='M58.2 45.9Q50.5 51.5 39.6 51.7Q28.8 52.0 19.5 50.7Q10.2 49.4 7.1 45.5Q4.0 41.6 5.6 36.7Q7.1 31.7 15.5 28.9Q23.8 26.0 35.6 26.3Q47.4 26.5 54.8 28.9Q62.3 31.2 64.1 35.8Q66.0 40.3 58.2 45.9Z' fill='%237d9c8c'/%3E%3Cellipse cx='30.0' cy='33.8' rx='18.6' ry='4.2' fill='%23a3bda9'/%3E%3Cpath d='M80.2 45.9Q74.0 40.3 75.5 35.8Q77.0 31.2 83.0 28.9Q89.0 26.5 98.5 26.3Q108.0 26.0 114.8 28.9Q121.5 31.7 122.8 36.7Q124.0 41.6 121.5 45.5Q119.0 49.4 111.5 50.7Q104.0 52.0 95.2 51.7Q86.5 51.5 80.2 45.9Z' fill='%230b241d' transform='translate(1 3)' opacity='.6'/%3E%3Cpath d='M80.2 45.9Q74.0 40.3 75.5 35.8Q77.0 31.2 83.0 28.9Q89.0 26.5 98.5 26.3Q108.0 26.0 114.8 28.9Q121.5 31.7 122.8 36.7Q124.0 41.6 121.5 45.5Q119.0 49.4 111.5 50.7Q104.0 52.0 95.2 51.7Q86.5 51.5 80.2 45.9Z' fill='%237d9c8c'/%3E%3Cellipse cx='95.0' cy='33.8' rx='15.0' ry='4.2' fill='%23a3bda9'/%3E%3Cpath d='M193.2 45.9Q184.5 51.5 172.2 51.7Q160.0 52.0 149.5 50.7Q139.0 49.4 135.5 45.5Q132.0 41.6 133.8 36.7Q135.5 31.7 144.9 28.9Q154.4 26.0 167.7 26.3Q181.0 26.5 189.4 28.9Q197.8 31.2 199.9 35.8Q202.0 40.3 193.2 45.9Z' fill='%230b241d' transform='translate(1 3)' opacity='.6'/%3E%3Cpath d='M193.2 45.9Q184.5 51.5 172.2 51.7Q160.0 52.0 149.5 50.7Q139.0 49.4 135.5 45.5Q132.0 41.6 133.8 36.7Q135.5 31.7 144.9 28.9Q154.4 26.0 167.7 26.3Q181.0 26.5 189.4 28.9Q197.8 31.2 199.9 35.8Q202.0 40.3 193.2 45.9Z' fill='%237d9c8c'/%3E%3Cellipse cx='161.4' cy='33.8' rx='21.0' ry='4.2' fill='%23a3bda9'/%3E%3Cpath d='M216.0 45.9Q210.0 40.3 211.4 35.8Q212.9 31.2 218.6 28.9Q224.4 26.5 233.5 26.3Q242.6 26.0 249.1 28.9Q255.6 31.7 256.8 36.7Q258.0 41.6 255.6 45.5Q253.2 49.4 246.0 50.7Q238.8 52.0 230.4 51.7Q222.0 51.5 216.0 45.9Z' fill='%230b241d' transform='translate(1 3)' opacity='.6'/%3E%3Cpath d='M216.0 45.9Q210.0 40.3 211.4 35.8Q212.9 31.2 218.6 28.9Q224.4 26.5 233.5 26.3Q242.6 26.0 249.1 28.9Q255.6 31.7 256.8 36.7Q258.0 41.6 255.6 45.5Q253.2 49.4 246.0 50.7Q238.8 52.0 230.4 51.7Q222.0 51.5 216.0 45.9Z' fill='%237d9c8c'/%3E%3Cellipse cx='230.2' cy='33.8' rx='14.4' ry='4.2' fill='%23a3bda9'/%3E%3Cpath d='M307.8 45.9Q301.5 51.5 292.8 51.7Q284.0 52.0 276.5 50.7Q269.0 49.4 266.5 45.5Q264.0 41.6 265.2 36.7Q266.5 31.7 273.2 28.9Q280.0 26.0 289.5 26.3Q299.0 26.5 305.0 28.9Q311.0 31.2 312.5 35.8Q314.0 40.3 307.8 45.9Z' fill='%230b241d' transform='translate(1 3)' opacity='.6'/%3E%3Cpath d='M307.8 45.9Q301.5 51.5 292.8 51.7Q284.0 52.0 276.5 50.7Q269.0 49.4 266.5 45.5Q264.0 41.6 265.2 36.7Q266.5 31.7 273.2 28.9Q280.0 26.0 289.5 26.3Q299.0 26.5 305.0 28.9Q311.0 31.2 312.5 35.8Q314.0 40.3 307.8 45.9Z' fill='%237d9c8c'/%3E%3Cellipse cx='285.0' cy='33.8' rx='15.0' ry='4.2' fill='%23a3bda9'/%3E%3C/svg%3E");
+      --grass:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='16' viewBox='0 0 120 16'%3E%3Cpath fill='%232d6446' d='M0 16V11Q1.3 7.9 1.3 6.9Q2.2 9.0 3.2 11Q4.5 8.4 4.5 7.6Q5.4 9.2 6.3 11Q8.2 4.2 9.4 0.7Q9.6 6.5 10.9 11Q12.6 8.0 12.3 7.0Q13.8 9.0 15.0 11Q16.3 8.3 15.8 7.4Q17.3 9.2 18.2 11Q20.1 4.2 21.5 0.7Q21.5 6.5 22.9 11Q24.2 4.9 24.0 1.8Q25.3 6.9 26.3 11Q28.1 5.8 29.6 3.4Q29.4 7.5 30.7 11Q32.0 4.4 32.6 1.1Q33.0 6.6 33.9 11Q35.5 5.6 34.9 3.0Q36.7 7.4 37.9 11Q39.2 6.6 40.8 4.7Q40.1 8.1 41.1 11Q42.7 4.5 42.5 1.2Q44.0 6.7 45.2 11Q46.9 4.3 48.4 0.8Q48.1 6.5 49.3 11Q50.9 4.6 51.1 1.4Q52.2 6.7 53.4 11Q54.9 6.0 54.3 3.6Q56.1 7.6 57.2 11Q59.1 7.6 58.2 6.3Q60.5 8.7 61.8 11Q63.5 8.9 63.3 8.6Q64.8 9.6 66.1 11Q67.7 6.3 67.6 4.2Q68.9 7.9 70.0 11Q71.4 3.8 71.5 0.0Q72.4 6.2 73.4 11Q75.1 8.1 74.9 7.2Q76.4 9.1 77.7 11Q79.5 7.3 79.4 5.8Q80.8 8.5 82.2 11Q84.1 6.2 83.4 4.0Q85.6 7.8 87.0 11Q88.4 8.9 89.5 8.4Q89.4 9.6 90.5 11Q91.8 5.9 91.7 3.5Q92.9 7.6 93.9 11Q95.5 8.2 94.5 7.4Q96.7 9.2 97.8 11Q99.8 5.4 101.6 2.7Q101.2 7.3 102.6 11Q104.6 5.2 103.7 2.4Q106.1 7.2 107.6 11Q109.5 7.6 110.9 6.4Q111.0 8.8 112.5 11Q114.4 7.0 115.3 5.3Q115.9 8.3 117.4 11Q118.8 4.8 118.2 1.6Q119.9 6.9 120.0 11L120 16Z'/%3E%3C/svg%3E");
+      --fence:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='70' viewBox='0 0 26 70'%3E%3Cpath fill='%234d6a56' d='M0 24h26v6H0zM0 48h26v6H0z'/%3E%3Cpath fill='%236d8a6d' d='M5 70V13q0-4 8-10 8 6 8 10v57z'/%3E%3Cpath fill='%238ba783' d='M5 70V13q0-4 8-10v3q-5 4-5 8v56z'/%3E%3C/svg%3E")}
+    /* See inside: the picture on top, the line being read alone in the middle, and under it its time: a block for each word */
+    .stage[data-hb-mode="inside"] .fold{display:none}
+    .stage[data-hb-mode="inside"] .scene{--g:19cqh;--moon:clamp(26px,13cqh,54px);--gate:min(33cqh,26cqw);bottom:auto;height:48cqh}
+    .stage[data-hb-mode="inside"] .gate{right:15.5%}.stage[data-hb-mode="inside"] .moon{left:66%;bottom:calc(var(--g)*1.35)}
+    .stage[data-hb-mode="inside"] .story{display:block;left:0;top:50.5cqh;width:auto;height:auto;padding:0;font-size:min(3.05cqw,7.4cqh);line-height:1.3}
+    .stage[data-hb-mode="inside"] .line{position:absolute;left:0;top:0;max-width:none;white-space:nowrap;visibility:hidden}.stage[data-hb-mode="inside"] .line.cur{visibility:visible}
+    .stage[data-hb-mode="inside"] .shade,.stage[data-hb-mode="compare"] .stars{display:none}.stage[data-hb-mode="inside"] .stars{left:0;width:100%}
+    .stage[data-hb-mode="inside"] .ruler{display:block;position:absolute;left:0;width:92.8cqw;top:68cqh;height:max(22px,9cqh);--b:max(22px,9cqh)}
+    .row{position:absolute;inset:0;visibility:hidden}.row.cur{visibility:visible}.row b{position:absolute;top:0;bottom:0;border-radius:4px;overflow:hidden;background:#24514a;color:#cfe0d6;font:600 clamp(12px,1.5cqw,14px)/var(--b) var(--hb-font);text-align:center;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(190,220,205,.35)}
+    .row b i{position:absolute;inset:0;background:var(--lit);color:#1b1a12;font-style:normal;opacity:0;transition:opacity calc(.15s*var(--slow)) ease}
+    .row b.now i{opacity:1;transition-duration:calc(.09s*var(--slow))}
+    .row b.read{background:color-mix(in srgb,var(--lit) 46%,#fffaf0);color:#1b1a12}
+    .row s{position:absolute;top:22%;bottom:22%;border-radius:3px;background:repeating-linear-gradient(125deg,rgba(207,224,214,.5) 0 1.5px,transparent 1.5px 6px)}
+    .mark{will-change:transform;position:absolute;left:-1px;top:-7px;bottom:-7px;width:2px;background:#fff;border-radius:2px}.named .mark{background:linear-gradient(#fff 10px,transparent 10px calc(100% - 10px),#fff calc(100% - 10px))}
+    .thread{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fffaf0;stroke-width:1.5;stroke-linecap:round;pointer-events:none}
+    .thread .lead{stroke:rgba(207,224,214,.7);stroke-width:1}
+    .cap{position:absolute;z-index:3;left:0;top:0;width:max-content;padding:3px 8px;border-radius:6px;background:rgba(5,19,18,.92);color:#fbf6e6;font:600 13px/1.25 var(--hb-font);white-space:nowrap;pointer-events:none}
+    .stage[data-hb-mode="inside"] :is(.in,.thread),.stage[data-hb-mode="compare"] .nm{display:block}
+    .c-now{will-change:transform;padding:2px 7px;background:#fffaf0;color:#14201c}
+    /* Compare: a page for each way of timing, the same two lines on both, and one voice for both */
+    .stage[data-hb-mode="compare"] .fold{display:block;left:50%}
+    .stage[data-hb-mode="compare"] .scene{--g:22cqh}.stage[data-hb-mode="compare"] .shade{width:100%;background:rgba(8,30,28,.45)}
+    .stage[data-hb-mode="compare"] :is(.moon,.gate,.can,.snail,.front,.fence){display:none}
+    .stage[data-hb-mode="compare"] .cmp{display:flex}.stage[data-hb-mode="compare"] .story:not(.cmp){left:50%}
+    .stage[data-hb-mode="compare"] .story{width:50%;top:34px;height:calc(78cqh - 34px);padding:0 3.4cqw;font-size:min(2.9cqw,8cqh);line-height:1.36;gap:.28em}
+    .stage[data-hb-mode="compare"] .line{max-width:12.5em;text-wrap:balance}.stage[data-hb-mode="compare"] .early{display:none}
+    .n1{left:10px;top:10px}.n2{left:calc(50% + 10px);top:10px}
+    .said::after{content:"";position:absolute;left:0;right:0;bottom:-.02em;height:3px;border-radius:2px;background:#fff}
+    .stage[data-hb-mode="compare"] .voice{display:flex;position:absolute;z-index:3;left:50%;bottom:6cqh;translate:-50% 0;align-items:center;gap:9px;padding:7px 16px 7px 11px;border-radius:999px;background:rgba(5,19,18,.94);color:#fbf6e6;
+      font:600 14px/1.2 var(--hb-font);white-space:nowrap;pointer-events:none}
+    .voice svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .voice b{display:inline-block;min-width:4.3em;font-size:18px;font-weight:700;border-bottom:3px solid #fff;text-align:center}.voice b.br{border-color:transparent;font-weight:500;opacity:.75}
+    @container book (max-aspect-ratio:2/1){
+      .stage[data-hb-mode="inside"] .story{font-size:min(4.2cqw,7.4cqh)}
+      .stage[data-hb-mode="inside"] .gate{right:24%}.stage[data-hb-mode="inside"] .moon{left:auto;right:42%}
+      .stage[data-hb-mode="compare"] .story{font-size:min(3.4cqw,8cqh)}
+    }
+    @container book (max-width:479px){
+      .cap{font-size:12px;padding:2px 7px}.stage[data-hb-mode="inside"] .story{font-size:4.4cqw;top:51cqh;padding:0}
+      .stage[data-hb-mode="inside"] .gate{right:3.5%}.stage[data-hb-mode="inside"] .moon{left:auto;right:37%}
+      .stage[data-hb-mode="compare"] .fold{left:0;top:50cqh;bottom:auto;width:100%;height:1px;margin:0;background:rgba(255,250,235,.25)}
+      .stage[data-hb-mode="compare"] .shade{display:none}.stage[data-hb-mode="compare"] .scene{--g:0px}.stage[data-hb-mode="compare"] .sky{background:linear-gradient(#0b2425,#133d38)}
+      .stage[data-hb-mode="compare"] .story:is(.story){left:0;width:100%;top:30px;height:calc(45cqh - 30px);padding:0 12px;font-size:min(5.3cqw,5cqh);line-height:1.18}
+      .stage[data-hb-mode="compare"] .story:not(.cmp){top:calc(55cqh + 30px)}
+      .n1{left:8px;top:8px}.n2{left:8px;top:calc(55cqh + 8px)}
+      .stage[data-hb-mode="compare"] .voice{bottom:auto;top:50cqh;translate:-50% -50%;padding:4px 12px 4px 9px;font-size:13px}.voice b{font-size:16px}
+    }
+    @media(prefers-reduced-motion:reduce){.w,.w i,.row b i{transition-duration:.12s}.turn .moon{opacity:0}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="once" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../text-particles/" rel="prev" aria-label="Previous: Text Particles"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Text Particles</span></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">05.20 · Text &amp; Typography</p>
+    <h1>Read-Along Text</h1>
+    <p class="hb-lede">Words light up one by one while a voice reads them. Best for stories.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Watch it</h2><p>The story is read in silence. Press any word to read on from there.<span id="hear-help" hidden> Press Hear it for a voice.</span></p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage">
+      <div class="edge" aria-hidden="true"></div>
+      <div class="book">
+        <div class="scene" id="scene" aria-hidden="true">
+        <div class="sky"></div><div class="late"></div>
+        <svg class="stars" fill="#fff3cf"><circle cx="5%" cy="24%" r="1.5" opacity="0.9"/><circle cx="13%" cy="40%" r="1" opacity="0.6"/><circle cx="18%" cy="12%" r="1.1" opacity="0.8"/><circle cx="39%" cy="30%" r="1" opacity="0.6"/><circle cx="58%" cy="8%" r="1.4" opacity="0.9"/><circle cx="68%" cy="36%" r="1.1" opacity="0.7"/><circle cx="82%" cy="27%" r="1.5" opacity="0.9"/><circle cx="92%" cy="44%" r="1" opacity="0.6"/><circle cx="52%" cy="46%" r="0.9" opacity="0.5"/><circle cx="90%" cy="10%" r="1" opacity="0.6"/><circle cx="28%" cy="52%" r="1" opacity="0.5"/><circle cx="8%" cy="58%" r="0.9" opacity="0.5"/></svg>
+        <div class="moon"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#fdf0c2"/><path d="M50 2a48 48 0 0 1 0 96c26-14 34-70 0-96z" fill="#f3e0a4"/><g fill="#ecd697"><circle cx="34" cy="34" r="9"/><circle cx="60" cy="58" r="12"/><circle cx="33" cy="68" r="5.5"/><circle cx="64" cy="28" r="5"/><circle cx="48" cy="82" r="4"/></g><g fill="#fff8dc"><path d="M26 36a9 9 0 0 0 14 5 9 9 0 0 1-14-5zM49 62a12 12 0 0 0 19 6 12 12 0 0 1-19-6z"/></g></svg></div>
+        <svg class="far" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice"><path fill="#1d5043" d="M0 200 V140 q59 -47 119 0 q53 -32 107 0 q50 -24 101 0 q55 -56 111 0 q59 -29 119 0 q55 -26 111 0 q68 -48 136 0 q50 -52 100 0 q75 -51 150 0 q50 -34 100 0 q52 -27 105 0 V200Z"/><g fill="#194539"><ellipse cx="96" cy="118" rx="46" ry="74"/><ellipse cx="164" cy="142" rx="58" ry="56"/><path d="M402 200C396 120 414 60 424 40c10 20 28 80 22 160zM440 200c-4-70 10-110 18-126 8 16 22 56 18 126z"/><ellipse cx="640" cy="134" rx="66" ry="60"/><ellipse cx="712" cy="150" rx="48" ry="48"/><path d="M1010 200c-6-84 12-140 22-160 10 20 28 76 22 160z"/><ellipse cx="1120" cy="128" rx="60" ry="66"/></g><path fill="#174236" d="M0 200 V158 q25 -30 51 0 q38 -44 76 0 q24 -50 48 0 q34 -51 68 0 q25 -35 50 0 q28 -47 57 0 q29 -49 58 0 q35 -28 70 0 q30 -32 61 0 q34 -34 69 0 q32 -51 65 0 q23 -32 46 0 q22 -39 44 0 q23 -38 47 0 q37 -30 75 0 q22 -33 45 0 q35 -49 71 0 q25 -45 51 0 q22 -29 44 0 q40 -32 81 0 q28 -36 56 0 V200Z"/><g fill="none" stroke="#2c6650" stroke-width="3" stroke-linecap="round"><path d="M16 153q8-8 18-3"/><path d="M272 182q8-8 18-3"/><path d="M35 180q8-8 18-3"/><path d="M173 184q8-8 18-3"/><path d="M1017 182q8-8 18-3"/><path d="M405 174q8-8 18-3"/><path d="M140 173q8-8 18-3"/><path d="M393 153q8-8 18-3"/><path d="M1187 157q8-8 18-3"/><path d="M353 186q8-8 18-3"/><path d="M84 151q8-8 18-3"/><path d="M552 183q8-8 18-3"/><path d="M305 165q8-8 18-3"/><path d="M1178 150q8-8 18-3"/><path d="M248 173q8-8 18-3"/><path d="M484 158q8-8 18-3"/><path d="M1034 150q8-8 18-3"/><path d="M749 181q8-8 18-3"/><path d="M1157 153q8-8 18-3"/><path d="M711 155q8-8 18-3"/><path d="M748 176q8-8 18-3"/><path d="M430 173q8-8 18-3"/><path d="M407 184q8-8 18-3"/><path d="M37 172q8-8 18-3"/><path d="M673 148q8-8 18-3"/><path d="M887 155q8-8 18-3"/><path d="M437 162q8-8 18-3"/><path d="M909 165q8-8 18-3"/><path d="M665 153q8-8 18-3"/><path d="M629 166q8-8 18-3"/><path d="M211 181q8-8 18-3"/><path d="M112 149q8-8 18-3"/><path d="M781 183q8-8 18-3"/><path d="M877 179q8-8 18-3"/></g></svg>
+        <div class="shade"></div><div class="fence"></div><div class="ground"></div><div class="path"></div>
+        <div class="gate"><svg viewBox="0 0 150 200"><defs><radialGradient id="ra-glow"><stop stop-color="#ffd977" stop-opacity=".75"/><stop offset=".45" stop-color="#ffcf66" stop-opacity=".22"/><stop offset="1" stop-color="#ffcf66" stop-opacity="0"/></radialGradient></defs><path d="M34 124h84v8H34zM34 168h84v8H34z" fill="#957649"/><path d="M34 190V92q0-3 4.5-7 4.5 4 4.5 7V190z" fill="#b9996a"/><path d="M34 190V92q0-3 4.5-7v3q-2.5 3-2.5 6V190z" fill="#dcc08c"/><path d="M46 190V99q0-3 4.5-7 4.5 4 4.5 7V190z" fill="#b9996a"/><path d="M46 190V99q0-3 4.5-7v3q-2.5 3-2.5 6V190z" fill="#dcc08c"/><path d="M58 190V104q0-3 4.5-7 4.5 4 4.5 7V190z" fill="#b9996a"/><path d="M58 190V104q0-3 4.5-7v3q-2.5 3-2.5 6V190z" fill="#dcc08c"/><path d="M70 190V106q0-3 4.5-7 4.5 4 4.5 7V190z" fill="#b9996a"/><path d="M70 190V106q0-3 4.5-7v3q-2.5 3-2.5 6V190z" fill="#dcc08c"/><path d="M82 190V104q0-3 4.5-7 4.5 4 4.5 7V190z" fill="#b9996a"/><path d="M82 190V104q0-3 4.5-7v3q-2.5 3-2.5 6V190z" fill="#dcc08c"/><path d="M94 190V99q0-3 4.5-7 4.5 4 4.5 7V190z" fill="#b9996a"/><path d="M94 190V99q0-3 4.5-7v3q-2.5 3-2.5 6V190z" fill="#dcc08c"/><path d="M106 190V92q0-3 4.5-7 4.5 4 4.5 7V190z" fill="#b9996a"/><path d="M106 190V92q0-3 4.5-7v3q-2.5 3-2.5 6V190z" fill="#dcc08c"/><path d="M112 146a3.4 3.4 0 1 0 .1 0z" fill="#3b4a40"/><g fill="none" stroke-linecap="round"><path d="M21 194V66C21 4 129 4 129 66v128" stroke="#8a6b43" stroke-width="10"/><path d="M18 194V66C18 0 130 0 130 58" stroke="#cbae7b" stroke-width="3"/><path d="M34 190V72c0-46 82-46 82 0v118" stroke="#6e5434" stroke-width="3"/></g><path d="M75 20v16" stroke="#2a352e" stroke-width="2.4"/><g class="glow"><circle cx="75" cy="56" r="92" fill="url(#ra-glow)"/><ellipse cx="66" cy="200" rx="98" ry="15" fill="url(#ra-glow)"/></g><ellipse cx="18" cy="64" rx="8" ry="4.6" transform="rotate(14 18 64)" fill="#56a06c"/><ellipse cx="23" cy="53" rx="8" ry="4.6" transform="rotate(-77 23 53)" fill="#56a06c"/><ellipse cx="20" cy="50" rx="8" ry="4.6" transform="rotate(40 20 50)" fill="#56a06c"/><ellipse cx="23" cy="55" rx="8" ry="4.6" transform="rotate(-21 23 55)" fill="#3f8a5f"/><ellipse cx="31" cy="45" rx="8" ry="4.6" transform="rotate(-77 31 45)" fill="#2f7252"/><ellipse cx="26" cy="47" rx="8" ry="4.6" transform="rotate(-70 26 47)" fill="#24604a"/><ellipse cx="36" cy="42" rx="8" ry="4.6" transform="rotate(-12 36 42)" fill="#56a06c"/><ellipse cx="38" cy="39" rx="8" ry="4.6" transform="rotate(19 38 39)" fill="#56a06c"/><ellipse cx="40" cy="34" rx="8" ry="4.6" transform="rotate(33 40 34)" fill="#3f8a5f"/><ellipse cx="50" cy="22" rx="8" ry="4.6" transform="rotate(-46 50 22)" fill="#56a06c"/><ellipse cx="47" cy="32" rx="8" ry="4.6" transform="rotate(31 47 32)" fill="#24604a"/><ellipse cx="55" cy="28" rx="8" ry="4.6" transform="rotate(66 55 28)" fill="#24604a"/><ellipse cx="61" cy="20" rx="8" ry="4.6" transform="rotate(-21 61 20)" fill="#24604a"/><ellipse cx="69" cy="27" rx="8" ry="4.6" transform="rotate(-9 69 27)" fill="#3f8a5f"/><ellipse cx="75" cy="18" rx="8" ry="4.6" transform="rotate(58 75 18)" fill="#2f7252"/><ellipse cx="80" cy="16" rx="8" ry="4.6" transform="rotate(66 80 16)" fill="#24604a"/><ellipse cx="81" cy="14" rx="8" ry="4.6" transform="rotate(43 81 14)" fill="#2f7252"/><ellipse cx="87" cy="15" rx="8" ry="4.6" transform="rotate(-42 87 15)" fill="#2f7252"/><ellipse cx="92" cy="27" rx="8" ry="4.6" transform="rotate(-50 92 27)" fill="#2f7252"/><ellipse cx="101" cy="29" rx="8" ry="4.6" transform="rotate(16 101 29)" fill="#24604a"/><ellipse cx="105" cy="33" rx="8" ry="4.6" transform="rotate(-9 105 33)" fill="#3f8a5f"/><ellipse cx="115" cy="28" rx="8" ry="4.6" transform="rotate(-61 115 28)" fill="#2f7252"/><ellipse cx="114" cy="27" rx="8" ry="4.6" transform="rotate(-30 114 27)" fill="#56a06c"/><ellipse cx="114" cy="34" rx="8" ry="4.6" transform="rotate(-70 114 34)" fill="#24604a"/><ellipse cx="118" cy="47" rx="8" ry="4.6" transform="rotate(16 118 47)" fill="#56a06c"/><ellipse cx="123" cy="45" rx="8" ry="4.6" transform="rotate(72 123 45)" fill="#2f7252"/><ellipse cx="127" cy="56" rx="8" ry="4.6" transform="rotate(49 127 56)" fill="#24604a"/><ellipse cx="126" cy="57" rx="8" ry="4.6" transform="rotate(-20 126 57)" fill="#24604a"/><ellipse cx="128" cy="55" rx="8" ry="4.6" transform="rotate(-3 128 55)" fill="#24604a"/><ellipse cx="123" cy="62" rx="8" ry="4.6" transform="rotate(68 123 62)" fill="#24604a"/><ellipse cx="18" cy="74" rx="7" ry="4" transform="rotate(-36 18 74)" fill="#2f7252"/><ellipse cx="21" cy="87" rx="7" ry="4" transform="rotate(15 21 87)" fill="#3f8a5f"/><ellipse cx="22" cy="100" rx="7" ry="4" transform="rotate(20 22 100)" fill="#24604a"/><ellipse cx="22" cy="113" rx="7" ry="4" transform="rotate(55 22 113)" fill="#2f7252"/><ellipse cx="24" cy="126" rx="7" ry="4" transform="rotate(-65 24 126)" fill="#3f8a5f"/><ellipse cx="18" cy="139" rx="7" ry="4" transform="rotate(46 18 139)" fill="#3f8a5f"/><ellipse cx="24" cy="152" rx="7" ry="4" transform="rotate(11 24 152)" fill="#2f7252"/><g transform="translate(27 46) scale(1.00)"><circle r="7" fill="#e98a78"/><circle cx="-1.5" cy="-1.5" r="4.6" fill="#f6ad97"/><path d="M-3-1a3 3 0 1 1 3 3" fill="none" stroke="#d0705f" stroke-width="1.4"/></g><g transform="translate(48 24) scale(0.85)"><circle r="7" fill="#e98a78"/><circle cx="-1.5" cy="-1.5" r="4.6" fill="#f6ad97"/><path d="M-3-1a3 3 0 1 1 3 3" fill="none" stroke="#d0705f" stroke-width="1.4"/></g><g transform="translate(100 22) scale(1.00)"><circle r="7" fill="#e98a78"/><circle cx="-1.5" cy="-1.5" r="4.6" fill="#f6ad97"/><path d="M-3-1a3 3 0 1 1 3 3" fill="none" stroke="#d0705f" stroke-width="1.4"/></g><g transform="translate(122 48) scale(0.90)"><circle r="7" fill="#e98a78"/><circle cx="-1.5" cy="-1.5" r="4.6" fill="#f6ad97"/><path d="M-3-1a3 3 0 1 1 3 3" fill="none" stroke="#d0705f" stroke-width="1.4"/></g><g transform="translate(20 82) scale(0.80)"><circle r="7" fill="#e98a78"/><circle cx="-1.5" cy="-1.5" r="4.6" fill="#f6ad97"/><path d="M-3-1a3 3 0 1 1 3 3" fill="none" stroke="#d0705f" stroke-width="1.4"/></g><g transform="translate(74 15) scale(0.70)"><circle r="7" fill="#e98a78"/><circle cx="-1.5" cy="-1.5" r="4.6" fill="#f6ad97"/><path d="M-3-1a3 3 0 1 1 3 3" fill="none" stroke="#d0705f" stroke-width="1.4"/></g><path d="M66 42l9-8 9 8z" fill="#2a352e"/><path d="M65 43h20l-2.500 24h-15z" fill="#8d8248"/><path class="glow" d="M65 43h20l-2.500 24h-15z" fill="#ffe28a"/><path class="glow" d="M75 47c5 6 5 9 4 12a4 4 0 0 1-8 0c0-4 3-6 4-12z" fill="#fffbe6"/><path d="M65 43h20l-2.500 24h-15zM75 43v24M66 67h18v4H66z" fill="none" stroke="#2a352e" stroke-width="2.200"/></svg></div>
+        <div class="can"><svg viewBox="0 0 126 100"><ellipse cx="66" cy="96" rx="48" ry="5" fill="#0b241d" opacity=".5"/><path d="M94 44c30-10 34 40-2 40" fill="none" stroke="#3f7086" stroke-width="7"/><path d="M94 42c30-10 32 34 6 38" fill="none" stroke="#8fc0cf" stroke-width="2"/><path d="M46 78C30 74 24 48 14 30l9-5c9 20 14 32 26 38z" fill="#4d8198"/><path d="M14 30l9-5c3 8 6 14 9 20l-5 3c-5-6-9-12-13-18z" fill="#79aebf"/><path d="M4 26l20-12 4 11-14 8z" fill="#8fc0cf"/><path d="M4 26l20-12 1.500 3L6 29z" fill="#c3e2e4"/><path d="M44 34h50l5 56q0 6-6 6H45q-6 0-6-6z" fill="#5a92a8"/><path d="M44 34h16l-4 62H45q-6 0-6-6z" fill="#7db3c4"/><path d="M82 34h12l5 56q0 6-6 6h-9z" fill="#457890"/><path d="M42 58h54l1 9H41z" fill="#f0dca4"/><path d="M42 58h16l-.5 9H41z" fill="#fff2c8"/><ellipse cx="69" cy="34" rx="25" ry="6.500" fill="#2a5063"/><path d="M44 34a25 6.500 0 0 1 50 0" fill="none" stroke="#b5dbe0" stroke-width="2.500"/><path d="M48 32C50 2 88 2 90 32" fill="none" stroke="#3f7086" stroke-width="6"/><path d="M47 32C49 1 80-2 88 18" fill="none" stroke="#a9d4db" stroke-width="2"/><g fill="none" stroke="#56a06c" stroke-width="3" stroke-linecap="round"><path d="M112 98c0-14 2-22 6-28"/><path d="M112 90c-6-2-9-5-10-9"/></g><g transform="translate(119 66)"><g fill="#fff6dc"><circle cx="0" cy="-6" r="4"/><circle cx="6" cy="-1" r="4"/><circle cx="4" cy="6" r="4"/><circle cx="-4" cy="6" r="4"/><circle cx="-6" cy="-1" r="4"/></g><circle r="3.800" fill="#ffd15c"/></g></svg></div>
+        <div class="snail" id="snail"><div><svg viewBox="0 -24 150 126"><defs><linearGradient id="ra-skin" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffd0ab"/><stop offset="1" stop-color="#e59a78"/></linearGradient><radialGradient id="ra-shell" cx=".36" cy=".3" r=".8"><stop stop-color="#ffc765"/><stop offset=".55" stop-color="#e2933a"/><stop offset="1" stop-color="#a85a26"/></radialGradient></defs><ellipse cx="72" cy="101" rx="70" ry="5" fill="#0b241d" opacity=".5"/></svg></div><div id="eyes"><svg viewBox="0 -24 150 126"><g fill="none" stroke="#f2b38f" stroke-width="5.500" stroke-linecap="round"><path d="M120 48C119 36 115 28 111 18"/><path d="M131 46c2-12 5-20 10-29"/></g><g fill="#fffaf0"><circle cx="110" cy="13" r="8"/><circle cx="142" cy="12" r="8"/></g><g fill="#2b2a2e"><circle cx="112.500" cy="12" r="4.200"/><circle cx="144.500" cy="11" r="4.200"/></g><g fill="#fff"><circle cx="114" cy="10.500" r="1.400"/><circle cx="146" cy="9.500" r="1.400"/></g></svg></div><div id="body"><svg viewBox="0 -24 150 126"><path d="M2 100c16-3 26-15 46-16h40c12-2 14-18 17-30 4-13 16-19 27-14 12 5 14 20 7 28-6 6-9 9-10 17-1 9-3 15-13 15z" fill="url(#ra-skin)"/><path d="M2 100c10-1 18-6 27-8 30-4 60 2 98-2-2 6-5 10-11 10z" fill="#c9785a"/><path d="M131 63q-6 4-11 0" fill="none" stroke="#8c4a38" stroke-width="2.600" stroke-linecap="round"/><circle cx="116" cy="57" r="4.500" fill="#f08d74" opacity=".7"/></svg></div>
+          <div id="shell"><svg viewBox="0 -24 150 126"><circle cx="60" cy="52" r="40" fill="url(#ra-shell)"/><path d="M97 60A36 36 0 0 0 25 54a29 29 0 0 0 58 1 22 22 0 0 0-44-1 15.500 15.500 0 0 0 31 1 9 9 0 0 0-18-1" fill="none" stroke="#8f4a20" stroke-width="4.500" stroke-linecap="round"/><path d="M29 36A36 36 0 0 1 58 16" fill="none" stroke="#ffeab8" stroke-width="4" stroke-linecap="round" opacity=".85"/><path d="M39 12C30 34 30 60 40 86M83 12c8 22 9 44 2 70" fill="none" stroke="#f5ead0" stroke-width="2.600"/><g transform="rotate(-5 61 -4)"><path d="M51-15v-5q0-3 3-3h14q3 0 3 3v5" fill="none" stroke="#6b2f27" stroke-width="3.400"/><rect x="35" y="-15" width="52" height="30" rx="5" fill="#c4503f"/><path d="M35 3h52v7a5 5 0 0 1-5 5H40a5 5 0 0 1-5-5z" fill="#9d3a30"/><path d="M40-15h42a5 5 0 0 1 5 5v2H35v-2a5 5 0 0 1 5-5z" fill="#de705a"/><path d="M44-15h6v30h-6zM72-15h6v30h-6z" fill="#f3d27e"/><path d="M57-3h8v7h-8z" fill="#f3d27e"/><path d="M35-8v-2a5 5 0 0 1 5-5h2zM87-8v-2a5 5 0 0 0-5-5h-2z" fill="#f5ead0"/></g></svg></div></div>
+        <svg class="front f1" viewBox="0 0 200 100" preserveAspectRatio="xMinYMax meet"><path fill="#0c3026" d="M13 100Q9 65 -20 42Q15 68 19 100ZM19 100Q17 62 -2 36Q23 65 25 100ZM25 100Q24 62 16 36Q30 65 31 100ZM31 100Q31 71 34 51Q37 73 37 100ZM37 100Q38 73 52 55Q44 75 43 100ZM43 100Q45 67 70 45Q51 69 49 100ZM49 100Q53 68 88 47Q59 71 55 100Z"/><path fill="#0c3026" d="M134 100Q132 74 112 57Q138 77 140 100ZM140 100Q138 76 128 60Q144 78 146 100ZM144 100Q144 77 142 61Q150 79 150 100ZM150 100Q150 77 158 62Q156 79 156 100ZM154 100Q156 76 172 60Q162 78 160 100ZM160 100Q162 82 188 70Q168 83 166 100Z"/><path d="M74 100c2-16 2-26 0-38h16c-2 12-2 22 1 38z" fill="#e9dcc0"/><path d="M84 62h6c-2 12-2 22 1 38h-6c1-14 1-26-1-38z" fill="#c3b191"/><path d="M50 66C52 34 112 34 114 66q-32 8-64 0z" fill="#e07a5f"/><path d="M50 66C52 40 78 38 88 41c-18 4-24 12-26 27q-6 0-12-2z" fill="#f29a7c"/><g fill="#fff3d6"><ellipse cx="78" cy="50" rx="6" ry="4"/><ellipse cx="98" cy="57" rx="5" ry="3.500"/><ellipse cx="62" cy="60" rx="4" ry="2.600"/></g><path d="M112 100c1-9 1-14 0-20h9c-1 6-1 12 1 20z" fill="#d9caa8"/><path d="M101 82c1-18 31-18 32 0q-16 4-32 0z" fill="#d06b52"/><ellipse cx="114" cy="75" rx="4" ry="2.500" fill="#fff3d6"/><path fill="#154536" d="M52 100Q50 84 32 74Q56 85 58 100ZM56 100Q55 86 46 77Q61 88 62 100ZM61 100Q60 80 59 67Q66 82 67 100ZM65 100Q66 87 73 79Q72 88 71 100ZM70 100Q71 81 86 68Q77 83 76 100ZM74 100Q76 87 100 79Q82 88 80 100Z"/></svg><svg class="front f2" viewBox="0 0 200 100" preserveAspectRatio="xMaxYMax meet"><path fill="#0c3026" d="M145 100Q141 59 112 32Q147 62 151 100ZM151 100Q149 66 130 43Q155 68 157 100ZM157 100Q156 64 148 41Q162 67 163 100ZM163 100Q163 56 166 27Q169 60 169 100ZM169 100Q170 72 184 53Q176 74 175 100ZM175 100Q177 71 202 51Q183 73 181 100ZM181 100Q185 55 220 25Q191 59 187 100Z"/><g fill="none" stroke="#2f7252" stroke-width="4" stroke-linecap="round"><path d="M96 100c0-20-2-34-6-46M124 100c2-24 4-40 8-56"/></g><g transform="translate(89 50) rotate(-8) scale(1.0)"><path d="M-13-4C-14-20-9-25-7-28c4 4 5 6 7 9 2-3 3-5 7-9 2 3 7 8 6 24-1 12-25 12-26 0z" fill="#f2b84b"/><path d="M-7-28c4 4 5 6 7 9 2 8 0 18-2 24-6-1-11-4-11-9-1-16 4-21 6-24z" fill="#ffd982"/></g><g transform="translate(133 38) rotate(7) scale(1.1)"><path d="M-13-4C-14-20-9-25-7-28c4 4 5 6 7 9 2-3 3-5 7-9 2 3 7 8 6 24-1 12-25 12-26 0z" fill="#f2b84b"/><path d="M-7-28c4 4 5 6 7 9 2 8 0 18-2 24-6-1-11-4-11-9-1-16 4-21 6-24z" fill="#ffd982"/></g><path fill="#154536" d="M84 100Q81 81 60 68Q87 82 90 100ZM88 100Q86 85 73 75Q92 86 94 100ZM92 100Q92 76 86 60Q98 78 98 100ZM97 100Q97 77 100 61Q103 78 103 100ZM102 100Q102 85 114 74Q108 86 108 100ZM106 100Q108 82 127 69Q114 83 112 100ZM110 100Q113 84 140 74Q119 86 116 100Z"/><path fill="#0c3026" d="M48 100Q46 87 33 78Q52 88 54 100ZM52 100Q52 85 46 75Q58 86 58 100ZM57 100Q57 88 60 80Q63 89 63 100ZM62 100Q62 84 74 74Q68 86 68 100ZM66 100Q68 89 87 81Q74 90 72 100Z"/></svg>
+        </div>
+        <div class="fold" aria-hidden="true"></div>
+        <div class="story" id="story" tabindex="0" role="group" aria-label="The story. The left and right arrow keys go from word to word."><p class="sr" id="plain"></p></div>
+        <svg class="thread" id="thread" aria-hidden="true"><path/><path class="lead"/><path class="lead"/></svg>
+        <div class="ruler" id="ruler" aria-hidden="true"></div>
+        <p class="cap in c-word" data-hb-caption aria-hidden="true">Block: how long a word lasts</p><p class="cap in c-gap" data-hb-caption aria-hidden="true">Gap: a breath</p><p class="cap in c-now" data-hb-caption aria-hidden="true">Now</p>
+        <p class="cap nm n1" data-hb-caption aria-hidden="true">Every word the same time</p><p class="cap nm n2" data-hb-caption aria-hidden="true">Timed like a voice</p>
+        <p class="voice" data-hb-caption aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>The voice says</span><b id="says"></b></p>
+        <button class="hear" type="button" id="hear" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Hear it</span></button>
+      </div>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-play" data-hb-replay><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Replay</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="loop-tog" data-hb-loop autocomplete="off"><span>Loop</span></label>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, each word of the line being read is a block as long as it is spoken, with gaps for the breaths. A word lights while Now crosses its block.</p>
+      <p data-hb-for="compare" hidden>First half, Every word the same time: ticks on like a clock and soon lights the wrong word. Second half, Timed like a voice: waits for long words and breaths (white underline: the voice's word).</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting and the story is read again.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="lights-lbl">What lights up</p>
+        <div class="seg" id="lights-seg" role="group" aria-labelledby="lights-lbl">
+          <button type="button" data-v="word" class="on" aria-pressed="true">Word by word</button>
+          <button type="button" data-v="fill" aria-pressed="false">Each word fills</button>
+          <button type="button" data-v="line" aria-pressed="false">The whole line</button>
+        </div>
+        <p class="hb-hint">A word that fills brightens from left to right while it is spoken.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="pace-lbl">How fast it is read</p>
+        <div class="seg" id="pace-seg" role="group" aria-labelledby="pace-lbl">
+          <button type="button" data-v="1.45" aria-pressed="false">Slowly</button>
+          <button type="button" data-v="1" class="on" aria-pressed="true">Normal</button>
+          <button type="button" data-v="0.68" aria-pressed="false">Fast</button>
+        </div>
+        <p class="hb-hint">Slowly suits children and people learning the language.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="after-lbl">After a word is read</p>
+        <div class="seg" id="after-seg" role="group" aria-labelledby="after-lbl">
+          <button type="button" data-v="stay" class="on" aria-pressed="true">It stays bright</button>
+          <button type="button" data-v="dim" aria-pressed="false">It goes dim again</button>
+        </div>
+        <p class="hb-hint">Dim again leaves only the words being read in the light.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <p class="hb-setting-name" id="color-lbl">Color</p>
+          <div class="swatches" id="color-sw" role="group" aria-labelledby="color-lbl">
+            <button type="button" class="on" aria-pressed="true" aria-label="Lamp yellow" data-c="#ffd15c" style="background:#ffd15c"></button>
+            <button type="button" aria-pressed="false" aria-label="Mint" data-c="#6df0c2" style="background:#6df0c2"></button>
+            <button type="button" aria-pressed="false" aria-label="Peach" data-c="#ffab8f" style="background:#ffab8f"></button>
+          </div>
+          <p class="hb-hint">The color of the light on the words.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add read-along text to [a short story, lyrics or a lesson]. Show the whole text dimmed but still readable, and light up each word at the moment the voice says it. Take the time of every word from the recording, or from the voice the device offers, so long words last longer and the text pauses at commas and at the end of lines. Light the words up as the settings choose, play it at the speed they choose, and never move them. Start the sound only when the visitor presses Play, and let them pause and start again from any word. Give screen readers the plain text once. If the visitor has reduced motion turned on, change only the color, without any sweep. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>Read-along text shows a whole passage dimmed but readable and lights up each word at the moment a voice says it. Long words stay lit longer than short ones, and the light rests at commas and at the end of lines, because it follows the voice and not a clock. The words never move, so the eye can rest on the page while the light goes on.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Children's stories</li><li>Language lessons</li><li>Lyrics and podcasts</li><li>Reading help</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Long articles</li><li>Buttons and menus</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../../01-scroll-based/text-fill-on-scroll/"><b>Text Fill on Scroll</b><span>Words light up with the scroll instead of a voice</span></a><a class="hb-rel" href="../../02-entrance-and-exit/word-by-word-reveal/"><b>Word-by-Word Reveal</b><span>Words appear in turn instead of standing dimmed from the start</span></a><a class="hb-rel" href="../highlighter-sweep/"><b>Highlighter Sweep</b><span>Marker color sweeps behind a few key words</span></a><a class="hb-rel" href="../../06-3d-advanced/audio-visualizer/"><b>Audio Visualizer</b><span>Bars that dance to a sound instead of words that follow it</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const LINES=['Snail packed his lunch and one clean sock.','By dusk he had passed the watering can.','By night he could see the garden gate.','‘Not far now,’ he told the moon.','The moon had all the time in the world.'];
+  const $=id=>document.getElementById(id),stage=$('stage'),book=stage.querySelector('.book'),scene=$('scene'),story=$('story'),snail=$('snail'),moon=scene.querySelector('.moon'),can=scene.querySelector('.can'),gate=scene.querySelector('.gate'),
+    ruler=$('ruler'),thread=$('thread').children,says=$('says'),hear=$('hear'),loopTog=$('loop-tog'),slowTog=$('slow-tog'),notes=[...document.querySelectorAll('[data-hb-for]')],written=notes.map(n=>n.textContent);
+  const calm=matchMedia('(prefers-reduced-motion:reduce)'),clamp=(v,a,b)=>Math.min(Math.max(v,a),b);
+  let lights='word',pace=1,after='stay',mode='normal';
+
+  // ── The words: one span each, with a bright copy on top. Screen readers get the plain story once. ──
+  $('plain').textContent=LINES.join(' ');
+  const W=[],lineEls=LINES.map((text,l)=>{
+    const p=document.createElement('p');p.className=l<3?'line early':'line';p.setAttribute('aria-hidden','true');
+    text.split(' ').forEach((word,k)=>{
+      const el=document.createElement('span'),lit=document.createElement('i');el.className='w';el.textContent=lit.textContent=word;el.append(lit);if(word.includes(',’'))el.style.fontKerning='none';
+      if(k)p.append(' ');p.append(el);W.push({el,lit,word,line:l,said:word.replace(/[^a-z]/gi,'')});
+    });
+    story.append(p);return p;
+  });
+  const N=W.length,first=LINES.map((_,l)=>W.findIndex(w=>w.line===l)),lastOf=l=>l<4?first[l+1]-1:N-1;
+
+  // ── The table: when each word starts and ends, from its length, with a breath after a comma and at the end of a line ──
+  const S=[],E=[];let END=0,longest=0; // longest: the longest line when read slowly, the full width of See inside's ruler
+  function timeTable(){
+    let t=0;
+    W.forEach((w,i)=>{S[i]=t;t+=(110+36*w.said.length)*pace;E[i]=t;if(i===lastOf(w.line))t+=460*pace;else if(/,/.test(w.word))t+=260*pace});
+    END=E[N-1];longest=Math.max(...first.map((f,l)=>(l<4?S[lastOf(l)+1]:END+460*pace)-S[f]))/pace*1.45;
+  }
+
+  // ── The clock ──
+  let t=-1,q=-1,A=0,B=N-1,running=false,raf=0,lastT=null,timers=[],beat=0,posed=false,poseT=0;
+  const slow=()=>slowTog.checked?1/3:1,later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+  const at=time=>{let i=-1;while(i<N-1&&S[i+1]<=time)i++;return i}; // the last word that has started
+  const tick=()=>{let s=0;for(let i=A;i<=B;i++)s+=E[i]-S[i];return s/(B-A+1)}; // Compare's first half: every word equally long
+  function frame(ts){
+    const dt=lastT===null?0:Math.min(ts-lastT,50);lastT=ts;
+    if(running){
+      const go=dt*(voice?voicePace:slow());if(!voice||heard)q+=go; // the first half's clock starts with the sound
+      t=voice?Math.max(t,Math.min(t+go,gate2)):t+go;
+      if(!voice&&t>=END)finish();
+    }
+    const moving=travel(dt*slow());draw();
+    raf=running||moving?requestAnimationFrame(frame):0;
+  }
+  function wake(){if(!raf){lastT=null;raf=requestAnimationFrame(frame)}}
+  function heart(){clearTimeout(beat);if(running)beat=setTimeout(heart,400)}
+  function stop(){timers.forEach(clearTimeout);timers=[];running=false;heart();scene.classList.remove('turn')}
+  function start(i,lead){t=S[i]-lead;q=(i-A)*tick()-lead;posed=false;running=true;heart();wake()}
+  function play(){ // the whole story from its first word: the snail goes back behind a short fade
+    stop();
+    if(voice){speak(A);return}
+    hush(); // a paused voice never starts aloud again by itself
+    back();start(A,calm.matches?0:380);
+  }
+  function finish(){
+    t=END;q=1e9;running=false;heart();
+    later(()=>{if(loopTog.checked)play();else rest()},loopTog.checked?1700:900);
+  }
+  function seek(i){i=clamp(i,A,B);const wasVoice=voice||held;stop();if(wasVoice)speak(i);else start(i,0)}
+
+  // ── The picture: the snail goes on while a word is spoken and rests in every breath; the moon climbs with every line ──
+  let places=[],x=0,up=0,want=0,wantUp=0,track=0,rise=0,wide=1,amp=0,look=0,line=-2;
+  const back=()=>{if(x>.03&&!calm.matches)hop(0)};
+  function hop(to){scene.classList.add('turn');later(()=>{x=to;if(calm.matches)up=wantUp;put();scene.classList.remove('turn');wake()},230/slow())}
+  function aim(time){
+    const i=at(time),l=i<0?-1:W[i].line;
+    if(i<0){want=wantUp=0}else{
+      let said=0,all=0;for(let k=first[l];k<=lastOf(l);k++){all+=E[k]-S[k];said+=clamp(time-S[k],0,E[k]-S[k])}
+      want=places[l]+(places[l+1]-places[l])*(calm.matches?1:said/all);wantUp=(l+1)/5;
+    }
+    if(l!==line){line=l;scene.style.setProperty('--night',l<0?0:[.08,.3,.62,.85,1][l])}
+    if(calm.matches&&(want!==x||up!==wantUp)&&!scene.classList.contains('turn'))hop(want);
+    scene.classList.toggle('home',i>=first[3]-1);
+  }
+  function travel(dt){
+    const f=dt*.06,was=x;aim(posed?poseT:t);
+    if(calm.matches)return false;
+    const turning=scene.classList.contains('turn');
+    if(!turning)x+=(want-x)*(1-Math.pow(.92,f));
+    up+=(wantUp-up)*(1-Math.pow(wantUp<up?.9:.955,f));
+    const speed=dt?Math.abs(x-was)*track/dt/wide:0;amp+=(clamp(speed*900,0,1)-amp)*(1-Math.pow(.85,f));
+    const i=at(t),lookAt=running&&i>=first[3]+3&&i<first[4]+2?-13:0;look+=(lookAt-look)*(1-Math.pow(.9,f));
+    put();
+    return turning||Math.abs(want-x)*track>.2||Math.abs(wantUp-up)*rise>.2||amp>.02||Math.abs(look-lookAt)>.1;
+  }
+  function put(){
+    const step=Math.sin(x*track/wide*2*Math.PI/.34)*amp;
+    snail.style.transform='translate3d('+(x*track).toFixed(2)+'px,0,0)';moon.style.transform='translate3d(0,'+(-up*rise).toFixed(2)+'px,0)';
+    const pose=step.toFixed(2)+look.toFixed(1);if(pose===put.last)return;put.last=pose; // drawn again only when the snail has changed
+    $('body').style.transform='scale('+(1+step*.045).toFixed(4)+',1)';
+    $('shell').style.transform='translate('+(step*-1.07).toFixed(2)+'%,'+(Math.abs(step)*-.95).toFixed(2)+'%)';
+    $('eyes').style.transform='translate('+(step*1.1).toFixed(2)+'%,0)'+(Math.abs(look)>.1?' rotate('+look.toFixed(2)+'deg)':''); // a turned part is painted again in every frame, a moved one is not
+  }
+
+  // ── Drawing one moment: each word is waiting (0), being read (1) or read (2) ──
+  let spoken=-9,cur=-1;
+  const fills=()=>lights==='fill'&&!calm.matches;
+  function paint(set,time,start,end){ // set: [{el,lit}] for the words A to B, start(i) and end(i) their times
+    for(let i=A;i<=B;i++){
+      const o=set[i-A],l=W[i].line,whole=lights==='line',a=whole?Math.max(A,first[l]):i,z=whole?Math.min(B,lastOf(l)):i;
+      let s=time<start(a)?0:time<end(z)?1:2;
+      if(s===2&&after==='dim')s=z===B?1:0; // the last words stay lit, so the page never ends in the dark
+      const c=(o.base||'')+(s===1?' now':s===2?' read':'')+(o.said&&i===spoken?' said':'');
+      if(c!==o.c)o.el.className=o.c=c;
+      const clip=fills()&&s===1?100*(1-clamp((time-start(i))/(end(i)-start(i)),0,1)):0;
+      if(clip!==o.clip){o.clip=clip;o.lit.style.clipPath=clip?'inset(-.4em '+clip.toFixed(1)+'% -.4em '+(o.block?0:-6)+'px)':''}
+    }
+  }
+  const mine=i=>S[i],mineEnd=i=>E[i],even=i=>(i-A)*tick1,evenEnd=i=>(i-A+1)*tick1;let tick1=1;
+  function draw(){
+    const time=posed?poseT:t,i=at(time),talk=i>=0&&time<E[i]?i:-1,changed=talk!==spoken;spoken=talk;
+    paint(real,time,mine,mineEnd);
+    if(mode==='compare'){
+      paint(copies,posed?poseT-S[A]:q,even,evenEnd);
+      if(changed){says.textContent=talk<0?(i<A||time>=END?'…':'a breath'):W[talk].said;says.className=talk<0?'br':''}
+    }
+    if(mode==='inside')drawRuler(time,Math.max(i,0),talk,changed);
+  }
+  let real=[],copies=[],blocks=[];
+  function range(){
+    A=mode==='compare'?first[3]:0;tick1=tick();
+    W.forEach(w=>{w.el.className='w';w.lit.style.clipPath=''});
+    real=W.slice(A,B+1).map(w=>({el:w.el,lit:w.lit,base:'w',said:mode==='compare'}));
+  }
+
+  // ── See inside: the time of the line being read, laid out as a ruler ──
+  const capW=stage.querySelector('.c-word'),capG=stage.querySelector('.c-gap'),capN=stage.querySelector('.c-now');let geo=null;
+  function buildRuler(){
+    const named=wide*pace>.66;blocks=[];ruler.classList.toggle('named',named);capW.textContent=book.offsetWidth<480?'Block: a word’s time':'Block: how long a word lasts';
+    const rows=LINES.map((_,l)=>{
+      const row=document.createElement('div');row.className='row';
+      const pct=ms=>(ms/longest*100).toFixed(3)+'%';
+      for(let i=first[l];i<=lastOf(l);i++){
+        const b=document.createElement('b'),lit=document.createElement('i');b.textContent=lit.textContent=named?W[i].said:'';b.append(lit);
+        b.style.left=pct(S[i]-S[first[l]]);b.style.width='calc('+pct(E[i]-S[i])+' - 2px)';row.append(b);blocks.push({el:b,lit,base:'',block:true});
+        const next=i<N-1?S[i+1]:END+460*pace;
+        if(next>E[i]+1){const g=document.createElement('s');g.style.left=pct(E[i]-S[first[l]]);g.style.width='calc('+pct(next-E[i])+' - 2px)';row.append(g)}
+      }
+      return row;
+    });
+    const mark=document.createElement('span');mark.className='mark';ruler.replaceChildren(...rows,mark);cur=-1;
+    // the ruler and the line above it start at the same place, the pair in the middle of the page as far as the line leaves room
+    const all=book.offsetWidth,from=clamp(Math.min((all-ruler.offsetWidth*pace/1.45)/2,all*.97-Math.max(...lineEls.map(p=>p.offsetWidth))),all*.025,all)+'px';ruler.style.left=story.style.left=from;
+    const R=book.getBoundingClientRect(),r=ruler.getBoundingClientRect(),k=r.width/longest;
+    geo={rows,mark,k,w:R.width,left:r.left-R.left,top:r.top-R.top,bottom:r.bottom-R.top,low:R.height-capW.offsetHeight-Math.max(3,R.height*.018),cw:capW.offsetWidth,cg:capG.offsetWidth,cn:capN.offsetWidth,
+      words:W.map(w=>{const b=w.el.getBoundingClientRect();return[b.left+b.width/2-R.left,b.bottom-R.top-(b.height*.08)]})};
+  }
+  const move=(el,px,py)=>{el.style.transform='translate('+px.toFixed(1)+'px,'+py.toFixed(1)+'px)'};
+  function drawRuler(time,i,talk,changed){
+    if(!geo)return;
+    const l=W[i].line,g=geo,s0=S[first[l]];
+    if(l!==cur){
+      cur=l;lineEls.forEach((p,k)=>p.classList.toggle('cur',k===l));g.rows.forEach((p,k)=>p.classList.toggle('cur',k===l));
+      const wx=g.left+(E[first[l]]-s0)*g.k/2,gx=g.left+(E[lastOf(l)]-s0+230*pace)*g.k,cx=g.left,px=clamp(gx-g.cg/2,cx+g.cw+8,g.w-g.cg-6);
+      move(capW,cx,g.low);move(capG,px,g.low);
+      thread[1].setAttribute('d','M'+wx+' '+(g.bottom+3)+'V'+g.low);thread[2].setAttribute('d','M'+gx+' '+(g.bottom+1)+'L'+clamp(gx,px+8,px+g.cg-8)+' '+g.low);
+      changed=true;
+    }
+    paint(blocks,time,mine,mineEnd);
+    if(changed||calm.matches)thread[0].setAttribute('d',talk<0?'':(a=>{const x2=g.left+((S[talk]+E[talk])/2-s0)*g.k-1,m=(a[1]+g.top)/2;return 'M'+a[0]+' '+a[1]+'C'+a[0]+' '+m+' '+x2+' '+m+' '+x2+' '+(g.top-1)})(g.words[talk]));
+    const nowT=calm.matches&&talk>=0?(S[talk]+E[talk])/2:Math.min(time,l<4?S[first[l+1]]:END+460*pace),nx=Math.max(0,nowT-s0)*g.k;
+    g.mark.style.transform='translateX('+nx.toFixed(2)+'px)';move(capN,clamp(g.left+nx-g.cn/2,4,g.w-g.cn-4),g.bottom+6);
+  }
+
+  // ── Compare: a copy of the last two lines, whose words all take the same time ──
+  const cmp=story.cloneNode(true);cmp.className='story cmp';cmp.inert=true;cmp.setAttribute('aria-hidden','true');
+  ['id','tabindex','role','aria-label'].forEach(a=>cmp.removeAttribute(a));cmp.querySelector('.sr').remove();book.querySelector('.fold').after(cmp);
+  copies=[...cmp.querySelectorAll('.w')].slice(first[3]).map(el=>({el,lit:el.lastChild,base:'w',said:true}));
+
+  // ── At rest, both views stand in the middle of a word instead of at the end ──
+  function rest(){if(mode!=='normal'&&!running&&!voice&&!held&&!loopTog.checked){pose();draw();wake()}}
+  function pose(){
+    let best=first[2]+6,far=-1;
+    if(mode==='compare')for(let i=A;i<=B;i++){
+      const j=Math.min(B,A+Math.floor(((S[i]+E[i])/2-S[A])/tick1)),d=lights==='line'?(W[j].line!==W[i].line?i:-1):Math.abs(j-i)+(i<B-2?0:-9);
+      if(d>far){far=d;best=i}
+    }
+    posed=true;poseT=S[best]+(E[best]-S[best])*.55;
+  }
+  function describe(){
+    const whole=lights==='line',words=[whole?'Inside, each word of the line being read is a block as long as it is spoken, with gaps for the breaths. The whole line stays lit while Now crosses its blocks.':written[0],
+      whole?"First half, Every word the same time: ticks like a clock and lights the next line too early. Second half, Timed like a voice: waits for long words and breaths (white underline: the voice's word).":written[1]];
+    notes.forEach((n,i)=>{if(n.textContent!==words[i])n.textContent=words[i]});
+  }
+
+  // ── The voice: the one the device offers, only after a press. Its own word marks set the clock; between them the table runs on. ──
+  const synth=window.speechSynthesis;let voiceOf=null,voice=false,held=false,voicePace=1,gate2=0,job=0,mark0=null,keep=null,silent=0,heard=false,marked=null; // marked: whether this voice says which word it has come to
+  function findVoice(){
+    const en=synth.getVoices().filter(v=>/^en/i.test(v.lang));
+    voiceOf=en.find(v=>v.default)||en.find(v=>v.localService)||en[0]||null;
+    hear.hidden=!voiceOf;$('hear-help').hidden=!voiceOf;
+  }
+  if(synth){findVoice();if(synth.addEventListener)synth.addEventListener('voiceschanged',findVoice)}
+  function label(){hear.lastElementChild.textContent=voice?'Pause':held?'Go on':'Hear it';hear.classList.toggle('on',voice)}
+  function hush(){job++;clearTimeout(silent);if(voice||held)synth.cancel();voice=held=false;label()}
+  function reach(i){ // the voice has come to word i
+    const now=performance.now();
+    if(mark0&&i>mark0.i&&W[i].line===W[mark0.i].line)voicePace=clamp(voicePace*.6+.4*(S[i]-S[mark0.i])/Math.max(40,now-mark0.t),.12,4);
+    mark0={i,t:now};heard=true;t=S[i];gate2=i===lastOf(W[i].line)?E[i]-1:S[i+1]-1;wake();
+  }
+  function speak(i){
+    const id=++job;synth.cancel();voice=true;held=heard=false;mark0=null;label();
+    if(i===A)back();
+    start(i,0);t=S[i]-1;q=(i-A)*tick1;gate2=S[i]-1;voicePace=slow();
+    const watch=ms=>{clearTimeout(silent);silent=setTimeout(()=>{if(id===job){const k=clamp(at(t),i,B);hush();start(k,0)}},ms)}; // a voice that hangs: the story goes on in silence
+    const say=(l,from)=>{
+      watch(8000);
+      const u=keep=new SpeechSynthesisUtterance(W.slice(from,lastOf(l)+1).map(w=>w.word).join(' ')),starts=[];
+      for(let k=from,c=0;k<=lastOf(l);k++){starts.push(c);c+=W[k].word.length+1}
+      u.voice=voiceOf;u.lang=voiceOf.lang;u.rate=Math.max(.3,(pace>1?.7:pace<1?1.35:.95)*slow());
+      u.onstart=()=>{if(id!==job)return;watch(25000);reach(from);
+        const whole=()=>{gate2=E[lastOf(l)]-1;wake()};if(marked===false)whole();else if(marked===null)setTimeout(()=>{if(id===job&&marked===null){marked=false;whole()}},900)};
+      u.onboundary=e=>{if(id!==job||(e.name&&e.name!=='word'))return;let k=0;while(k<starts.length-1&&starts[k+1]<=e.charIndex)k++;marked=true;reach(from+k)};
+      u.onend=()=>{if(id!==job)return;mark0=null;t=E[lastOf(l)];gate2=l<4?S[first[l+1]]-1:t;wake();if(l<4)say(l+1,first[l+1]);else{hush();finish()}};
+      u.onerror=e=>{if(id!==job)return;if(/cancel|interrupt/.test(e.error)){pauseVoice();return}const k=Math.max(at(t),i);hush();start(k,0)};
+      synth.speak(u);
+    };
+    setTimeout(()=>{if(id===job)say(W[i].line,i)},70); // a voice that was just stopped needs a moment
+  }
+  function pauseVoice(){job++;clearTimeout(silent);synth.cancel();voice=false;held=true;running=false;heart();label()}
+  hear.addEventListener('click',()=>{if(voice)pauseVoice();else if(held)speak(clamp(at(t),A,B));else{stop();speak(A)}});
+  addEventListener('pagehide',()=>{if(synth)synth.cancel()});
+  document.addEventListener('visibilitychange',()=>{lastT=null;if(document.hidden&&voice)pauseVoice()});
+
+  // ── Press a word, or use the arrow keys, to read on from another word ──
+  book.addEventListener('click',e=>{ // the nearest word, so a finger need not hit a short one; in Compare the words of both halves
+    let best=-1,near=e.target.closest('.hear')?0:26;
+    [real,mode==='compare'?copies:[]].forEach(set=>set.forEach((o,k)=>{
+      if(mode==='inside'&&W[A+k].line!==cur)return;
+      const b=o.el.getBoundingClientRect(),d=Math.hypot(Math.max(b.left-e.clientX,0,e.clientX-b.right),Math.max(b.top-e.clientY,0,e.clientY-b.bottom));
+      if(d<near){near=d;best=A+k}
+    }));if(best>=0)seek(best)});
+  story.addEventListener('keydown',e=>{
+    const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+    if(d&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();seek(Math.max(posed?at(poseT):at(t),A-1)+d)}
+  });
+
+  // ── Sizes, modes and settings ──
+  function measure(){
+    const s=snail.offsetWidth,small=book.offsetWidth<480,tall=book.offsetWidth<=book.offsetHeight*2;places=small?[0,.08,.72,.82,.91,1]:tall?[0,.12,.6,.79,.9,1]:[0,.2,.5,.77,.89,1];wide=book.offsetWidth/900;track=Math.max(40,gate.offsetLeft-snail.offsetLeft-s*1.04);
+    rise=Math.max(0,moon.offsetTop-(moon.offsetLeft>book.offsetWidth*.75&&mode!=='inside'&&!hear.hidden?64:Math.max(6,scene.offsetHeight*.05)));
+    can.style.setProperty('--can',(snail.offsetLeft+track*(small?.5:tall?.43:.37)+(s-can.offsetWidth)/2)+'px');
+    if(mode==='inside')buildRuler();
+    put();draw();
+  }
+  function refresh(){const i=at(t),part=i<0?0:clamp((t-S[i])/(E[i]-S[i]),0,1);timeTable();if(i>=0&&t<END)t=S[i]+part*(E[i]-S[i]);else if(i>=0)t=END;tick1=tick();describe();if(posed)pose();measure();wake()}
+  document.addEventListener('hb:mode',e=>{
+    mode=e.detail.mode;if(mode==='normal'&&posed){posed=false;t=END}
+    if(mode!=='inside'){lineEls.forEach(p=>p.classList.remove('cur'));geo=null;story.style.left=''}
+    range();
+    if(mode!=='normal'){
+      if(held)hush();
+      if(calm.matches&&voice&&t<S[A])speak(A); // no Replay follows under reduced motion
+      else if(!voice&&(calm.matches||!running)){stop();t=END;pose()}
+      else{const i=Math.max(at(t),A);q=(i-A+clamp((t-S[i])/(E[i]-S[i]),0,1))*tick1} // both halves go on from the same word
+    }
+    spoken=-9;describe();measure();wake();
+  });
+  let seen='';new ResizeObserver(()=>{const z=book.offsetWidth+'/'+book.offsetHeight;if(z!==seen){seen=z;measure();wake()}}).observe(book);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(measure);
+  $('btn-play').addEventListener('click',play);loopTog.addEventListener('change',()=>{if(loopTog.checked)play();else if(!running)later(rest,900)});
+  slowTog.addEventListener('change',()=>stage.style.setProperty('--slow',1/slow()));
+  function choices(id,pick){
+    const buttons=document.querySelectorAll('#'+id+' button');
+    buttons.forEach(b=>b.addEventListener('click',()=>{
+      buttons.forEach(o=>{o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',String(o===b))});
+      pick(b.dataset);refresh();
+    }));
+  }
+  choices('lights-seg',d=>{lights=d.v});choices('pace-seg',d=>{pace=+d.v});
+  choices('after-seg',d=>{after=d.v});choices('color-sw',d=>{stage.style.setProperty('--lit',d.c)});
+  calm.addEventListener('change',()=>{hush();stop();line=-2;wake()});
+  timeTable();range();measure();
+</script>
+</body>
+</html>

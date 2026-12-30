@@ -1,14 +1,14 @@
 <div align="center">
 
-<a href="https://matinmonshizadeh.github.io/animation-handbook/"><picture><source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="docs/hero-phone-still.webp"><source media="(prefers-reduced-motion: reduce)" srcset="docs/hero-still.webp"><source media="(max-width: 600px)" srcset="docs/hero-phone.webp"><img src="docs/hero.webp" alt="Six animations from the handbook playing at once: Text Particles, Water Ripple, Synthwave Grid, Liquid Glass, Fire Effect, and Before/After Slider, six of its 186 web animation techniques" width="820"></picture></a>
+<a href="https://matinmonshizadeh.github.io/animation-handbook/"><picture><source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="docs/hero-phone-still.webp"><source media="(prefers-reduced-motion: reduce)" srcset="docs/hero-still.webp"><source media="(max-width: 600px)" srcset="docs/hero-phone.webp"><img src="docs/hero.webp" alt="Six animations from the handbook playing at once: Text Particles, Water Ripple, Synthwave Grid, Liquid Glass, Fire Effect, and Before/After Slider, six of its 208 web animation techniques" width="820"></picture></a>
 
 # Animation Handbook
 
-**A visual reference of 186 web animation techniques: watch each one play live, change most of them with plain settings, and copy a ready-made prompt for your AI assistant. Free to use, with no sign-up.**
+**A visual reference of 208 web animation techniques: watch each one play live, change most of them with plain settings, and copy a ready-made prompt for your AI assistant. Free to use, with no sign-up.**
 
 [**Open the live handbook →**](https://matinmonshizadeh.github.io/animation-handbook/)
 
-[![Live site](https://img.shields.io/website?url=https%3A%2F%2Fmatinmonshizadeh.github.io%2Fanimation-handbook%2F&label=live%20demo&up_message=online&color=91bdff)](https://matinmonshizadeh.github.io/animation-handbook/) [![Stars](https://img.shields.io/github/stars/matinmonshizadeh/animation-handbook?style=flat&color=79de9d)](https://github.com/matinmonshizadeh/animation-handbook) [![License](https://img.shields.io/github/license/matinmonshizadeh/animation-handbook?color=c6a1ff)](LICENSE) [![Techniques](https://img.shields.io/badge/techniques-186-ff9d5c)](#full-catalog) [![Dependencies](https://img.shields.io/badge/dependencies-0-ff94a9)](#design-principles) [![Build](https://img.shields.io/badge/build-none-62ddcf)](#design-principles)
+[![Live site](https://img.shields.io/website?url=https%3A%2F%2Fmatinmonshizadeh.github.io%2Fanimation-handbook%2F&label=live%20demo&up_message=online&color=91bdff)](https://matinmonshizadeh.github.io/animation-handbook/) [![Stars](https://img.shields.io/github/stars/matinmonshizadeh/animation-handbook?style=flat&color=79de9d)](https://github.com/matinmonshizadeh/animation-handbook) [![License](https://img.shields.io/github/license/matinmonshizadeh/animation-handbook?color=c6a1ff)](LICENSE) [![Techniques](https://img.shields.io/badge/techniques-208-ff9d5c)](#full-catalog) [![Dependencies](https://img.shields.io/badge/dependencies-0-ff94a9)](#design-principles) [![Build](https://img.shields.io/badge/build-none-62ddcf)](#design-principles)
 
 <a href="https://trendshift.io/repositories/302707?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-302707" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/302707/daily?language=HTML" alt="matinmonshizadeh%2Fanimation-handbook | Trendshift" width="250" height="55"/></a>
 
@@ -18,7 +18,7 @@
 
 ## What this is
 
-Here are 186 web animation techniques in one place, each shown working. Every page plays its animation live and gives you a ready-made prompt to paste into your AI assistant, so you can add the animation to your own site without writing the code yourself. Most pages also let you change the animation with a few plain settings, and the prompt you copy lists your choices. Each folder's `README.md` explains how the technique works, the values that matter, and the production gotchas, for anyone who wants to build it by hand.
+Here are 208 web animation techniques in one place, each shown working. Every page plays its animation live and gives you a ready-made prompt to paste into your AI assistant, so you can add the animation to your own site without writing the code yourself. Most pages also let you change the animation with a few plain settings, and the prompt you copy lists your choices. Each folder's `README.md` explains how the technique works, the values that matter, and the production gotchas, for anyone who wants to build it by hand.
 
 Everything is plain HTML, CSS, and JavaScript: no build step, no frameworks, no CDN. Open any page's `index.html` from a copy of this repository and its demo runs offline; [Run it locally](#run-it-locally) covers the one part that needs a local server. Built to *inspire* and *teach*, not to sell a library.
 
@@ -40,27 +40,27 @@ Liked an effect on a well-known website? [Famous effects](https://matinmonshizad
 
 | # | Category | Count |
 |:--:|----------|:-----:|
-| 01 | [Scroll-Based](#01) | 29 |
+| 01 | [Scroll-Based](#01) | 34 |
 | 02 | [Entrance & Exit](#02) | 15 |
-| 03 | [Page Transitions](#03) | 17 |
-| 04 | [Micro-Interactions](#04) | 48 |
-| 05 | [Text & Typography](#05) | 19 |
-| 06 | [3D & Advanced](#06) | 31 |
-| 07 | [Ambient & Background](#07) | 27 |
+| 03 | [Page Transitions](#03) | 18 |
+| 04 | [Micro-Interactions](#04) | 59 |
+| 05 | [Text & Typography](#05) | 20 |
+| 06 | [3D & Advanced](#06) | 33 |
+| 07 | [Ambient & Background](#07) | 29 |
 
 ## Full catalog
 
-All 186 techniques, each linked to its live demo.
+All 208 techniques, each linked to its live demo.
 
 Each technique's code and README are in its folder under [animations/](animations/).
 
 <a id="01"></a>
 
-### 01 · Scroll-Based · 29 techniques
+### 01 · Scroll-Based · 34 techniques
 
 <sub>Animations driven by scroll position — parallax, sticky, scrub, snap, and storytelling.</sub>
 
-<details><summary>Browse all 29 techniques in Scroll-Based</summary>
+<details><summary>Browse all 34 techniques in Scroll-Based</summary>
 
 - **[Parallax Depth-of-Field](https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/parallax-depth-of-field/)** — Layers move at their own speed as the focus shifts. Best for cinematic intros.
 - **[Parallax Scrolling](https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/parallax-scrolling/)** — Far layers move slower than near ones as you scroll. Best for hero scenes.
@@ -91,6 +91,11 @@ Each technique's code and README are in its folder under [animations/](animation
 - **[Hide-on-Scroll Header](https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/hide-on-scroll-header/)** — Scrolling down hides the top bar; scrolling up shows it. Best for mobile pages.
 - **[Stretchy Header](https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/stretchy-header/)** — Pull the page down and the top picture stretches like rubber. Best for profile pages.
 - **[Solid Header](https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/solid-header/)** — A see-through menu bar turns solid as you scroll down. Best for hero pages.
+- **[Scroll Tilt](https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/scroll-tilt/)** — A flat picture stands up to face you as you scroll to it. Best for app pages.
+- **[Zoom Through a Letter](https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/zoom-through-letter/)** — You fly through the hole in a letter into the next picture. Best for page intros.
+- **[Swirl to Clear](https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/swirl-to-clear/)** — A swirled picture turns clear as you scroll. Best for photo stories.
+- **[Motion Path](https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/motion-path/)** — A small plane flies along a curved line as you scroll. Best for travel pages.
+- **[Infinite Scroll](https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/infinite-scroll/)** — New cards keep coming as you near the end of the list. Best for feeds.
 
 </details>
 
@@ -122,11 +127,11 @@ Each technique's code and README are in its folder under [animations/](animation
 
 <a id="03"></a>
 
-### 03 · Page Transitions · 17 techniques
+### 03 · Page Transitions · 18 techniques
 
 <sub>Full-page transitions between routes or views — crossfades, slides, portals, morphs, and the View Transitions API.</sub>
 
-<details><summary>Browse all 17 techniques in Page Transitions</summary>
+<details><summary>Browse all 18 techniques in Page Transitions</summary>
 
 - **[View Transitions API](https://matinmonshizadeh.github.io/animation-handbook/animations/03-page-transitions/view-transitions-api/)** — The browser animates the change between two pages for you. Best for web apps.
 - **[Shared Element Transition](https://matinmonshizadeh.github.io/animation-handbook/animations/03-page-transitions/shared-element-transition/)** — A picture grows from the list into the next page's header. Best for galleries.
@@ -145,16 +150,17 @@ Each technique's code and README are in its folder under [animations/](animation
 - **[Page Curl](https://matinmonshizadeh.github.io/animation-handbook/animations/03-page-transitions/page-curl/)** — The page peels back from its corner like paper. Best for digital magazines.
 - **[Cube Transition](https://matinmonshizadeh.github.io/animation-handbook/animations/03-page-transitions/cube-transition/)** — The pages sit on a cube that turns to show the next. Best for photo stories.
 - **[Pixelate Transition](https://matinmonshizadeh.github.io/animation-handbook/animations/03-page-transitions/pixelate-transition/)** — The page breaks into big pixels, then sharpens into the next. Best for galleries.
+- **[Split Transition](https://matinmonshizadeh.github.io/animation-handbook/animations/03-page-transitions/split-transition/)** — The page opens in the middle like a door onto the next one. Best for bold sites.
 
 </details>
 
 <a id="04"></a>
 
-### 04 · Micro-Interactions · 48 techniques
+### 04 · Micro-Interactions · 59 techniques
 
 <sub>Short, user-triggered animations — hover, click, focus, loading states, and UI feedback patterns.</sub>
 
-<details><summary>Browse all 48 techniques in Micro-Interactions</summary>
+<details><summary>Browse all 59 techniques in Micro-Interactions</summary>
 
 - **[Hover State Animation](https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/hover-state/)** — Six ways a card can react when you point at it. Best for buttons and cards.
 - **[Click / Tap Ripple](https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/click-ripple/)** — A ripple spreads out from the spot you press. Best for buttons and list items.
@@ -204,16 +210,27 @@ Each technique's code and README are in its folder under [animations/](animation
 - **[X-Ray Lens](https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/x-ray-lens/)** — A round window follows your pointer and shows what is inside. Best for products.
 - **[Spotlight Tour](https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/spotlight-tour/)** — The page goes dark and a light shows each button in turn. Best for new users.
 - **[Screenshot Scroll](https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/screenshot-scroll/)** — Point at a card and the long page inside it scrolls by. Best for website galleries.
+- **[Swipe Actions](https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/swipe-actions/)** — Swipe a row to the side and its buttons appear. Best for lists on phones.
+- **[Direction-Aware Hover](https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/direction-aware-hover/)** — The color slides in from the side your pointer came from. Best for picture grids.
+- **[Dim the Others](https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/dim-the-others/)** — Point at one picture and all the others go darker. Best for galleries.
+- **[Counting Loader](https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/counting-loader/)** — A big number counts to 100, and then the page opens. Best for portfolio sites.
+- **[Dock Zoom](https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/dock-zoom/)** — Icons in a row swell like a wave as your pointer passes. Best for toolbars.
+- **[Mega Menu](https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/mega-menu/)** — A big panel opens under the menu when you point at a word. Best for shops.
+- **[Read-More Fade](https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/read-more-fade/)** — Long text fades out, and a button opens the rest. Best for articles.
+- **[Gray to Color](https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/gray-to-color/)** — A gray picture gets its colors when you point at it. Best for team pages.
+- **[Border Draw](https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/border-draw/)** — A line runs around the box when you point at it. Best for cards and buttons.
+- **[Elastic Line](https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/elastic-line/)** — A line bends like a guitar string when your pointer crosses it. Best for dividers.
+- **[Push Menu](https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/push-menu/)** — A side menu opens and pushes the whole page aside. Best for apps.
 
 </details>
 
 <a id="05"></a>
 
-### 05 · Text & Typography · 19 techniques
+### 05 · Text & Typography · 20 techniques
 
 <sub>Animations specifically for type — kinetic motion, character-level effects, gradient flows, and word transformations.</sub>
 
-<details><summary>Browse all 19 techniques in Text & Typography</summary>
+<details><summary>Browse all 20 techniques in Text & Typography</summary>
 
 - **[Kinetic Typography](https://matinmonshizadeh.github.io/animation-handbook/animations/05-text-typography/kinetic-typography/)** — Words arrive and leave one by one, each moving its own way. Best for intros.
 - **[Typewriter Effect](https://matinmonshizadeh.github.io/animation-handbook/animations/05-text-typography/typewriter-effect/)** — Text types itself out behind a blinking cursor. Best for short taglines.
@@ -234,16 +251,17 @@ Each technique's code and README are in its folder under [animations/](animation
 - **[Neon Flicker](https://matinmonshizadeh.github.io/animation-handbook/animations/05-text-typography/neon-flicker/)** — Glowing letters sputter now and then, like a worn neon sign. Best for night themes.
 - **[Handwriting Draw](https://matinmonshizadeh.github.io/animation-handbook/animations/05-text-typography/handwriting-draw/)** — A word writes itself stroke by stroke, as if by a pen. Best for greetings and signatures.
 - **[Text Particles](https://matinmonshizadeh.github.io/animation-handbook/animations/05-text-typography/text-particles/)** — A word of dots scatters from your pointer and springs back. Best for intros.
+- **[Read-Along Text](https://matinmonshizadeh.github.io/animation-handbook/animations/05-text-typography/read-along-text/)** — Words light up one by one while a voice reads them. Best for stories.
 
 </details>
 
 <a id="06"></a>
 
-### 06 · 3D & Advanced · 31 techniques
+### 06 · 3D & Advanced · 33 techniques
 
 <sub>WebGL, shaders, particles, 3D transforms, simulations, and other heavier effects.</sub>
 
-<details><summary>Browse all 31 techniques in 3D & Advanced</summary>
+<details><summary>Browse all 33 techniques in 3D & Advanced</summary>
 
 - **[3D Model Orbit](https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/3d-model-orbit/)** — A lit 3D shape spins, or turns to face your pointer. Best for product views.
 - **[Scroll-Driven 3D Rotation](https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/scroll-driven-3d-rotation/)** — Scrolling turns a 3D cube from pose to pose. Best for product tours.
@@ -276,16 +294,18 @@ Each technique's code and README are in its folder under [animations/](animation
 - **[Spiral Gallery](https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/spiral-gallery/)** — Pictures climb a spiral, like a winding staircase, as you scroll. Best for portfolios.
 - **[Fly-Through](https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/fly-through/)** — You fly forward past floating pictures as you scroll. Best for stories.
 - **[Floating Pictures](https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/floating-pictures/)** — Pictures hang in space and turn as you move your pointer. Best for hero sections.
+- **[Bubble Push](https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/bubble-push/)** — One bubble grows and pushes the others away. Best for picking topics.
+- **[Dot Globe](https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/dot-globe/)** — A globe made of dots turns, and you can spin it. Best for company pages.
 
 </details>
 
 <a id="07"></a>
 
-### 07 · Ambient & Background · 27 techniques
+### 07 · Ambient & Background · 29 techniques
 
 <sub>Passive, looping effects that hold visual interest without demanding attention — gradients, particles, grain, and glows.</sub>
 
-<details><summary>Browse all 27 techniques in Ambient & Background</summary>
+<details><summary>Browse all 29 techniques in Ambient & Background</summary>
 
 - **[Animated Gradient Background](https://matinmonshizadeh.github.io/animation-handbook/animations/07-ambient-background/animated-gradient-background/)** — Colors slowly drift across a soft gradient background. Best for hero sections.
 - **[Mesh Gradient Animation](https://matinmonshizadeh.github.io/animation-handbook/animations/07-ambient-background/mesh-gradient/)** — Blurred blobs of color drift and melt together. Best for landing pages.
@@ -314,6 +334,8 @@ Each technique's code and README are in its folder under [animations/](animation
 - **[Fire Effect](https://matinmonshizadeh.github.io/animation-handbook/animations/07-ambient-background/fire-effect/)** — Flames flicker and rise as heat climbs and cools. Best for game and event pages.
 - **[Lightning](https://matinmonshizadeh.github.io/animation-handbook/animations/07-ambient-background/lightning/)** — Jagged bolts strike from the clouds and light up the sky. Best for dramatic intros.
 - **[Dot Grid Glow](https://matinmonshizadeh.github.io/animation-handbook/animations/07-ambient-background/dot-grid-glow/)** — Dots in a grid light up and swell around your pointer. Best for tech backgrounds.
+- **[Dot Wave](https://matinmonshizadeh.github.io/animation-handbook/animations/07-ambient-background/dot-wave/)** — A field of dots moves like the sea. Best for tech backgrounds.
+- **[Cinemagraph](https://matinmonshizadeh.github.io/animation-handbook/animations/07-ambient-background/cinemagraph/)** — A still picture in which one small thing keeps moving. Best for hero pictures.
 
 </details>
 

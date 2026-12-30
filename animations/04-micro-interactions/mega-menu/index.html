@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mega Menu: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="A big panel opens under the menu when you point at a word. Best for shops. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/mega-menu/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Mega Menu: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="A big panel opens under the menu when you point at a word. Best for shops. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/mega-menu/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mega Menu: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="A big panel opens under the menu when you point at a word. Best for shops. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Mega Menu", "name": "Mega Menu", "description": "A big panel opens under the menu when you point at a word. Best for shops. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/mega-menu/", "inLanguage": "en", "articleSection": "Micro-Interactions", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Micro-Interactions, Mega Menu"}</script>
+  <style>
+    :root{--ui-accent:#ff9d5c;--ink:#26324d;--paper:#fffaf0;--tomato:#d9432a;--butter:#ffd868;--sky:#2f7fae}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{--hb-stage-h-phone:380px;position:relative;overflow:hidden;background:#121520;color:var(--ink);-webkit-tap-highlight-color:transparent}.defs{position:absolute;overflow:hidden}
+    /* The shop is one box with its own size, so Compare can show two of them */
+    .shop{position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0;line-height:1.25;-webkit-user-select:none;user-select:none}
+    .scene{position:absolute;inset:0;overflow:hidden;background:#ffd868 repeating-linear-gradient(90deg,transparent 0 34px,rgba(255,255,255,.17) 34px 68px)}.flags{position:absolute;left:0;top:56px;width:min(400px,100%);height:60px}
+    .cat{position:absolute;overflow:visible;right:4%;bottom:2.5%;width:calc((100% - 32px)*.45);height:calc(100% - 66px);max-width:440px}.say{position:absolute;left:4.5%;top:calc(50% + 28px);transform:translateY(-46%);width:44%}
+    .small{font-size:15px;font-weight:600}.big{margin:4px 0 8px;font-size:46px;font-weight:800;line-height:1;letter-spacing:-.025em}.line{max-width:26ch;font-size:16px}.shade{position:absolute;inset:0;background:#3a2410;opacity:0;will-change:opacity}
+    .bar{position:absolute;left:0;top:0;right:0;z-index:4;height:56px;display:flex;align-items:center;padding:0 24px;background:var(--paper);box-shadow:0 1px 0 rgba(38,50,77,.14)}.brand{display:flex;align-items:center;gap:8px;margin-right:34px}
+    .brand svg{width:34px;height:34px}.brand b{font-size:15px;font-weight:800;line-height:1.02;letter-spacing:-.01em}.brand span{white-space:nowrap}.words{display:flex;height:100%}
+    .word{height:100%;min-width:44px;display:flex;align-items:center;gap:6px;padding:0 15px;border:0;background:none;color:var(--ink);font:600 15.5px/1 var(--hb-font);cursor:pointer;white-space:nowrap}
+    .word svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s}.word.on{color:#b3301a}.word.on svg{transform:rotate(180deg)}
+    .basket{position:relative;margin-left:auto;width:30px;height:28px}.basket svg{width:30px;height:28px}
+    .basket i{position:absolute;right:-7px;top:-4px;width:18px;height:18px;border-radius:50%;background:#c2371f;color:#fff;font:700 11.5px/18px var(--hb-font);text-align:center}
+    .hb-page .stage .shop :focus-visible{outline:3px solid var(--sky);outline-offset:-4px;border-radius:9px}.hb-page .stage .sheet>a:focus-visible{outline-offset:2px}.picked .line{visibility:hidden}.mark{position:absolute;left:0;bottom:0;width:28px;height:4px;border-radius:4px 4px 0 0;background:var(--tomato);will-change:transform}
+    /* The panel is one white sheet as big as the biggest menu. A clip shows as much of it as the open menu needs, and the strip
+       in it, with every menu side by side, slides to the right one. Its shadow is a layer of its own that is scaled to fit. */
+    .drop{position:absolute;left:0;top:0;z-index:3;visibility:hidden;transform-origin:0 0;will-change:transform}.panel{position:relative;background:#fff;will-change:clip-path}
+    .sh{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:16px;box-shadow:0 10px 24px rgba(20,26,44,.36);will-change:transform}.strip{position:absolute;left:0;top:0;will-change:transform}
+    .sheet{position:absolute;left:0;top:0;display:grid;gap:0 18px;padding:18px 22px 20px}.sheet p{padding:0 10px 5px;font-size:13.5px;font-weight:700;color:#b3301a;white-space:nowrap}
+    .sheet a{color:var(--ink);text-decoration:none;cursor:pointer}.sheet div a{display:flex;align-items:center;height:38px;padding:0 10px;border-radius:9px;font-size:15.5px;font-weight:500;white-space:nowrap;transition:background .15s}
+    .sheet div a.hot{background:#ffe9a6}.books{width:558px;grid-template-columns:132px 118px 1fr 1fr;align-items:center}.cover{display:block;transition:transform .25s cubic-bezier(.2,.8,.3,1)}
+    .cover svg{display:block;width:100%;border-radius:5px;filter:drop-shadow(0 5px 7px rgba(38,50,77,.28))}.cover.hot,.ages a.hot svg{transform:translateY(-5px)}.ages{width:476px;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 14px}
+    .ages a{display:block;text-align:center}.ages svg{display:block;width:100%;margin-bottom:8px;transition:transform .25s cubic-bezier(.2,.8,.3,1)}.ages b{display:block;font-size:17px;font-weight:800}.ages span{font-size:13px;white-space:nowrap}
+    .ages a.hot b{color:#b3301a}.gifts{width:374px;grid-template-columns:168px 1fr;align-items:center}.visit{width:360px;grid-template-columns:150px 1fr;align-items:center}.pic{display:block;width:100%;aspect-ratio:1}
+    /* A narrow shop: three words, one cover, the cat below the headline. A low one drops the last link of each list. */
+    .slim .bar{padding:0 10px}.slim .brand{gap:5px;margin-right:auto}.slim .brand svg{width:28px;height:28px}.slim .brand b{font-size:12.5px}.slim .word{padding:0 7px;gap:3px;font-size:15px}
+    .slim .word:nth-child(4),.slim .visit,.slim .cover.two,.slim .line{display:none}.slim .basket{margin-left:8px;transform:scale(.8)}.slim .flags{width:min(340px,100%)}.slim .say{left:5%;top:109px;transform:none;width:90%}.slim .big{font-size:34px;margin-top:2px}
+    .slim .cat{right:2%;width:84%;max-width:330px;height:calc(100% - 178px)}.slim .sheet{gap:0 6px;padding:14px 12px 14px}.slim .books{width:min(calc(var(--w) - 16px),390px);grid-template-columns:1.2fr 1.02fr .82fr}
+    .slim .books div a,.slim .books p{padding-left:8px;padding-right:4px}.slim .ages{width:min(calc(var(--w) - 16px),380px);gap:0 8px}.slim .ages a{min-width:0}.slim .ages span{font-size:12px;letter-spacing:-.01em}
+    .slim .gifts{width:min(calc(var(--w) - 40px),320px);grid-template-columns:1.1fr 1fr;gap:0 10px}.low .flags{width:290px}.low .say{top:calc(50% + 38px)}.low .sheet{padding-top:12px;padding-bottom:12px}.low .sheet div a{height:33px}.low .books div a:last-child,.low .gifts div a:last-child{display:none}
+    .low .cover{max-width:92px}.low .ages svg{width:78%;margin:0 auto 5px}.low .pic{width:128px;margin:0 auto}.low.slim .say{top:50%;width:40%}.low.slim .big{font-size:27px}.low.slim .cat{height:calc(100% - 62px);width:56%}.low.slim .flags{width:260px}
+    .mini .brand b{display:none}.tiny .ages{gap:0 4px;padding:14px 8px}.tiny .ages span{display:block;font-size:11.5px;line-height:1.15;white-space:normal}.tight .cap{padding:4px 6px;font-size:12.4px}.tiny .word{padding:0 5px}.tiny .books{grid-template-columns:1.15fr 1fr}
+    .tiny .cover{display:none}.bare .brand,.pair .basket{visibility:hidden}
+    @media(max-width:600px),(max-height:500px){.shop .sheet div a{height:44px}}
+    .pair .basket{margin-left:clamp(8px,calc((var(--w) - 330px)*.3),44px)}.pair .sheet div a{height:36px}.bare .basket{margin-left:8px}.bare .bar{height:max(56px,calc(45px / var(--k)))}.bare .sheet div a{height:calc(44px / var(--k))}.bare .sheet div a:nth-child(4){display:none}
+    @media(max-height:500px) and (min-width:601px){.pair .bar{height:48px}.pair .sheet{padding-top:9px;padding-bottom:9px}.pair .sheet div a{height:44px}}
+    .big.long{font-size:34px}.slim .big.long{font-size:25px}
+    /* The drawn pointer of Show me, See inside and Compare, and what those two views add */
+    .ptr{position:absolute;left:0;top:0;z-index:8;width:22px;height:26px;opacity:0;transition:opacity .18s;pointer-events:none;will-change:transform}.ptr.on{opacity:1}.band,.veil,.wires,.ring,.cap,.lid,.ghost,.twin{display:none}
+    .cap{margin:0;position:absolute;left:0;top:0;z-index:9;padding:4px 9px;border-radius:7px;background:#121520;color:#fff;font:600 13px/1.3 var(--hb-font);white-space:nowrap;pointer-events:none}
+    .cap i{display:inline-block;width:13px;height:13px;margin:-2px 7px -2px 0;vertical-align:-1px;border-radius:4px;background:#5cb8ea}#c-ring{transition:opacity .15s}#c-ring i{border-radius:50%;background:none;border:3px solid #ff7a5e}
+    .wires{will-change:transform;position:absolute;inset:0;z-index:5;width:100%;height:100%;pointer-events:none;fill:none;stroke-linejoin:round;stroke-linecap:round}
+    .ring{will-change:transform;position:absolute;left:-24px;top:-24px;z-index:7;width:48px;height:48px;pointer-events:none;fill:none;stroke-width:6}.ring .under{stroke:#fff}.ring .run{stroke:var(--tomato);stroke-width:5;stroke-dasharray:1}
+    .stage[data-hb-mode="inside"] :is(.band,.veil,.wires,.ring,.lid,.cap.in){display:block}.stage[data-hb-mode="inside"] .sheet{background:#fff;border-radius:0 0 16px 16px}.stage[data-hb-mode="inside"] .band{position:absolute;left:0;right:0;z-index:2;background:#121520}
+    .stage[data-hb-mode="inside"] .veil{position:absolute;left:0;right:0;z-index:4;background:rgba(18,21,32,.62)}.stage[data-hb-mode="inside"] :is(.panel,.sh){background:none;box-shadow:none}.lid{position:absolute;left:0;top:0;z-index:4;width:100px;height:100px;transform-origin:0 0;background:rgba(18,21,32,.62);will-change:transform,opacity}
+    .stage[data-hb-mode="inside"] :is(.say,.flags,.track),.stage[data-hb-mode="compare"] :is(.safe,.col,.lead){display:none}.safe{stroke:#2f8fc6;stroke-width:4}.col{fill:rgba(92,184,234,.18)}.lead{stroke:#121520;stroke-width:2.500}
+    .stage[data-hb-mode="compare"] :is(.twin,.cap.half,.wires,.ghost){display:block}.ghost{position:absolute;inset:0;width:100%;height:100%;fill:none}.track{stroke:var(--tomato);stroke-width:3;stroke-dasharray:1 7}.gone{stroke:#fff;stroke-width:3;stroke-dasharray:8 6}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../dock-zoom/" rel="prev" aria-label="Previous: Dock Zoom"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Dock Zoom</span></a><a href="../read-more-fade/" rel="next" aria-label="Next: Read-More Fade"><span><span class="hb-dir">Next: </span>Read-More Fade</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">04.54 · Micro-Interactions</p>
+    <h1>Mega Menu</h1>
+    <p class="hb-lede">A big panel opens under the menu when you point at a word. Best for shops.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Hover it</h2><p>Point at Books, then at the next word, or press Show me. On a phone, tap a word.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage">
+      <svg class="defs" width="0" height="0" aria-hidden="true"><defs>
+        <clipPath id="mm-body"><path d="M116 192C88 146 130 64 226 60C318 57 366 116 358 192Z"/></clipPath>
+        <clipPath id="mm-head"><path d="M80 148C78 112 102 90 140 90C178 90 202 112 200 148C198 182 174 197 140 197C106 197 82 182 80 148Z"/></clipPath>
+        <symbol id="mm-cat" viewBox="0 0 440 330" preserveAspectRatio="xMaxYMax meet" overflow="visible">
+          <path d="M36 330V150C36 52 118-14 220-14S404 52 404 150V330Z" fill="#fff6e2"/><path d="M48 330V152C48 62 124 0 220 0S392 62 392 152V330Z" fill="#9fd0e6"/><path d="M48 330V222C120 196 190 236 262 214S360 200 392 212V330Z" fill="#86bfd9"/><circle cx="336" cy="58" r="17" fill="#fff0bd"/><path d="M72 74a13 13 0 0 1 13-13 17 17 0 0 1 32-3 13 13 0 0 1 9 25H81a9 9 0 0 1-9-9ZM336 118a9 9 0 0 1 9-9 13 13 0 0 1 24-2 10 10 0 0 1 6 19h-32a8 8 0 0 1-7-8Z" fill="#fff" opacity=".85"/><path d="M217 0h7v330h-7ZM48 122h344v7H48Z" fill="#fff6e2"/><path d="M-2000 308H2000V700H-2000Z" fill="#fff6e2"/><path d="M-2000 308H2000V313H-2000Z" fill="#e0a63c"/><ellipse cx="222" cy="322" rx="196" ry="7" fill="#7a4a12" opacity=".22"/>
+          <!-- The pile: two books seen from their spines, two from their pages -->
+          <path d="M64 286H394V291H72V315H394V320H64A9 9 0 0 1 55 311V295A9 9 0 0 1 64 286Z" fill="#26324d"/><path d="M71 291H390V315H71Z" fill="#fff3d6"/><path d="M71 297H390M71 303H390M71 309H390" stroke="#e2cd9f" stroke-width="1.500"/><path d="M71 291H390V295H71Z" fill="#d9c08c"/><g transform="rotate(-.8 228 268)"><rect x="80" y="250" width="300" height="36" rx="5" fill="#d9432a"/><path d="M80 278H380V281A5 5 0 0 1 375 286H85A5 5 0 0 1 80 281Z" fill="#b23118"/><path d="M98 250h7v36h-7ZM110 250h3v36h-3ZM355 250h7v36h-7ZM347 250h3v36h-3Z" fill="#ffd868"/><text x="230" y="274" text-anchor="middle" font-size="16" font-weight="800" letter-spacing="1.500" fill="#fff0c4">SOUP FOR GIANTS</text></g><g transform="rotate(.7 205 235)"><rect x="62" y="220" width="292" height="31" rx="5" fill="#3f86b0"/><path d="M62 244H354V246A5 5 0 0 1 349 251H67A5 5 0 0 1 62 246Z" fill="#2f6c92"/><path d="M80 220h4v31h-4ZM332 220h4v31h-4Z" fill="#fff3d6"/><text x="208" y="241" text-anchor="middle" font-size="13" font-weight="800" letter-spacing="1" fill="#fff">THE OWL WHO OVERSLEPT</text></g>
+          <path d="M98 190H360A9 9 0 0 1 369 199V212A9 9 0 0 1 360 221H98V216H352V195H98Z" fill="#f2a93b"/><path d="M102 195H354V216H102Z" fill="#fff8e6"/><path d="M102 200.500H354M102 206H354M102 211.500H354" stroke="#e8d5ab" stroke-width="1.300"/><path d="M102 195H354V198.500H102Z" fill="#dcc592"/><path d="M314 216v32l6-6 6 6v-32Z" fill="#d9432a"/>
+          <!-- The cat -->
+          <path d="M116 192C88 146 130 64 226 60C318 57 366 116 358 192Z" fill="#fff2da"/><g clip-path="url(#mm-body)"><path d="M176 40C182 96 214 112 246 104S292 88 300 40Z" fill="#e8893f"/><path d="M204 58q4 18-3 32M232 56q5 20 0 38M260 58q4 16 0 30" stroke="#c96d26" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M372 88C330 92 318 122 330 142S360 158 380 150Z" fill="#35425f"/><path d="M100 196C180 176 300 178 372 160V200H100Z" fill="#efd9b4"/><ellipse cx="160" cy="150" rx="60" ry="54" fill="#e2c698"/></g><path d="M254 192C244 146 270 118 306 122S350 150 350 174" fill="none" stroke="#dcc094" stroke-width="4.500" stroke-linecap="round"/><path d="M344 178C394 180 398 232 374 254C360 268 356 282 372 290" fill="none" stroke="#dbbf90" stroke-width="24" stroke-linecap="round"/><path d="M344 176C392 178 395 231 371 253C357 266 354 280 370 288" fill="none" stroke="#fff2da" stroke-width="20" stroke-linecap="round"/><path d="M366 258C357 268 355 281 370 288" fill="none" stroke="#35425f" stroke-width="20" stroke-linecap="round"/>
+          <path d="M92 120L84 74Q84 66 92 69L130 96Z" fill="#e8893f"/><path d="M98 108L93 82 117 98Z" fill="#f6b9a0"/><path d="M188 120L196 74Q196 66 188 69L150 96Z" fill="#35425f"/><path d="M182 108L187 82 163 98Z" fill="#f6b9a0"/><path d="M80 148C78 112 102 90 140 90C178 90 202 112 200 148C198 182 174 197 140 197C106 197 82 182 80 148Z" fill="#fff6e4"/><g clip-path="url(#mm-head)"><path d="M70 80H134C134 108 126 126 112 134S84 146 70 142Z" fill="#e8893f"/><path d="M212 80H158C156 104 166 118 180 124S200 130 212 126Z" fill="#35425f"/><path d="M104 88v15M118 86v17" stroke="#c96d26" stroke-width="5" stroke-linecap="round"/><path d="M78 172C106 190 172 192 202 170V200H78Z" fill="#f1ddba"/></g><path d="M103 146q12 10 24 0M153 146q12 10 24 0" fill="none" stroke="#26324d" stroke-width="4.500" stroke-linecap="round"/><ellipse cx="104" cy="164" rx="10" ry="6" fill="#f6b39b" opacity=".75"/><ellipse cx="176" cy="164" rx="10" ry="6" fill="#f6b39b" opacity=".75"/>
+          <path d="M133 159h14q2 0 1 2l-6 6q-2 2-4 0l-6-6q-1-2 1-2Z" fill="#d9432a"/><path d="M140 168q-5 9-14 5M140 168q5 9 14 5" fill="none" stroke="#26324d" stroke-width="3" stroke-linecap="round"/><path d="M92 158L62 152M92 166L64 170M188 158L218 152M188 166L216 170" stroke="#26324d" stroke-width="1.800" stroke-linecap="round" opacity=".55"/><path d="M104 186h34a10 10 0 0 1 10 10v2a9 9 0 0 1-9 9H105a11 11 0 0 1-1-21Z" fill="#fff6e4"/><path d="M106 206h33a9 9 0 0 0 9-9" fill="none" stroke="#dcc094" stroke-width="3" stroke-linecap="round"/><path d="M106 194v7M115 194v8" stroke="#dcc094" stroke-width="2.500" stroke-linecap="round"/>
+          <!-- A mouse with a book of its own -->
+          <path d="M14 318C2 316 0 300 10 296" fill="none" stroke="#7d8caa" stroke-width="3" stroke-linecap="round"/><path d="M12 320C8 296 20 284 30 286S46 300 44 320Z" fill="#8e9dbb"/><circle cx="19" cy="270" r="9" fill="#7d8caa"/><circle cx="19" cy="270" r="5" fill="#f6b9a0"/><path d="M18 282C16 268 30 262 40 270L51 280Q53 284 48 286L34 292C24 294 19 290 18 282Z" fill="#9dabc8"/><circle cx="33" cy="265" r="8.500" fill="#8e9dbb"/><circle cx="33" cy="265" r="4.700" fill="#f6b9a0"/><circle cx="50" cy="282" r="2.600" fill="#d9432a"/><path d="M36 280q3 2 6 0" stroke="#26324d" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M36 298L49 302 62 296V314L49 320 36 316Z" fill="#d9432a"/><path d="M39 297L49 300.500 59 295.500V310L49 315 39 312Z" fill="#fff8e6"/><path d="M49 300.500V315" stroke="#dcc592" stroke-width="1.500"/>
+        </symbol>
+        <symbol id="mm-owl" viewBox="0 0 104 140">
+          <rect width="104" height="140" rx="5" fill="#26324d"/><circle cx="66" cy="78" r="33" fill="#ffd868"/><circle cx="56" cy="68" r="4" fill="#f4c13f"/><circle cx="80" cy="92" r="6" fill="#f4c13f"/><circle cx="88" cy="70" r="3" fill="#f4c13f"/><path d="M16 62l1.500 3 3 1.500-3 1.500-1.500 3-1.500-3-3-1.500 3-1.500ZM20 104l1 2 2 1-2 1-1 2-1-2-2-1 2-1ZM94 122l1 2 2 1-2 1-1 2-1-2-2-1 2-1Z" fill="#fff"/><path d="M0 122C30 116 70 124 104 114V121C70 130 30 123 0 129Z" fill="#8a5a34"/><path d="M12 121c-6-8-3-13 3-15 4 5 3 11-3 15ZM90 117c-1-8 4-12 10-11 0 7-4 11-10 11Z" fill="#6aa86f"/><path d="M34 120C28 92 34 68 52 68S76 92 70 120Z" fill="#a8683c"/><path d="M41 120C38 104 42 92 52 92S66 104 63 120Z" fill="#f1d6a8"/><path d="M46 103q3 3 6 0q3 3 6 0M46 110q3 3 6 0q3 3 6 0" stroke="#c99a62" stroke-width="1.600" fill="none" stroke-linecap="round"/><path d="M34 94C28 104 30 114 37 118 41 108 40 100 34 94ZM70 94C76 104 74 114 67 118 63 108 64 100 70 94Z" fill="#8a5230"/>
+          <circle cx="44.500" cy="83" r="8" fill="#fff3d6"/><circle cx="59.500" cy="83" r="8" fill="#fff3d6"/><path d="M40 83.500q4.500 4 9 0M55 83.500q4.500 4 9 0" stroke="#26324d" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M49.500 87h5l-2.500 5Z" fill="#f2a93b"/><path d="M35 76C38 62 48 56 60 58 74 60 82 66 84 78 76 72 70 72 69 76Z" fill="#d9432a"/><path d="M34 77Q52 69 70 77" stroke="#fff3d6" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="84" cy="80" r="4.500" fill="#fff3d6"/><path d="M45 120v5M50 120v5M55 120v5M60 120v5" stroke="#f2a93b" stroke-width="2.500" stroke-linecap="round"/><text font-size="13.500" font-weight="800" fill="#fff6e2"><tspan x="10" y="19">The Owl Who</tspan><tspan x="10" y="34">Overslept</tspan></text><path d="M0 0h4v140H0Z" fill="#000" opacity=".22"/>
+        </symbol>
+        <symbol id="mm-soup" viewBox="0 0 104 140">
+          <rect width="104" height="140" rx="5" fill="#f3b93f"/><path d="M0 112C30 104 74 104 104 112V135A5 5 0 0 1 99 140H5A5 5 0 0 1 0 135Z" fill="#dd8f2a"/><path d="M40 62c-6-8 5-11 0-19M56 60c-6-8 5-11 0-19M72 62c-6-8 5-11 0-19" stroke="#fff6e2" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M20 74H92V104C92 122 80 130 56 130S20 122 20 104Z" fill="#d9432a"/><path d="M72 74H92V104C92 122 80 130 62 130 74 124 76 112 76 100Z" fill="#b23118"/><path d="M12 82h8v12h-8a6 6 0 0 1 0-12ZM92 82h6a6 6 0 0 1 0 12h-6Z" fill="#b23118"/><ellipse cx="56" cy="74" rx="36" ry="8" fill="#fff0c4"/><ellipse cx="56" cy="75" rx="31" ry="6" fill="#e8893f"/><circle cx="46" cy="75" r="4" fill="#f6b13e"/><circle cx="70" cy="76" r="3.500" fill="#6aa86f"/><circle cx="60" cy="73" r="2.500" fill="#6aa86f"/><path d="M23 132L31 72M34 133L41 73M24.500 122h11M26 112h11M27 102h11M28.500 92h11M30 82h11" stroke="#26324d" stroke-width="2.600" stroke-linecap="round" fill="none"/>
+          <path d="M26 104L38 104 40 88Q35 80 29 86Z" fill="#3f86b0"/><circle cx="35" cy="79" r="6" fill="#f6cfae"/><path d="M28 77q6-9 14 0-6 1-14 0Z" fill="#26324d"/><path d="M38 90l12-6" stroke="#f6cfae" stroke-width="3.500" stroke-linecap="round"/><path d="M50 84l14-16" stroke="#8a5a34" stroke-width="2.500" stroke-linecap="round"/><text font-size="14.500" font-weight="800" fill="#26324d"><tspan x="9" y="19">Soup for</tspan><tspan x="9" y="35">Giants</tspan></text><path d="M0 0h4v140H0Z" fill="#000" opacity=".14"/>
+        </symbol>
+        <symbol id="mm-bear" viewBox="0 0 80 92">
+          <circle cx="22" cy="14" r="10" fill="#8f5630"/><circle cx="58" cy="14" r="10" fill="#8f5630"/><circle cx="22" cy="14" r="5" fill="#e9b48c"/><circle cx="58" cy="14" r="5" fill="#e9b48c"/><path d="M14 92C8 62 20 46 40 46S72 62 66 92Z" fill="#8f5630"/><ellipse cx="40" cy="29" rx="27" ry="25" fill="#a8683c"/><ellipse cx="40" cy="38" rx="14" ry="11" fill="#f1d6a8"/><path d="M35 32h10l-5 6Z" fill="#26324d" stroke="#26324d" stroke-width="2" stroke-linejoin="round"/><path d="M40 39v3q-4 4-7 1M40 42q4 4 7 1" stroke="#26324d" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="28" cy="26" r="3" fill="#26324d"/><circle cx="52" cy="26" r="3" fill="#26324d"/><path d="M12 60L40 66 68 60V86L40 92 12 86Z" fill="var(--b,#d9432a)"/><path d="M40 66V92" stroke="#000" stroke-opacity=".25" stroke-width="2"/><path d="M18 68l14 3M48 71l14-3" stroke="#fff6e2" stroke-width="3" stroke-linecap="round"/><ellipse cx="13" cy="74" rx="6" ry="8" fill="#a8683c"/><ellipse cx="67" cy="74" rx="6" ry="8" fill="#a8683c"/>
+        </symbol>
+        <symbol id="mm-gift" viewBox="0 0 170 170">
+          <rect width="170" height="170" rx="12" fill="#bfe0ee"/><path d="M0 122H170V158A12 12 0 0 1 158 170H12A12 12 0 0 1 0 158Z" fill="#a4cfe2"/><ellipse cx="88" cy="146" rx="68" ry="7" fill="#26324d" opacity=".18"/><path d="M26 24l3 5 5 3-5 3-3 5-3-5-5-3 5-3ZM146 34l2 4 4 2-4 2-2 4-2-4-4-2 4-2Z" fill="#fff"/><g transform="rotate(8 128 104)"><rect x="104" y="64" width="46" height="80" rx="4" fill="#35425f"/><path d="M104 64h9v80h-9Z" fill="#26324d"/><path d="M127 64h7v80h-7ZM104 98h46v7h-46Z" fill="#ffd868"/></g><path d="M26 74H112V146H26Z" fill="#fff3d6"/><path d="M96 74H112V146H96Z" fill="#ecd7ab"/><g fill="#f3b93f"><circle cx="40" cy="106" r="4"/><circle cx="44" cy="130" r="4"/><circle cx="54" cy="116" r="4"/><circle cx="86" cy="112" r="4"/><circle cx="98" cy="132" r="4"/><circle cx="102" cy="106" r="4"/></g><path d="M62 74H78V146H62Z" fill="#d9432a"/><path d="M20 60H118V80H20Z" fill="#fff8e6"/><path d="M100 60H118V80H100Z" fill="#ecd7ab"/><path d="M62 60H78V80H62Z" fill="#b23118"/>
+          <path d="M68 60C44 60 34 44 44 35S68 42 70 58C72 42 88 26 98 35S94 60 72 60Z" fill="#d9432a"/><path d="M62 56C50 54 44 46 49 42S62 47 66 57ZM78 56C90 54 96 46 91 42S78 47 74 57Z" fill="#a82c14"/><rect x="62" y="50" width="16" height="13" rx="5" fill="#ee6a50"/><g transform="rotate(14 100 92)"><path d="M88 84l8-7h26v20H96l-8-7Z" fill="#fff"/><circle cx="95" cy="87" r="2.500" fill="#26324d"/><path d="M102 84h14M102 90h9" stroke="#d9432a" stroke-width="2.500" stroke-linecap="round"/></g><path d="M78 62q12 8 14 22" stroke="#26324d" stroke-width="1.800" fill="none"/>
+        </symbol>
+        <symbol id="mm-shop" viewBox="0 0 170 170">
+          <rect width="170" height="170" rx="12" fill="#ffe39a"/><path d="M0 146H170V158A12 12 0 0 1 158 170H12A12 12 0 0 1 0 158Z" fill="#eac36a"/><path d="M22 30H148V148H22Z" fill="#35425f"/><path d="M16 22H154V32H16Z" fill="#26324d"/><rect x="34" y="36" width="102" height="17" rx="3" fill="#fff6e2"/><text x="85" y="49" text-anchor="middle" font-size="12" font-weight="800" fill="#26324d">Fern &amp; Fable</text><path d="M32 72H98V130H32Z" fill="#ffd868"/><path d="M32 72H98V130H32Z" fill="none" stroke="#fff6e2" stroke-width="4"/><path d="M36 126h58M40 126v-22h7v22M48 126v-28h6v28M56 126v-19h8v19M78 126l-6-24 6-1.500 6 24M88 126v-20h5v20" stroke="none" fill="#d9432a"/><path d="M48 126v-28h6v28ZM88 126v-20h5v20Z" fill="#3f86b0"/><path d="M34 126h62v3H34Z" fill="#fff6e2"/><path d="M108 72H138V148H108Z" fill="#d9432a"/><path d="M113 78H133V112H113Z" fill="#bfe0ee"/><circle cx="133" cy="122" r="2.500" fill="#ffd868"/><rect x="116" y="90" width="14" height="9" rx="1.500" fill="#fff6e2"/>
+          <path d="M18 56H152L158 78H12Z" fill="#fff6e2"/><path d="M18 56h19l-3 22H12ZM56 56h19l0 22H54ZM95 56h19l3 22H96ZM133 56h19l6 22h-22Z" fill="#d9432a"/><path d="M12 78a11 8 0 0 0 22 0ZM54 78a11 8 0 0 0 21 0ZM96 78a11 8 0 0 0 21 0ZM136 78a11 8 0 0 0 22 0Z" fill="#b23118"/><path d="M34 78a10 8 0 0 0 20 0ZM75 78a10 8 0 0 0 21 0ZM117 78a10 8 0 0 0 19 0Z" fill="#ead9b4"/><path d="M24 148h16l-2 12H26Z" fill="#d9432a"/><path d="M32 148c-10-4-12-14-9-22 6 3 9 10 9 22 0-12 3-19 9-22 3 8 1 18-9 22Z" fill="#6aa86f"/>
+        </symbol>
+      </defs></svg>
+      <div class="shop" id="shop">
+        <div class="scene" aria-hidden="true">
+          <svg class="flags" viewBox="0 0 400 60" preserveAspectRatio="xMinYMin meet"><path d="M-10 4C90 40 260 44 420-6" fill="none" stroke="#26324d" stroke-width="2"/><path d="M20 15l25 7-16 22Z" fill="#d9432a"/><path d="M68 27l26 5-16 22Z" fill="#fff6e2"/><path d="M118 34l27 1-14 24Z" fill="#3f86b0"/><path d="M170 35l27-2-11 24Z" fill="#d9432a"/><path d="M222 32l26-4-9 24Z" fill="#fff6e2"/><path d="M272 25l25-7-6 24Z" fill="#3f86b0"/><path d="M320 14l24-9-4 24Z" fill="#d9432a"/></svg>
+          <svg class="cat"><use href="#mm-cat"/></svg><svg class="ghost"><path class="gone"/></svg>
+          <div class="say"><p class="small">Now in the window</p><p class="big">Sleepy stories</p><p class="line">Picture books for the end of a long day.</p></div><i class="shade"></i>
+        </div>
+        <div class="bar">
+          <span class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 31C12 27 7 26 2 27V13C7 12 12 13 17 17C22 13 27 12 32 13V27C27 26 22 27 17 31Z" fill="#26324d"/><path d="M17 18V29" stroke="#fffaf0" stroke-width="1.800"/><path d="M17 17C17 8 20 3 27 3C31 3 31 9 27 9C24.500 9 24.500 6.500 26.500 6.500" fill="none" stroke="#3d8a58" stroke-width="2.800" stroke-linecap="round"/><path d="M17.500 12C13 12 10 9 10 5 15 5 18 8 17.500 12Z" fill="#3d8a58"/></svg><b>Fern<br><span>&amp; Fable</span></b></span>
+          <div class="words" role="group" aria-label="Shop menu">
+            <button type="button" class="word" aria-expanded="false">Books<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.500 5 6.500 8 3.500"/></svg></button>
+            <button type="button" class="word" aria-expanded="false">By age<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.500 5 6.500 8 3.500"/></svg></button>
+            <button type="button" class="word" aria-expanded="false">Gifts<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.500 5 6.500 8 3.500"/></svg></button>
+            <button type="button" class="word" aria-expanded="false">Visit<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.500 5 6.500 8 3.500"/></svg></button>
+          </div>
+          <span class="basket" aria-hidden="true"><svg viewBox="0 0 30 28"><path d="M4 11H26L23.500 25H6.500Z" fill="#26324d"/><path d="M9 11C9 1 21 1 21 11" fill="none" stroke="#26324d" stroke-width="2.600"/><path d="M11 15v6M15 15v6M19 15v6" stroke="#fffaf0" stroke-width="1.800" stroke-linecap="round"/></svg><i>2</i></span>
+          <i class="mark" aria-hidden="true"></i>
+        </div>
+        <i class="band" aria-hidden="true"></i>
+        <div class="drop"><i class="sh"></i><div class="panel"><div class="strip">
+          <div class="sheet books">
+            <div><p>By kind</p><a href="#stage">Picture books</a><a href="#stage">First chapters</a><a href="#stage">Comics</a><a href="#stage">Rhymes</a></div>
+            <div><p>By mood</p><a href="#stage">Bedtime</a><a href="#stage">Funny</a><a href="#stage">Brave</a><a href="#stage">Bit spooky</a></div>
+            <a class="cover" href="#stage" aria-label="The Owl Who Overslept"><svg viewBox="0 0 104 140"><use href="#mm-owl"/></svg></a>
+            <a class="cover two" href="#stage" aria-label="Soup for Giants"><svg viewBox="0 0 104 140"><use href="#mm-soup"/></svg></a>
+          </div>
+          <div class="sheet ages">
+            <a href="#stage"><svg viewBox="0 0 96 112"><path d="M0 112V48a48 48 0 0 1 96 0v64Z" fill="#ffdf87"/><use href="#mm-bear" x="29" y="64" width="38" height="44"/></svg><b>0–2</b><span>Board books</span></a>
+            <a href="#stage"><svg viewBox="0 0 96 112" style="--b:#3f86b0"><path d="M0 112V48a48 48 0 0 1 96 0v64Z" fill="#f8c3b1"/><use href="#mm-bear" x="23" y="50" width="50" height="58"/></svg><b>3–5</b><span>Read-alouds</span></a>
+            <a href="#stage"><svg viewBox="0 0 96 112" style="--b:#f2a93b"><path d="M0 112V48a48 48 0 0 1 96 0v64Z" fill="#b5dbeb"/><use href="#mm-bear" x="17" y="36" width="62" height="72"/></svg><b>6–8</b><span>Easy readers</span></a>
+            <a href="#stage"><svg viewBox="0 0 96 112" style="--b:#3d8a58"><path d="M0 112V48a48 48 0 0 1 96 0v64Z" fill="#cfe3c4"/><use href="#mm-bear" x="10" y="21" width="76" height="87"/></svg><b>9–12</b><span>Adventures</span></a>
+          </div>
+          <div class="sheet gifts">
+            <svg class="pic" viewBox="0 0 170 170"><use href="#mm-gift"/></svg>
+            <div><p>A book for a …</p><a href="#stage">New baby</a><a href="#stage">Birthday</a><a href="#stage">Teacher</a><a href="#stage">Rainy day</a></div>
+          </div>
+          <div class="sheet visit">
+            <svg class="pic" viewBox="0 0 170 170"><use href="#mm-shop"/></svg>
+            <div><p>Come in and read</p><a href="#stage">Story hour</a><a href="#stage">Opening hours</a><a href="#stage">Find the shop</a></div>
+          </div>
+        </div></div></div>
+        <i class="veil" aria-hidden="true"></i><i class="lid" aria-hidden="true"></i>
+        <svg class="wires" aria-hidden="true"><path class="col"/><path class="safe"/><path class="lead"/><path class="track"/></svg>
+        <svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="under" cx="24" cy="24" r="17"/><circle class="run" cx="24" cy="24" r="17" pathLength="1" transform="rotate(-90 24 24)"/></svg>
+        <svg class="ptr" viewBox="0 0 22 26" aria-hidden="true"><path d="M3 2V20.500L7.600 16.400 10.700 23.500 14.200 22 11.200 15.100H17.400Z" fill="#fff" stroke="#14181c" stroke-width="1.600" stroke-linejoin="round"/></svg>
+      </div>
+      <p class="cap in" id="c-safe" aria-hidden="true" data-hb-caption><i></i>Safe area: it stays open</p>
+      <p class="cap in" id="c-strip" aria-hidden="true" data-hb-caption>All the menus, side by side</p>
+      <p class="cap in" id="c-ring" aria-hidden="true" data-hb-caption><i></i><span>Ring: time left before it closes</span></p>
+      <p class="cap half" id="c-one" aria-hidden="true" data-hb-caption>Closes at once</p><p class="cap half" id="c-two" aria-hidden="true" data-hb-caption>Waits a moment</p>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the panel is a window onto one strip with every menu side by side. Outside the blue area the ring runs down, then the menu closes; point at a word, or press Show me.</p>
+      <p data-hb-for="compare" hidden>Closes at once: the pointer cuts the corner to a link, and the menu is gone before it arrives. Waits a moment: the menu is still open; move over the box, or press Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then point at the menu or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="open-lbl">How it opens</p>
+        <div class="seg" id="open-seg" role="group" aria-labelledby="open-lbl">
+          <button type="button" data-open="unfold" class="on" aria-pressed="true">Unfolds down</button>
+          <button type="button" data-open="fade" aria-pressed="false">Fades in</button>
+        </div>
+        <p class="hb-hint">Unfolding shows where the panel comes from.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="next-lbl">Going to the next word</p>
+        <div class="seg" id="next-seg" role="group" aria-labelledby="next-lbl">
+          <button type="button" data-next="slide" class="on" aria-pressed="true">One panel slides along</button>
+          <button type="button" data-next="again" aria-pressed="false">Closes and opens again</button>
+        </div>
+        <p class="hb-hint">One panel feels calmer.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="wait-lbl">How long it waits before closing</p>
+        <div class="seg" id="wait-seg" role="group" aria-labelledby="wait-lbl">
+          <button type="button" data-wait="none" aria-pressed="false">Not at all</button>
+          <button type="button" data-wait="moment" class="on" aria-pressed="true">A moment</button>
+          <button type="button" data-wait="long" aria-pressed="false">Longer</button>
+        </div>
+        <p class="hb-hint">Waiting lets you cut the corner without losing the menu.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>The page goes darker</span><input class="hb-switch" type="checkbox" role="switch" id="dark-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">The page behind goes darker while a menu is open.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a mega menu to [the main menu of your site]. When the visitor points at a word in the bar, wait a tenth of a second, then open one wide panel under it with that word's links in columns, headings and pictures. A small mark slides under the word. Keep the panel open while the pointer is on the word or the panel; when it leaves both, close it after the chosen wait. Let Enter or the down arrow open it, the arrow keys move around, and Escape close it. On touch screens, a tap opens and closes it. Never stretch the text: uncover, slide or fade the panel, slowing softly. With reduced motion turned on, open and change it at once. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A mega menu is a wide panel that opens under a site's menu bar when the visitor points at a word in it. It shows all of that word's links at once, in columns with headings and pictures. One panel serves every word: it stays open as the pointer goes along the bar, while the links inside it slide and its size changes.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Shops</li><li>Large sites</li><li>Magazines</li><li>Schools</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Small sites</li><li>Phone menus</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../modal-expand/"><b>Modal Expand</b><span>A window that grows out of the button you pressed</span></a><a class="hb-rel" href="../tooltip-reveal/"><b>Tooltip Reveal</b><span>A small label instead of a whole panel</span></a><a class="hb-rel" href="../segmented-control/"><b>Segmented Control</b><span>A mark that slides to the word you choose</span></a><a class="hb-rel" href="../dock-zoom/"><b>Dock Zoom</b><span>A row of icons that grow near the pointer</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const stage=document.getElementById('stage'),shop=document.getElementById('shop'),slowTog=document.getElementById('slow-tog'),darkTog=document.getElementById('dark-tog');
+  const reduceMQ=matchMedia('(prefers-reduced-motion: reduce)'),$=id=>document.getElementById(id);
+  const cSafe=$('c-safe'),cStrip=$('c-strip'),cRing=$('c-ring'),cOne=$('c-one'),cTwo=$('c-two'),noteCmp=document.querySelector('[data-hb-for="compare"]'),noteIn=document.querySelector('[data-hb-for="inside"]');
+  // DELAY: how long the pointer rests on a word before its menu opens; WAITS: how long the menu stays once the pointer has left it
+  const FRAME=1000/60,DELAY=90,WAITS={none:0,moment:300,long:700},GAP=26,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  let how='unfold',again=false,wait='moment',mode='normal';
+  // One shop: its parts, the word that is open (want), the one it is about to open (pend), the time left before it closes (left), and
+  // what the springs move: how far it is open (o), how dark the page is (n), the window's place and size (x,w,h), the strip's place (p), the mark's (m)
+  function parts(el){
+    const q=s=>el.querySelector(s),f={el,want:-1,cur:0,pend:-1,delay:0,left:null,swap:false,fade:1,hot:null,quiet:null,calm:true,T:[],s:{o:0,n:0,x:0,w:0,h:0,p:0,m:0},v:{o:0,n:0,x:0,w:0,h:0,p:0,m:0}};
+    for(const n of ['bar','drop','panel','strip','sh','shade','mark','ptr','band','veil','lid','small','ring','run','col','safe','lead','track','gone','big'])f[n]=q('.'+n);
+    f.words=[...el.querySelectorAll('.word')];f.sheets=[...el.querySelectorAll('.sheet')];return f;
+  }
+  const real=parts(shop),P={x:0,y:0};let twin=null,both=[real],view={W:0,H:0,k:1,d:1};
+  let mouse=null,held=false,posed=false,tween=null,raf=0,lastT=null,runId=0,plan=[],pause=0,touched=false,fresh=false,last=null,size='';
+  const running=()=>runId!==0,idle=()=>!mouse&&!held&&!running(),still=()=>reduceMQ.matches;
+
+  // Sizes, on a resize, a mode or a setting. Compare puts its shops side by side, or one above the other, a little smaller, on phones.
+  // Every place is kept in the shop's own units: the words, and for each word its menu's window and links.
+  function measure(){
+    const W=stage.clientWidth,H=stage.clientHeight;if(!W||!H)return;
+    const cmp=mode==='compare',side=cmp&&W>=560,k=cmp&&!side?Math.min(1,W/430):1,w=side?(W-3)/2:W,h=cmp?side?H-32:(H-3)/2:H;
+    Object.assign(view,{W:w/k,H:h/k,k,d:1,side});stage.classList.toggle('tight',w<310);
+    for(const f of both){const e=f.el,c=e.classList;
+      e.style.width=w/k+'px';e.style.height=h/k+'px';e.style.setProperty('--w',w/k+'px');e.style.setProperty('--k',k);
+      c.toggle('slim',w/k<620);c.toggle('tiny',w/k<310);c.toggle('mini',w/k<380);c.toggle('low',h/k<306);c.toggle('bare',cmp&&!side);c.toggle('pair',cmp);
+      e.style.transform=`translate(${f===real&&side?W-w:0}px,${f===real&&cmp||side?H-h:0}px) scale(${k})`;
+      f.barH=f.bar.offsetHeight;f.drop.style.transform='none';f.strip.style.transform='none';
+      let at=0;f.big1=0;f.big2=0;f.n=f.words.filter(b=>b.offsetWidth).length;
+      f.T=f.sheets.slice(0,f.n).map((s,i)=>{const b=f.words[i],bx=b.offsetLeft+b.offsetParent.offsetLeft*(b.offsetParent!==e);
+        const t={w:s.offsetWidth,h:s.offsetHeight,p:at,l:bx,r:bx+b.offsetWidth};s.style.left=at+'px';at+=t.w+GAP;f.big1=Math.max(f.big1,t.w);f.big2=Math.max(f.big2,t.h);return t});
+      for(const x of [f.panel,f.sh]){x.style.width=f.big1+'px';x.style.height=f.big2+'px'}
+    }
+    const slim=view.W<620;if(mode==='inside')view.d=Math.min(slim?.56:.8,(view.H-real.barH-(slim?112:92))/real.big2);
+    const d=view.d,m=slim?8:16;
+    for(const f of both)f.T.forEach((t,i)=>{
+      const c=(t.l+t.r)/2;t.m=c-14;t.x=clamp(c-t.w*d/2,m,view.W-m-t.w*d);
+      const a=f.sheets[i].getBoundingClientRect(),z=a.width/t.w||1;
+      t.links=[...f.sheets[i].querySelectorAll('a')].filter(l=>l.offsetWidth).map(l=>{const b=l.getBoundingClientRect();return{el:l,x:(b.left-a.left)/z,y:(b.top-a.top)/z,w:b.width/z,h:b.height/z}});
+    });
+    for(const f of both){if(f.want>=f.n)shut(f);if(f.cur>=f.n)f.cur=0;if(f.swap&&f.want>=0)f.cur=f.want;leap(f,f.cur);f.swap=false}
+    words();places();both.forEach(draw)}
+  // What lies under a spot, found by where things rest, never by where they have moved to: a word, the open menu, a link in it
+  function hit(f,x,y){
+    const word=y>=0&&y<f.barH?f.T.findIndex(t=>x>=t.l&&x<t.r):-1,t=f.T[f.want],d=view.d;
+    if(word>=0||!t||y<f.barH||y>f.barH+t.h*d||x<t.x||x>t.x+t.w*d)return{word,panel:false,link:null};
+    const lx=(x-t.x)/d,ly=(y-f.barH)/d,l=t.links.find(l=>lx>=l.x&&lx<=l.x+l.w&&ly>=l.y&&ly<=l.y+l.h);
+    return{word,panel:true,link:l?l.el:null};
+  }
+  function light(f,el){if(f.hot===el)return;f.hot?.classList.remove('hot');el?.classList.add('hot');f.hot=el}
+  // The rule of the menu. On a word: open it after a short rest. On the open menu: stay. Anywhere else: count down, then close.
+  function aim(f,x,y){const h=hit(f,x,y),key=h.word;
+    if(f.quiet!==null){if(f.quiet===key)return;f.quiet=null}
+    light(f,h.link);if(h.word>=0){f.left=null;if(h.word===f.want)f.pend=-1;else if(f.pend!==h.word){f.pend=h.word;f.delay=DELAY}}
+    else{f.pend=-1;if(h.panel)f.left=null;else if(f.want>=0&&f.left===null){f.left=f.wait;if(!f.wait)shut(f)}}
+  }
+  function open(f,i){
+    f.pend=-1;f.left=null;f.quiet=null;if(f.want===i&&!f.swap)return;f.want=i;
+    if(f.s.o<.02)leap(f,i);else if(still()){leap(f,i);f.fade=0}
+    else if(again){f.swap=f.cur!==i}else f.cur=i;
+    state(f);
+  }
+  function shut(f){if(f===real&&f.want>=0&&f.drop.contains(document.activeElement))f.words[f.want].focus({preventScroll:true});f.want=-1;f.pend=-1;f.left=null;light(f,null);state(f)}
+  function state(f){
+    f.words.forEach((b,i)=>{b.classList.toggle('on',i===f.want);if(f===real)b.setAttribute('aria-expanded',String(i===f.want))});
+    if(f===real)f.sheets.forEach((s,i)=>{s.inert=i!==f.want});
+  }
+  function leap(f,i){const t=f.T[i];if(!t)return;f.cur=i;for(const k of 'xwhpm'){f.s[k]=t[k];f.v[k]=0}}
+  // One frame loop moves everything by the time that passed (a third of it in slow motion) and stops when all is at rest. The springs
+  // never swing past their goal and can be turned around at any moment.
+  function spring(f,k,to,speed,dt){const d=f.s[k]-to,e=Math.exp(-speed*dt),t=(f.v[k]+speed*d)*dt;f.s[k]=to+(d+t)*e;f.v[k]=(f.v[k]-speed*t)*e;return Math.abs(f.s[k]-to)+Math.abs(f.v[k])/40}
+  function tick(f,ms){
+    if(f.pend>=0&&(f.delay-=ms)<=0)open(f,f.pend);
+    if(f.left!==null&&!posed&&(f.left-=ms)<=0)shut(f);
+    const dt=ms/1000,dark=f.want>=0?1:0,goal=f.swap?0:dark,quick=how==='fade'?21:13;let off=0;
+    if(still()){f.s.o=clamp(f.s.o+(goal?dt:-dt)/.15,0,1);f.s.n=f.s.o;f.fade=Math.min(1,f.fade+dt/.15);off=Math.abs(f.s.o-goal)+1-f.fade}
+    else{
+      off=(spring(f,'o',goal,goal?quick:f.swap?26:21,dt)+spring(f,'n',dark,dark?quick:21,dt))*200;
+      if(f.swap&&f.s.o<.03){f.swap=false;leap(f,f.want);off=1}
+      const t=f.T[f.cur];if(t)for(const k of 'xwhpm')off+=spring(f,k,t[k],k==='m'?17:13,dt);
+      if(off<.4){f.s.o=goal;f.s.n=dark;f.v.o=f.v.n=0;if(t)leap(f,f.cur);off=0}
+    }
+    f.calm=off===0&&f.pend<0&&(f.left===null||posed);
+  }
+  function step(ts){
+    const dt=(lastT===null?FRAME:Math.min(ts-lastT,50))/(slowTog.checked?3:1);lastT=ts;raf=0;
+    if(tween){
+      // In small steps, so a slow frame never jumps over an edge; under reduced motion it is there at once, but the menu learns its path
+      const n=still()?12:4,t0=tween.t;
+      for(let i=1;i<=n&&tween;i++){
+        const t=still()?i/n:Math.min(1,t0+dt/1000/tween.s*i/n),e=t*t*t*(t*(t*6-15)+10),q=1-e,[a,c,b]=tween.p;tween.t=t;
+        P.x=q*q*a[0]+2*q*e*c[0]+e*e*b[0];P.y=q*q*a[1]+2*q*e*c[1]+e*e*b[1];
+        for(const f of both)if(!(held&&f===real))aim(f,P.x,P.y);
+        if(t>=1)tween=null;
+      }
+    }
+    for(const f of both){tick(f,dt);draw(f)}if(tween||!both.every(f=>f.calm))raf=requestAnimationFrame(step);else lastT=null;
+  }
+  const kick=()=>{for(const f of both)f.calm=false;if(!raf){lastT=null;raf=requestAnimationFrame(step)}};
+  document.addEventListener('visibilitychange',()=>{lastT=null});
+  function draw(f){
+    const {o,x,w,h,p,m}=f.s,d=view.d,inside=mode==='inside',fades=how==='fade'||still(),up=fades?o:1,tall=fades?h:h*o,t=f.T[f.cur],by=f.barH;
+    f.drop.style.visibility=o>.004||inside?'visible':'hidden';f.drop.style.opacity=inside?1:up;f.drop.style.transform=`translate(${x}px,${by-(fades&&!still()&&!inside?10*(1-o):0)}px) scale(${d})`;
+    f.panel.style.clipPath=inside?'none':`inset(0 ${f.big1-w}px ${f.big2-tall}px 0 round 0 0 16px 16px)`;
+    f.sh.style.transform=`scale(${w/f.big1},${tall/f.big2})`;
+    f.strip.style.transform=`translate(${-p}px,${fades||inside?0:(o-1)*46}px)`;f.strip.style.opacity=inside?1:f.fade;
+    f.shade.style.opacity=darkTog.checked?f.s.n*.38:0;
+    f.mark.style.transform=`translateX(${m}px) scaleX(${o*(1+Math.min(1.2,Math.abs(f.v.m)/500))})`;
+    const ghost=running()||posed||mode==='compare'&&(held||mouse&&mouse.f!==f);
+    f.ptr.classList.toggle('on',!!ghost);f.ptr.style.transform=`translate(${P.x-3}px,${P.y-2}px)`;
+    f.gone.style.opacity=posed&&f.want<0?1-o:0;
+    if(!inside||!t)return;
+    // See inside: the veil's hole and the blue line follow the window (a lid as dark as the veil lies over the hole of a menu that
+    // fades); the word's own column belongs to the safe area
+    const lid=fades&&o>.01,r=x+w*d,b=by+(fades&&!lid?0:tall*d),B=f.big2*d+20,c=(t.r-t.l)/2,l=m+14-c;
+    f.veil.style.clipPath=`polygon(evenodd,0 0,${view.W}px 0,${view.W}px ${B}px,0 ${B}px,0 0,${x}px 0,${r}px 0,${r}px ${b-by}px,${x}px ${b-by}px,${x}px 0)`;
+    f.lid.style.opacity=lid?1-o:0;f.lid.style.transform=`translate(${x}px,${by}px) scale(${w*d/100},${h*d/100})`;
+    f.safe.setAttribute('d',`M${l+1} 3H${l+c*2}V${by}H${r}V${b}H${x}V${by}H${l+1}Z`);f.safe.style.opacity=f.col.style.opacity=o;f.col.setAttribute('d',`M${l} 3H${l+c*2}V${by}H${l}Z`);
+    const live=f.left!==null;f.ring.style.opacity=live?1:0;cRing.style.opacity=f.wait?live?1:0:o;
+    if(live){const a=posed?P:mouse||P;f.ring.style.transform=`translate(${a.x}px,${a.y}px) scale(${wait==='long'?1.25:1})`;f.run.style.strokeDashoffset=1-clamp(f.left/f.wait,0,1)}
+    const s=clamp(x+8,8,capX-safeW-14);cSafe.style.transform=`translate(${s}px,${rowA}px)`;cSafe.style.opacity=o;
+    f.lead.setAttribute('d',(o>.5?`M${s+18} ${rowA+4}V${by+h*d+2}`:'')+`M${view.W-20} ${rowB+4}V${by+B}`);
+  }
+  // Where the labels of the two views stand, and the way Compare's pointer takes from the last word to a link: out of the word's
+  // side and down into the menu, as a hand cuts the corner
+  let rowA=0,rowB=0,rowC=0,capX=0,safeW=0,spot=[0,0],cut=null;
+  const put=(el,x,y)=>{el.style.transform=`translate(${x}px,${y}px)`};
+  const word=(f,i)=>[f.T[i].l+(f.T[i].r-f.T[i].l)*.66,f.barH*.68];
+  const link=(f,i,n,s=.62)=>{const t=f.T[i],l=t.links[Math.min(n,t.links.length-1)],d=view.d;return[t.x+(l.x+l.w*s)*d,f.barH+(l.y+l.h*.6)*d]};
+  function places(){
+    const f=real,W=view.W;if(mode==='inside'){
+      const B=f.barH+f.big2*view.d+20,slim=W<620;[cSafe,cStrip,cRing].forEach(c=>put(c,0,0));
+      f.band.style.top=f.veil.style.top=f.barH+'px';f.band.style.height=f.veil.style.height=B-f.barH+'px';
+      const hh=cSafe.offsetHeight,room=stage.clientHeight-B;safeW=cSafe.offsetWidth;
+      rowA=B+(slim?8:9);rowB=slim?rowA+hh+7:rowA;rowC=slim?rowB+hh+Math.max(6,(room-3*hh-20)/2):Math.min(rowA+hh+12,stage.clientHeight-hh-5);
+      capX=slim?W-14:W-cStrip.offsetWidth-20;put(cStrip,W-cStrip.offsetWidth-10,rowB);
+      spot=[W<310?25:slim?34:W*(view.H<306?.54:.36),Math.min(rowC+hh/2-3,stage.clientHeight-26)];put(cRing,spot[0]+(W<310?23:30),rowC);
+      if(!WAITS[wait])spot=word(f,1);
+    }
+    if(mode==='compare'){
+      const i=f.n-1,t=f.T[i],a=[t.r-9,f.barH*.6],b=link(f,i,1,.92),w=t.w,h=t.h;
+      cut=[a,[b[0],a[1]+2],b];
+      for(const g of both){g.track.setAttribute('d',`M${t.r+4} ${a[1]}Q${cut[1]} ${b}`);g.gone.setAttribute('d',`M${t.x} ${f.barH+2}H${t.x+w}V${f.barH+h-16}a16 16 0 0 1-16 16H${t.x+16}a16 16 0 0 1-16-16Z`)}
+      const S=stage.clientWidth,H=stage.clientHeight,off=S-view.W*view.k;
+      if(view.side){put(cOne,8,4);put(cTwo,off+8,4)}else{const y=(f.barH*view.k-cOne.offsetHeight)/2;put(cOne,6,y);put(cTwo,6,H-view.H*view.k+y)}
+    }
+  }
+  const say=(el,t)=>{if(el.textContent!==t)el.textContent=t};
+  function words(){
+    say(cRing.lastElementChild,wait==='none'?'No waiting: it closes at once':wait==='long'?'Ring: a longer wait, then it closes':'Ring: time left before it closes');cRing.firstElementChild.style.display=wait==='none'?'none':'';
+    say(cTwo,wait==='none'?'Also at once':wait==='long'?'Waits longer':'Waits a moment');
+    say(noteIn,NOTES.inside[wait==='none'?1:0]);say(noteCmp,NOTES.compare[wait==='none'?1:0].replace('Waits a moment',cTwo.textContent));
+  }
+  // The drawn pointer goes to a spot in s seconds, on a slight bow as a hand moves it
+  function glide(to,s,via){const x=P.x,y=P.y,dx=to[0]-x,dy=to[1]-y;posed=false;tween={t:0,s,p:[[x,y],via||[x+dx/2+dy*.12,y+dy/2-dx*.12],to]};kick()}
+  // At rest: closed in Normal. See inside keeps the second menu open, the pointer just outside and the ring part-way; Compare shows the
+  // moment after the corner was cut: gone in the first half, still open in the second.
+  function rest(now){
+    stopRun();if(mode==='normal'){posed=false;if(real.want>=0)shut(real)}
+    else{
+      const cmp=mode==='compare',i=cmp?real.n-1:1,to=cmp?cut[2]:spot;posed=true;[P.x,P.y]=to;
+      for(const f of both){f.pend=-1;if(cmp&&!f.wait)shut(f);else open(f,i);f.left=!cmp&&f.wait?f.wait*.68:null;f.quiet=null;light(f,cmp&&f.wait?hit(f,...to).link:null)}
+    }
+    path();if(now)for(const f of both){f.s.o=f.s.n=f.want>=0?1:0;f.v.o=f.v.n=0;f.fade=1;f.swap=false;if(f.want>=0)leap(f,f.want);draw(f)}kick();
+  }
+  function path(){for(const f of both)f.track.style.opacity=posed||running()?1:0}
+  function lift(){if(posed){posed=false;for(const f of both){f.left=null;if(f.want>=0&&!held)f.left=f.wait}path()}}
+
+  // The mouse: its spot in the shop it is over; in Compare both shops get the same spot
+  function point(cx,cy){
+    let f=real,r=shop.getBoundingClientRect();
+    if(twin&&mode==='compare'){const a=twin.el.getBoundingClientRect();if(view.side?cx<a.right:cy<a.bottom){f=twin;r=a}}
+    const x=(cx-r.left)/view.k,y=(cy-r.top)/view.k;
+    if(held){const h=hit(real,x,y);if(h.word<0&&!h.panel)return;held=false}
+    lift();mouse={f,x,y};P.x=x;P.y=y;for(const g of both)aim(g,x,y);path();kick();
+  }
+  stage.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'||last&&last[0]===e.clientX&&last[1]===e.clientY&&held)return;
+    if(running()&&e.isTrusted)stopRun();last=[e.clientX,e.clientY];point(...last);
+  });
+  // Nobody points at the menu any more: it counts down and closes, and a view goes back to its picture at rest
+  function leave(){for(const f of both){f.quiet=null;aim(f,-99,-99)}if(mode!=='normal')setTimeout(()=>{if(idle()&&!posed)rest()},(slowTog.checked?3:1)*(WAITS[wait]+500));kick()}
+  function gone(){mouse=last=null;if(!held)leave()}
+  stage.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&mouse)gone()});
+  // The page scrolled under a still mouse: look again at what is under it
+  addEventListener('scroll',()=>{if(!last)return;const r=stage.getBoundingClientRect();last[1]<r.top||last[1]>r.bottom?gone():point(...last)},{passive:true});
+
+  // Presses. A tap or a key opens a menu that stays (held) until it is closed: by the same word, a press outside, Escape, or when the
+  // keyboard has left. The mouse has opened it already, so its press never closes it again.
+  addEventListener('pointerdown',e=>{touched=e.pointerType==='touch'},true);
+  addEventListener('pointerup',e=>{if(held&&!stage.contains(e.target)&&!e.target.closest?.('.hb-try,.hb-player,.hb-modes')){take(-1);leave()}});
+  function take(i){
+    held=true;lift();light(real,null);const d=real.want<0&&i>=0;if(i<0){shut(real);held=false}else open(real,i);
+    if(mode==='compare'){if(i<0)shut(twin);else{P.x=P.x||0;follow(word(real,i));if(d)open(twin,i)}}path();kick();
+  }
+  const follow=to=>{const [x,y]=[P.x,P.y];glide(to,.4,y<real.barH&&to[1]>real.barH?[Math.max(x,to[0]),y]:null)};
+  // A chosen link closes the menu, and its name stands in the window until the next Show me or mode
+  function pick(name){for(const f of both){say(f.small,name?'You picked':'Now in the window');say(f.big,name||'Sleepy stories');f.big.classList.toggle('long',name.length>14);f.el.classList.toggle('picked',!!name)}}
+  function choose(a){pick(a.getAttribute('aria-label')||a.querySelector('span')?.textContent||a.textContent);held=false;both.forEach(shut);kick()}
+  shop.addEventListener('click',e=>{
+    const w=real.words.indexOf(e.target.closest('.word')),a=e.target.closest('.sheet a'),key=e.detail===0||touched;
+    if(w>=0){e.currentTarget.contains(document.activeElement)||real.words[w].focus({preventScroll:true});if(key)take(real.want===w&&!fresh&&!posed?-1:w);else{open(real,w);if(twin&&mode==='compare')open(twin,w);kick()}fresh=false;return}
+    if(a){e.preventDefault();choose(a);return}
+    if(held&&!e.target.closest('.panel'))take(-1);
+  });
+  // Compare's first half is a picture of the shop: a press on it counts for the word or the link at that place
+  stage.addEventListener('click',e=>{
+    if(mode!=='compare'||shop.contains(e.target))return;
+    const r=twin.el.getBoundingClientRect(),{word:w,link}=hit(twin,(e.clientX-r.left)/view.k,(e.clientY-r.top)/view.k),all=f=>[...f.el.querySelectorAll('.sheet a')];
+    if(link)choose(all(real)[all(twin).indexOf(link)]);else if(touched){take(real.want===w&&!fresh&&!posed?-1:w);fresh=false}else if(w>=0){both.forEach(f=>open(f,w));kick()}
+  });
+  shop.addEventListener('focusout',e=>{if(held&&!touched&&!shop.contains(e.relatedTarget)){held=false;shut(real);leave()}});
+  document.addEventListener('keydown',e=>{
+    touched=false;if(e.altKey||e.ctrlKey||e.metaKey)return;const at=document.activeElement,mine=shop.contains(at),i=real.words.indexOf(at),n=real.n,w=real.want;
+    if(e.key==='Escape'){if(!mine&&!mouse)return;if(running())stopRun();
+      held=false;posed=false;for(const f of both){f.quiet=mouse?hit(f,mouse.x,mouse.y).word:null;shut(f)}path();kick();return;
+    }
+    const D={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!mine||!D)return;
+    e.preventDefault();if(running())stopRun();
+    const step=j=>{real.words[j].focus({preventScroll:true});if(w>=0)take(j)};
+    const go=l=>{l.el.focus({preventScroll:true});light(real,null);if(mode==='compare'){const t=real.T[real.want];follow([t.x+l.x+l.w*.92,real.barH+l.y+l.h*.6])}};
+    if(i>=0){
+      if(D[0])step((i+D[0]+n)%n);
+      else if(D[1]>0){if(real.want===i&&!posed||real.want===i&&held){held=true;go(real.T[i].links[0])}else take(i)}
+      else if(w>=0)take(-1);return;
+    }
+    // In the links: the nearest one in the arrow's direction; past the first the word again, past either side the next word
+    const L=real.T[w]?.links,c=L?.find(l=>l.el===at);if(!c)return;
+    const mx=l=>l.x+l.w/2,my=l=>l.y+l.h/2;
+    const near=L.filter(l=>l!==c&&(D[0]?(D[0]>0?l.x>=c.x+c.w-2:l.x+l.w<=c.x+2):(D[1]>0?l.y>=c.y+c.h-2:l.y+l.h<=c.y+2)&&Math.abs(mx(l)-mx(c))<30))
+      .sort((a,b)=>D[0]?Math.abs(a.x-c.x)-Math.abs(b.x-c.x)||Math.abs(my(a)-my(c))-Math.abs(my(b)-my(c)):Math.abs(a.y-c.y)-Math.abs(b.y-c.y))[0];
+    if(near)go(near);else if(D[0])step((w+D[0]+n)%n);else if(D[1]<0)real.words[w].focus({preventScroll:true});
+  });
+
+  // Show me: to the first word, on to the next, into its menu and out again; in Compare from the word across the corner to a link. A
+  // step starts when the one before it has come to rest, however slow, and its pause waits on a timer.
+  function stopRun(){clearTimeout(runId);runId=0;plan=[];pause=0;tween=null}
+  function next(){if(tween||!both.every(f=>f.calm)){runId=setTimeout(next,25);return}
+    if(pause){runId=setTimeout(next,pause);pause=0;return}
+    const go=plan.shift();if(!go){runId=0;if(idle())rest();return}
+    runId=setTimeout(next,25);pause=go[1];go[0]();
+  }
+  $('btn-demo').addEventListener('click',()=>{
+    stopRun();held=false;mouse=null;pick('');const f=real,n=both.length,cmp=mode==='compare',X=still()?700:0;
+    if(cmp)plan=[[()=>glide(cut[0],.45,[cut[1][0],cut[1][1]+20]),450+X],[()=>{path();glide(cut[2],.5,cut[1])},700+X]];
+    else{
+      const t=f.T[1],y=f.barH+f.big2*view.d;if(mode==='normal'){for(const g of both)if(g.want>=0)shut(g);P.x=view.W*.42;P.y=view.H*.92}
+      const out=mode==='inside'&&WAITS[wait]?spot:[clamp(t.x+t.w+50,0,view.W-40),Math.min(view.H-26,view.W<620?y+40:y*.9)];
+      plan=[[()=>glide(word(f,0),.5),300+X],[()=>glide(word(f,1),.35),350+X],[()=>glide(link(f,1,1),.35),350+X],[()=>glide(out,.35),mode==='inside'?700:0]];
+    }
+    runId=setTimeout(next,0);path();for(const g of both)draw(g);
+  });
+  document.addEventListener('hb:input',()=>{if(running()){fresh=true;setTimeout(()=>{fresh=false},700);stopRun();leave()}});
+  stage.addEventListener('focusin',e=>{if(e.isTrusted&&running()){stopRun();leave()}});
+  // Compare's first half: a copy of the shop, made once, that no key and no screen reader can reach
+  function makeTwin(){
+    const el=shop.cloneNode(true);el.removeAttribute('id');el.classList.add('twin');el.inert=true;el.setAttribute('aria-hidden','true');
+    el.querySelectorAll('[aria-label],[aria-expanded],[href="#stage"]').forEach(e=>['aria-label','aria-expanded','href'].forEach(a=>e.removeAttribute(a)));
+    shop.before(el);twin=parts(el);twin.wait=0;
+  }
+  // The mode switch draws the mode at once: its layout, then its picture at rest
+  document.addEventListener('hb:mode',e=>{
+    mode=e.detail.mode;if(mode==='compare'&&!twin)makeTwin();both=mode==='compare'?[twin,real]:[real];
+    stopRun();pick('');mouse=last=null;held=false;measure();rest(true);
+  });
+  new ResizeObserver(()=>{const s=stage.clientWidth+'x'+stage.clientHeight;if(s===size)return;size=s;const r=running();measure();if(r||posed)rest(true)}).observe(stage);
+  document.fonts?.ready.then(()=>{measure();if(posed)rest(true)});
+  function choices(id,pick){
+    const buttons=document.querySelectorAll('#'+id+' button');buttons.forEach(b=>b.addEventListener('click',()=>{
+      buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});
+      pick(b.dataset);real.wait=WAITS[wait];measure();if(posed||mode!=='normal'&&idle())rest(true);
+    }));
+  }
+  choices('open-seg',d=>{how=d.open});choices('next-seg',d=>{again=d.next==='again'});choices('wait-seg',d=>{wait=d.wait});
+  darkTog.addEventListener('change',()=>both.forEach(draw));
+  const NOTES={
+    inside:['Inside, the panel is a window onto one strip with every menu side by side. Outside the blue area the ring runs down, then the menu closes; point at a word, or press Show me.',
+      'Inside, the panel is a window onto one strip with every menu side by side. Outside the blue area the menu closes at once; point at a word, or press Show me.'],
+    compare:['Closes at once: the pointer cuts the corner to a link, and the menu is gone before it arrives. Waits a moment: the menu is still open; move over the box, or press Show me.',
+      'With “Not at all” chosen both close at once, so the pointer finds no menu in either. Pick “A moment” in Try it to see the difference.']};
+  real.wait=WAITS[wait];state(real);measure();
+</script>
+</body>
+</html>

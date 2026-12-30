@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Swipe Actions: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="Swipe a row to the side and its buttons appear. Best for lists on phones. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/swipe-actions/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Swipe Actions: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="Swipe a row to the side and its buttons appear. Best for lists on phones. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/swipe-actions/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Swipe Actions: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="Swipe a row to the side and its buttons appear. Best for lists on phones. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Swipe Actions", "name": "Swipe Actions", "description": "Swipe a row to the side and its buttons appear. Best for lists on phones. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/swipe-actions/", "inLanguage": "en", "articleSection": "Micro-Interactions", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Micro-Interactions, Swipe Actions"}</script>
+  <style>
+    :root{--ui-accent:#ff9d5c;--paper:#fbf5e8;--sheet:#fffbf2;--line:#ebe1cd;--ink:#2b2520;--soft:#6c6154;--later:#f3ae3d;--del:#cb372e;--read:#2f69bf}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    /* --sp: 3 in slow motion; --rh: a row's height; --bw: a button's width (the script sets both for the room there is) */
+    .stage{--sp:1;--rh:60px;--bw:76px;--hb-stage-h-phone:384px;position:relative;overflow:hidden;background:radial-gradient(120% 150% at 22% 0,#2e5257,#1d3940 55%,#152b31);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+    .defs{position:absolute;width:0;height:0;overflow:hidden}
+    .desk{position:absolute;left:50%;top:50%;width:960px;height:380px;transform:translate(-50%,-50%);pointer-events:none}.o{transform:translate(var(--x),calc(190px + var(--y) * var(--k,1))) scale(var(--k,1))}@media(max-width:900px){.desk{display:none}}.halves{position:absolute;inset:0;display:grid}
+    .half{position:relative;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+    /* The letter app: a head, an airmail edge and the list */
+    .app{position:relative;width:calc(100% - 16px);max-width:560px;overflow:hidden;border-radius:14px;background:var(--paper);box-shadow:0 1px 0 #fff inset,0 18px 40px rgba(4,16,20,.45)}
+    .top{display:flex;align-items:center;gap:9px;height:44px;padding:0 16px;color:var(--ink);font:800 18px/1 var(--hb-font);letter-spacing:-.01em}
+    .top svg{width:30px;height:24px}.new{margin-left:auto;padding:4px 10px;border-radius:99px;background:#f3e6cc;color:#5d4a2c;font:700 12px/1.2 var(--hb-font);letter-spacing:0}.air{height:5px;background:repeating-linear-gradient(115deg,#d4483d 0 14px,var(--paper) 14px 22px,#2f69bf 22px 36px,var(--paper) 36px 44px)}
+    .box{position:relative}.list{position:absolute;inset:0;list-style:none}
+    /* A row is a window as high as itself. In it lie the buttons and, over them, the sheet with the letter. A row that leaves slides up
+       behind the row above at the pace of the rows below, so the list closes with transforms alone */
+    .row{position:absolute;left:0;right:0;top:0;height:calc(var(--rh) + 1px);overflow:hidden;cursor:grab;will-change:transform}
+    .held,.held *{cursor:grabbing!important}
+    .slot,.back,.sheet{position:absolute;inset:0}
+    .back{isolation:isolate;overflow:hidden;background:#e5dac4}
+    .sheet{display:flex;align-items:center;gap:13px;padding:0 16px;background:var(--sheet);border-bottom:1px solid var(--line);box-shadow:0 0 16px rgba(40,24,8,.42);will-change:transform}.stage[data-how="along"] .sheet{box-shadow:none}
+    .face{flex:none;width:calc(var(--rh) - 16px);max-width:46px;height:calc(var(--rh) - 16px);max-height:46px;border-radius:50%}
+    .txt{flex:1;min-width:0;padding-right:20px}.slim .sheet{gap:10px;padding:0 12px}.slim :is(.at,.dot){right:12px}
+    .nm,.ms{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm{color:var(--ink);font:700 15px/1.3 var(--hb-font)}.ms{color:var(--soft);font:500 14px/1.35 var(--hb-font)}
+    .at{position:absolute;right:16px;top:calc(var(--rh) / 2 - 20px);color:var(--soft);font:500 12px/1.6 var(--hb-font)}.dot{position:absolute;right:16px;top:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:#d4483d;transition:transform calc(.25s * var(--sp)) cubic-bezier(.3,0,.2,1)}.is-read .dot{transform:scale(0)}.is-read .nm{font-weight:500}
+    .b{position:absolute;left:0;top:0;width:var(--bw);height:100%;border:0;background:none;font:700 12px/1.2 var(--hb-font);cursor:pointer;-webkit-tap-highlight-color:transparent}.b i{position:absolute;top:0;bottom:0;width:1400px;background:var(--c);pointer-events:none}
+    .b span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;pointer-events:none}.b svg{width:22px;height:22px}.b em{font-style:normal}.later{--c:var(--later);color:#38230a}.later i{left:0}.del{--c:var(--del);color:#fff}.del i{left:0}.read{--c:var(--read);color:#fff}.read i{right:0}
+    /* They grow one by one: each button is a tile of its own that grows from its middle */
+    .stage[data-how="grow"] .b span{inset:4px;border-radius:12px;background:var(--c)}@media(hover:hover){.b:hover svg{transform:translateY(-2px)}.b svg{transition:transform .15s}}
+    .row:focus-visible{outline:none}.row:focus-visible .sheet::after{content:"";position:absolute;inset:2px 2px 3px;z-index:9;border:2.5px solid #b34a12;border-radius:9px;pointer-events:none}
+    .b:focus-visible{outline:none!important}.b:focus-visible::after{content:"";position:absolute;inset:4px;z-index:2;border:2.5px solid currentColor;border-radius:10px}
+    .none{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--soft);font:600 14px/1.3 var(--hb-font);opacity:0;transition:opacity calc(.3s * var(--sp))}.none svg{width:84px;height:66px}.empty .none{opacity:1}
+    /* "Deleted. Undo" stands in the room the letter left */
+    .toast{position:absolute;left:50%;bottom:7px;z-index:8;display:flex;align-items:center;gap:4px;padding-left:16px;border-radius:12px;background:#2b2520;color:#fff8ea;font:600 14px/1 var(--hb-font);white-space:nowrap;box-shadow:0 6px 18px rgba(20,10,0,.35);
+      opacity:0;visibility:hidden;transform:translate(-50%,14px);transition:opacity calc(.2s * var(--sp)),transform calc(.32s * var(--sp)) cubic-bezier(.2,.8,.2,1),visibility 0s calc(.2s * var(--sp))}.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}
+    .undo{height:44px;padding:0 16px;border:0;border-radius:12px;background:none;color:#ffc069;font:700 14px/1 var(--hb-font);cursor:pointer}
+    /* The drawn finger of Show me; in Compare it also stands in the half the real one is not in */
+    .hand{position:absolute;left:0;top:0;z-index:9;width:40px;height:48px;opacity:0;transition:opacity .2s;pointer-events:none;will-change:transform}.hand.on{opacity:1}.hand path{transform-origin:18px 5px;transition:transform .14s}.hand circle{opacity:0;transition:opacity .14s}.hand.down path{transform:scale(.9)}.hand.down circle{opacity:1}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    .cap,.track,.edge{display:none}.cap{position:absolute;left:0;top:0;z-index:7;padding:3px 8px;border-radius:6px;background:rgba(11,16,18,.92);color:#f6f3ec;font:600 13px/1.25 var(--hb-font);white-space:nowrap;pointer-events:none}
+    .stage[data-hb-mode="inside"] .cap.in,.stage[data-hb-mode="compare"] .cap.half-name{display:block}
+    /* See inside: one row, its sheet lifted off its buttons; under it a track as long as the row with the marks that decide */
+    .stage[data-hb-mode="inside"] .desk,.stage[data-hb-mode="inside"] :is(.top,.air){display:none}.stage[data-hb-mode="inside"] .none{color:#e5dac4}.stage[data-hb-mode="inside"] .app{height:100%;overflow:visible;background:none;box-shadow:none}.stage[data-hb-mode="inside"] .box{height:100%!important}.stage[data-hb-mode="inside"] .row{height:var(--rh);overflow:visible}
+    .stage[data-hb-mode="inside"] .sheet{border:0;border-radius:10px;box-shadow:0 10px 22px rgba(0,0,0,.4)}.stage[data-hb-mode="inside"] .back{border-radius:10px}
+    .stage[data-hb-mode="inside"] .slot::before{content:"";position:absolute;inset:-1.5px;border:1.5px dashed rgba(251,245,232,.6);border-radius:11px}
+    .stage[data-hb-mode="inside"][data-how="along"] .back{background:none}
+    .stage[data-hb-mode="inside"] .track{display:block;position:absolute;left:0;right:0;top:0;height:5px;border-radius:3px;background:rgba(251,245,232,.22)}.track b{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:3px;background:var(--ui-accent);transform-origin:0 50%}.track i{position:absolute;left:-1.5px;top:-5px;width:3px;height:15px;border-radius:2px;background:#fbf5e8}.track i.low{height:38px}.track u{position:absolute;left:-8px;top:-5.5px;width:16px;height:16px;border-radius:50%;background:var(--ui-accent);box-shadow:0 0 0 3px #14282e}
+    .stage[data-hb-mode="inside"] .edge{display:block;position:absolute;left:-1px;top:0;z-index:6;border-left:2px dashed var(--ui-accent);pointer-events:none}.cap.lit{background:var(--ui-accent);color:#22150a}
+    /* While another letter takes the middle, the track and its words are away */ .track,.edge,.cap.in{transition:opacity calc(.2s * var(--sp))}#c-back{transition-duration:0s}.stage.away :is(.track,.edge,.cap.in){opacity:0!important;transition-duration:calc(.09s * var(--sp))}
+    /* Compare: the inbox twice, moved by the same finger */
+    .stage[data-hb-mode="compare"] .desk,.twin{display:none}.stage[data-hb-mode="compare"] .app{box-shadow:0 1px 0 #fff inset,0 6px 12px -4px rgba(4,16,20,.5)}.stage[data-hb-mode="compare"] .twin{display:flex}.stage[data-hb-mode="compare"] .halves{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .stage[data-hb-mode="compare"] .half{align-items:flex-start;padding-top:36px}
+    .stage[data-hb-mode="compare"] .cap.half-name{left:50%;top:7px;transform:translateX(-50%)}.stage[data-hb-mode="compare"].low :is(.top,.air){display:none}
+    .stage[data-hb-mode="compare"].stack .halves{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}.stage[data-hb-mode="compare"].stack .half{padding-top:29px}.stage[data-hb-mode="compare"].stack .cap.half-name{top:3px}
+    @media(max-width:600px),(max-height:500px){.cap{font-size:12px;padding:2px 7px}.hand{width:34px;height:41px}}
+    @media(prefers-reduced-motion:reduce){.dot,.hand,.hand *,.b svg{transition:none}.toast{transform:translate(-50%,0);transition:opacity .2s,visibility 0s .2s}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../screenshot-scroll/" rel="prev" aria-label="Previous: Screenshot Scroll"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Screenshot Scroll</span></a><a href="../direction-aware-hover/" rel="next" aria-label="Next: Direction-Aware Hover"><span><span class="hb-dir">Next: </span>Direction-Aware Hover</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">04.49 · Micro-Interactions</p>
+    <h1>Swipe Actions</h1>
+    <p class="hb-lede">Swipe a row to the side and its buttons appear. Best for lists on phones.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Drag it</h2><p>Drag a letter to the left or the right and let go (or Tab to one and use the arrow keys), or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" data-how="wait">
+      <svg class="defs" aria-hidden="true"><defs>
+        <clipPath id="sw-c"><circle cx="32" cy="32" r="32"/></clipPath>
+        <linearGradient id="sw-lem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe489"/><stop offset=".55" stop-color="#f5c335"/><stop offset="1" stop-color="#d99a1c"/></linearGradient>
+        <linearGradient id="sw-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8705c"/><stop offset="1" stop-color="#b83a35"/></linearGradient>
+        <pattern id="sw-air" width="44" height="20" patternUnits="userSpaceOnUse" patternTransform="skewX(-25)"><path fill="#fbf1dc" d="M0 0h44v20H0z"/><path fill="#d4483d" d="M0 0h14v20H0z"/><path fill="#2f69bf" d="M22 0h14v20H22z"/></pattern>
+        <symbol id="sw-nonna" viewBox="0 0 64 64"><g clip-path="url(#sw-c)"><path fill="#f2b8a0" d="M0 0h64v64H0z"/><circle cx="33" cy="9" r="8.500" fill="#cfcbd2"/><path d="M27 7q6-5 12 0" fill="none" stroke="#aaa5b0" stroke-width="1.500"/><path fill="#cfcbd2" d="M13 34C11 18 20 11 32 11S53 18 51 34L48 44H16Z"/><path fill="#8d3a4a" d="M6 64Q9 50 24 48H40Q55 50 58 64Z"/><path fill="#fbf1e2" d="M22 49 32 57 42 49 45 53 36 62 32 58 28 62 19 53Z"/><path fill="#dfa584" d="M26 42H38V50Q32 56 26 50Z"/><path fill="#f6cfad" d="M18 31Q18 19 32 19T46 31Q46 48 32 49 18 48 18 31Z"/><path fill="#dedbe1" d="M16 33Q15 17 32 16 49 17 48 33 45 24 33 21 20 24 16 33Z"/><circle cx="22.500" cy="39" r="3" fill="#ee9f86"/><circle cx="41.500" cy="39" r="3" fill="#ee9f86"/><g fill="none" stroke="#7a2f3b" stroke-width="1.800"><circle cx="25.500" cy="33" r="5"/><circle cx="38.500" cy="33" r="5"/><path d="M30.500 32.500Q32 31.500 33.500 32.500"/></g><path d="M23 33.500Q25.500 31 28 33.500M36 33.500Q38.500 31 41 33.500M27 41.500Q32 46 37 41.500" fill="none" stroke="#4a2a22" stroke-width="1.800" stroke-linecap="round"/><circle cx="17" cy="40" r="2" fill="#f0c04a"/><circle cx="47" cy="40" r="2" fill="#f0c04a"/></g></symbol>
+        <symbol id="sw-theo" viewBox="0 0 64 64"><g clip-path="url(#sw-c)"><path fill="#93c8b8" d="M0 0h64v64H0z"/><g fill="#3a2119"><circle cx="19" cy="22" r="8"/><circle cx="26" cy="14" r="8.500"/><circle cx="37" cy="13" r="8.500"/><circle cx="45" cy="21" r="8"/><circle cx="16" cy="31" r="5"/><circle cx="48" cy="31" r="5"/></g><path fill="#e3a32f" d="M5 64Q9 50 24 48H40Q55 50 59 64Z"/><path d="M9 57Q32 66 55 57M20 50Q32 61 44 50" fill="none" stroke="#c07f1b" stroke-width="2.500"/><path fill="#a56a45" d="M26 42H38V50Q32 56 26 50Z"/><path fill="#c98a5f" d="M19 30Q19 20 32 20T45 30Q45 47 32 48 19 47 19 30Z"/><path fill="#3a2119" d="M19 32Q22 38 26 38.500 32 36 38 38.500 42 38 45 32 46 50 32 51.500 18 50 19 32Z"/><path fill="#3a2119" d="M20 26Q23 18 32 20 42 18 44 26 38 22 32 23.500 25 22 20 26Z"/><path d="M27.500 42.500Q32 46 36.500 42.500Z" fill="#fff6ea"/><circle cx="26.500" cy="31.500" r="1.900" fill="#23130d"/><circle cx="37.500" cy="31.500" r="1.900" fill="#23130d"/><path d="M23.500 27.500Q26.500 25.800 29 27.500M35 27.500Q37.500 25.800 40.500 27.500" fill="none" stroke="#3a2119" stroke-width="1.800" stroke-linecap="round"/></g></symbol>
+        <symbol id="sw-mar" viewBox="0 0 64 64"><g clip-path="url(#sw-c)"><path fill="#f5cd62" d="M0 0h64v64H0z"/><path fill="#1f1a24" d="M12 56Q8 12 32 10 56 12 52 56 44 62 32 60 20 62 12 56Z"/><path fill="#1d7d78" d="M8 64Q11 52 25 50H39Q53 52 56 64Z"/><path fill="#c98a66" d="M26 42H38V51Q32 58 26 51Z"/><path fill="#e3ac86" d="M19 31Q19 18 32 18T45 31Q45 47 32 49 19 47 19 31Z"/><path fill="#1f1a24" d="M17 36Q16 15 33 14 48 15 47 36 45 27 38 20 29 27 20 27 18 30 17 36Z"/><circle cx="23.500" cy="38.500" r="2.800" fill="#e78e78"/><circle cx="40.500" cy="38.500" r="2.800" fill="#e78e78"/><path d="M24 32.500Q26.500 30 29 32.500M35 32.500Q37.500 30 40 32.500" fill="none" stroke="#1f1a24" stroke-width="2" stroke-linecap="round"/><path fill="#c22f3a" d="M26.500 40Q32 42 37.500 40 35.500 45.500 32 45.500T26.500 40Z"/><g fill="#e4503f"><circle cx="46" cy="17" r="4"/><circle cx="52" cy="20" r="4"/><circle cx="50" cy="26" r="4"/><circle cx="44" cy="24" r="4"/></g><circle cx="48" cy="21.500" r="3" fill="#ffd15c"/></g></symbol>
+        <symbol id="sw-owl" viewBox="0 0 64 64"><g clip-path="url(#sw-c)"><path fill="#c5d3e6" d="M0 0h64v64H0z"/><path fill="#6d4a33" d="M14 13 24 17H40L50 13Q53 24 49 40 44 54 32 54T15 40Q11 24 14 13Z"/><path fill="#d9b98c" d="M22 36H42Q44 51 32 53 20 51 22 36Z"/><path d="M25 41q2.500 3 5 0M34 41q2.500 3 5 0M29.500 46q2.500 3 5 0" fill="none" stroke="#6d4a33" stroke-width="1.700" stroke-linecap="round"/><circle cx="24" cy="27" r="8.500" fill="#fff4de"/><circle cx="40" cy="27" r="8.500" fill="#fff4de"/><circle cx="25" cy="27.500" r="4.300" fill="#241710"/><circle cx="39" cy="27.500" r="4.300" fill="#241710"/><circle cx="26.500" cy="26" r="1.400" fill="#fff"/><circle cx="40.500" cy="26" r="1.400" fill="#fff"/><path fill="#eda136" d="M32 29 35.500 33 32 38 28.500 33Z"/><path fill="#a83a36" d="M6 52Q20 47 32 53 44 47 58 52V64H6Z"/><path fill="#fff8ea" d="M9 50Q21 45.500 32 51.500 43 45.500 55 50V59Q43 55 32 60 21 55 9 59Z"/><path d="M32 51.500V60M14 53.500Q21 51 28 54M36 54Q43 51 50 53.500" fill="none" stroke="#cdbb9b" stroke-width="1.500"/></g></symbol>
+        <symbol id="sw-bo" viewBox="0 0 64 64"><g clip-path="url(#sw-c)"><path fill="#86b4d0" d="M0 0h64v64H0z"/><path fill="#22364f" d="M4 64Q8 50 23 47H41Q56 50 60 64Z"/><path fill="#dc9d78" d="M18 31Q18 22 32 22T46 31Q46 47 32 48 18 47 18 31Z"/><path fill="#fdfaf2" d="M16 29Q19 36 24 37 32 33 40 37 45 36 48 29 52 56 32 60 12 56 16 29Z"/><path fill="#e7e0d2" d="M20 46Q26 57 32 57 26 50 25 42ZM44 46Q38 57 32 57 38 50 39 42Z"/><path fill="#dfd7c7" d="M23 40Q28 36 32 38.500 36 36 41 40 37 43 32 40.500 27 43 23 40Z"/><circle cx="32" cy="35" r="3.200" fill="#d07f60"/><circle cx="25.500" cy="31" r="1.900" fill="#22201f"/><circle cx="38.500" cy="31" r="1.900" fill="#22201f"/><path fill="#fdfaf2" d="M13 19Q14 7 32 7T51 19L48 23H16Z"/><path fill="#1a2b42" d="M15 19H49V24.500H15Z"/><path fill="#0f1c2e" d="M14 24H50Q46 29.500 32 29.500T14 24Z"/><path d="M32 11V18M29.500 13H34.500M28 15.500Q29 18.500 32 18.500T36 15.500" fill="none" stroke="#d9a233" stroke-width="1.600" stroke-linecap="round"/></g></symbol>
+        <symbol id="sw-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.300"/><path d="M12 6.800V12L15.500 14.200" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="sw-bin" viewBox="0 0 24 24"><path d="M4 6.500H20M9 6V4.500A1.500 1.500 0 0 1 10.500 3H13.500A1.500 1.500 0 0 1 15 4.500V6M6 6.500 7 19A2 2 0 0 0 9 21H15A2 2 0 0 0 17 19L18 6.500M10 10.500V17M14 10.500V17" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+        <symbol id="sw-open" viewBox="0 0 24 24"><path d="M3 10 12 3.500 21 10V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19ZM3.500 10.500 12 16 20.500 10.500" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      </defs></svg>
+      <!-- What the letters are about, on the desk: lemons, the other glove, two tickets, a stamped envelope -->
+      <svg class="desk" viewBox="0 0 960 380" aria-hidden="true">
+        <g class="o" style="--x:92px;--y:-98px"><path fill="#0c1f25" opacity=".4" d="M-52 26Q-10 52 40 34 66 22 78 38 60 62 10 60-40 56-52 26Z"/><g transform="rotate(14 48 18)"><path fill="url(#sw-lem)" d="M4 18Q8 12 14 6 26-14 50-13 74-12 84 8 90 14 94 20 90 27 84 32 72 49 50 48 24 47 13 30 8 24 4 18Z"/><path fill="#fff3c0" opacity=".75" d="M24 5Q36-7 52-6 38 0 28 13 20 14 24 5Z"/></g><g transform="rotate(-24)"><path fill="url(#sw-lem)" d="M-58 0Q-52-6-47-12-34-34-6-33 20-32 32-10 40-4 44 2 39 8 32 13 19 32-6 31-34 30-47 12-54 6-58 0Z"/><path fill="#fff3c0" opacity=".8" d="M-38-12Q-26-26-8-25-24-18-33-3-43-2-38-12Z"/><path d="M-60 0h6" stroke="#7a5a1c" stroke-width="5" stroke-linecap="round"/></g><path fill="#3f8a57" d="M-50 24Q-74 14-82-12-52-14-44 8-42 18-50 24Z"/><path d="M-50 22Q-60 2-76-8" fill="none" stroke="#9fd0a0" stroke-width="2"/></g>
+        <g class="o" style="--x:96px;--y:82px"><g transform="rotate(-16)"><g fill="#0c1f25" opacity=".4" transform="translate(8 11)"><path d="M-34 6Q-36-6-30-8V62H34V-6L56-30 44-46 26-24V-70H-32Z"/></g><g fill="url(#sw-red)"><rect x="-35" y="-48" width="17" height="70" rx="8.500" transform="rotate(-5 -26 0)"/><rect x="-18" y="-66" width="18" height="84" rx="9"/><rect x="1" y="-68" width="18" height="84" rx="9" transform="rotate(3 10 0)"/><rect x="19" y="-54" width="16" height="70" rx="8" transform="rotate(8 27 0)"/><rect x="30" y="-32" width="18" height="60" rx="9" transform="rotate(42 38 10)"/><path d="M-35-4Q0-14 36-4V34Q34 46 26 50H-26Q-34 46-35 34Z"/></g><g fill="none" stroke="#fbd9c4" stroke-width="2.600" stroke-linejoin="round" opacity=".9"><path d="M-30 14-22 6-14 14-6 6 2 14 10 6 18 14 26 6 31 11M-30 25-22 17-14 25-6 17 2 25 10 17 18 25 26 17 31 22"/></g><path fill="#a8332f" d="M-30 44H30V72Q30 78 24 78H-24Q-30 78-30 72Z"/><path d="M-21 46V76M-12 46V77M-3 46V77M6 46V77M15 46V77M24 46V75" stroke="#d9604f" stroke-width="3"/><path d="M-14-58V-20M5-60V-20M-29-40V-18" stroke="#f6a58e" stroke-width="3" stroke-linecap="round" opacity=".6"/></g></g>
+        <g class="o" style="--x:868px;--y:-94px"><g transform="rotate(16)"><path fill="#0c1f25" opacity=".4" d="M-60-22H72V46H-60Z"/><path fill="#e2a93a" d="M-66-32H66V-9A9 9 0 0 0 66 9V32H-66V9A9 9 0 0 0-66-9Z"/><path d="M28-28V28" stroke="#9a6712" stroke-width="2" stroke-dasharray="4 5"/></g><g transform="rotate(-7) translate(-6 4)"><path fill="#0c1f25" opacity=".25" d="M-62-26H70V38H-62Z"/><path fill="#e2a93a" d="M67-10A10 10 0 0 0 67 10Z"/><path fill="#fbeccb" d="M-66-32H66V-9A9 9 0 0 0 66 9V32H-66V9A9 9 0 0 0-66-9Z"/><path fill="none" stroke="#c8483d" stroke-width="2" d="M-58-25H20V25H-58ZM33-25H53"/><path d="M28-28V28" stroke="#b79a63" stroke-width="2" stroke-dasharray="4 5"/><text x="-19" y="-5" text-anchor="middle" fill="#a8332f" font-family="Schibsted Grotesk" font-weight="800" font-size="17">FRONT</text><text x="-19" y="14" text-anchor="middle" fill="#a8332f" font-family="Schibsted Grotesk" font-weight="800" font-size="17">ROW</text><path fill="#c8483d" transform="translate(3 0) scale(.85)" d="M47-14 50.500-6 59-5 52.500 .5 54.500 9 47 4.500 39.500 9 41.500 .5 35-5 43.500-6Z"/></g></g>
+        <g class="o" style="--x:868px;--y:80px"><g transform="rotate(11)"><path fill="#0c1f25" opacity=".4" d="M-66-34H84V64H-66Z"/><rect x="-76" y="-48" width="152" height="98" rx="5" fill="url(#sw-air)"/><rect x="-68" y="-40" width="136" height="82" rx="2" fill="#fbf1dc"/><path fill="#cfe0dc" d="M26-34H60V6H26Z"/><path d="M26-34H60V6H26Z" fill="none" stroke="#fffaf0" stroke-width="4" stroke-dasharray="4 3"/><path fill="#22364f" d="M30-8H56L51 0H35Z"/><path fill="#d4483d" d="M42-28V-10H32ZM45-24V-10H53Z"/><g fill="none" stroke="#3b5566" stroke-width="1.800" opacity=".75"><circle cx="16" cy="-14" r="17"/><circle cx="16" cy="-14" r="11"/><path d="M-36-22q5-4 10 0t10 0 10 0M-36-14q5-4 10 0t10 0 10 0M-36-6q5-4 10 0t10 0 10 0"/></g><path d="M-22 16H34M-22 26H20" stroke="#8a7a60" stroke-width="3" stroke-linecap="round"/></g></g>
+      </svg>
+      <div class="halves">
+        <div class="half" id="half">
+          <div class="app">
+            <div class="top"><svg viewBox="0 0 30 24" aria-hidden="true"><path fill="#d4483d" d="M9 5H27A2 2 0 0 1 29 7V19A2 2 0 0 1 27 21H11A2 2 0 0 1 9 19Z"/><path d="M10 7 19 14.500 28 7" fill="none" stroke="#fbf5e8" stroke-width="2.200" stroke-linejoin="round"/><path d="M1 8H6M3 13H7M1 18H6" stroke="#2f69bf" stroke-width="2.200" stroke-linecap="round"/></svg>Penpal<span class="new"></span></div>
+            <div class="air"></div>
+            <div class="box">
+              <div class="none"><svg viewBox="0 0 84 66" aria-hidden="true"><path fill="#eadcc0" d="M8 28 42 4 76 28V60H8Z"/><path fill="#fffdf7" d="M18 14H66V48H18Z"/><path d="M27 24H57M27 32H48" stroke="#d8c8a8" stroke-width="3" stroke-linecap="round"/><path fill="#f4e8cf" d="M8 28 42 50 76 28V60A3 3 0 0 1 73 63H11A3 3 0 0 1 8 60Z"/><path d="M9 62 34 45M75 62 50 45" stroke="#dcccaa" stroke-width="2"/></svg>No letters left. Press Reset.</div>
+              <ul class="list" id="list" role="list" aria-label="Penpal inbox"></ul>
+              <div class="track" aria-hidden="true"><b></b><i class="t0"></i><i class="t1 low"></i><i class="t2"></i><i class="t3 low"></i><u></u></div>
+              <span class="edge" aria-hidden="true"></span>
+              <p class="cap in" id="c-row" aria-hidden="true" data-hb-caption>The row follows your finger</p>
+              <p class="cap in" id="c-back" aria-hidden="true" data-hb-caption>Its buttons lie behind it</p>
+              <p class="cap in mark" aria-hidden="true" data-hb-caption>Shut</p>
+              <p class="cap in mark" aria-hidden="true" data-hb-caption>Halfway: decides</p>
+              <p class="cap in mark" aria-hidden="true" data-hb-caption>Open</p>
+              <p class="cap in mark" aria-hidden="true" data-hb-caption>Long swipe</p>
+            </div>
+            <div class="toast"><span>Deleted.</span><button class="undo" type="button">Undo</button></div>
+          </div>
+          <svg class="hand" viewBox="0 0 40 48" aria-hidden="true"><circle cx="18" cy="8" r="7.500" fill="#ff9d5c" fill-opacity=".45" stroke="#ff9d5c" stroke-width="1.500"/><path d="M14 27V7.500A4 4 0 0 1 22 7.500V19.500L31.500 21.700C34.600 22.400 36.500 25 36.100 28.200L34.900 36.800C34.300 41.300 31.300 44 26.900 44H21C17.700 44 15.400 42.700 13.600 40.100L6 29.400C4.700 27.500 5.200 25.400 6.900 24.500 8.600 23.600 10.300 24 11.600 25.500ZM22 19.500V25M27 20.800V26" fill="#fffdf8" stroke="#22303a" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <p class="cap half-name" aria-hidden="true" data-hb-caption>Snaps open or shut</p>
+        </div>
+      </div>
+      <p class="sr-only" id="say" role="status" aria-live="polite"></p>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <button class="hb-play" type="button" id="btn-reset" data-hb-reset><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the row is lifted off its buttons: let go past Halfway and it opens, before that it shuts. A long swipe does the last action at once.</p>
+      <p data-hb-for="compare" hidden>Stops anywhere: a row stays where you let go, with half a button showing. Snaps open or shut: the same drag opens it fully or shuts it.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then drag a letter or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="long-lbl">What a long swipe does</p>
+        <div class="seg" id="long-seg" role="group" aria-labelledby="long-lbl">
+          <button type="button" data-long="yes" class="on" aria-pressed="true">Does the last action</button>
+          <button type="button" data-long="no" aria-pressed="false">Stops at the buttons</button>
+        </div>
+        <p class="hb-hint">What happens when you drag on past the buttons.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="how-lbl">How the buttons show</p>
+        <div class="seg" id="how-seg" role="group" aria-labelledby="how-lbl">
+          <button type="button" data-how="wait" class="on" aria-pressed="true">Wait behind the row</button>
+          <button type="button" data-how="along" aria-pressed="false">Come along with it</button>
+          <button type="button" data-how="grow" aria-pressed="false">Grow one by one</button>
+        </div>
+        <p class="hb-hint">What you see while the row moves aside.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Swipe right too</span><input class="hb-switch" type="checkbox" role="switch" id="right-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">The other side shows Read.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add swipe actions to [each row of your list]. Let the visitor drag a row sideways to show its buttons in the gap: Later and Delete on the right and, if swiping right is on, Read on the left. The row follows the finger or mouse exactly. Let go past halfway across the buttons and it glides open, otherwise shut; a quick flick counts too. If a long swipe does the last action, that button's color fills the row first. Keep only one row open; up and down swipes scroll as usual. After Delete, offer Undo instead of asking first. Give the same actions a second way in, like the arrow keys. If the visitor has reduced motion turned on, open and shut without sliding. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>Swipe actions hide a row's buttons behind the row itself. Drag the row to the side and the buttons, such as Later and Delete, appear in the space that opens; let go and the row snaps open or shut. One longer swipe can do the last action at once, so a list stays clean and still has every action within a thumb's reach.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Mail and chat lists</li><li>To-do lists</li><li>Shopping carts</li><li>Phone apps</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Actions people must not miss</li><li>Mouse-only tools</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../swipe-to-dismiss/"><b>Swipe to Dismiss</b><span>One swipe sends the whole row away</span></a><a class="hb-rel" href="../card-deck-swipe/"><b>Card Deck Swipe</b><span>A pile of cards sorted to the left and the right</span></a><a class="hb-rel" href="../drag-to-reorder/"><b>Drag to Reorder</b><span>Rows of a list dragged up and down into a new order</span></a><a class="hb-rel" href="../toast-notification/"><b>Toast Notification</b><span>A short message that comes in, waits and leaves</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $=id=>document.getElementById(id),stage=document.querySelector('.stage'),half=$('half'),slowTog=$('slow-tog'),reduceMQ=matchMedia('(prefers-reduced-motion: reduce)');
+  // The letters of a made-up inbox: picture, sender, first words, time, and whether it is new
+  const MAIL=[['nonna','Nonna','The lemons are ready.','9:41',1],['theo','Theo','I found your other glove.','9:12',1],['mar','Marisol','Two tickets, front row!','8:55',1],['owl','The Library','Your book is back.','8:30',0],['bo','Captain Bo','Fog until nine.','7:02',0]];
+  const FRAME=1000/60,FLICK=.35,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sw-${n}"/></svg>`;
+  const button=(c,n,t)=>`<button class="b ${c}" type="button" tabindex="-1"><i></i><span>${icon(n)}<em>${t}</em></span></button>`;
+  $('list').innerHTML=MAIL.map(([p,who,text,at],i)=>`<li class="row" data-i="${i}" tabindex="${i===1?0:-1}"><div class="slot"><div class="back">${button('read','open','Read')}${button('later','clock','Later')}${button('del','bin','Delete')}</div>`+
+    `<div class="sheet"><svg class="face" aria-hidden="true"><use href="#sw-${p}"/></svg><div class="txt"><p class="nm">${who}</p><p class="ms">${text}</p></div><span class="at">${at}</span><span class="dot"></span></div></div></li>`).join('');
+  // A row's state: gone, read, side (-1: its right-hand buttons are open, 1: Read is open, 0: shut), y its place, c how far it has closed up,
+  // L how far See inside lifts it. A cell is the row in one of the two inboxes: x how far its sheet is moved, f how far one color has filled it.
+  // A name with t in front is where a value goes, with v its speed.
+  const rows=MAIL.map((m,i)=>({i,read:!m[4],gone:false,by:'',side:0,y:0,ty:0,vy:0,c:0,tc:0,vc:0,L:0,tL:0,vL:0,cells:[]})),views=[];
+  let mode='normal',how='wait',longOn=true,rightOn=true,n=5,rh=60,bw=76,act=rows[1],drag=null,away=false,raf=0,lastT=null,gone=[],toastId=0,peekId=0,lay={};
+  function addView(el){
+    const q=s=>el.querySelector(s),v={half:el,app:q('.app'),box:q('.box'),hand:q('.hand'),toast:q('.toast'),W:0};views.push(v);
+    el.querySelectorAll('.row').forEach((li,i)=>{const p=s=>li.querySelector(s);rows[i].cells.push({li,slot:p('.slot'),back:p('.back'),sheet:p('.sheet'),read:p('.read'),later:p('.later'),del:p('.del'),x:0,tx:0,vx:0,f:0,tf:0,vf:0,raw:0,part:0})});
+  }
+  const shown=()=>mode==='compare'?views:[views[0]],openAt=side=>side<0?-2*bw:side>0?bw:0,longAt=side=>Math.max(views[0].W*.45,Math.abs(openAt(side))+44),live=()=>rows.filter(r=>!r.gone&&r.i<n);
+
+  const goal=(r,c)=>c===r.cells[1]?c.part*Math.abs(openAt(c.part)):openAt(r.side);   // where a sheet belongs once nobody holds it
+  // How far a sheet goes for a finger that went d: with it up to the buttons, then a little less; with nothing more to open it resists and stops
+  function resist(d){
+    const s=Math.sign(d),a=Math.abs(d),lim=s>0&&!rightOn?0:Math.abs(openAt(s)),over=a-lim;
+    return over<=0?d:s*(lim+(!lim?22*(1-Math.exp(-over/60)):longOn?over*.72:44*(1-Math.exp(-over/90))));
+  }
+  const unresist=x=>{const lim=Math.abs(openAt(x)),over=Math.abs(x)-lim;return over<=0||!longOn?x:Math.sign(x)*(lim+over/.72)};
+
+  // One row drawn from its numbers. The sheet lies over the buttons and moves by x; the setting says where the buttons are for that x.
+  function draw(r){
+    const inside=mode==='inside',lift=r.L*(rh+8);
+    shown().forEach((v,k)=>{
+      const c=r.cells[k],W=v.W,x=c.x,a=Math.abs(x),R=2*bw,near=x>0?bw:R,f=c.F=c.f*(inside?clamp((a-near)/(longAt(x)-near),0,1):1),ro=Math.max(0,x<0?a-R:0),lo=Math.max(0,x>0?a-bw:0),hide=r.i>=n||r.gone&&r.c>.99;
+      c.li.style.visibility=hide?'hidden':'';if(hide)return;
+      c.li.style.transform=`translateY(${r.y}px)`;c.li.style.opacity=inside?(.24+.76*r.L)*Math.max(0,1-r.c*1.5):'';
+      c.slot.style.transform=inside?'':`translateY(${-r.c*100}%)`;
+      c.sheet.style.transform=`translate(${x}px,${-lift}px)`;c.back.style.transform=how==='along'?`translateY(${-lift}px)`:'';
+      const rs=x<0||inside&&(how!=='along'||!x),ls=rightOn&&(x>0||inside&&how!=='along');
+      c.back.style.visibility=x||inside?'':'hidden';c.later.style.visibility=c.del.style.visibility=rs?'':'hidden';c.read.style.visibility=ls?'':'hidden';c.read.style.zIndex=+(x>0);
+      // left edges of Later, Delete and Read; past the open place Later stays in the middle of its wider part
+      let l=how==='along'&&x<0&&a<R?W-a:W-R-ro/2,d=how==='along'&&x<0&&a<R?W-a+bw:W-bw,e=how==='along'&&a<bw?x-bw:lo/2;if(how==='along'&&!x)l=W,d=W+bw;
+      // a full swipe: the last button's color runs over the other one up to the sheet's edge, its icon with it
+      if(x<0){if(r.by==='later'){l+=(W-a-l)*f;d+=(bw+8)*f}else d+=(W-a-d)*f}if(x>0)e+=(x-bw-e)*f;
+      const at=(el,left,q,pop)=>{el.style.transform=`translateX(${left}px)`;const s=el.lastChild.style;s.transform=q===1&&!pop?'':`scale(${(.25+.75*q)*(1+pop)})`;s.opacity=Math.min(1,q*2)};
+      const p=Math.min(1,a/(x>0?bw:R)),grow=how==='grow',q=t=>grow?1-Math.pow(1-clamp(t,0,1),3):1;
+      at(c.del,d,x<0?q(p/.6):q(0),r.by==='later'?0:.12*f);at(c.later,l,x<0?q((p-.4)/.6):q(0),r.by==='later'?.12*f:0);at(c.read,e,x>0?q(p):q(0),.12*f);
+      const under=inside?0:12;c.later.firstChild.style.transform=`translateX(${x<0?Math.min(0,W-a-l-under):0}px)`;c.read.firstChild.style.transform=`translateX(${x>0?Math.max(0,x-e-bw+under):0}px)`;
+      for(const b of [c.del,c.later,c.read])b.firstChild.style.opacity=grow?f:1;
+    });
+    if(inside&&r===act&&!away)drawTrack(r.cells[0]);
+  }
+
+  // Where every row belongs. In See inside the row in question stands in the middle and the others wait above and below it
+  function layout(){
+    const l=live(),inside=mode==='inside',after=r=>l.find(o=>o.i>r.i)||l[l.length-1]||r,wait=leaving();if(!wait&&(act.gone||act.i>=n))act=after(act);
+    const stop=rows.find(r=>!r.cells[0].li.tabIndex);if(l.length&&!l.includes(stop)){stop.cells[0].li.tabIndex=-1;after(stop).cells[0].li.tabIndex=0}
+    const at=l.indexOf(act);let k=0;if(!wait)for(const r of rows){
+      if(r.gone){if(!inside)r.ty=k*rh;continue}if(r.i>=n)continue;
+      r.ty=!inside?k*rh:k===at?lay.y0:k<at?lay.above+(k-at+1)*(rh+6):lay.below+(k-at-1)*(rh+6);r.tL=inside&&k===at?1:0;k++;
+    }
+    stage.classList.toggle('empty',!l.length);const fresh=l.filter(r=>!r.read).length;for(const v of views)v.half.querySelector('.new').textContent=fresh?fresh+' new':l.length?'All read':'Empty';furnish();
+  }
+  // See inside: a letter that leaves keeps the middle until it has faded, and the track stays away until the next one has arrived
+  const leaving=()=>mode==='inside'&&act.gone&&act.c<.7;
+  function furnish(){
+    const off=mode==='inside'&&(act.gone||!!act.back||Math.abs(act.y-act.ty)>2);if(off===away)return;
+    away=off;stage.classList.toggle('away',off);if(!off&&mode==='inside')drawTrack(act.cells[0]);
+  }
+  function measure(){
+    const H=stage.clientHeight,cmp=mode==='compare',inside=mode==='inside',stack=cmp&&stage.clientWidth<560;if(!H)return;
+    stage.classList.toggle('stack',stack);stage.classList.toggle('low',cmp&&(stack||H<330));
+    const hh=stack?H/2:H,room=hh-(cmp?(stack?35:46):H<300?12:hh<360||stage.clientWidth<=600?16:28)-(stack||cmp&&H<330?0:49);
+    n=inside?5:clamp(Math.floor(room/50),2,5);rh=inside?(H<300?48:56):Math.min(66,Math.floor(room/n));
+    views[0].W=views[0].box.clientWidth;bw=views[0].W<300?64:76;stage.classList.toggle('slim',bw<76);for(const v of shown()){v.W=v.box.clientWidth;v.box.style.height=n*rh+'px'}stage.style.setProperty('--rh',rh+'px');stage.style.setProperty('--bw',bw+'px');
+    if(inside){const cap=H<300||stage.clientWidth<=600?26:30,all=cap+2*rh+86,t=clamp((H-all)/2,4,Math.max(4,H-all-52));lay={cap:t,y0:t+cap+rh+8,above:t-12-rh,below:t+all+4}}
+    stage.style.setProperty('--k',Math.min(1,(H-12)/336));layout();for(const r of rows)for(const c of r.cells)if(!r.gone&&!drag)c.tx=goal(r,c);
+    if(inside)placeCaps();snap();
+  }
+
+  // One loop moves everything by the time that passed (a third of it in slow motion): springs that take over the finger's speed, never swing
+  // back and forth and can be turned around at any moment. It stops when all is at rest. Under reduced motion they jump.
+  function spring(o,k,speed,dt,eps){
+    const t=o['t'+k];if(t===null)return false;const d=o[k]-t,v=o['v'+k];if(!d&&!v)return false;
+    const e=Math.exp(-speed*dt),b=(v+speed*d)*dt;o[k]=t+(d+b)*e;o['v'+k]=(v-speed*b)*e;
+    if(Math.abs(o[k]-t)<eps&&Math.abs(o['v'+k])<eps*30){o[k]=t;o['v'+k]=0}return true;
+  }
+  // What follows once a sheet is far enough: a letter that leaves closes its row, one that comes back slides over its open row, a shut row is itself again
+  function next(r){
+    const c=r.cells[0],W=views[0].W;
+    if(r.gone&&!r.tc&&-c.x>W*.8){r.tc=1;layout();toast(r.by==='del'?'Deleted.':'Saved for later.');if(r.last){r.last=false;views[0].toast.lastChild.focus({preventScroll:true})}return true}
+    if(r===act&&r.gone&&mode==='inside'&&r.c>=.7&&live().length){layout();return true}
+    if(r.back&&r.tc&&rows.every(o=>o===r||Math.abs(o.y-o.ty)<rh)){r.tc=0;return true}
+    if(!r.gone&&r.back&&r.c<.4){r.back=false;r.cells.forEach(o=>{o.tx=goal(r,o)});return true}
+    if(r.gone||r.back)return false;
+    for(const o of r.cells)if(o.tx)o.tf=0;else if(!o.x&&!o.tx&&o.f){o.f=o.tf=o.vf=0;draw(r)}if(r.by&&r.cells.every(o=>!o.f)){r.by='';draw(r)}
+    return false;
+  }
+  function step(ts){
+    const dt=(lastT===null?FRAME:Math.min(ts-lastT,50))/1000/(slowTog.checked?3:1);lastT=ts;raf=0;let busy=false;if(walk)busy=stroll(dt);
+    for(const r of rows){
+      let m=false;for(const v of ['y','c','L'])m=spring(r,v,17,dt,v==='y'?.2:.003)||m;
+      for(const c of r.cells){m=spring(c,'x',r.gone?15:19,dt,.2)||m;m=spring(c,'f',30,dt,.004)||m}
+      const more=next(r);if(m||more){busy=true;draw(r)}
+    }
+    furnish();if(busy)raf=requestAnimationFrame(step);else lastT=null;
+  }
+  // At once, without a move: for a new size or view, and for every change under reduced motion, where a changed row fades in
+  function snap(fade){
+    const was=rows.map(r=>[r.cells[0].x,r.y,r.c].join());for(let go=true;go;){go=false;for(const r of rows){for(const v of ['y','c','L']){r[v]=r['t'+v];r['v'+v]=0}for(const c of r.cells)for(const v of ['x','f'])if(c['t'+v]!==null){c[v]=c['t'+v];c['v'+v]=0}}for(const r of rows)go=next(r)||go}furnish();
+    rows.forEach((r,i)=>{draw(r);if(fade&&was[i]!==[r.cells[0].x,r.y,r.c].join())for(const c of r.cells)c.li.animate({opacity:[0,+(c.li.style.opacity||1)]},220)});
+  }
+  function kick(){if(reduceMQ.matches)return snap(true);if(!raf){lastT=null;raf=requestAnimationFrame(step)}}
+  document.addEventListener('visibilitychange',()=>{lastT=null});
+
+  // A row opens or shuts. Only one is open at a time. Compare's first inbox never moves by itself: part says how far each of its rows was left open
+  function setSide(r,side,twin){
+    r.side=side;r.cells[0].tx=openAt(side);if(twin&&r.cells[1])leave(r,side*.62);
+    for(const c of r.cells){const o=c===r.cells[0]?side:c.part;for(const [b,s] of [[c.later,-1],[c.del,-1],[c.read,1]]){b.inert=Math.sign(o)!==s;b.tabIndex=b.inert||c!==r.cells[0]?-1:0}}
+    if(side){act=r;layout();for(const o of rows)if(o!==r&&o.side)setSide(o,0)}
+  }
+  function leave(r,part){const c=r.cells[1];c.part=part;c.tx=goal(r,c)}function shutAll(){for(const r of rows)if(!r.gone)setSide(r,0,true);kick()}
+  // The three actions. Read changes the letter and shuts its row; Delete and Later send it off and offer Undo
+  const armed=(c)=>longOn&&Math.abs(c.x)>=longAt(c.x)&&(c.x<0||rightOn);
+  function run(r,what,quiet){
+    const who=MAIL[r.i][1],focus=!quiet&&document.activeElement&&r.cells[0].li.contains(document.activeElement);
+    if(what==='read'){r.read=!r.read;tell(r);if(!quiet)$('say').textContent=who+(r.read?': read':': new again');setSide(r,0,true);layout();if(focus)focusRow(r)}
+    else{
+      if(focus){const l=live(),i=l.indexOf(r);r.last=l.length<2;if(!r.last){r.gone=true;focusRow(l[i+1]||l[i-1])}}
+      setSide(r,0);r.by=what;r.gone=true;gone.push(r);for(const c of r.cells){c.tx=-views[0].W;c.tf=1}
+      toast();if(!quiet)$('say').textContent=(what==='del'?'Deleted: ':'Saved for later: ')+who+'. Undo is below the list.';
+    }
+    kick();
+  }
+  function undo(quiet){
+    const r=gone.pop(),had=views[0].toast.contains(document.activeElement);toast();if(!r)return;
+    r.gone=false;r.tc=+(mode==='inside');r.c=r.tc||Math.min(r.c,.98);r.back=true;act=r;furnish();draw(r);for(const c of r.cells){c.x=c.tx=-views[0].W;c.vx=0;c.f=c.tf=1;c.part=0}layout();if(!quiet){$('say').textContent='Back in the inbox: '+MAIL[r.i][1];if(had)focusRow(r)}kick();
+  }
+  function toast(text){
+    clearTimeout(toastId);for(const v of views){if(text)v.toast.firstChild.textContent=text;v.toast.classList.toggle('on',!!text)}
+    const away=()=>{toastId=setTimeout(()=>views[0].toast.matches(':hover,:focus-within')?away():toast(),5000)};if(text)away();
+  }
+  // What a screen reader hears of a row, and the name of its left-hand button
+  function tell(r){
+    const [,who,text,at]=MAIL[r.i];
+    for(const c of r.cells){c.li.classList.toggle('is-read',r.read);c.read.lastChild.lastChild.textContent=r.read?'New':'Read'}
+    r.cells[0].li.setAttribute('aria-label',`${who}: ${text} ${at}${r.read?'':', new'}. Left arrow for Later and Delete${rightOn?', right arrow for '+(r.read?'New':'Read'):''}.`);
+  }
+  function focusRow(r){for(const o of rows)o.cells[0].li.tabIndex=o===r?0:-1;r.cells[0].li.focus({preventScroll:true});if(mode==='inside'&&!leaving()){act=r;layout();kick()}}
+
+  // A drag, by the visitor's finger or the drawn one: begin, move, end. k is the inbox it happens in; both follow it
+  function begin(r,k){
+    for(const o of rows)if(o!==r&&o.side)setSide(o,0);
+    act=r;layout();drag={r,k,from:r.side};for(const c of r.cells){c.raw=unresist(c.x);c.tx=null;c.vx=0;c.li.classList.add('held')}kick();
+  }
+  function move(d){for(const c of drag.r.cells)c.x=resist(c.raw+d);for(const c of drag.r.cells)c.tf=+armed(drag.r.cells[drag.k]);if(reduceMQ.matches)for(const c of drag.r.cells)c.f=c.tf;draw(drag.r);kick()}
+  // Let go: a filled row does its action. Else it opens when it is past halfway, or when a flick went that way
+  function end(speed,cancelled,quiet){
+    const {r,k}=drag,c=r.cells[0],s=Math.sign(c.x),fill=armed(r.cells[k])&&!cancelled;drag=null;
+    for(const o of r.cells){o.li.classList.remove('held');o.tf=0;o.vx=clamp(speed*1000,-2600,2600)}
+    if(r.cells[1]){const o=r.cells[1];o.tx=o.x;o.vx=0;o.part=o.x/(Math.abs(openAt(o.x))||1)}
+    if(fill)return run(r,r.cells[k].x<0?'del':'read',quiet);
+    const open=Math.abs(speed)>FLICK?Math.sign(speed)===s:Math.abs(c.x)>=Math.abs(openAt(s))/2;
+    setSide(r,open&&(s<0||rightOn)?s:0);kick();
+  }
+
+  // The real pointer: found by the row it presses, followed on the window, so a drag that ends outside the box ends too. A finger that starts
+  // up or down scrolls the page (touch-action pan-y); a press without a drag shuts an open row, or lets a shut one show its last button for a moment
+  let press=null,moved=false;
+  function unpeek(){clearTimeout(peekId);if(!drag)for(const r of rows)if(!r.gone&&!r.back)for(const c of r.cells)c.tx=goal(r,c);kick()}
+  function hit(e){
+    const li=e.target.closest('.half:not([inert]) .row');if(li)return{r:rows[li.dataset.i],k:0,b:e.target.closest('.b')};
+    if(mode!=='compare')return null;
+    const inBox=el=>{const b=el.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom};
+    if(inBox(views[1].toast)&&views[1].toast.classList.contains('on'))return{undo:true};
+    const r=live().find(r=>inBox(r.cells[1].li));if(!r)return null;
+    const c=r.cells[1];return{r,k:1,b:[c.later,c.del,c.read].find(b=>!b.inert&&inBox(b))};
+  }
+  stage.addEventListener('pointerdown',e=>{
+    if(e.button||press)return;moved=false;unpeek();const h=hit(e);if(!h)return;
+    press={...h,id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch',log:[]};
+  });
+  function stop(e,cancelled){
+    if(!press||e.pointerId!==press.id)return;const p=press;press=null;
+    if(p.undo)return undo();
+    if(p.on){const now=e.timeStamp,l=p.log.find(l=>now-l[0]<90);showHand(null);return end(l&&!cancelled&&now-l[0]>8?(e.clientX-l[1])/(now-l[0]):0,cancelled)}
+    if(cancelled)return;if(p.b){if(p.k)run(p.r,whichOf(p.b));return}
+    const r=p.r,c=r.cells[p.k],was=c.x;for(const o of rows)if(o.side)setSide(o,0);
+    if(r.cells[1])leave(r,0);act=r;layout();if(!was&&!r.gone){for(const o of r.cells)o.tx=-bw*.9;peekId=setTimeout(unpeek,(reduceMQ.matches?900:600)*sp())}kick();
+  }
+  const whichOf=b=>b.classList.contains('del')?'del':b.classList.contains('later')?'later':'read';
+  window.addEventListener('pointermove',e=>{
+    const p=press;if(!p||e.pointerId!==p.id||p.undo)return;if(!p.touch&&!(e.buttons&1))return stop(e,false);
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;
+    if(!p.on){if(Math.hypot(dx,dy)<(p.touch?7:3))return;if(p.touch&&Math.abs(dy)>Math.abs(dx)){press=null;return}if(p.r.gone)return;p.on=moved=true;p.x+=p.touch?clamp(dx,-7,7):clamp(dx,-3,3);begin(p.r,p.k)}
+    p.log.push([e.timeStamp,e.clientX]);if(p.log.length>24)p.log.shift();move(e.clientX-p.x);
+    if(mode==='compare'){const b=views[p.k].box.getBoundingClientRect();showHand([e.clientX-b.left,e.clientY-b.top],true,1-p.k)}
+  });
+  window.addEventListener('pointerup',e=>stop(e,false));window.addEventListener('pointercancel',e=>stop(e,true));
+  stage.addEventListener('click',e=>{
+    if(moved&&e.detail)return;const b=e.target.closest('button');if(!b)return;
+    if(b.classList.contains('undo'))undo();else run(rows[b.closest('.row').dataset.i],whichOf(b));
+  });
+  // The keyboard: left and right open the two sides, or first shut the open one; up and down go from row to row; Escape shuts
+  stage.addEventListener('keydown',e=>{
+    const li=e.target.closest('.row'),r=li&&rows[li.dataset.i],d={ArrowLeft:-1,ArrowRight:1}[e.key];
+    if(e.key==='Escape'){if(r)focusRow(r);shutAll();return}
+    if(!r||r.gone||drag)return;
+    if(d){
+      e.preventDefault();if(e.repeat)return;unpeek();
+      if(r.side*d>0)return;const to=r.side?0:d>0&&!rightOn?0:d;if(e.target!==li)focusRow(r);
+      if(!to&&!r.side)r.cells[0].vx=500;setSide(r,to,true);kick();
+    }else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const l=live(),o=l[l.indexOf(r)+(e.key==='ArrowUp'?-1:1)];if(o)focusRow(o)}
+  });
+
+  // Show me: the drawn finger. It opens Read on the second row, swipes the third one all the way, taps Undo and opens the second row, which is how the
+  // inbox rests. Pauses are timers; the moves take three times as long in slow motion.
+  let walk=null,going=false,timers=[],handAt=[0,0];
+  const sp=()=>slowTog.checked?3:1,nap=ms=>new Promise(ok=>timers.push(setTimeout(ok,reduceMQ.matches?Math.max(ms,400):ms)));
+  function showHand(p,down,only){views.forEach((v,k)=>{const on=!!p&&(only===undefined||only===k)&&!reduceMQ.matches;v.hand.classList.toggle('on',on);v.hand.classList.toggle('down',on&&!!down);if(p)v.hand.style.transform=`translate(${p[0]+v.ox-18}px,${p[1]+v.oy-6}px)`})}
+  function stroll(dt){
+    const w=walk,t=w.t=Math.min(1,w.t+dt/w.s),e=t*t*(3-2*t);handAt=[w.a[0]+(w.b[0]-w.a[0])*e,w.a[1]+(w.b[1]-w.a[1])*e];
+    showHand(handAt,w.down);if(w.down&&drag)move(handAt[0]-w.x0);if(t>=1){walk=null;w.ok()}return true;
+  }
+  const lead=(b,ms,down,x0)=>new Promise(ok=>{if(reduceMQ.matches){handAt=b;if(down&&drag)move(b[0]-x0);return ok()}timers.push(setTimeout(()=>{},ms*sp()+90));walk={a:handAt,b,t:0,s:ms/1000,down,x0,ok};kick()});
+  async function swipe(r,fx,stops){
+    const v=views[0],c=r.cells[0],to=[fx*v.W,r.ty+rh*.62-(mode==='inside'?rh+8:0)];
+    if(!v.hand.classList.contains('on')){handAt=[to[0]+14,to[1]+26];await lead(to,200)}else await lead(to,280);
+    showHand(to,true);await nap(90);begin(r,0);const raw=c.raw;
+    for(const [x,ms,hold] of stops){await lead([to[0]+x-raw,to[1]],ms,true,to[0]);await nap(hold)}
+    showHand(handAt,false);end(0,false,true);
+  }
+  const FAR=()=>{const lim=2*bw,a=Math.min(longAt(-1)+26,views[0].W*.7);return -(lim+(a-lim)/.72)};
+  async function show(){
+    going=true;for(const v of views){const h=v.half.getBoundingClientRect(),b=v.box.getBoundingClientRect();v.ox=b.left-h.left;v.oy=b.top-h.top}
+    const cmp=mode==='compare',A=rows[1],B=mode==='inside'?A:rows[2];
+    if(!resting()){rest();await nap(420*sp())}
+    if(cmp){
+      shutAll();await nap(260*sp());
+      const [a,,b]=mess();await swipe(rows[0],a>0?.3:.86,[[a*Math.abs(openAt(a)),340,120]]);await nap(240*sp());await swipe(B,.86,[[b*2*bw,380,120]]);await nap(240*sp());
+      await swipe(A,.9,[[FAR(),560,140],[-bw*1.3,420,120]]);await nap(300*sp());
+    }else{
+      await swipe(A,.34,[[bw*.72,520,80]]);await nap(220*sp());
+      await swipe(B,.9,[[-2*bw,480,60],[FAR(),380,350]]);await nap(520*sp());
+      if(gone.length){const t=views[0].toast.lastChild.getBoundingClientRect(),b=views[0].box.getBoundingClientRect(),u=[t.left-b.left+t.width/2,t.top-b.top+t.height*.55];
+        await lead(u,320);showHand(u,true);await nap(110);showHand(u,false);undo(true);await nap((mode==='inside'?640:480)*sp())}
+      if(A.side>=0){await swipe(A,.86,[[-bw*1.35,400,70]]);await nap(120)}
+    }
+    showHand(null);await nap(300*sp());going=false;
+  }
+  function stopRun(){
+    timers.forEach(clearTimeout);timers=[];walk=null;if(!going)return;going=false;showHand(null);if(drag&&!press)end(0,true,true);
+  }
+  // At rest the second row is open, so the buttons show; in Compare the first inbox lies the way three drags left it
+  const resting=()=>!gone.length&&rows.every(r=>r.read===!MAIL[r.i][4]&&r.side===(r.i===1?-1:0)&&!r.back);
+  const mess=()=>rightOn?[.6,-.65,-.35,0,0]:[-.35,-.65,-.8,0,0],muddle=()=>{if(views[1])mess().forEach((p,i)=>leave(rows[i],p))};
+  function rest(){
+    toast();for(const r of gone){r.back=true;r.tc=0;for(const c of r.cells){c.x=c.tx=-views[0].W;c.f=c.tf=1}}
+    for(const r of rows){r.gone=false;r.read=!MAIL[r.i][4];tell(r);if(!r.back)setSide(r,0)}gone=[];setSide(rows[1],-1);muddle();for(const r of rows)if(r.back)for(const c of r.cells)c.tx=c.x;layout();kick();
+  }
+  $('btn-demo').addEventListener('click',()=>{stopRun();unpeek();show()});$('btn-reset').addEventListener('click',()=>{stopRun();rest()});
+  document.addEventListener('hb:input',()=>{if(going)stopRun()});stage.addEventListener('focusin',e=>{if(e.isTrusted&&going)stopRun()});
+
+  // See inside: the track under the row runs from the sheet's right edge when shut, and its marks are the places the page itself uses; they
+  // change sides with the drag. A mark lights once the sheet's edge has passed it
+  const track=document.querySelector('.track'),edge=document.querySelector('.edge'),marks=[...document.querySelectorAll('.cap.mark')],ticks=[...track.querySelectorAll('i')],cRow=$('c-row'),cBack=$('c-back');
+  let markSide=0;
+  function placeCaps(){
+    const W=views[0].W,top=lay.y0+rh+17,s=markSide=markSide||-1,wide=stage.clientWidth>600,at=[0,Math.abs(openAt(s))/2,Math.abs(openAt(s)),longAt(s)].map(d=>s<0?W-d:d);
+    track.style.transform=`translateY(${top}px)`;edge.style.height=2*rh+8+20+'px';marks[2].textContent=longOn?'Open':'Open: stops here';
+    let last=null;marks.forEach((m,i)=>{
+      const no=i===3&&!longOn,low=!!(i%2)&&(wide||!longOn),mute=no||!wide&&(!i||i===2&&longOn);
+      ticks[i].style.display=no?'none':'';ticks[i].style.transform=`translateX(${at[i]}px)`;ticks[i].classList.toggle('low',low);m.style.display=mute?'none':'';if(mute)return;m.style.transform='none';
+      const w=m.offsetWidth,h=m.offsetHeight,min=wide?-60:0;let x=clamp(at[i]-w/2,min,W-w-min);
+      if(i===2&&s<0)x=Math.min(x,W-marks[0].offsetWidth-w-8);if(i===2&&s>0)x=Math.max(x,marks[0].offsetWidth+8);if(i===3&&last)x=s<0?Math.min(x,last[0]-w-6):Math.max(x,last[1]+6);
+      if(i===1)last=[x,x+w];m.style.transform=`translate(${x}px,${top+(low?17+h:14)}px)`;
+    });
+    cRow.style.transform=`translate(0,${lay.cap}px)`;cBack.style.transform='none';
+    cBack.textContent=how==='along'?wide?'Nothing behind it: the buttons ride along':'Nothing behind it':!wide?bw<76?'Buttons':'Its buttons':how==='grow'?'Its buttons grow one by one':'Its buttons lie behind it';
+    const cw=cBack.offsetWidth,cx=how==='along'||!rightOn?10:wide?bw+14:bw+(W-3*bw-cw)/2;lay.free=s>0?cx-bw:W-2*bw-cx-cw;
+    cBack.style.transform=`translate(${cx}px,${lay.y0+(rh-cBack.offsetHeight)/2}px)`;
+  }
+  function drawTrack(c){
+    const W=views[0].W,x=c.x,s=x<0||!rightOn?-1:x>0?1:markSide,a=Math.max(0,x*s),e=s>0?a:W-a,past=a+.5;
+    if(s!==markSide){markSide=s;placeCaps();for(const m of marks)m.animate({opacity:[0,1]},{duration:180})}
+    track.firstChild.style.transform=`translateX(${s<0?e:0}px) scaleX(${a/W})`;track.lastChild.style.transform=`translateX(${e}px)`;edge.style.transform=`translate(${e}px,${lay.y0-rh-8}px)`;
+    [0,Math.abs(openAt(s))/2,Math.abs(openAt(s)),longAt(s)].forEach((d,i)=>marks[i].classList.toggle('lit',i>0&&past>=d));
+    cBack.style.opacity=Math.min(how==='along'?1:clamp(1+(lay.free+Math.abs(openAt(s))-a)/8,0,1),clamp((act.L-.985)*70,0,1));
+  }
+  // Compare's first half: a copy of the inbox, made once, inert and unnamed; pressing its rows is read from where they lie
+  function makeTwin(){
+    const el=half.cloneNode(true);el.classList.add('twin');el.inert=true;el.setAttribute('aria-hidden','true');el.removeAttribute('id');el.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));
+    el.querySelectorAll('.cap.in,.track,.edge').forEach(x=>x.remove());el.querySelectorAll('[tabindex],[role],[aria-label]').forEach(x=>['tabindex','role','aria-label'].forEach(a=>x.removeAttribute(a)));
+    el.querySelector('.half-name').textContent='Stops anywhere';half.before(el);addView(el);
+  }
+  // The mode switch draws its view at once. A run it cuts short leaves the inbox as it rests; what the visitor did stays
+  document.addEventListener('hb:mode',e=>{
+    const cut=going;stopRun();clearTimeout(peekId);if(drag){press=null;end(0,true,true)}
+    mode=e.detail.mode;if(mode==='compare'&&!views[1]){makeTwin();for(const r of rows){tell(r);for(const v of ['tx','x'])r.cells[1][v]=0;if(r.gone){r.cells[1].x=r.cells[1].tx=-views[0].W;r.cells[1].f=r.cells[1].tf=1}}}
+    if(cut)rest();if(mode==='compare'){if(resting())muddle();else for(const r of rows)if(!r.gone)setSide(r,r.side,true)}else for(const r of rows)if(r.cells[1])leave(r,0);
+    act=rows.find(r=>r.side)||act;markSide=act.side||-1;measure();
+  });
+  const NOTE=document.querySelector('[data-hb-for="inside"]'),SAID=NOTE.textContent;
+  function notes(){
+    let t=how==='along'?SAID.replace('off its buttons','with its buttons at its end'):SAID;if(!longOn)t=t.replace('A long swipe does the last action at once.','A long swipe stops at the buttons.');
+    if(NOTE.textContent!==t)NOTE.textContent=t;
+  }
+  new ResizeObserver(()=>{const cut=going;stopRun();if(cut)rest();measure()}).observe(stage);
+
+  function choices(id,pick){
+    const buttons=document.querySelectorAll('#'+id+' button');
+    buttons.forEach(b=>b.addEventListener('click',()=>{
+      buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});pick(b.dataset);notes();
+      if(mode==='inside')placeCaps();for(const r of rows)draw(r);
+    }));
+  }
+  choices('long-seg',d=>{longOn=d.long==='yes'});
+  // A new way for the buttons to show plays on the open row: it shuts and opens again
+  choices('how-seg',d=>{
+    how=stage.dataset.how=d.how;const r=rows.find(r=>r.side&&!r.gone);if(!r||going||drag||reduceMQ.matches)return;
+    unpeek();r.cells[0].tx=0;peekId=setTimeout(unpeek,380*sp());
+  });
+  $('right-tog').addEventListener('change',e=>{rightOn=e.target.checked;for(const r of rows){tell(r);if(r.side>0)setSide(r,0,true)}if(mode==='inside'){markSide=-1;placeCaps()}if(mode==='compare'){if(resting())muddle();else for(const r of rows)if(!rightOn&&r.cells[1].part>0)leave(r,mess()[r.i]||0)}for(const r of rows)draw(r);kick()});
+  slowTog.addEventListener('change',()=>stage.style.setProperty('--sp',sp()));addView(half);for(const r of rows)tell(r);setSide(rows[1],-1);measure();
+</script>
+</body>
+</html>

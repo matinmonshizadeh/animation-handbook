@@ -25,6 +25,7 @@ Animations specifically for type — where the letterforms themselves are the co
 | [Neon Flicker](neon-flicker/) | Glowing letters sputter now and then, like a worn neon sign. Best for night themes. |
 | [Handwriting Draw](handwriting-draw/) | A word writes itself stroke by stroke, as if by a pen. Best for greetings and signatures. |
 | [Text Particles](text-particles/) | A word of dots scatters from your pointer and springs back. Best for intros. |
+| [Read-Along Text](read-along-text/) | Words light up one by one while a voice reads them. Best for stories. |
 
 ## Key principles
 

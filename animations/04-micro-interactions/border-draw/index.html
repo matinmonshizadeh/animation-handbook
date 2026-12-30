@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Border Draw: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="A line runs around the box when you point at it. Best for cards and buttons. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/border-draw/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Border Draw: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="A line runs around the box when you point at it. Best for cards and buttons. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/border-draw/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Border Draw: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="A line runs around the box when you point at it. Best for cards and buttons. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Border Draw", "name": "Border Draw", "description": "A line runs around the box when you point at it. Best for cards and buttons. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/border-draw/", "inLanguage": "en", "articleSection": "Micro-Interactions", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Micro-Interactions, Border Draw"}</script>
+  <style>
+    :root{--ui-accent:#ff9d5c}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    /* The table: a bottle-green cloth with a fine weave, lit from the top left; a layer of its own, so it is painted once */
+    .stage{--cream:#f4ead3;--gold:#f3c862;--soft:#b9c4ad;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;background:#17402c}
+    .stage::before{content:"";position:absolute;inset:0;will-change:transform;background:
+      radial-gradient(90% 130% at 22% -10%,rgba(255,226,160,.2),transparent 62%),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 1px,transparent 1px 3px),
+      linear-gradient(160deg,#23563f,#133627 70%,#0f2c20)}
+    .defs{position:absolute;width:0;height:0;overflow:hidden}
+    .half,.scene{position:absolute;inset:0;overflow:hidden}
+    /* --u is one drawing unit: the whole table scales with its box, and turns to a taller layout in a narrow one */
+    .scene{container-type:size}
+    .set,.fork,.knife{--u:min(calc(100cqh / 380),calc(100cqw / 720))}
+    .set{position:absolute;inset:0;display:grid;justify-content:center;align-content:center;
+      grid-template:calc(var(--u)*244) max(44px,calc(var(--u)*62)) / calc(var(--u)*300) calc(var(--u)*348);gap:calc(var(--u)*20) calc(var(--u)*28)}
+    .it{position:relative;display:block;border:0;border-radius:calc(var(--u)*16);background:linear-gradient(155deg,#123023,#0a1f16 75%);color:var(--cream);font:inherit;text-align:left;cursor:pointer;
+      box-shadow:0 calc(var(--u)*14) calc(var(--u)*26) rgba(0,0,0,.34),0 2px 5px rgba(0,0,0,.3);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+    .hb-page .stage .it:focus-visible{outline-offset:5px}
+    .it svg{display:block}
+    .menu{grid-row:1/3;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--u)*24) calc(var(--u)*26) calc(var(--u)*22)}
+    .name{font-size:max(17px,calc(var(--u)*33));font-weight:700;letter-spacing:-.025em;line-height:1.05;white-space:nowrap}
+    .sub{margin-top:.35em;font-size:max(12px,calc(var(--u)*14));line-height:1.2;color:var(--soft);white-space:nowrap}
+    .head{text-align:center}.head>*,.pour>*{display:block}
+    .branch{width:100%;height:calc(var(--u)*108)}
+    .dishes{align-self:stretch;display:grid;gap:calc(var(--u)*9);font-size:max(12px,calc(var(--u)*15.5));line-height:1.2}
+    .dish{display:flex;align-items:baseline;gap:.5em;white-space:nowrap}
+    .dish i{flex:1;border-bottom:1.5px dotted rgba(244,234,211,.32);transform:translateY(-.22em)}
+    .dish b{font-weight:600;color:var(--gold)}
+    .wine{display:flex;align-items:center;gap:calc(var(--u)*16);padding:calc(var(--u)*16) calc(var(--u)*22) calc(var(--u)*16) calc(var(--u)*24)}
+    .bottle{flex:none;width:calc(var(--u)*158);height:100%}
+    .pour .name{font-size:max(15px,calc(var(--u)*24));line-height:1.12}
+    .book{display:grid;place-items:center;font-size:max(14px,calc(var(--u)*18));font-weight:700;white-space:nowrap}
+    .fork,.knife{position:absolute;top:50%;width:calc(var(--u)*44);height:calc(var(--u)*300);display:none}
+    .fork{left:calc(50% - var(--u)*428);transform:translateY(-50%)}
+    .knife{left:calc(50% + var(--u)*384);transform:translateY(-50%)}
+    @container (min-aspect-ratio:23/10){.fork,.knife{display:block}}
+    @container (max-aspect-ratio:17/10){
+      .set{--u:min(calc(100cqh / 300),calc(100cqw / 343));grid-template:calc(var(--u)*202) max(44px,calc(var(--u)*52)) / calc(var(--u)*156) calc(var(--u)*148);gap:calc(var(--u)*14)} .it{border-radius:calc(var(--u)*13)}
+      .menu{padding:calc(var(--u)*18) calc(var(--u)*14) calc(var(--u)*17)} .menu .name{font-size:calc(var(--u)*22)} .sub{font-size:max(12px,calc(var(--u)*12))} .branch{height:calc(var(--u)*66)}
+      .dishes{font-size:max(12px,calc(var(--u)*12.5));gap:calc(var(--u)*9)}
+      .wine{flex-direction:column;justify-content:space-between;padding:calc(var(--u)*13) calc(var(--u)*8) calc(var(--u)*13);gap:calc(var(--u)*6);text-align:center} .bottle{height:auto;flex:1;min-height:0;width:80%}
+      .pour .name{font-size:max(14px,calc(var(--u)*16))} .book{font-size:max(13px,calc(var(--u)*15))}
+    }
+    @container (max-aspect-ratio:4/5){
+      .set{--u:min(calc(100cqh / 270),calc(100cqw / 170));grid-template:calc(var(--u)*190) max(44px,calc(var(--u)*46)) / calc(var(--u)*148);gap:calc(var(--u)*13)} .menu{grid-row:1;padding-inline:calc(var(--u)*10)} .dish{gap:.35em} .wine{display:none}
+      .menu .name{font-size:calc(var(--u)*21)} .branch{height:calc(var(--u)*56)}
+    }
+    @container (max-height:235px){
+      .set{--u:min(calc(100cqh / 190),calc(100cqw / 356));grid-template:calc(var(--u)*108) max(44px,calc(var(--u)*46)) / calc(var(--u)*140) calc(var(--u)*168);gap:calc(var(--u)*12)} .it{border-radius:calc(var(--u)*12)}
+      .menu{grid-row:1/3;padding:calc(var(--u)*22) calc(var(--u)*10) calc(var(--u)*16);justify-content:space-evenly} .menu .name{font-size:max(15px,calc(var(--u)*21))} .sub{font-size:max(12px,calc(var(--u)*11.5))}
+      .branch{height:calc(var(--u)*62)} .dishes{display:none} .wine{display:flex;flex-direction:row;justify-content:center;padding:calc(var(--u)*9) calc(var(--u)*7);gap:calc(var(--u)*6);text-align:left}
+      .bottle{flex:none;width:calc(var(--u)*50);height:100%} .pour .name{font-size:max(12px,calc(var(--u)*14))} .book{font-size:max(13px,calc(var(--u)*15))}
+    }
+    /* The outline on every box: a faint hairline, the gold line with a soft shine under it and a bright tip, and the leaves where it closes */
+    .ln{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;will-change:transform}
+    .ln>path,.plan path{fill:none}
+    .plan .gold{stroke-linecap:butt}
+    .ln .hair{stroke:rgba(244,234,211,.24);stroke-width:1.25}
+    .gold{stroke:var(--gold);stroke-width:2.75;stroke-linecap:round}
+    .halo,.shine{stroke:var(--gold);stroke-width:12}.shine{stroke-width:6.5}
+    .glint{stroke:#fff1c4;stroke-width:3}.tip{stroke-linecap:round}
+    .wash{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 50%,rgba(243,200,98,.34),rgba(243,200,98,.14));opacity:0;pointer-events:none}
+    .ptr{position:absolute;left:0;top:0;width:24px;height:28px;opacity:0;transition:opacity .18s;pointer-events:none;z-index:4;will-change:transform}
+    .ptr.on{opacity:1}
+    .cap,.twin,.plan,.marks{display:none}
+    .cap{position:absolute;left:0;top:0;z-index:3;padding:3px 9px;border-radius:6px;background:rgba(6,16,11,.93);color:#f4f1e4;font:600 13px/1.25 var(--hb-font);white-space:nowrap;pointer-events:none}
+    .stage[data-hb-mode="inside"] .cap.in,.stage[data-hb-mode="compare"] .cap.two{display:block}
+    #c-drawn{will-change:transform}
+    /* See inside: the table moves up and the same border lies below it, laid out straight like a ruler */
+    .stage[data-hb-mode="inside"]{--ph:104px}
+    .stage[data-hb-mode="inside"] .scene{bottom:var(--ph)}
+    .stage[data-hb-mode="inside"] .dishes{display:none}
+    .stage[data-hb-mode="inside"] .menu{justify-content:space-evenly;padding-block:26px 24px}
+    .stage[data-hb-mode="inside"] .plan{display:block;position:absolute;left:0;bottom:0;width:100%;height:var(--ph);will-change:transform;background:linear-gradient(rgba(5,18,12,.5),rgba(5,18,12,.72))}
+    .stage[data-hb-mode="inside"] .ln.act .marks{display:block}
+    .tape{fill:#0a1f16;stroke:rgba(244,234,211,.3)}
+    .ticks{stroke:rgba(244,234,211,.34);stroke-width:1}
+    .rail{stroke:rgba(244,234,211,.4);stroke-width:1.5}
+    .link{stroke:rgba(244,241,228,.75);stroke-width:1.25}
+    .no circle{fill:#0a1f16;stroke:var(--cream);stroke-width:1.5}
+    .no text{fill:var(--cream);font:700 12px/1 var(--hb-font);text-anchor:middle}
+    .no.lit circle{fill:var(--gold);stroke:var(--gold)}
+    .no.lit text{fill:#1b1503}
+    .from{fill:#0a1f16;stroke:#fff6dc;stroke-width:2.5}
+    .end{fill:#fff6dc;stroke:#0a1f16;stroke-width:1.5}
+    /* Compare: the table twice, side by side; one pointer moves both */
+    .stage[data-hb-mode="compare"] .half{left:50%}
+    .stage[data-hb-mode="compare"] .twin{display:block;left:0;right:50%;border-right:1px solid rgba(244,234,211,.3)}
+    .stage[data-hb-mode="compare"] .scene{top:30px}
+    .twin .it.key{outline:2px solid var(--ui-accent);outline-offset:5px}
+    @media(max-width:600px),(max-height:500px){
+      .cap{font-size:12px;padding:2px 7px}
+      .stage[data-hb-mode="inside"]{--ph:92px}
+      .gold{stroke-width:2.25}.halo{stroke-width:9}.shine{stroke-width:5}.glint{stroke-width:2.4}
+      .ptr{width:19px;height:22px}
+    }
+    @media(prefers-reduced-motion:reduce){.ptr{transition:none}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../gray-to-color/" rel="prev" aria-label="Previous: Gray to Color"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Gray to Color</span></a><a href="../elastic-line/" rel="next" aria-label="Next: Elastic Line"><span><span class="hb-dir">Next: </span>Elastic Line</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">04.57 · Micro-Interactions</p>
+    <h1>Border Draw</h1>
+    <p class="hb-lede">A line runs around the box when you point at it. Best for cards and buttons.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Hover it</h2><p>Point at a card or the button and a gold line runs around it. Try coming in from different sides. On a touch screen, tap one.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage">
+      <svg class="defs" aria-hidden="true">
+        <linearGradient id="brass"><stop stop-color="#8d6a2e"/><stop offset=".3" stop-color="#f3dda3"/><stop offset=".55" stop-color="#cfa459"/><stop offset="1" stop-color="#7d5b25"/></linearGradient>
+        <linearGradient id="glass"><stop stop-color="#1d4a2f"/><stop offset=".2" stop-color="#4f8a5b"/><stop offset=".5" stop-color="#2c6440"/><stop offset="1" stop-color="#143524"/></linearGradient>
+        <linearGradient id="red" x2="0" y2="1"><stop stop-color="#a93647"/><stop offset="1" stop-color="#5f1426"/></linearGradient>
+        <symbol id="la" overflow="visible"><path d="M0 0C6-7.5 20-8 31 0Z" fill="#b9c58d"/><path d="M0 0C7 6 21 6.5 31 0Z" fill="#7d9160"/><path d="M1 0H25" stroke="#e6ebc6" stroke-width=".8" opacity=".7"/></symbol>
+        <symbol id="lb" overflow="visible"><path d="M0 0C6-7.5 20-8 31 0Z" fill="#96a873"/><path d="M0 0C7 6 21 6.5 31 0Z" fill="#5d7449"/><path d="M1 0H25" stroke="#d5deb0" stroke-width=".8" opacity=".6"/></symbol>
+        <symbol id="og" overflow="visible"><ellipse rx="6.6" ry="8.6" fill="#7f8f35"/><path d="M-5.8-4A6.6 8.6 0 0 0 3 7.6 9 11 0 0 1-5.8-4Z" fill="#59692a"/><ellipse cx="2" cy="-3.4" rx="1.7" ry="2.7" fill="#dbe39a" transform="rotate(-16)"/></symbol>
+        <symbol id="op" overflow="visible"><ellipse rx="6.6" ry="8.6" fill="#74415f"/><path d="M-5.8-4A6.6 8.6 0 0 0 3 7.6 9 11 0 0 1-5.8-4Z" fill="#4c2742"/><ellipse cx="2" cy="-3.4" rx="1.7" ry="2.7" fill="#dcb1c9" transform="rotate(-16)"/></symbol>
+      </svg>
+      <div class="half" id="real">
+        <div class="scene">
+          <svg class="fork" viewBox="0 0 44 300" aria-hidden="true"><path d="M6 10c0-4 5-4 5 0l1 56h4l.5-56c0-4 5-4 5 0l.5 56h4l.5-56c0-4 5-4 5 0l1 62c0 17-6 24-12 28l3 166c0 15-16 15-16 0l3-166C12 96 5 89 5 72Z" fill="#04140c" opacity=".35" transform="translate(6 7)"/><path d="M6 10c0-4 5-4 5 0l1 56h4l.5-56c0-4 5-4 5 0l.5 56h4l.5-56c0-4 5-4 5 0l1 62c0 17-6 24-12 28l3 166c0 15-16 15-16 0l3-166C12 96 5 89 5 72Z" transform="translate(1 0)" fill="url(#brass)"/></svg>
+          <svg class="knife" viewBox="0 0 44 300" aria-hidden="true"><path d="M20 14c14 8 17 80 14 138h-5l3 122c0 14-15 14-15 0Z" fill="#04140c" opacity=".35" transform="translate(49 8)scale(-1 1)"/><g transform="translate(44 0)scale(-1 1)"><path d="M17 8c15 10 18 84 14 144H17Z" fill="url(#brass)"/><path d="M17 152h13l2 120c0 15-15 15-15 0Z" fill="url(#brass)"/><path d="M17 152h13.3v4H17Z" fill="#7d5b25"/><path d="M18.2 14v136" stroke="#fff3cf" stroke-width="1" opacity=".6"/></g></svg>
+          <div class="set">
+            <button class="it menu" type="button">
+              <span class="head"><span class="name">Olive &amp; Ash</span><span class="sub">Evening menu</span></span>
+              <svg class="branch" viewBox="2 2 246 86" aria-hidden="true"><path d="M10 66C62 30 134 20 216 38" fill="none" stroke="#8a7a4c" stroke-width="2.4" stroke-linecap="round"/><use href="#la" transform="translate(26 56)rotate(-73)scale(1.02)"/><use href="#lb" transform="translate(38 50)rotate(15)scale(1.0)"/><use href="#la" transform="translate(62 41)rotate(-58)scale(1.16)"/><use href="#lb" transform="translate(77 36)rotate(22)scale(1.08)"/><use href="#la" transform="translate(104 31)rotate(-43)scale(1.16)"/><use href="#lb" transform="translate(123 30)rotate(31)scale(1.06)"/><use href="#la" transform="translate(147 29)rotate(-33)scale(1.0)"/><use href="#lb" transform="translate(166 30)rotate(37)scale(0.9)"/><use href="#la" transform="translate(189 33)rotate(-22)scale(0.78)"/><use href="#lb" transform="translate(199 35)rotate(40)scale(0.7)"/><use href="#la" transform="translate(216 38)rotate(12)scale(0.86)"/><path d="M53 44q2 5 5 10" fill="none" stroke="#8a7a4c" stroke-width="1.4"/><use href="#og" x="58" y="61"/><path d="M91 33q2 5 3 11" fill="none" stroke="#8a7a4c" stroke-width="1.4"/><use href="#op" x="94" y="51"/><path d="M141 29q-0 5 -1 9" fill="none" stroke="#8a7a4c" stroke-width="1.4"/><use href="#og" x="140" y="45"/></svg>
+              <span class="dishes"><span class="dish">Charred leeks<i></i><b>11</b></span><span class="dish">Lamb chops<i></i><b>24</b></span><span class="dish">Honey cake<i></i><b>9</b></span></span>
+            </button>
+            <button class="it wine" type="button">
+              <svg class="bottle" viewBox="0 0 142 192" aria-hidden="true"><ellipse cx="70" cy="184" rx="66" ry="6" fill="#04120b" opacity=".55"/><path d="M40 10h17v46c0 13 17 17 17 40v80c0 6-3 8-8 8H31c-5 0-8-2-8-8V96c0-23 17-27 17-40Z" fill="url(#glass)"/><path d="M39 7h19v34H39Z" fill="#d9a94a"/><path d="M39 7h6v34h-6Z" fill="#f4dc9c"/><path d="M39 35h19v2H39Z" fill="#8d6a2e"/><path d="M23 108h51v48H23Z" fill="#f1e6cb"/><path d="M62 108h12v48H62Z" fill="#cdbf9c"/><path d="M28 113h41M28 151h41" stroke="#b08d45" stroke-width="1.2"/><g transform="translate(35 138)rotate(-22)scale(.82)"><use href="#lb"/><use href="#lb" transform="translate(6 0)rotate(-46)scale(.7)"/><use href="#og" x="9" y="9"/></g><path d="M29 100c0-14 8-20 11-28v32H29Z" fill="#a9d1a5" opacity=".35"/>
+                <path d="M90 88c-6 28-2 50 17 54 19-4 23-26 17-54Z" fill="#dfeee0" opacity=".16"/><path d="M88.6 106c-2 20 3 33 18.4 36 15.4-3 20.4-16 18.4-36Z" fill="url(#red)"/><ellipse cx="107" cy="106" rx="18.4" ry="3.6" fill="#c95263"/><path d="M90 88c-6 28-2 50 17 54 19-4 23-26 17-54M107 142v36M92 181c4-4 26-4 30 0" fill="none" stroke="#e8f1e0" stroke-width="1.8" stroke-linecap="round" opacity=".85"/><ellipse cx="107" cy="88" rx="17" ry="3.2" fill="none" stroke="#e8f1e0" stroke-width="1.4" opacity=".85"/><path d="M94.5 100c-2 14 0 25 5 32" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".55"/></svg>
+              <span class="pour"><span class="name">House red</span><span class="sub">By the glass, 7</span></span>
+            </button>
+            <button class="it book" type="button">Book a table</button>
+          </div>
+        </div>
+        <svg class="ptr" viewBox="0 0 24 28" aria-hidden="true"><path d="M3 2v19.5l5-4.5 3.4 7.8 3.9-1.7-3.4-7.6h6.6Z" fill="#fff" stroke="#0a1711" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </div>
+      <svg class="plan" aria-hidden="true"></svg>
+      <p class="cap in" id="c-line" data-hb-caption aria-hidden="true"></p>
+      <p class="cap in" id="c-start" data-hb-caption aria-hidden="true"></p>
+      <p class="cap in" id="c-drawn" data-hb-caption aria-hidden="true">Drawn so far</p>
+      <p class="cap two" id="c-one" data-hb-caption aria-hidden="true">Switches on</p>
+      <p class="cap two" id="c-two" data-hb-caption aria-hidden="true">Draws itself</p>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the border is one long line. Below, it is laid out straight: the same part is gold on both, and the numbers mark the same four corners.</p>
+      <p data-hb-for="compare" hidden>Switches on: the whole border is there at once. Draws itself: the line grows along the edge until it closes; move over either one, or press Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then point at a card again or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="how-lbl">How the line runs</p>
+        <div class="seg" id="how-seg" role="group" aria-labelledby="how-lbl">
+          <button type="button" data-how="one" class="on" aria-pressed="true">One line all around</button>
+          <button type="button" data-how="two" aria-pressed="false">Two lines that meet</button>
+          <button type="button" data-how="four" aria-pressed="false">All four sides at once</button>
+        </div>
+        <p class="hb-hint">How many lines share the trip around the box.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="from-lbl">Where it starts</p>
+        <div class="seg" id="from-seg" role="group" aria-labelledby="from-lbl">
+          <button type="button" data-from="corner" aria-pressed="false">At the corner</button>
+          <button type="button" data-from="in" class="on" aria-pressed="true">Where you come in</button>
+        </div>
+        <p class="hb-hint">The spot on the edge where the line begins.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="speed-lbl">Speed</p>
+        <div class="seg" id="speed-seg" role="group" aria-labelledby="speed-lbl">
+          <button type="button" data-secs="1.9" aria-pressed="false">Slow</button>
+          <button type="button" data-secs="1.05" class="on" aria-pressed="true">Normal</button>
+          <button type="button" data-secs=".5" aria-pressed="false">Fast</button>
+        </div>
+        <p class="hb-hint">How long the line takes to close.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>It runs on when you leave</span><input class="hb-switch" type="checkbox" role="switch" id="on-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">Off, it goes back the way it came.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a border draw to [the cards or buttons you want people to notice]. At rest, show only a faint outline. When the visitor points at one, draw a brighter line along it until the loop closes, starting at a corner or where the pointer came in. Uncover the border like one long line, at an even speed around the corners. When the pointer leaves, even halfway, the line either runs on, its end following its front until it is gone, or goes back the way it came. Never resize the box or move its text. Show the same line on keyboard focus, and for a moment after a tap. If the visitor has reduced motion turned on, fade the whole border in at once. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A border draw is a hover effect in which a line runs around the edge of a box until it closes the loop. At rest the box has only a faint outline. When the pointer comes in, a brighter line starts on that outline and grows along it, and when the pointer leaves, the line runs on until it is gone.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Buttons</li><li>Menu and price cards</li><li>Invitations</li><li>Picture links</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Rows of many small links</li><li>Long forms</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../gradient-border/"><b>Animated Gradient Border</b><span>A band of colors that keeps running around the edge</span></a><a class="hb-rel" href="../focus-ring/"><b>Focus Ring Animation</b><span>A ring that shows where the keyboard is</span></a><a class="hb-rel" href="../checkmark-draw/"><b>Checkmark Draw</b><span>Another line drawn along its length</span></a><a class="hb-rel" href="../spotlight-hover/"><b>Spotlight Hover Glow</b><span>Card edges that light up near the pointer</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const NS='http://www.w3.org/2000/svg',stage=document.querySelector('.stage'),real=document.getElementById('real'),plan=stage.querySelector('.plan'),slowTog=document.getElementById('slow-tog');
+  const reduceMQ=matchMedia('(prefers-reduced-motion: reduce)'),phoneMQ=matchMedia('(max-width:600px),(max-height:500px)'),$=id=>document.getElementById(id);
+  const cLine=$('c-line'),cStart=$('c-start'),cDrawn=$('c-drawn'),cOne=$('c-one'),cTwo=$('c-two');
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mod=(a,n)=>((a%n)+n)%n;
+  let mode='normal',how='one',from='in',secs=1.05,runsOn=true,k=1,x0=12,ry=46,act=0,twin=null;
+  let mouse=-1,last=null,client=null,keyed=-1,held=-1,heldId=null,holdT=0,posed=false,poseT=0,runId=0,steps=[],pause=0,glide=null,raf=0,lastT=null;
+  const ghost={x:0,y:0,on:false};
+  // The outline of a box, measured clockwise along its length from the left end of the top edge. at() gives the spot and the
+  // direction there; the corners 1 to 4 are the middles of the four round corners, from the top left one on.
+  function at(it,s){
+    const {w,h,r}=it,q=Math.PI*r/2;let n=0;s=mod(s,it.L);for(;n<3;n++){const l=(n%2?h:w)-2*r+q;if(s<l)break;s-=l}
+    const l=(n%2?h:w)-2*r,[sx,sy]=[[r,0],[w,r],[w-r,h],[0,h-r]][n],c=[1,0,-1,0][n],d=[0,1,0,-1][n],t=Math.max(0,s-l)/r,f=Math.min(s,l)+r*Math.sin(t),i=r-r*Math.cos(t);
+    return[sx+c*f-d*i,sy+d*f+c*i,n*90+t*180/Math.PI];
+  }
+  // v counts in corners (0 is corner 1, 1.5 is halfway from corner 2 to corner 3) and turns into a length, so a start keeps its
+  // place on the edge when the box changes size
+  const along=(it,v)=>{const n=Math.floor(v),a=n=>it.c[mod(n,4)]+it.L*Math.floor(n/4);return a(n)+(v-n)*(a(n+1)-a(n))};
+  function nearest(it,x,y){let best=0,d=1e9;for(let v=0;v<4;v+=.01){const p=at(it,along(it,v)),e=(p[0]-x)**2+(p[1]-y)**2;if(e<d){d=e;best=v}}return best}
+  const el=(tag,cls,parent)=>{const e=document.createElementNS(NS,tag);if(cls)e.setAttribute('class',cls);parent?.append(e);return e},attr=(e,o)=>{for(const n in o)e.setAttribute(n,o[n])};
+  const badge=(n,parent)=>{const g=el('g','no',parent);attr(el('circle','',g),{r:8.5});const t=el('text','',g);t.textContent=n;t.setAttribute('y',4.3);return g};
+  const put=(e,x,y)=>e.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  // Where a line closes, two olive leaves open on it, one on each side and one a little behind the other, so the line looks like their branch
+  function dress(half){
+    return[...half.querySelectorAll('.it')].map(b=>{const wash=b.appendChild(document.createElement('span'));wash.className='wash';
+      const svg=el('svg','ln',b);svg.setAttribute('aria-hidden','true');
+      const paths=['hair','halo','shine','gold','glint','glint','glint tip'].map(c=>el('path',c,svg)),[,halo,shine,gold,...glints]=paths;
+      const leaves=[0,1,2,3].map(()=>{const g=el('g','leaf',svg);g.innerHTML='<use href="#lb"/><use href="#la"/>';return g});
+      const m=el('g','marks',svg),nos=[1,2,3,4].map(n=>badge(n,m)),start=el('circle','from',m),ends=[0,1,2,3].map(()=>el('circle','end',m));
+      start.setAttribute('r',4.5);ends.forEach(e=>e.setAttribute('r',5));
+      return{b,svg,wash,paths,halo,shine,gold,glints,leaves,nos,start,ends};});
+  }
+  let ways={},cur=null,size='',seat=null,W=0,planY=0,drawnW=90,small=false;
+  const val=()=>({x:0,v:0,a:0,to:0,m:0,t:1,D:1}),skins=[dress(real)],ptrs=[real.querySelector('.ptr')];
+  // h and t: the head and the tail of the line, in trips around the box; v0: where it starts; leaf: how open the leaves are
+  const items=skins[0].map((s,i)=>({i,b:s.b,h:val(),t:val(),v0:0,on:false,cut:0,leaf:0,lv:0,fade:0,w:1,h2:1,L:1,c:[0,0,0,0],x:0,y:0,shown:true}));
+  // The ruler of See inside
+  const tape=el('rect','tape',plan),ticks=el('path','ticks',plan),rail=el('path','rail',plan),pGold=el('path','gold',plan),links=el('path','link',plan),
+    pNos=[1,2,3,4].map(n=>badge(n,plan)),pStart=el('circle','from',plan),pEnds=[0,1,2,3].map(()=>el('circle','end',plan));
+  pStart.setAttribute('r',4.5);pEnds.forEach(e=>e.setAttribute('r',5));
+  function measure(){
+    const R=real.getBoundingClientRect();if(!R.width)return;W=stage.clientWidth;small=phoneMQ.matches;planY=stage.clientHeight-plan.clientHeight;
+    items.forEach((it,i)=>{const b=it.b.getBoundingClientRect(),w=b.width,h=b.height;it.shown=w>0;if(!w)return;
+      const r=Math.min(parseFloat(getComputedStyle(it.b).borderTopLeftRadius)||12,h/2);const q=Math.PI*r/2,a=w-2*r,d=h-2*r,L=2*(a+d)+4*q;
+      Object.assign(it,{x:b.left-R.left,y:b.top-R.top,w,h2:h,r,L,c:[-q/2,a+q/2,a+q+d+q/2,2*a+2*q+d+q/2]});it.g={w,h,r,L,c:it.c};
+      const path=`M${r} 0H${w-r}A${r} ${r} 0 0 1 ${w} ${r}V${h-r}A${r} ${r} 0 0 1 ${w-r} ${h}H${r}A${r} ${r} 0 0 1 0 ${h-r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
+      for(const s of skins){for(const p of s[i].paths)attr(p,{d:path,pathLength:L});
+        s[i].nos.forEach((g,n)=>{const p=at(it.g,it.c[n]),e=h<70?12:h<200?15:19,f=Math.max(e,16);put(g,p[0]<w/2?f:w-f,p[1]<h/2?e:h-e)})}});
+    if(mode==='inside'){x0=small?16:28;ry=small?46:52;
+      k=(W-2*x0)/Math.max(...items.map(i=>i.shown?i.L:0));attr(plan,{viewBox:`0 0 ${W} ${plan.clientHeight||104}`});
+      cLine.textContent=W<330?'Laid straight':small?'Laid out straight':'The border, laid out straight';}
+    if(mode==='compare'){cOne.style.transform=`translate(${(W/2-cOne.offsetWidth)/2}px,7px)`;cTwo.style.transform=`translate(${W/2+(W/2-cTwo.offsetWidth)/2}px,7px)`}
+    ruler();draw();
+  }
+  // Four lines at once: v counts from the start of one line to the start of the next
+  function side(it,v){const n=Math.floor(v),p=along(it,it.v0+n);return p+(v-n)*(along(it,it.v0+n+1)-p)}
+  // Which stretches of the outline are gold, in order along it: one line, two that part at the start, or one for each side
+  function parts(it){
+    const {L}=it,s=along(it,it.v0),a=Math.min(it.t.x,it.h.x),b=it.h.x;if(how==='two')return[[s+a*L/2,s+b*L/2],[s+L-b*L/2,s+L-a*L/2]];
+    if(how==='one')return[[s+a*L,s+b*L]];return[0,1,2,3].map(n=>[side(it,n+a),side(it,n+b)]);
+  }
+  // A dash pattern exactly as long as the outline: a dash for each stretch, a gap up to the next
+  function dash(p,list,L,zero=0){
+    const len=list.reduce((n,s)=>n+s[1]-s[0],0);p.style.visibility=len<.4?'hidden':'visible';if(len<.4)return;
+    if(len>L-.3){p.style.strokeDasharray='none';return}
+    p.style.strokeDasharray=list.map((s,i)=>(s[1]-s[0]).toFixed(2)+' '+Math.max(0,(i+1<list.length?list[i+1][0]:list[0][0]+L)-s[1]).toFixed(2)).join(' ');
+    p.style.strokeDashoffset=mod(zero-list[0][0],L);
+  }
+  // Only a box that changed since the last frame is drawn again
+  function draw(all=true){
+    items.forEach(it=>{const key=it.h.x+'|'+it.t.x+'|'+it.leaf+it.fade+it.on+it.cut+(it.h.t<1);if(!it.shown||!all&&key===it.key)return;it.key=key;
+      const list=parts(it),{L}=it,len=it.h.x-it.t.x,closed=len>.996,s0=along(it,it.v0),still=reduceMQ.matches&&!it.cut;
+      // The glow tapers at the ends of a line, but only as far as the next end stands away: near is the way between two lines at their
+      // common start, far the way between their heads. Where two lines touch, their glow is one piece
+      const two=how==='two',near=two?Math.max(0,Math.min(it.t.x,it.h.x))*L/2:Math.max(0,1-len)*L/(how==='four'?8:2),far=two?Math.max(0,1-it.h.x)*L/2:near;
+      const ends=!two||near&&far?list:near?[[list[0][0],list[1][1]]]:[[list[1][0]-L,list[0][1]]];
+      const glow=c=>ends.map(([a,b],n)=>{let i=Math.min(c,near),j=Math.min(c,far);if(ends.length<2)i=j=Math.max(i,j);const p=a+(n&&two?j:i);return[p,Math.max(p,b-(n&&two?i:j))]});
+      skins.forEach((skin,f)=>{
+        const s=skin[it.i],first=f===1,show=first?it.on:len>.001;
+        for(const [p,o,c] of[[s.halo,.08,5],[s.shine,.17,2],[s.gold,1,0]]){if(first){p.style.strokeDasharray='none';p.style.visibility=show?'visible':'hidden'}else dash(p,c?glow(c):list,L);p.style.opacity=o*(still?it.fade:1)}
+        const g=first||still?0:clamp(it.h.v*1.4,0,1)*(closed?0:1);
+        s.glints.forEach((p,m)=>{const l=[56,32,13][m];p.style.opacity=g*[.3,.4,.9][m];if(g>.01)dash(p,list.map(([a,b],n)=>how==='two'&&n?[a,Math.min(b,a+l)]:[Math.max(a,b-l),b]),L);else p.style.visibility='hidden'});
+        // where a line meets the start of the next one, the leaves open
+        const n=how==='four'?4:1,open=first?+it.on:still?it.fade:it.leaf;s.leaves.forEach((g,m)=>{
+          g.style.display=m<n&&open>.01?'':'none';if(m>=n||open<=.01)return;
+          const p=at(it.g,how==='two'?s0+L/2:n===4?side(it,m):s0),z=Math.min(small?.62:.9,Math.max(.45,items[0].x/21))*(n===4?.82:1),o=still||first?1:open,late=Math.max(0,o*1.5-.5);
+          g.setAttribute('transform',`translate(${p[0]} ${p[1]})rotate(${p[2]})scale(${z})`);g.style.opacity=still?it.fade:1;
+          [`translate(-9 0)rotate(${32*late})scale(${.74*late})`,`rotate(${-30*o})scale(${o})`].forEach((t,c)=>g.children[c].setAttribute('transform',t));
+        });});if(mode==='inside'&&it.i===act)marks(it,list,s0,len);});
+    // The drawn pointer: in Show me and the resting pictures, and in the half of Compare that the real one is not in
+    const own=ghost.on||posed&&idle(),spot=own?ghost:last;ptrs.forEach((p,f)=>{
+      const on=own||mode==='compare'&&last&&(client||held>=0)&&f===(last.f?1:0);p.classList.toggle('on',!!on);
+      if(on)p.style.transform=`translate(${spot.x-3}px,${spot.y-2}px)`;});
+  }
+  // See inside: the same stretches on the box and on the ruler, with the corners, the start and the running ends marked on both
+  function marks(it,list,s0,len){
+    const s=skins[0][it.i],{L}=it,heads=it.h.x>.996||len<.004?[]:how==='two'?[list[0][1],list[1][0]]:list.map(x=>x[1]);
+    dash(pGold,list,L,s0);pGold.style.opacity=reduceMQ.matches&&!it.cut?it.fade:1;const p=at(it.g,s0);attr(s.start,{cx:p[0],cy:p[1]});
+    s.ends.forEach((e,n)=>{const on=n<heads.length;e.style.display=pEnds[n].style.display=on?'':'none';if(!on)return;
+      const q=at(it.g,heads[n]);attr(e,{cx:q[0],cy:q[1]});attr(pEnds[n],{cx:x0+(heads[n]-s0)*k,cy:ry})});
+    it.c.forEach((c,n)=>{const lit=len>.004&&list.some(([a,b])=>mod(c-a,L)<=b-a+.01);s.nos[n].classList.toggle('lit',lit);pNos[n].classList.toggle('lit',lit)});
+    // "Drawn so far" stands under the middle of the gold, with a thread to each part of it; it is true only while the line grows or is closed
+    const on=len>.05&&it.on,mids=list.map(([a,b])=>x0+((a+b)/2-s0)*k),mid=(mids[0]+mids[mids.length-1])/2,w=drawnW,x=clamp(mid-w/2,8,W-w-8),fork=ry+(small?17:20);
+    cDrawn.style.visibility=on?'visible':'hidden';cDrawn.style.transform=`translate(${x}px,${planY+ry+(small?21:26)}px)`;
+    links.setAttribute('d',`M${x0} ${ry-6}V${ry-24}`+(on?mids.map(m=>`M${m} ${ry+4}V${fork}`).join('')+`M${mids[0]} ${fork}H${mids[mids.length-1]}M${clamp(mid,x+6,x+w-6)} ${fork}v7`:''));
+  }
+  // The ruler itself: as long as the border of the box it shows, all boxes to one scale
+  function ruler(){
+    if(mode!=='inside')return;const it=items[act],w=it.L*k,s0=along(it,it.v0),hh=small?13:15;
+    attr(tape,{x:x0-11,y:ry-hh,width:w+22,height:hh*2,rx:7});attr(rail,{d:`M${x0} ${ry}h${w}`});attr(pGold,{d:`M${x0} ${ry}h${w}`,pathLength:it.L});
+    let d='';for(let x=0;x<=w+.1;x+=w/Math.round(w/12))d+=`M${x0+x} ${ry+hh}v-5`;ticks.setAttribute('d',d);
+    it.c.forEach((c,n)=>put(pNos[n],x0+mod(c-s0+.01,it.L)*k,ry));attr(pStart,{cx:x0,cy:ry});pStart.style.display=from==='corner'?'none':'';
+    skins[0].forEach((s,i)=>s.svg.classList.toggle('act',i===act));words();
+  }
+  function words(){
+    const c=from==='corner';
+    cStart.textContent=how==='one'?c?'It starts at the corner':'It starts where you came in':how==='two'?c?'Both start at the corner':'Both start where you came in':c?'Each side starts at its corner':'One starts where you came in';
+    cStart.w=cStart.offsetWidth;cLine.w=cLine.offsetWidth;drawnW=cDrawn.offsetWidth;
+    const y=planY+ry-(small?41:46);cStart.style.transform=`translate(${x0-9}px,${y}px)`;cLine.style.transform=`translate(${Math.max(x0+cStart.w-4,x0+9+items[act].L*k-cLine.w)}px,${y}px)`;
+  }
+  // Moves: a value goes to its new goal from wherever it is and at whatever speed it has, starts at once, keeps an even speed and slows softly at the end
+  function go(q,to,D){
+    const d=to-q.x,m=q.v*D,kick=1.35*d;q.a=q.x;q.to=to;q.D=D;q.t=0;
+    q.m=m*d<=0&&m?clamp(m,-Math.abs(d),Math.abs(d)):Math.sign(d)*clamp(Math.abs(m),Math.abs(kick),3*Math.abs(d));
+  }
+  function move(q,dt){
+    if(q.t>=1){q.v=0;return false}
+    const u=q.t=Math.min(1,q.t+dt/q.D),d=q.to-q.a;
+    q.x=q.a+q.m*(u-2*u*u+u*u*u)+d*(3*u*u-2*u*u*u);q.v=u<1?(q.m*(1-4*u+3*u*u)+d*(6*u-6*u*u))/q.D:0;return u<1;
+  }
+  const time=(it,d)=>secs*clamp(Math.sqrt(it.L/1100),.72,1.05)*(.3+.7*Math.sqrt(Math.min(1,Math.abs(d))));
+  function blank(it){for(const q of[it.h,it.t]){q.x=q.v=0;q.t=1}it.leaf=it.lv=it.fade=it.cut=0}
+  // A line starts, or a line that is still there goes on; part: how far the resting picture of a mode lets it run
+  function enter(it,v,part=1){
+    it.on=true;it.cut=part<1?1:0;act=it.i;if(it.h.x-it.t.x<.002){blank(it);it.cut=part<1?1:0;it.v0=from==='corner'?0:v}
+    if(reduceMQ.matches){it.h.x=it.t.x+part;it.h.t=it.t.t=1;it.h.v=it.t.v=0;it.fade=part<1?1:it.fade}else{if(it.t.x||it.t.t<1)go(it.t,0,time(it,it.t.x));go(it.h,part,time(it,part-it.h.x))}
+    ruler();
+  }
+  function leave(it){
+    it.on=false;if(reduceMQ.matches){if(it.cut)blank(it);return}it.cut=0;
+    if(runsOn){const D=time(it,1-it.t.x)*.9;go(it.h,1,D);go(it.t,1,D)}else go(it.h,it.t.t<1?it.t.to:it.t.x,time(it,it.h.x-it.t.x)*.8);
+  }
+  // The visitor takes over the resting picture: its line fades away and a new one starts where they came in
+  function renew(it){
+    if(from==='in'){for(const n of mode==='inside'?[skins[0][it.i].svg,plan]:[skins[0][it.i].svg]){const c=n.cloneNode(true);c.style.background='none';n.after(c);c.animate([{opacity:1},{opacity:0}],180).onfinish=()=>c.remove()}blank(it)}
+    enter(it,ways[it.i]);
+  }
+  // Which box is pointed at, by the mouse, the keyboard, a finger or the drawn pointer
+  const hit=(x,y)=>items.findIndex(i=>i.shown&&x>=i.x&&x<=i.x+i.w&&y>=i.y&&y<=i.y+i.h2);
+  const running=()=>runId!==0,idle=()=>mouse<0&&keyed<0&&held<0&&!running();
+  function sync(){
+    const g=running()&&ghost.on?hit(ghost.x,ghost.y):-1;if(!idle()&&posed){posed=false;ghost.on=ghost.on&&running()}
+    for(const it of items){const on=it.shown&&(mouse===it.i||keyed===it.i||held===it.i||g===it.i||posed&&idle()&&it.i===0);
+      if(on&&!it.on)enter(it,ways[it.i]??3.5,posed?rested(it):1);else if(!on&&it.on)leave(it);else if(on&&it.cut&&!posed)renew(it);}
+    const lit=items.find(i=>i.on);if(lit&&!items[act].on){act=lit.i;lit.key='';ruler()}
+    if(skins[1])skins[1].forEach((s,i)=>s.b.classList.toggle('key',keyed===i));kick();
+  }
+  // Where a pointer that went from a to b crossed into a box; only a box without a line of its own takes a new start
+  function way(it,a,b){
+    if(it.on&&!it.cut)return;let p=b;if(a&&hit(a.x,a.y)!==it.i)for(let n=0;n<=90;n++){const x=a.x+(b.x-a.x)*n/90,y=a.y+(b.y-a.y)*n/90;if(hit(x,y)===it.i){p={x,y};break}}
+    ways[it.i]=nearest(it.g,p.x-it.x,p.y-it.y);
+  }
+  function step(ts){
+    const dt=(lastT===null?1/60:Math.min(ts-lastT,50)/1000)/(slowTog.checked?3:1);lastT=ts;raf=-1;let busy=false;if(glide){
+      const p=glide.p,u=glide.u=Math.min(1,glide.u+dt/glide.s),e=u*u*(3-2*u),q=1-e,a={x:ghost.x,y:ghost.y};
+      ghost.x=q*q*p[0][0]+2*q*e*p[1][0]+e*e*p[2][0];ghost.y=q*q*p[0][1]+2*q*e*p[1][1]+e*e*p[2][1];if(u>=1)glide=null;
+      const n=hit(ghost.x,ghost.y);if(n>=0)way(items[n],a,ghost);sync();busy=true;}
+    for(const it of items){if(reduceMQ.matches){
+        const to=it.on?1:0;if(it.fade!==to){it.fade=clamp(it.fade+Math.sign(to-it.fade)*dt/.22,0,1);busy=true}if(!it.on&&!it.fade&&it.h.x)blank(it);
+        if(held===it.i&&heldId===null&&it.fade===1&&!holdT)rest(it);continue;}
+      if(move(it.t,dt))busy=true;if(move(it.h,dt))busy=true;const len=it.h.x-it.t.x;if(!it.on&&len<=.002&&(it.h.x||it.t.x||it.h.t<1))blank(it);
+      // The leaves open on a soft spring as the line closes, in small equal steps
+      const goal=len>.985&&it.on?1:0;
+      if(it.leaf!==goal||it.lv){for(let n=Math.ceil(dt*240),h=dt/n;n--;){it.lv+=((goal-it.leaf)*(goal?230:420)-it.lv*(goal?19:38))*h;it.leaf=Math.max(0,it.leaf+it.lv*h)}
+        if(Math.abs(goal-it.leaf)<.004&&Math.abs(it.lv)<.05){it.leaf=goal;it.lv=0}else busy=true}
+      if(held===it.i&&heldId===null&&it.h.t>=1&&!holdT)rest(it);}
+    draw(false);if(busy)raf=requestAnimationFrame(step);else{raf=0;lastT=null;settled()}
+  }
+  const kick=()=>{if(!raf){lastT=null;raf=requestAnimationFrame(step)}};
+  document.addEventListener('visibilitychange',()=>{lastT=null});
+  // After a tap the closed line stays a moment, then runs out
+  function rest(it){holdT=setTimeout(()=>{holdT=0;held=-1;sync()},1300)}
+  const unhold=()=>{clearTimeout(holdT);holdT=0;held=-1;heldId=null};
+  // In See inside and Compare the box rests on a picture that shows the effect: the menu, its line on the way
+  function settled(){if(mode!=='normal'&&idle()&&!posed&&!poseT)poseT=setTimeout(()=>{poseT=0;if(mode!=='normal'&&idle())pose(false)},450)}
+  // How far the line of that picture is: a little over half, where its running ends stand clear of the corners
+  function rested(it){
+    let best=.6,d=0;
+    for(let p=.48;p<.76;p+=.01){it.h.x=p;const l=parts(it),e=Math.min(...(how==='two'?[l[0][1],l[1][0]]:l.map(x=>x[1])).flatMap(x=>it.c.map(c=>{const n=mod(c-x,it.L);return Math.min(n,it.L-n)})));if(e>d){d=e;best=p}}
+    it.h.x=0;return best;
+  }
+  function pose(now){
+    clearTimeout(poseT);poseT=0;const m=items[0];posed=true;ways[0]=3.55;m.v0=from==='corner'?0:3.55;
+    if(now||reduceMQ.matches)items.forEach(it=>{blank(it);it.on=false});ghost.x=m.x+m.w*.2;ghost.y=m.y+m.h2*.46;sync();
+    if(now&&!reduceMQ.matches){m.h.x=m.h.to;m.h.t=1;m.h.v=0}draw();
+  }
+  function local(e){const f=mode==='compare'&&e.clientX>=real.getBoundingClientRect().left?1:0,b=(f||mode!=='compare'?real:twin).getBoundingClientRect();return{x:e.clientX-b.left,y:e.clientY-b.top,f}}
+  function point(e){
+    client={clientX:e.clientX,clientY:e.clientY};const p=local(e),n=hit(p.x,p.y);
+    if(n>=0&&n!==mouse)way(items[n],cur&&{x:p.x+cur.clientX-e.clientX,y:p.y+cur.y-e.clientY-scrollY},p);
+    mouse=n;last=p;stage.style.cursor=n>=0?'pointer':'';sync();if(mode==='compare')draw();
+  }
+  stage.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(running())stopRun();point(e)});
+  stage.addEventListener('pointerleave',e=>{if(e.pointerType==='touch')return;mouse=-1;last=client=null;stage.style.cursor='';sync()});
+  // cur is where the mouse was last, on the whole page. The page scrolls under a mouse that stays still: what lies under it now is pointed at
+  addEventListener('pointermove',e=>{cur=e.pointerType==='touch'?null:{clientX:e.clientX,clientY:e.clientY,y:e.clientY+scrollY}},{passive:true});
+  addEventListener('scroll',()=>{
+    if(!cur)return;if(running()){cur.y=cur.clientY+scrollY;return}const b=stage.getBoundingClientRect(),{clientX:x,clientY:y}=cur;
+    if(x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom)point(cur);else if(client){mouse=-1;last=client=null;sync()}cur.y=y+scrollY;
+  },{passive:true});
+  // A finger draws the line where it touches; a scroll that starts on a box takes it away again
+  stage.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch'||heldId!==null)return;if(running())stopRun();const p=local(e),n=hit(p.x,p.y);unhold();if(n<0){sync();return}
+    way(items[n],null,p);held=n;heldId=e.pointerId;last=p;sync();
+  });
+  addEventListener('pointerup',e=>{if(e.pointerId===heldId){heldId=null;kick()}});
+  addEventListener('pointercancel',e=>{if(e.pointerId===heldId){unhold();sync()}});
+  // A press lights the box up for a moment; in Compare it reaches both halves
+  stage.addEventListener('click',e=>{
+    const b=e.target.closest('.it'),n=b?items.findIndex(i=>i.b===b):(p=>hit(p.x,p.y))(local(e));if(n<0)return;
+    for(const s of skins)s[n].wash.animate([{opacity:1},{opacity:0}],{duration:slowTog.checked?1500:500,easing:'ease-out'});
+  });
+  // From the keyboard the line comes in from where the focus was before, or from the left
+  stage.addEventListener('focusin',e=>{
+    const it=items.find(i=>i.b===e.target);if(!it||!it.b.matches(':focus-visible'))return;if(running()&&e.isTrusted)stopRun();unhold();
+    const c=i=>({x:i.x+i.w/2,y:i.y+i.h2/2}),a=seat?c(seat):{x:-60,y:c(it).y};way(it,a,c(it));keyed=it.i;seat=it;sync();
+  });
+  stage.addEventListener('focusout',()=>{keyed=-1;setTimeout(()=>{if(!stage.contains(document.activeElement))seat=null});sync()});
+  // Show me: the drawn pointer comes to the menu from the left and to the button from below, then the lines run out
+  function stopRun(){clearTimeout(runId);runId=0;steps=[];pause=0;glide=null;ghost.on=false;sync()}
+  function fly(to,s,by){
+    const a=[ghost.x,ghost.y];if(reduceMQ.matches){ghost.x=to[0];ghost.y=to[1];const n=hit(...to);if(n>=0)way(items[n],{x:a[0],y:a[1]},ghost);sync();draw();return}
+    glide={u:0,s,p:[a,by||[(a[0]+to[0])/2+(to[1]-a[1])*.12,(a[1]+to[1])/2-(to[0]-a[0])*.12],to]};kick();
+  }
+  function next(){
+    const n=ghost.on?hit(ghost.x,ghost.y):-1;if(glide||n>=0&&items[n].h.x-items[n].t.x<.985){runId=setTimeout(next,25);return}
+    if(pause){runId=setTimeout(next,pause);pause=0;return}
+    const s=steps.shift();if(!s){stopRun();draw();return}
+    runId=setTimeout(next,25);pause=s[1]+(reduceMQ.matches?900:0);s[0]();
+  }
+  $('btn-demo').addEventListener('click',()=>{
+    const again=running();clearTimeout(runId);clearTimeout(poseT);poseT=0;unhold();glide=null;pause=0;
+    if(posed){posed=false;items.forEach(it=>{blank(it);it.on=false})}
+    const m=items[0],b=items[2],H=real.clientHeight,left=[Math.max(2,m.x-Math.max(10,m.w*.22)),m.y+m.h2*.36],mid=[m.x+m.w*.3,m.y+m.h2*.5];
+    const over=b.x<m.x+m.w-5,under=[b.x+b.w*.42,Math.min(H-3,b.y+b.h2+16)],on=[b.x+b.w*.42,b.y+b.h2*.62];
+    if(!again||!ghost.on){ghost.x=left[0];ghost.y=left[1]}
+    ghost.on=true;steps=[[()=>fly(mid,.42),260]];if(!reduceMQ.matches)steps.unshift([()=>fly(left,again?.35:.05),0]);
+    if(over)steps.push([()=>fly(on,.5),450]);else{if(!reduceMQ.matches)steps.push([()=>fly(under,.5,[m.x+m.w*.8,H+4]),0]);steps.push([()=>fly(on,.24),450])}
+    runId=setTimeout(next,60);sync();draw();
+  });
+  document.addEventListener('hb:input',()=>{if(running())stopRun()});
+  function makeTwin(){
+    twin=real.cloneNode(true);twin.removeAttribute('id');twin.classList.add('twin');twin.inert=true;twin.setAttribute('aria-hidden','true');
+    twin.querySelectorAll('.ln,.wash').forEach(e=>e.remove());twin.querySelectorAll('.it').forEach(e=>e.classList.remove('key'));
+    stage.insertBefore(twin,real);skins.push(dress(twin));ptrs.push(twin.querySelector('.ptr'));
+  }
+  // The mode switch draws the mode at once: its layout, then its picture at rest
+  document.addEventListener('hb:mode',e=>{
+    const was=posed;mode=e.detail.mode;if(mode==='compare'&&!twin)makeTwin();clearTimeout(poseT);poseT=0;if(running())stopRun();unhold();
+    if(was){posed=false;items.forEach(it=>{blank(it);it.on=false})}
+    measure();if(idle()&&mode!=='normal')pose(true);else{sync();draw()}
+  });
+  new ResizeObserver(()=>{
+    const n=stage.clientWidth+'x'+stage.clientHeight;if(n===size)return;const first=!size;size=n;if(!first&&running())stopRun();
+    measure();if(posed)pose(true);else if(client)point(client);
+  }).observe(stage);
+  document.fonts?.ready.then(()=>{measure();if(posed)pose(true)});
+  // Under reduced motion both borders fade in whole, so Compare's note says what its picture shows
+  const note=stage.parentNode.querySelector('[data-hb-for="compare"]'),told=note.textContent;
+  function describe(){
+    const t=reduceMQ.matches?'Shown still: Switches on has its whole border at once; Draws itself is caught partway. Point at a box and both fade in whole, because your device is set to reduce motion.':told;
+    if(note.textContent!==t)note.textContent=t;
+  }
+  reduceMQ.addEventListener('change',()=>{describe();anew()});describe();
+  // A new way to draw or to start clears the lines; the box pointed at draws its line again at once
+  function choices(id,pick){
+    const buttons=document.querySelectorAll('#'+id+' button');buttons.forEach(b=>b.addEventListener('click',()=>{
+      buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});pick(b.dataset);}));
+  }
+  function anew(){items.forEach(it=>{blank(it);it.on=false});if(posed)pose(true);else{sync();ruler();draw()}}
+  choices('how-seg',d=>{how=d.how;anew()});
+  choices('from-seg',d=>{from=d.from;anew()});
+  choices('speed-seg',d=>{secs=+d.secs});
+  $('on-tog').addEventListener('change',e=>{runsOn=e.target.checked});
+  measure();
+</script>
+</body>
+</html>

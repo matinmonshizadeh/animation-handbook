@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Split Transition: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="The page opens in the middle like a door onto the next one. Best for bold sites. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/03-page-transitions/split-transition/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Split Transition: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="The page opens in the middle like a door onto the next one. Best for bold sites. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/03-page-transitions/split-transition/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Split Transition: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="The page opens in the middle like a door onto the next one. Best for bold sites. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Split Transition", "name": "Split Transition", "description": "The page opens in the middle like a door onto the next one. Best for bold sites. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/03-page-transitions/split-transition/", "inLanguage": "en", "articleSection": "Page Transitions", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Page Transitions, Split Transition"}</script>
+  <style>
+    :root{--bg:#0b0b0d;--ui-accent:#b98cff;--ox:#7d1a2b;--ox-dark:#4a0d18;--green:#15503f;--green-dark:#0a2f25;--mustard:#e3aa2c;--mustard-dark:#b97c12;--cream:#fff0d4;--ink:#2b1804;--light:#fffaea;--glow:rgba(255,240,200,.62)}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{position:relative;overflow:hidden;background:var(--bg);color:var(--cream)}
+    .side{position:relative;display:flex;flex-direction:column;height:100%;min-width:0}
+    .twin,.name,.cap,#marks{display:none}
+    /* The small site: three pages in one place, only the current one drawn. Every size in a page is a share of the page, so the same
+       page fits a wide box, a phone and Compare's halves */
+    .site{position:relative;flex:1;min-height:0;overflow:hidden}
+    .page{position:absolute;inset:0;display:none;container-type:size;color:var(--cream)}
+    .page.on{display:block}
+    .page.buttons{color:var(--ink)}
+    .page button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+    .page button:focus-visible,.page h3:focus-visible{outline-color:currentColor!important;border-radius:6px}
+    .page h3.by-pointer{outline:0!important}
+    /* The wall and floor reach past the page, so they still fill the box while the page stands a little smaller */
+    .ground{position:absolute;inset:-13%}
+    .thimble .ground{background:linear-gradient(transparent calc(103cqh - 3px),rgba(0,0,0,.35) 0 103cqh,transparent 0),linear-gradient(#651422 0 0) 0 100%/100% 23cqh no-repeat,radial-gradient(60cqw 95cqh at 84cqw 48cqh,#a63044,var(--ox) 55%,var(--ox-dark))}
+    .keys .ground{background:linear-gradient(rgba(0,0,0,.28),transparent 40%),repeating-linear-gradient(90deg,rgba(0,0,0,.28) 0 2px,rgba(255,255,255,.06) 2px 4px,transparent 4px clamp(38px,8cqw,84px)),radial-gradient(80cqw 120cqh at 40% 10%,#1f6a54,var(--green) 50%,var(--green-dark))}
+    .buttons .ground{background:repeating-linear-gradient(90deg,rgba(120,70,0,.07) 0 2px,transparent 2px 17px),linear-gradient(100deg,#efbd48,var(--mustard) 55%,#cf9320)}
+    .menu{position:absolute;inset:0 0 auto;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 max(10px,3.4cqw);font-size:14px;font-weight:600;z-index:2}
+    .brand{font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+    .menu button{position:relative;min-width:44px;height:44px;padding:0 clamp(5px,1.1cqw,14px)}
+    .menu button::before{content:"";position:absolute;left:clamp(5px,1.1cqw,14px);right:clamp(5px,1.1cqw,14px);bottom:9px;height:2px;background:currentColor;transform:scaleX(0);transition:transform .2s}
+    .menu [aria-current]::before{transform:none}
+    .words{position:absolute;left:max(12px,4.6cqw);z-index:1}
+    .words h3{font-size:var(--big);font-weight:800;line-height:.94;letter-spacing:-.045em;white-space:nowrap;outline-offset:2px!important}
+    .words p{font-size:clamp(13px,1.6cqw,16px);line-height:1.35;font-weight:500;text-wrap:balance}
+    .next{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:clamp(14px,1.7cqw,17px)!important;font-weight:700!important;white-space:nowrap}
+    .next span{border-bottom:2px solid currentColor;line-height:1.2}
+    .next svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+    @media(hover:hover){.next:hover svg{transform:translateX(4px)}.menu button:hover::before{transform:none}}
+    .thimble .words{--big:min(10.2cqw,30cqh);top:calc(50cqh - var(--big)*.62)}
+    .thimble .words p{margin-top:2.4cqh}
+    .art{position:absolute}
+    .bigthimble{--t:calc((90cqh - 47px)*1.2);height:var(--t);width:calc(var(--t)*.9);right:1.6cqw;bottom:calc(10cqh - var(--t)*.1);overflow:visible}
+    .keys .words,.buttons .words{right:max(12px,4.6cqw);display:flex;justify-content:space-between;gap:3cqw}
+    .more{flex:0 1 auto}
+    .keys .words{--big:min(10.2cqw,27cqh);bottom:4cqh;align-items:flex-end}
+    .keys .more{max-width:25cqw}
+    .rail{left:-10cqw;right:-10cqw;top:max(50px,14.5cqh);height:3.2cqh;border-radius:2px;background:linear-gradient(#c99a52,#8a5a22 45%,#5c3812);box-shadow:0 4px 8px rgba(0,0,0,.35)}
+    .wall{left:3.6cqw;right:3.6cqw;top:max(50px,14.5cqh);height:min(52cqh,100cqh - 176px);display:grid;grid-template:100%/repeat(11,1fr)}
+    .wall svg{width:100%;height:100%;overflow:visible}
+    .buttons{--row:max(min(8cqw,21cqh),66px)}
+    .buttons .words{--big:min(8cqw,21cqh);top:max(44px,12.5cqh);height:var(--row);align-items:center}
+    .buttons .more{flex:0 0 20.8cqw}.buttons .next{margin-bottom:-10px}
+    .drawer{left:4.6cqw;right:4.6cqw;top:calc(max(44px,12.5cqh) + var(--row) + 3cqh);bottom:-12cqh;padding:1.4cqh 1.1cqw 0;border-radius:6px 6px 0 0;background:linear-gradient(90deg,#8f5a24,#6d4116 3%,#7d4c1c 97%,#573210);box-shadow:0 -2px 0 #b07a3c,0 10px 24px rgba(70,35,0,.5);display:flex;flex-direction:column}
+    .row{flex:1;min-height:0;display:flex;justify-content:space-between;gap:.4cqw;padding:.7cqh .8cqw;background:linear-gradient(#24130a,#432613 30%,#4d2d17);border-bottom:.9cqh solid #7d4c1c}
+    .row svg{flex:1 1 0;min-width:0;height:100%;overflow:visible}
+    .front{position:relative;flex:0 0 calc(12cqh + 13cqh);margin:0 -1.1cqw;background:linear-gradient(#b67a37,#94591f 30%,#7c4817);border-top:2px solid #cf9650}
+    .front svg{position:absolute;left:50%;top:1.6cqh;height:9cqh;width:28cqh;margin-left:-14cqh}
+    /* Phones and Compare's halves: the title on top, the drawing under it */
+    @container (max-aspect-ratio:7/4) or (max-width:700px){
+      .words p{font-size:max(12.5px,2.4cqw);line-height:1.25}
+      .menu{font-size:12.5px}
+      .brand{line-height:1.05}.brand span{display:block}
+      .thimble .words,.buttons .words,.keys .words{display:block;top:46px;bottom:auto;right:max(12px,4.6cqw)}
+      .thimble .words{--big:min(15cqw,24cqh)}.keys .words{--big:min(13.5cqw,24cqh)}.buttons .words{--big:min(10.2cqw,20cqh)}
+      .thimble .more{max-width:42cqw}
+      .bigthimble{height:72cqh;width:65cqh;right:-1cqw;bottom:2.8cqh}
+      .keys .words{top:auto;bottom:4px}
+      .keys .more,.buttons .more{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:none}
+      .buttons .more{gap:6px}
+      .keys .more,.buttons .more{margin-top:6px}
+      .buttons .next{margin:0}.buttons .words{height:auto}
+      .wall{height:min(40cqh,100cqh - 112px - min(13.5cqw,24cqh));left:2cqw;right:2cqw}
+      .drawer{top:calc(100px + min(10.2cqw,20cqh))}
+      .row svg:nth-child(n+9){display:none}
+    }
+    /* Doors: copies of the old page, each seen through a window over its half. A shade falls from the inner edge on the new page,
+       and the light stands on that edge */
+    .veil{position:absolute;inset:-13%;background:#000;opacity:0;pointer-events:none}
+    .doors,.door,.win{position:absolute;inset:0;pointer-events:none}
+    /* What is seen is what is pressed: a link on a copy works, and a half lets no press through to the page behind it */
+    .win{overflow:hidden;pointer-events:auto}
+    .doors svg,.doors button::before{transition:none}
+    .door{will-change:transform}
+    .door .page{inset:0 auto auto 0;width:var(--w);height:var(--h)}
+    .half-a{right:auto;width:var(--mx)}
+    .half-b{left:var(--mx)}
+    .half-b .page{left:calc(-1*var(--mx))}
+    .shade,.light,.glow{position:absolute;top:0;bottom:0;opacity:0}
+    .shade{left:100%;width:min(72px,32%);background:linear-gradient(90deg,rgba(0,0,0,.55),transparent)}
+    .half-b .shade{left:auto;right:100%;transform:scaleX(-1)}
+    .light{right:0;width:1.5px;background:var(--light)}
+    .glow{right:0;width:min(64px,28%);background:linear-gradient(270deg,var(--glow),transparent)}
+    .half-b :is(.light,.glow){right:auto;left:0}
+    .half-b .glow{background:linear-gradient(90deg,var(--glow),transparent)}
+    .stage[data-dir="y"] .half-a{right:0;width:auto;bottom:auto;height:var(--my)}
+    .stage[data-dir="y"] .half-b{left:0;top:var(--my)}
+    .stage[data-dir="y"] .half-b .page{left:0;top:calc(-1*var(--my))}
+    .stage[data-dir="y"] :is(.shade,.light,.glow){left:0!important;right:0!important;width:auto;top:auto;bottom:auto}
+    .stage[data-dir="y"] .shade{top:100%;height:min(72px,42%);background:linear-gradient(rgba(0,0,0,.55),transparent)}
+    .stage[data-dir="y"] .half-b .shade{top:auto;bottom:100%;transform:scaleY(-1)}
+    .stage[data-dir="y"] :is(.light,.glow){bottom:0;height:1.5px}
+    .stage[data-dir="y"] .glow{height:min(52px,30%);background:linear-gradient(0deg,var(--glow),transparent)}
+    .stage[data-dir="y"] .half-b :is(.light,.glow){bottom:auto;top:0}
+    .stage[data-dir="y"] .half-b .glow{background:linear-gradient(var(--glow),transparent)}
+    /* See inside: the whole small site stands smaller in the middle, with its two copies pulled out to the sides (place() works out the sizes) */
+    .cap,.name{padding:3px 8px;border-radius:6px;background:#111114;color:#f4f4f2;font:600 12.5px/1.25 var(--hb-font)}
+    .stage[data-hb-mode="inside"] .site{overflow:visible;transform-origin:0 0}
+    .stage[data-hb-mode="inside"] .page{overflow:hidden}
+    .stage[data-hb-mode="inside"] .veil{inset:0}
+    .stage[data-hb-mode="inside"] .site>.page button::after{content:"";position:absolute;inset:-26px 0}
+    .stage[data-hb-mode="inside"] .site>.page .next{position:relative}
+    .stage[data-hb-mode="inside"] #marks,.stage[data-hb-mode="inside"] .cap{display:block}
+    .cap,#marks{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+    .cap{width:max-content;text-align:center;text-wrap:balance}
+    #marks{width:100%;height:100%;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+    .stage[data-dir="y"] .cap{text-align:left}
+    /* Compare: a second small site in front of the real one, its halves made narrower instead of moved */
+    .stage[data-hb-mode="compare"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:#1b1b20}
+    .stage[data-hb-mode="compare"] .side{display:flex}
+    .stage[data-hb-mode="compare"] .site>.page .next{position:relative}
+    .stage[data-hb-mode="compare"] .site>.page .next::after{content:"";position:absolute;inset:-3px 0}
+    .stage[data-hb-mode="compare"] .name{display:block;align-self:flex-start;border-radius:0;background:none;padding:5px 8px;white-space:nowrap}
+    .twin .half-a{transform-origin:0 0}
+    .twin .half-b{transform-origin:100% 100%}
+    /* The keyboard's link is never under the held halves; the title they lie on shows no broken ring */
+    .stage[data-hb-mode="compare"]:has(.page button:focus-visible) .held{visibility:hidden}
+    .stage[data-hb-mode="compare"]:has(.held) h3{outline:0!important}
+    /* A half on a phone is a narrow page: no menu and no line, the title on two rows */
+    @container (max-aspect-ratio:9/10){
+      .menu,.words p{display:none}
+      .words h3 span{display:block}
+      .thimble .words,.buttons .words{top:10px;--big:min(23cqw,20cqh)}
+      .buttons .words{--big:min((100cqw - 26px)*.18,20cqh)}
+      .keys .words{--big:min(19cqw,20cqh)}
+      .next{font-size:clamp(12.5px,8cqw,15px)!important}
+      .bigthimble{height:60cqh;width:54cqh;right:-4cqw;bottom:4cqh}
+      .rail,.wall{top:14px}
+      .wall{height:43cqh}
+      .drawer{top:calc(66px + min((100cqw - 26px)*.18,20cqh)*1.88)}
+      .row svg:nth-child(n+6){display:none}
+    }
+    @container (max-width:150px){.next svg{display:none}}
+    @container (max-width:330px) and (min-aspect-ratio:9/10){.keys .next svg{display:none}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../pixelate-transition/" rel="prev" aria-label="Previous: Pixelate Transition"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Pixelate Transition</span></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">03.18 · Page Transitions</p>
+    <h1>Split Transition</h1>
+    <p class="hb-lede">The page opens in the middle like a door onto the next one. Best for bold sites.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Click it</h2><p>Follow a link in the box, or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage" data-dir="x">
+      <div class="side twin" aria-hidden="true"><p class="name" data-hb-caption>Halves get squeezed</p><div class="site" id="twin"></div></div>
+      <div class="side"><p class="name" aria-hidden="true" data-hb-caption>Halves slide</p><div class="site" id="site"></div></div>
+      <svg id="marks" aria-hidden="true"></svg>
+      <p class="cap" aria-hidden="true" data-hb-caption>Left half: a copy of the old page</p>
+      <p class="cap" aria-hidden="true" data-hb-caption>Right half: a second copy</p>
+      <p class="cap" aria-hidden="true" data-hb-caption>New page: already here, grows a little</p>
+      <!-- The metals and shadows the drawings share -->
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+        <linearGradient id="g-silver"><stop offset="0" stop-color="#59616e"/><stop offset=".1" stop-color="#a3acb8"/><stop offset=".27" stop-color="#fbfcfd"/><stop offset=".42" stop-color="#ccd3db"/><stop offset=".64" stop-color="#8e97a4"/><stop offset=".86" stop-color="#555d6b"/><stop offset=".95" stop-color="#a77f88"/><stop offset="1" stop-color="#7c5961"/></linearGradient>
+        <linearGradient id="g-arch" x2=".3" y2="1"><stop stop-color="#5c101d"/><stop offset="1" stop-color="#94283b"/></linearGradient>
+        <linearGradient id="g-stone"><stop stop-color="#f6e6cb"/><stop offset=".55" stop-color="#e0c8a2"/><stop offset="1" stop-color="#a98a63"/></linearGradient>
+        <linearGradient id="g-brass" x2="0" y2="1"><stop stop-color="#ffe7a3"/><stop offset=".5" stop-color="#d9a13b"/><stop offset="1" stop-color="#87591a"/></linearGradient>
+        <clipPath id="g-body"><path d="M88 258L112 104C115 62 139 42 170 42s55 20 58 62l24 154q-82 22-164 0z"/></clipPath>
+        <radialGradient id="g-round" cx=".34" cy=".28" r=".85"><stop stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient>
+      </defs></svg>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <button class="hb-play" type="button" id="btn-reset" data-hb-reset><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the page you leave is two copies, each cut to one half and pushed aside as one piece. The new page stands whole behind them from the start.</p>
+      <p data-hb-for="compare" hidden>Halves get squeezed makes each half narrower, so its words turn thin, while Halves slide moves each half away whole. Follow a link, or press Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then follow a link or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="dir-lbl">How it opens</p>
+        <div class="seg" id="dir-seg" role="group" aria-labelledby="dir-lbl">
+          <button type="button" data-dir="x" class="on" aria-pressed="true">Sideways</button>
+          <button type="button" data-dir="y" aria-pressed="false">Up and down</button>
+        </div>
+        <p class="hb-hint">Up and down suits tall screens.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="speed-lbl">Speed</p>
+        <div class="seg" id="speed-seg" role="group" aria-labelledby="speed-lbl">
+          <button type="button" data-ms="1150" aria-pressed="false">Slow</button>
+          <button type="button" data-ms="800" class="on" aria-pressed="true">Normal</button>
+          <button type="button" data-ms="520" aria-pressed="false">Fast</button>
+        </div>
+        <p class="hb-hint">How long the whole change takes.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>A line of light first</span><input class="hb-switch" type="checkbox" role="switch" id="line-tog" autocomplete="off" checked></label>
+          <p class="hb-hint">It shows where the page will open.</p>
+        </div>
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>The new page comes closer</span><input class="hb-switch" type="checkbox" role="switch" id="near-tog" autocomplete="off" checked></label>
+          <p class="hb-hint">It grows the last bit while the halves leave.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a split transition to [the links between your pages]. When the visitor follows a link, cut the old page into two halves through the middle and slide them apart, like two doors, so the next page shows behind them. Have that page in place before the halves move. Slide each half whole, never squeezed, starting gently and leaving quickly, and remove both at the end. Follow the settings for the direction, the speed, the line of light before it opens and the new page growing the last bit. If another link is followed before it ends, finish at once and start the next change. Move the keyboard focus to the new page's heading. If the visitor prefers reduced motion, use a short fade instead. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A split transition cuts the page you leave into two halves through the middle and slides them apart, like a pair of doors. The next page already stands behind them, so it shows through a gap that grows until the halves are gone. The page itself opens; no panel or color sweeps across it.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Bold sites</li><li>Portfolios</li><li>Event pages</li><li>Museums and shops</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Pages people switch often</li><li>Long forms</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../overlay-wipe/"><b>Overlay Wipe</b><span>A panel sweeps over the page and hides the change</span></a><a class="hb-rel" href="../slide-transition/"><b>Slide Transition</b><span>The old page leaves in one piece and pulls the next one in</span></a><a class="hb-rel" href="../../02-entrance-and-exit/curtain-reveal/"><b>Curtain Reveal</b><span>Two panels open to uncover a single element</span></a><a class="hb-rel" href="../pixelate-transition/"><b>Pixelate Transition</b><span>The page breaks into big squares that sharpen into the next</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $=id=>document.getElementById(id),stage=$('stage'),site=$('site'),marks=$('marks'),caps=[...stage.querySelectorAll('.cap')];
+  const slowTog=$('slow-tog'),lineTog=$('line-tog'),nearTog=$('near-tog'),still=matchMedia('(prefers-reduced-motion: reduce)');
+  // ── The drawings ──
+  const n1=v=>v.toFixed(1),list=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  // A thimble as tall as the page: rows of small dents that get narrower toward its sides, a leaf band and a rolled rim
+  const side=y=>y>=104?58+(y-104)*.152:58*Math.sqrt(1-((104-y)/62)**2);
+  const dents=list(10,r=>{const y=62+r*15.5,R=side(y);return list(13,c=>{const a=(c-6+(r%2?.5:0))*.235;if(Math.abs(a)>1.42)return'';
+    const x=170+R*Math.sin(a),k=Math.cos(a),dy=y+6*k;return`<ellipse cx="${n1(x+1.2)}" cy="${n1(dy+1.6)}" rx="${n1(4.6*k+.5)}" ry="4.6" fill="#fff" opacity="${n1(.75*k)}"/><ellipse cx="${n1(x)}" cy="${n1(dy)}" rx="${n1(4.6*k+.5)}" ry="4.6" fill="#4c5463" opacity=".72"/>`})});
+  const leaves=list(15,c=>{const a=(c-7)*.2,x=170+79*Math.sin(a),k=Math.cos(a),y=229+7*k;return`<path d="M${n1(x)} ${n1(y+10)}q${n1(-8*k)}-9 0-20q${n1(8*k)} 11 0 20z" fill="#5d6675" opacity=".75"/><path d="M${n1(x+1.4)} ${n1(y+9)}q${n1(6*k)}-8 0-17" stroke="#fff" stroke-width="1.2" opacity=".8" fill="none"/>`});
+  const post=x=>`<ellipse cx="${x}" cy="357" rx="13" ry="3.6" fill="#000" opacity=".3"/><path d="M${x-9} 356q9-6 18 0z" fill="url(#g-brass)"/><rect x="${x-2.2}" y="312" width="4.4" height="42" fill="url(#g-brass)"/><circle cx="${x}" cy="309" r="4.6" fill="url(#g-brass)"/>`;
+  const THIMBLE=`<svg class="art bigthimble" viewBox="0 0 342 380" aria-hidden="true">
+    <path d="M44 342V152a126 126 0 0 1 252 0v190z" fill="url(#g-arch)"/><path d="M44 342V152a126 126 0 0 1 252 0v190" fill="none" stroke="#c4566a" stroke-width="2.5" opacity=".65"/><path d="M57 342V153a113 113 0 0 1 226 0v189" fill="none" stroke="#3d0912" stroke-width="2" opacity=".6"/>
+    <path d="M250 262l34 14v66h-40z" fill="#2d060d" opacity=".35"/>
+    <path d="M88 292h164v50H88z" fill="url(#g-stone)"/><path d="M78 280h184v14H78z" fill="url(#g-stone)"/><path d="M78 294h184" stroke="#6b4a2a" stroke-width="2" opacity=".5"/><path d="M80 338h180v8H80z" fill="url(#g-stone)"/>
+    <rect x="146" y="304" width="48" height="22" rx="2" fill="url(#g-brass)"/><path d="M154 312h32M158 318.500h24" stroke="#5f3d0d" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="172" cy="281" rx="92" ry="8" fill="#3d2410" opacity=".4"/>
+    <path d="M88 258L112 104C115 62 139 42 170 42s55 20 58 62l24 154q-82 22-164 0z" fill="url(#g-silver)"/>
+    <g clip-path="url(#g-body)">${dents}${leaves}</g><path d="M92.500 208q77.500 18 155 0M91 214q79 18 158 0" fill="none" stroke="#4c5463" stroke-width="1.6" opacity=".7"/>
+    <path d="M131 64q-13 18-15 48l-14 90" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".5"/>
+    <path d="M80 252q90 24 180 0q8 9 0 19q-90 24-180 0q-8-10 0-19z" fill="url(#g-silver)"/><path d="M82 255q88 23 176 0" fill="none" stroke="#fff" stroke-width="2" opacity=".75"/><path d="M80 270q90 24 180 0" fill="none" stroke="#3f4653" stroke-width="2" opacity=".6"/>
+    ${post(66)}${post(274)}<path d="M66 312q104 42 208 0" fill="none" stroke="#2d060d" stroke-width="5" opacity=".35"/><path d="M66 310q104 40 208 0" fill="none" stroke="#f3dcb4" stroke-width="4.500"/>
+    <ellipse cx="27" cy="364" rx="19" ry="4" fill="#000" opacity=".35"/>
+    <path d="M20 338l-2 24h7l3-20 3 20h7l-3-24z" fill="#23202e"/><path d="M28 303c-9 0-12 5-13 13l-3 25q16 6 32 0l-4-25c-1-8-4-13-12-13z" fill="#f2b632"/><path d="M28 303c5 0 9 2 11 8l5 30q-6 3-12 3z" fill="#c98a17"/>
+    <path d="M16 314q-7 10-5 22" stroke="#f2b632" stroke-width="5.500" stroke-linecap="round" fill="none"/><path d="M40 314q8 6 9 14" stroke="#c98a17" stroke-width="5.500" stroke-linecap="round" fill="none"/><rect x="43" y="328" width="13" height="11" rx="2" fill="#2f7c80"/><path d="M46 328q3.500-6 7 0" stroke="#2f7c80" stroke-width="2" fill="none"/>
+    <circle cx="28" cy="294" r="8" fill="#e8b48c"/><path d="M19 293a9 9 0 0 1 17-5q-3 4-5 10q-8 4-12-5z" fill="#3a2016"/><circle cx="19" cy="288" r="4.200" fill="#3a2016"/></svg>`;
+  // Eleven keys, each with a bow (its handle), a stem and a bit of its own; the sixth is gold
+  const BOWS=['M22 14a13 13 0 1 0 .1 0z','M22 40C4 28 6 14 14 14q6 0 8 6 2-6 8-6c8 0 10 14-8 26z','M22 24a6.500 6.500 0 1 0-.1 0zM13 37a6.500 6.500 0 1 0-.1 0zM31 37a6.500 6.500 0 1 0-.1 0z','M22 13a10 14 0 1 0 .1 0zM12 27h20','M22 12l13 15-13 15L9 27z',
+    'M22 12a7 7 0 0 1 7 8 7 7 0 1 1 0 14 7 7 0 0 1-14 0 7 7 0 1 1 0-14 7 7 0 0 1 7-8zM22 23a4 4 0 1 0 .1 0z','M22 13a14 14 0 1 0 .1 0zM22 20a7 7 0 1 0 .1 0z','M10 18h24l-4 22H14z','M22 13l12 7v14l-12 7-12-7V20z','M8 21a7 7 0 1 1 14 6 7 7 0 1 1 14-6q0 12-14 19Q8 33 8 21z','M22 13a14 10 0 1 0 .1 0zM22 13v20'];
+  const BITS=['h13v7h-5v5h5v7h-13z','h10v5h5v9h-8v5h-7z','h14v5h-6v3h6v5h-6v3h6v4h-14z','h8v7h6v6h-6v6h-8z','h13v19h-4v-6h-4v6h-5z','h15v6h-5v4h5v4h-5v5h5v4h-15z'];
+  const LONG=[146,128,152,136,144,158,130,150,134,148,138];
+  const key=i=>{const L=LONG[i],p=`<path d="${BOWS[i]}" fill="none" stroke="var(--d)" stroke-width="7" stroke-linejoin="round"/><path d="${BOWS[i]}" fill="none" stroke="var(--m)" stroke-width="4.600" stroke-linejoin="round"/><path d="${BOWS[i]}" fill="none" stroke="var(--l)" stroke-width="1.400" stroke-linejoin="round" transform="translate(-.9 -1)"/>
+      <path d="M22 ${L-26}${BITS[i%6]}" fill="var(--m)" stroke="var(--d)" stroke-width="1.400" stroke-linejoin="round"/><path d="M18.500 44h7V${L}q-3.500 4-7 0z" fill="var(--m)" stroke="var(--d)" stroke-width="1.200"/><path d="M20.600 52V${L-3}" stroke="var(--l)" stroke-width="1.500"/><path d="M15.500 43h13v4h-13zM17 50h10v2.600H17z" fill="var(--m)" stroke="var(--d)" stroke-width="1.100"/>`;
+    return`<svg viewBox="0 0 44 164" style="${i===5?'--m:#f6c23c;--d:#8a5a08;--l:#fff3bd':['--m:#97a59f;--d:#33403b;--l:#e2ebe6','--m:#b98550;--d:#4b2c12;--l:#f0c597','--m:#74827d;--d:#26312d;--l:#bccac4'][i*7%3]}"><g transform="translate(6 7)" style="--m:#03150f;--d:#03150f;--l:#03150f" opacity=".42">${p}</g><g transform="rotate(${[-1.5,1,0,2,-1,0,1.5,-2,.5,-1,1.5][i]} 22 12)">${p}</g><path d="M22 3v9q0 5 5 4" fill="none" stroke="#5c3812" stroke-width="5" stroke-linecap="round"/><path d="M22 3v9q0 5 5 4" fill="none" stroke="#f0c878" stroke-width="2.600" stroke-linecap="round"/></svg>`};
+  // A drawer of buttons in three rows: six kinds in ten colors
+  const holes=(...at)=>at.map(([x,y])=>`<circle cx="${x+.5}" cy="${y+.8}" r="2.300" fill="#fff" opacity=".45"/><circle cx="${x}" cy="${y}" r="2.200" fill="#1a0e06" opacity=".85"/>`).join('');
+  const two=holes([16.5,20],[23.5,20]),four=holes([16.8,16.8],[23.2,16.8],[16.8,23.2],[23.2,23.2]);
+  const rim=(r,w)=>`<circle cx="20" cy="20" r="${r}" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="${w}"/><circle cx="20.500" cy="20.800" r="${r}" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="1"/>`;
+  const disc=(r=17.5)=>`<circle cx="20" cy="20" r="${r}" fill="currentColor"/><circle cx="20" cy="20" r="${r}" fill="url(#g-round)"/>`;
+  const KINDS=[disc()+rim(12,1.8)+four,disc(15.5)+rim(10,1.6)+two+'<path d="M16.500 20h7" stroke="#fff3da" stroke-width="2.200"/>',
+    `<g fill="currentColor">${list(10,i=>`<circle cx="${n1(20+13.500*Math.cos(i*.628))}" cy="${n1(20+13.500*Math.sin(i*.628))}" r="5"/>`)}</g><circle cx="20" cy="20" r="18" fill="url(#g-round)" opacity=".8"/>${rim(10,1.6)}${two}`,
+    disc(16.5)+rim(13.5,1.6)+'<path d="M20 10.500l2.800 6.200 6.700.7-5 4.500 1.400 6.700-5.900-3.400-5.900 3.400 1.400-6.700-5-4.500 6.700-.7z" fill="#fff" fill-opacity=".55" stroke="#000" stroke-opacity=".3"/>',
+    `<rect x="3.500" y="3.500" width="33" height="33" rx="9" fill="currentColor"/><rect x="3.500" y="3.500" width="33" height="33" rx="9" fill="url(#g-round)"/><rect x="9" y="9" width="22" height="22" rx="6" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="1.800"/>${four}`,
+    disc(17)+rim(14,1.2)+rim(10.5,1.2)+rim(7,1.2)+two];
+  const COLORS=['#f3e6cd','#b3263a','#2c7f86','#24365e','#d9862a','#6d8f4a','#e7a2a0','#7a4a2a','#8fb8c9','#f4f1ea'];
+  const DRAWER='<div class="art drawer">'+list(3,r=>`<div class="row">${list(12,c=>{const k=r*12+c;return`<svg viewBox="0 0 40 40" color="${COLORS[(k*7+r*3)%10]}"><circle cx="21" cy="23.500" r="17.500" fill="#000" opacity=".38"/><g transform="rotate(${(k*47)%70-35} 20 20)">${KINDS[(k*5+r*2+(c>>2))%6]}</g></svg>`})}</div>`)+
+    '<div class="front"><svg viewBox="0 0 112 36"><path d="M8 11h96q-6 22-48 22T8 11z" fill="#3b1f08" opacity=".45" transform="translate(2 3)"/><path d="M6 6h100v6q-6 20-50 20T6 12z" fill="url(#g-brass)"/><path d="M12 10h88" stroke="#fff3c4" stroke-width="2.500" stroke-linecap="round"/><circle cx="16" cy="13" r="2" fill="#6b4310"/><circle cx="96" cy="13" r="2" fill="#6b4310"/></svg></div></div>';
+  const PAGES=[
+    {id:'thimble',name:'Thimble',title:'The <span>Thimble</span>',line:'Solid silver, and a good deal bigger than you thought.',art:THIMBLE},
+    {id:'keys',name:'Keys',title:'The <span>Key Room</span>',line:'Eleven old keys. Only the gold one still works.',art:`<div class="art rail"></div><div class="art wall">${list(11,key)}</div>`},
+    {id:'buttons',name:'Buttons',title:'The Button <span>Drawer</span>',line:'Every button somebody lost, in neat rows.',art:DRAWER}];
+  const pageHTML=(p,i)=>{const to=(i+1)%3;return`<div class="page ${p.id}"><div class="ground"></div>${p.art}
+    <div class="menu" role="navigation" aria-label="Museum pages"><b class="brand">Museum of <span>Small Things</span></b><span>${PAGES.map((q,j)=>`<button type="button" data-to="${j}"${j===i?' aria-current="page"':''}>${q.name}</button>`).join('')}</span></div>
+    <div class="words"><h3 tabindex="-1">${p.title}</h3><div class="more"><p>${p.line}</p><button type="button" class="next" data-to="${to}"><span>${PAGES[to].title.replace(/<[^>]+>/g,'')}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></div></div></div>`};
+  // ── The transition ── The real site, and Compare's copy of it whose halves are squeezed
+  const sites=[site,$('twin')].map((el,i)=>{el.innerHTML=PAGES.map(pageHTML).join('')+'<i class="veil"></i>';return{el,squeeze:i===1,pages:[...el.querySelectorAll('.page')],veil:el.lastElementChild,doors:null}});
+  const live=()=>mode==='compare'?sites:[sites[0]],rate=()=>slowTog.checked?1/3:1;
+  // The halves start gently and leave quickly; the new page settles softly behind them
+  const OPEN='cubic-bezier(.55,0,.8,.7)',SETTLE='cubic-bezier(.45,.05,.2,1)',SMALL=.8;
+  let mode='normal',dir='x',changeMs=800,current=0,from=1,change=null,anims=[],over=[],timers=[],home=null,heldAt=0;
+  const rest=()=>mode==='inside'?1:.5,wait=()=>lineTog.checked?.2*changeMs:0;
+  // Every movement and every picture that only fades away
+  function clear(){anims.forEach(a=>a.cancel());anims=[];over.forEach(g=>g.remove());over=[]}
+  function later(fn,ms){const id=setTimeout(()=>{timers=timers.filter(t=>t!==id);fn()},ms);timers.push(id)}
+  function show(){sites.forEach(s=>s.pages.forEach((p,i)=>p.classList.toggle('on',i===current)))}
+  // A copy takes no keyboard focus and is hidden from screen readers; a press on a link that can still be seen on it works
+  const unreach=el=>el.querySelectorAll('button,h3').forEach(b=>b.tagName==='H3'?b.removeAttribute('tabindex'):b.tabIndex=-1);
+  // Two copies of the page the visitor leaves, each behind a window as large as its half
+  function makeDoors(s){
+    const d=document.createElement('div');d.className='doors';d.setAttribute('aria-hidden','true');
+    d.innerHTML=['a','b'].map(h=>`<div class="door half-${h}"><i class="shade"></i><div class="win"></div><i class="glow"></i><i class="light"></i></div>`).join('');
+    d.querySelectorAll('.win').forEach(w=>{const c=s.pages[from].cloneNode(true);c.classList.add('on');c.removeAttribute('style');unreach(c);w.append(c)});
+    s.el.append(d);return s.doors=d;
+  }
+  // Where a half stands at a share p of the way: pushed aside whole; made narrower (the mistake in Compare); or pulled out and turned (See inside)
+  function doorAt(s,i,p){
+    const X=dir.toUpperCase(),out=i?1:-1;
+    if(s.squeeze)return`scale${X}(${1-p})`;
+    if(mode!=='inside')return`translate${X}(${out*p*100}%)`;
+    return`translate${X}(${out*p*104}%) perspective(${3*(dir==='x'?s.el.clientWidth:s.el.clientHeight)}px) ${dir==='x'?`rotateY(${-out*p*32}deg)`:`rotateX(${out*p*32}deg)`}`;
+  }
+  const pageAt=p=>`scale(${nearTog.checked?SMALL+(1-SMALL)*p:1})`,lineIn=()=>dir==='x'?['scaleY(0)','none']:['scaleX(0)','none'];
+  function drop(s){if(s.doors)s.doors.remove();s.doors=null;s.pages.forEach(p=>p.style.transform='');s.veil.style.opacity=''}
+  // Plays the change from the time `at` (0, or where it was when a setting or the view changed)
+  function play(at){
+    clear();const w=wait();
+    live().forEach(s=>{
+      drop(s);const d=makeDoors(s);
+      const run=(el,frames,ms,delay,easing='linear')=>{const a=el.animate(frames,{duration:ms,delay,easing,fill:'both'});a.playbackRate=rate();a.currentTime=at;anims.push(a);return a};
+      [...d.children].forEach((el,i)=>{
+        const [shade,,glow,light]=el.children;
+        run(el,[{transform:doorAt(s,i,0)},{transform:doorAt(s,i,1)}],.7*changeMs,w,mode==='inside'?SETTLE:OPEN);
+        run(shade,[{opacity:0},{opacity:.3,offset:.25},{opacity:1,offset:.5},{opacity:1,offset:.7},{opacity:0}],.7*changeMs,w);
+        if(!w)return;
+        const [a,b]=lineIn();run(light,[{transform:a,opacity:1},{transform:b,opacity:1}],w*1.1,0,'cubic-bezier(.5,0,.3,1)');
+        run(glow,[{opacity:0},{opacity:1}],w*.9,w*.2);
+        [glow,light].forEach((l,j)=>run(l,[{opacity:1},{opacity:1,offset:.45},{opacity:mode==='inside'?[.5,.9][j]:0}],.55*changeMs,w).effect.updateTiming({fill:'forwards'}));
+      });
+      run(s.veil,[{opacity:.45},{opacity:0}],.7*changeMs,w,SETTLE);
+      const last=run(s.pages[current],[{transform:pageAt(0)},{transform:pageAt(1)}],.8*changeMs,w,SETTLE);
+      if(!s.squeeze)last.onfinish=finish;
+    });
+  }
+  // The still pictures: See inside keeps the halves pulled out, Compare holds both half open
+  function hold(){
+    const p=rest();clear();heldAt=performance.now();
+    live().forEach(s=>{
+      drop(s);const d=makeDoors(s);d.classList.add('held');
+      [...d.children].forEach((el,i)=>{el.style.transform=doorAt(s,i,p);el.children[0].style.opacity=p<1?1:0;[2,3].forEach((c,j)=>el.children[c].style.opacity=lineTog.checked?[.5,.9][j]:0)});
+      s.pages[current].style.transform=pageAt(p);s.veil.style.opacity=(1-p)*.5;
+    });
+  }
+  // `soft`: Compare's halves come back in from the sides after a change
+  function pose(soft){
+    if(change||soft&&sites[0].doors)return;
+    if(mode==='normal'){sites.forEach(drop);return}
+    hold();if(!soft||mode==='inside'||still.matches)return;
+    const back=(el,frames)=>{const a=el.animate(frames,{duration:520,easing:'cubic-bezier(.2,.7,.2,1)'});a.playbackRate=rate();anims.push(a)};
+    live().forEach(s=>{
+      [...s.doors.children].forEach((el,i)=>{back(el,{transform:[doorAt(s,i,1),doorAt(s,i,.5)]});back(el.children[0],{opacity:[0,1]})});
+      back(s.pages[current],{transform:[pageAt(1),pageAt(.5)]});back(s.veil,{opacity:[0,.25]});
+    });
+  }
+  function finish(){
+    const {then}=change;change=null;clear();
+    if(mode==='inside'||mode==='compare'&&still.matches)hold();else sites.forEach(drop);
+    if(then)then();else later(()=>pose(true),900);
+  }
+  function stop(){timers.forEach(clearTimeout);timers=[];clear();change=null}
+  // The new page is the real one, in its place from the first moment; the copies of the old one lie over it
+  function go(to,then){
+    if(to===current)return;
+    if(change&&!still.matches)sites.forEach(drop); // a change still running ends at once
+    // Halves that a still picture held (longer than a blink) go on to the sides while they fade
+    const was=sites.map(s=>s.doors&&performance.now()-heldAt>100?{d:s.doors,at:[...s.doors.children].map(el=>getComputedStyle(el).transform),dark:getComputedStyle(s.veil).opacity}:null);
+    stop();const old=current;
+    if(still.matches){fade(old,to,then);return}
+    from=old;current=to;change={then};
+    sites.forEach((s,i)=>{if(was[i])s.doors=null});show();play(0);
+    sites.forEach((s,i)=>{
+      if(!was[i])return;
+      const {d,at,dark}=was[i],v=s.veil.cloneNode(),off=(el,frames)=>{const a=el.animate(frames,{duration:200,easing:'ease-out',fill:'both'});a.playbackRate=rate();anims.push(a);return a};
+      [...d.children].forEach((el,j)=>off(el,{transform:[at[j],doorAt(s,j,1)]}));
+      v.style.opacity=dark;d.prepend(v);d.style.zIndex=1;over.push(d);off(d,{opacity:[1,0]}).onfinish=()=>d.remove();
+      s.doors.querySelectorAll('.page').forEach(p=>off(p,{transform:[pageAt(rest()),'none']}));
+    });
+  }
+  // Reduced motion: the old page fades out over the new one, and the views change their still picture under that fade
+  function fade(old,to,then){
+    const olds=live().map(s=>{
+      const g=s.doors||document.createElement('div'),c=s.pages[old].cloneNode(true),v=s.veil.cloneNode();
+      g.className='doors';unreach(c);g.prepend(c,v);s.doors=null;return g});
+    from=old;current=to;change={then};show();if(mode==='normal')sites.forEach(drop);else hold();
+    over=olds;olds.forEach((g,i)=>{live()[i].el.append(g);const a=g.animate({opacity:[1,0]},{duration:250,fill:'both'});a.playbackRate=rate();anims.push(a);if(i===0)a.onfinish=finish});
+  }
+  // A press on a copy never takes the keyboard focus there
+  stage.addEventListener('mousedown',e=>{if(e.target.closest('[aria-hidden="true"]'))e.preventDefault()});
+  stage.addEventListener('click',e=>{
+    const b=e.target.closest('[data-to]');if(!b)return;
+    const to=+b.dataset.to;
+    if(to===current){
+      if(change||!b.closest('.held'))return;
+      current=from;if(still.matches)sites.forEach(drop); // the old page still held there: the same change once more
+    }
+    const title=sites[0].pages[to].querySelector('h3');title.classList.toggle('by-pointer',e.detail>0); // a press shows no ring around the new title, a key does
+    go(to);title.focus({preventScroll:true});
+  });
+  // Show me: the next page, a short stay, and back to the page the run started from
+  $('btn-demo').addEventListener('click',()=>{
+    if(change)sites.forEach(drop);
+    stop();if(home!==null)current=home;home=current;show();
+    go((home+1)%3,()=>later(()=>go(home,()=>{home=null;later(()=>pose(true),500)}),1200));
+  });
+  $('btn-reset').addEventListener('click',()=>{stop();home=null;current=0;from=1;show();pose()});
+  // The visitor took over: the change that runs ends by itself, and nothing follows it
+  function handOver(){if(home===null)return;home=null;if(change)change.then=null;else{timers.forEach(clearTimeout);timers=[];later(()=>pose(true),900)}}
+  document.addEventListener('hb:input',handOver);
+  stage.addEventListener('focusin',e=>{if(e.isTrusted)handOver()});
+  // ── The two views ──
+  const NOTES={inside:document.querySelector('[data-hb-for="inside"]'),compare:document.querySelector('[data-hb-for="compare"]')};
+  const say=(el,t)=>{if(el.textContent!==t)el.textContent=t};
+  function words(){
+    const x=dir==='x',two=`Halves get squeezed makes each half ${x?'narrower, so its words turn thin':'lower, so its words turn flat'}, while Halves slide moves each half away whole`;
+    caps[0].textContent=(x?'Left':'Upper')+' half: a copy of the old page';caps[1].textContent=(x?'Right':'Lower')+' half: a second copy';caps[2].textContent='New page: already here'+(nearTog.checked?', grows a little':'');
+    say(NOTES.compare,still.matches?`Shown still: ${two}.`:`${two}. Follow a link, or press Show me.`);
+    if(still.matches)say(NOTES.inside,'Shown still: the page you leave is two copies, each cut to one half and pulled aside. The new page stands whole behind them from the start.');
+  }
+  // See inside, in the box's own pixels: the small site in the middle, dashed marks where the halves came from, arrows and names
+  function place(){
+    if(mode!=='inside'){site.style.transform='';return}
+    const W=stage.clientWidth,H=stage.clientHeight,x=dir==='x',max=x?Math.min(290,W/2-14):Math.min(290,W*.36);
+    const size=caps.map(c=>{c.style.transform='';c.style.maxWidth=max+'px';return[Math.ceil(c.offsetWidth),c.offsetHeight]});
+    const low=Math.max(size[0][1],size[1][1]),capW=Math.max(...size.map(s=>s[0]));
+    // A half pulled out reaches .485 of the site past its edge and stands 1.1 times as tall there
+    const k=x?Math.min((W-20)/(W*1.98),(H-size[2][1]-low-60)/(H*1.1)):Math.min((H-14)/(H*1.98),(W-capW-66)/(W*1.1)),w=k*W,h=k*H;
+    const cx=x?W/2:(W-capW-54-w*1.1)/2+30+w*.55,cy=x?(H-low+size[2][1])/2-6:H/2,l=cx-w/2,t=cy-h/2,r=l+w,b=t+h;
+    site.style.transform=`translate(${l}px,${t}px) scale(${k})`;
+    const at=(i,a,c)=>{caps[i].style.transform=`translate(${Math.round(a)}px,${Math.round(c)}px)`},fit=(c,i)=>Math.max(6,Math.min(W-size[i][0]-6,c-size[i][0]/2));
+    // An arrow for each half, from the middle of its old place (a dot) to the middle of its new one
+    const head=(X,Y,dx,dy)=>`M${X-dx*7-dy*5} ${Y-dy*7-dx*5}L${X} ${Y}L${X-dx*7+dy*5} ${Y-dy*7+dx*5}`;
+    let far,arrows,dots,lines,cut;
+    if(x){
+      far=w*.27;const y=cy+h*.55+11,top=cy-h*.55-8;
+      arrows=`M${cx-w/4} ${y}H${l-far}${head(l-far,y,-1,0)}M${cx+w/4} ${y}H${r+far}${head(r+far,y,1,0)}`;dots=[[cx-w/4,y],[cx+w/4,y]];
+      lines=`M${cx-w*.2} ${top}V${t-2}`;cut=`M${cx} ${t-4}v-8M${cx} ${b+4}v8`;
+      at(2,fit(cx,2),top-size[2][1]);at(0,fit(l-far,0),y+9);at(1,fit(r+far,1),y+9);
+    }else{
+      far=h*.27;const X=cx-w*.55-12,X2=cx+w*.55+17,mid=cy+h*.2;
+      arrows=`M${X} ${cy-h/4}V${t-far}${head(X,t-far,0,-1)}M${X} ${cy+h/4}V${b+far}${head(X,b+far,0,1)}`;dots=[[X,cy-h/4],[X,cy+h/4]];
+      lines=`M${r+2} ${mid}H${X2}M${X2-14} ${t-far}h14M${X2-14} ${b+far}h14`;cut=`M${l-4} ${cy}h-8M${r+4} ${cy}h8`;
+      [t-far,b+far,mid].forEach((Y,i)=>at(i,X2,Math.max(4,Math.min(H-size[i][1]-4,Y-size[i][1]/2))));
+    }
+    // The new page's last bit of growth: an arrow out of each corner. The cut: a short mark at each of its ends, lit with the line of light
+    const c=[[l,t,-1,-1],[r,t,1,-1],[l,b,-1,1],[r,b,1,1]].map(([X,Y,a,d])=>`M${X+a*3} ${Y+d*3}l${a*8} ${d*8}m${-a*6} 0h${a*6}v${-d*6}`).join('');
+    marks.innerHTML=(nearTog.checked?`<path d="${c}" stroke="#fff"/>`:'')+`<rect x="${l}" y="${t}" width="${w}" height="${h}" stroke="#fff" stroke-dasharray="5 5"/>`+
+      (lineTog.checked?`<path d="${cut}" stroke="#ffe9b0" stroke-opacity=".4" stroke-width="8"/><path d="${cut}" stroke="#fffaea" stroke-width="3"/>`:`<path d="${cut}" stroke="#f4f4f2" stroke-opacity=".7"/>`)+
+      `<path d="${arrows}" stroke="#ffce5a" stroke-width="2.250"/>${dots.map(([X,Y])=>`<circle cx="${X}" cy="${Y}" r="3.500" fill="#ffce5a"/>`).join('')}<path d="${lines}" stroke="#f4f4f2" stroke-opacity=".7"/>`;
+  }
+  // A setting or a new view: a change that runs goes on from the same moment, a still picture is dealt again
+  function redraw(){
+    if(change&&still.matches)finish();
+    if(change)play(anims[0].currentTime);else if(mode==='normal'||!timers.length||still.matches||sites[0].doors)pose();
+    words();place();
+  }
+  document.addEventListener('hb:mode',e=>{mode=e.detail.mode;if(mode!=='compare')drop(sites[1]);redraw()});
+  function measure(){
+    sites.forEach(({el})=>{const w=el.clientWidth,h=el.clientHeight;if(!w)return;
+      [['--w',w],['--h',h],['--mx',Math.round(w/2)],['--my',Math.round(h/2)]].forEach(([k,v])=>el.style.setProperty(k,v+'px'))});
+    if(!change)sites.forEach(s=>s.doors&&[...s.doors.children].forEach((el,i)=>el.style.transform=doorAt(s,i,rest())));
+    place();
+  }
+  function choices(id,pick){
+    const all=document.querySelectorAll('#'+id+' button');
+    all.forEach(b=>b.addEventListener('click',()=>{all.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});pick(b.dataset);redraw()}));
+  }
+  choices('dir-seg',d=>{dir=stage.dataset.dir=d.dir});
+  choices('speed-seg',d=>{const t=changeMs;changeMs=+d.ms;if(change&&!still.matches)anims[0].currentTime*=changeMs/t});
+  // The wait for the light comes or goes in mid-change: the halves stay where they are
+  lineTog.addEventListener('change',()=>{const a=change&&!still.matches&&anims[0],w=.2*changeMs;if(a)a.currentTime=Math.max(0,a.currentTime+(lineTog.checked?w:-w));redraw()});
+  nearTog.addEventListener('change',redraw);
+  slowTog.addEventListener('change',()=>anims.forEach(a=>a.updatePlaybackRate(rate())));
+  unreach(sites[1].el);show();words();
+  const seen=new ResizeObserver(measure);sites.forEach(s=>seen.observe(s.el));measure();
+  document.fonts.ready.then(place);
+</script>
+</body>
+</html>

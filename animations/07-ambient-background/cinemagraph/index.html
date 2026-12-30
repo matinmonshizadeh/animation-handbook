@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cinemagraph: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="A still picture in which one small thing keeps moving. Best for hero pictures. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/07-ambient-background/cinemagraph/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Cinemagraph: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="A still picture in which one small thing keeps moving. Best for hero pictures. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/07-ambient-background/cinemagraph/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Cinemagraph: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="A still picture in which one small thing keeps moving. Best for hero pictures. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cinemagraph", "name": "Cinemagraph", "description": "A still picture in which one small thing keeps moving. Best for hero pictures. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/07-ambient-background/cinemagraph/", "inLanguage": "en", "articleSection": "Ambient & Background", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Ambient & Background, Cinemagraph"}</script>
+  <style>
+    :root{--ui-accent:#ffce5a}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{position:relative;overflow:hidden;background:#17110d}
+    .half{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden}
+    .half.a{display:none}
+    .sway{position:absolute;inset:0}
+    .photo{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0;transition:opacity .4s}
+    .stage.ready .photo{opacity:1}
+    .photo canvas,.edge{position:absolute;display:block}
+    .photo .dry,.photo .wet,.edge{left:0;top:0;width:100%;height:100%}
+    .photo .col,.photo .shade,.edge,.strip,.cap,.lead{display:none}
+    /* Rain outside: the script fades the gray garden and the drops in over the sunny picture */
+    .photo .wet,.photo canvas.rain{opacity:0}
+    /* A small line at the edge, as a café's page would have */
+    .line{position:absolute;left:clamp(14px,2.4vw,24px);bottom:clamp(12px,2vw,18px);color:#fff3df;font:600 clamp(14px,1.6vw,17px)/1.2 var(--hb-font);letter-spacing:.01em;text-shadow:0 1px 4px rgba(24,12,5,.8)}
+    .stage[data-hb-mode="inside"] .line,.stage[data-hb-mode="compare"] .line{display:none}
+    .cap{position:absolute;z-index:4;padding:3px 9px;border-radius:6px;background:rgba(15,11,8,.93);color:#fbf3e4;font:600 13px/1.3 var(--hb-font);white-space:nowrap;pointer-events:none}
+    /* See inside: the still picture gray, the living part in color inside a dashed edge, and the film of that part below */
+    .stage[data-hb-mode="inside"] .half.b{outline:1px solid rgba(255,243,223,.5)}
+    .stage[data-hb-mode="inside"] canvas:is(.dry,.wet,.curtain,.steam,.rain):not(.live){filter:grayscale(1) brightness(.68)}
+    .stage[data-hb-mode="inside"] .col,.stage[data-hb-mode="inside"] .edge,.stage[data-hb-mode="inside"] :is(.strip,.lead,.cap.in){display:block}
+    .stage[data-hb-mode="inside"] :is(.col,.live,.edge){z-index:1}
+    .edge path{fill:none;stroke:#fff3df;stroke-width:2;stroke-dasharray:6 6;stroke-linecap:round;vector-effect:non-scaling-stroke}
+    .lead{position:absolute;z-index:3;width:18px;height:2px;margin-top:-1px;background:#fff3df}
+    .strip{position:absolute;z-index:2}
+    .strip canvas{display:block;width:100%;height:100%;border-radius:3px}
+    .strip i{position:absolute;left:-1.5px;top:2px;width:3px;border-radius:2px;background:var(--ui-accent);box-shadow:0 0 0 1px rgba(15,11,8,.8);will-change:transform}
+    .strip svg{position:absolute;left:0;top:0;width:100%;overflow:visible}
+    .strip path{fill:none;stroke:#fff3df;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+    .stage.narrow .cap.in span{display:block}
+    .mk{display:none;position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px}
+    .mk circle{fill:rgba(15,11,8,.86);stroke:#fff3df;stroke-width:1}.mk path{fill:none;stroke:var(--ui-accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+    /* Compare: on the left, or on top, a second picture in which everything moves */
+    .stage[data-hb-mode="compare"] .half.a,.stage[data-hb-mode="compare"] .shade,.stage[data-hb-mode="compare"] .half.a .mk,.stage[data-hb-mode="compare"] .half.b .mk.on,.stage[data-hb-mode="compare"] .cap.two{display:block}
+    .stage[data-hb-mode="compare"] .half.a canvas.rain{opacity:1}
+    .stage[data-hb-mode="compare"] .half.a :is(.sway,.shade){will-change:transform,opacity}
+    .cap.two{left:10px;top:10px}.cap.second{left:calc(50% + 11px)}
+    .stage.stack .cap.second{left:10px;top:calc(50% + 11px)}
+    @media(max-width:600px){.cap{padding:2px 7px;font-size:12.5px}.line{bottom:4px;left:10px;font-size:14px}.mk{width:18px;height:18px;margin:-9px 0 0 -9px}}
+    @media(prefers-reduced-motion:reduce){.photo{transition:none}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="loop">
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../dot-wave/" rel="prev" aria-label="Previous: Dot Wave"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Dot Wave</span></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">07.29 · Ambient &amp; Background</p>
+    <h1>Cinemagraph</h1>
+    <p class="hb-lede">A still picture in which one small thing keeps moving. Best for hero pictures.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Watch it</h2><p>At first only the steam over the cup moves. Pause it, and it is an ordinary still picture.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage" role="img" aria-label="A still kitchen table by a window in the morning; only the steam over the cup moves"></div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-pause" data-hb-pause data-state="playing"><svg class="hb-ic hb-i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><svg class="hb-ic hb-i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l14 9-14 9z"/></svg><span class="hb-pause-label">Pause</span></button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the gray picture never changes. Only the part in color is a short film, and its last picture fades into its first, so it runs without an end.</p>
+      <p data-hb-for="compare" hidden>Everything moves: rain, curtain, light, steam and the picture itself, so your eye finds no rest. One thing moves: the same picture holds still, and your eye goes to the steam.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting and see the difference as it moves.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="part-lbl">What moves</p>
+        <div class="seg" id="part-seg" role="group" aria-labelledby="part-lbl">
+          <button type="button" data-part="steam" class="on" aria-pressed="true">The steam</button>
+          <button type="button" data-part="curtain" aria-pressed="false">The curtain</button>
+          <button type="button" data-part="rain" aria-pressed="false">Rain on the window</button>
+        </div>
+        <p class="hb-hint">Only one thing moves at a time.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="amt-lbl">How much it moves</p>
+        <div class="seg" id="amt-seg" role="group" aria-labelledby="amt-lbl">
+          <button type="button" data-amt="barely" aria-pressed="false">Barely</button>
+          <button type="button" data-amt="softly" class="on" aria-pressed="true">Softly</button>
+          <button type="button" data-amt="clearly" aria-pressed="false">Clearly</button>
+        </div>
+        <p class="hb-hint">Barely rewards a second look; clearly is seen at once.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="fast-lbl">How fast</p>
+        <div class="seg" id="fast-seg" role="group" aria-labelledby="fast-lbl">
+          <button type="button" data-fast="slowly" aria-pressed="false">Slowly</button>
+          <button type="button" data-fast="normal" class="on" aria-pressed="true">Normal</button>
+        </div>
+        <p class="hb-hint">Slower feels calmer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a cinemagraph to [the large picture at the top of your page]. Use one still picture and let a single small part of it move in an endless loop, such as steam, a curtain or rain on a window, while everything else stays perfectly still. Keep the movement inside a soft-edged area, so nobody sees where it begins. Make the loop seamless by letting its end fade into its start. Take the part, strength and speed from the settings, and keep it calm. Load the still picture first and start the movement once it is ready. Add a pause button, and stop the loop when it is out of view. If the visitor has reduced motion turned on, show only the still picture. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A cinemagraph is a still picture in which one small thing keeps moving: the steam over a cup, a curtain in the breeze, rain on a window. Everything else holds perfectly still, so the eye goes straight to the part that lives. The movement is a short film that repeats without a visible cut, and that quiet surprise is what makes people look twice.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Hero pictures</li><li>Cafés and hotels</li><li>Music pages</li><li>Slow stories</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Pages with a video already</li><li>Small thumbnails</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../ken-burns/"><b>Ken Burns Effect</b><span>The whole photo drifts and zooms instead of one small part</span></a><a class="hb-rel" href="../../06-3d-advanced/volumetric-smoke/"><b>Volumetric Smoke / 3D Noise</b><span>Drifting smoke that fills the whole box</span></a><a class="hb-rel" href="../light-rays/"><b>Light Rays</b><span>Soft beams that sway across a scene</span></a><a class="hb-rel" href="../snow-rain/"><b>Snow / Rain</b><span>Weather that falls over the whole background</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const stage=document.getElementById('stage');
+  // The still picture: a kitchen corner early in the morning, 1600 by 740, light from the window on the left. It is drawn once into
+  // a bitmap and never painted again. wet: rain outside, so the garden is gray and the light on the wall is soft.
+  const seeded=n=>()=>(n=(n*16807)%2147483647)/2147483647;
+  const f=(id,s,m=60)=>`<filter id="${id}" x="-${m}%" y="-${m}%" width="${100+2*m}%" height="${100+2*m}%"><feGaussianBlur stdDeviation="${s}"/></filter>`;
+  const g=(id,dir,...stops)=>`<linearGradient id="${id}" ${dir}>${stops.map(s=>{const [o,c,a]=s.split(' ');return `<stop offset="${o}" stop-color="${c}" stop-opacity="${a||1}"/>`}).join('')}</linearGradient>`;
+  const PATCH='M905 48L1122 113V262L905 197ZM1148 121L1392 194V343L1148 270ZM905 221L1122 286V436L905 371ZM1148 294L1392 367V517L1148 444Z';
+  const POT='M941 342C934 430 908 515 898 566Q897 588 930 598Q1010 614 1090 598Q1123 588 1122 566C1112 515 1086 430 1079 342Z',LID='M934 338C940 306 978 291 1010 291S1080 306 1086 338Q1010 356 934 338Z',HANDLE='M1080 366C1176 346 1186 500 1102 530';
+  const KNOB='M1002 292Q1000 282 1004 279A15 13 0 1 1 1017 279Q1020 282 1018 292Z',SPOUT='M932 482C902 452 880 408 858 352L884 342C900 374 922 392 940 400Z',RIM='M933 339Q1010 358 1087 339';
+  function scene(wet,w){
+    const r=seeded(77),pick=(dry,rain)=>wet?rain:dry;
+    let bokeh='',specks='',leaves='',segs='';
+    for(let i=0;i<34;i++)bokeh+=`<circle cx="${r()*640|0}" cy="${70+r()*330|0}" r="${12+r()*20|0}" fill="${pick(['#fff0b8','#e9f2a0','#ffd98a'],['#dfe8e4','#c9d6d0','#b4c4bd'])[i%3]}" opacity="${(.1+r()*.28).toFixed(2)}"/>`;
+    for(let i=0;i<150;i++){const y=346+r()*245,h=70+(y-340)*.2;specks+=`<ellipse cx="${1010+(r()*2-1)*h|0}" cy="${y|0}" rx="${(.8+r()*1.7).toFixed(1)}" ry="${(.7+r()*1.2).toFixed(1)}"/>`}
+    for(let i=0;i<15;i++){const x=900+r()*330|0,y=20+r()*300+(x-900)*.3|0;leaves+=`<ellipse cx="${x}" cy="${y}" rx="${26+r()*34|0}" ry="${9+r()*9|0}" transform="rotate(${-60+r()*90|0} ${x} ${y})"/>`}
+    for(let i=0;i<9;i++)segs+=`<path transform="rotate(${i*40+8})" d="M0 -4L-11.5 -31Q0 -38 11.5 -31Z"/>`;
+    const cup='M669 500C669 560 676 603 694 617Q760 639 826 617C844 603 851 560 851 500Z';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 740" width="${w}" height="${w*740/1600}"><defs>
+      ${f('b2',1.6)}${f('b3',2.6)}${f('b4',4)}${f('b8',9)}${f('b20',20,150)}${f('b40',42)}
+      <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0035 .085" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .16  0 0 0 0 .08  0 0 0 0 .04  0 2.6 0 0 -1.05"/></filter>
+      ${g('wall','x1="0" x2="1"','0 #2c231d','.16 #4a3b30','.5 #7a6450','.8 #6a5543','1 #43352b')}
+      ${g('side','x1="0" x2="1"','0 #1f1814','1 #352a22')}
+      ${g('sky','x2="0" y2="1"',...pick(['0 #fff3cf','.4 #e6e3a4','1 #7f9a55'],['0 #cfd8d8','.45 #9fb0aa','1 #5f7568']))}
+      ${g('frame','x2="0" y2="1"','0 #6b5b4b','1 #a08b73')}
+      ${g('table','x2="0" y2="1"','0 #a8744a','.35 #865634','1 #3f2517')}
+      ${g('sun','x1="0" x2="1"','0 #ffe0a0 0','.25 #ffd88f .75','.7 #ffc97c .6','1 #ffc070 0')}
+      ${g('enamel','x1="0" x2="1"','0 #2e4a60','.07 #86a9bf','.2 #4f7791','.45 #2b4b63','.78 #162a3b','.93 #13212d','1 #3d4a50')}
+      ${g('lid','x1="0" x2="1"','0 #2e4a60','.12 #96b6c9','.32 #4c738c','.7 #1b3245','1 #26343e')}
+      ${g('cream','x1="0" x2="1"','0 #cbbca2','.1 #fff8e8','.34 #f5ead6','.62 #cfbfa6','.86 #8d7c6b','1 #a78b6c')}
+      ${g('inner','x1="0" x2="1"','0 #8a7867','.5 #c9b89f','1 #fff4de')}
+      ${g('linen','x1="0" y1="0" x2="1" y2="1"','0 #fbf1de','.5 #e6d7bd','1 #a99478')}
+      ${g('cover','x1="0" x2="1"','0 #c2603f','.5 #a34a31','1 #6f2f22')}
+      ${g('pages','x1="0" x2="1"','0 #fdf2da','1 #a8957a')}
+      <radialGradient id="lemon" cx=".32" cy=".3" r=".8"><stop offset="0" stop-color="#fff08a"/><stop offset=".45" stop-color="#f6c82c"/><stop offset="1" stop-color="#a86a12"/></radialGradient>
+      <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#120a05" stop-opacity="0"/><stop offset="1" stop-color="#120a05" stop-opacity=".62"/></radialGradient>
+      <clipPath id="glass"><path d="M-10 -62L600 68V466L-10 521Z"/></clipPath><clipPath id="cp"><path d="${POT}"/></clipPath><clipPath id="cc"><path d="${cup}"/></clipPath>
+      <clipPath id="cw"><path d="${PATCH}"/></clipPath></defs>
+      <rect x="680" width="920" height="740" fill="url(#wall)"/><rect width="690" height="740" fill="url(#side)"/><rect x="660" width="60" height="740" fill="#1b1410" opacity=".55" filter="url(#b20)"/>
+      <g clip-path="url(#glass)"><rect x="-10" y="-70" width="620" height="600" fill="url(#sky)"/>
+        <g filter="url(#b20)">${pick(`<circle cx="190" cy="90" r="120" fill="#fffbe6"/><path fill="#8fab56" d="M-20 230Q90 150 190 240T400 200 620 230V540H-20Z"/><path fill="#5d7d3a" d="M-20 340Q110 270 250 350T470 300 620 330V540H-20Z"/><path fill="#36542a" d="M-20 450Q150 390 330 450T620 420V540H-20Z"/><ellipse cx="470" cy="150" rx="120" ry="80" fill="#a9bf5e"/><ellipse cx="40" cy="170" rx="80" ry="110" fill="#6f8f45"/><circle cx="420" cy="380" r="26" fill="#f0a08a"/><circle cx="130" cy="400" r="22" fill="#fbe3ef"/>`,
+          `<circle cx="190" cy="90" r="120" fill="#e8eded"/><path fill="#7f968a" d="M-20 230Q90 150 190 240T400 200 620 230V540H-20Z"/><path fill="#5a7264" d="M-20 340Q110 270 250 350T470 300 620 330V540H-20Z"/><path fill="#3b5046" d="M-20 450Q150 390 330 450T620 420V540H-20Z"/><ellipse cx="470" cy="150" rx="120" ry="80" fill="#93a89b"/><ellipse cx="40" cy="170" rx="80" ry="110" fill="#6d8478"/><circle cx="420" cy="380" r="26" fill="#a08c86"/><circle cx="130" cy="400" r="22" fill="#b9b4b9"/>`)}</g>
+        <g filter="url(#b3)">${bokeh}</g></g>
+      <g filter="url(#b3)"><path fill="none" stroke="url(#frame)" stroke-width="30" d="M-10 -62L600 68V466L-10 521Z"/><path stroke="#c9b494" stroke-width="5" fill="none" opacity=".8" d="M583 78V456L-10 507"/>
+        <path fill="url(#frame)" d="M322 0H341V500H322ZM-10 232L600 272V286L-10 250Z"/><path stroke="${pick('#fff1c4','#dfe6e4')}" stroke-width="4" opacity=".75" fill="none" d="M323 8V492M-10 233L598 273"/>
+        <path fill="${pick('#f3dcae','#aeb3ab')}" d="M-10 532L606 474 616 480 616 503 -10 560Z"/></g>
+      <ellipse cx="260" cy="180" rx="330" ry="250" fill="${pick('#ffe9a8','#dfe9ea')}" opacity="${pick(.2,.12)}" filter="url(#b40)"/>
+      <path fill="${pick('#ffc56e','#c9cfcb')}" opacity="${pick(.5,.12)}" filter="url(#b40)" d="${PATCH}"/>
+      <path fill="${pick('#ffdc9b','#d3d8d2')}" opacity="${pick(.9,.13)}" filter="url(#${pick('b4','b8')})" d="${PATCH}"/>
+      <g filter="url(#b8)"><g clip-path="url(#cw)"><g fill="#8a6442" opacity="${pick(.62,.1)}">${leaves}</g><path fill="#5b4130" opacity="${pick(.75,.16)}" d="M1075 330C1120 300 1190 306 1206 330 1210 420 1240 500 1250 560H1040C1060 480 1078 400 1075 330Z"/></g></g>
+      <rect y="500" width="1600" height="240" fill="url(#table)"/><rect y="500" width="1600" height="240" filter="url(#grain)" opacity=".8"/>
+      <g stroke="#2a170d" stroke-width="3" opacity=".55" filter="url(#b2)"><path d="M0 548L1600 549"/><path d="M0 622L1600 623" stroke-width="4"/></g><path d="M0 501.500L1600 502" stroke="#e2b07c" stroke-width="4" opacity=".55" filter="url(#b2)"/>
+      <path fill="url(#sun)" opacity="${pick(.62,.1)}" filter="url(#b20)" d="M560 506H1600V640L1240 690 520 660Z"/>
+      <path fill="${pick('#ffdf9e','#d5dfdf')}" opacity="${pick(.42,.3)}" filter="url(#b20)" d="M20 506H300V640L40 740ZM345 506H560L500 640 330 700Z"/>
+      <ellipse cx="150" cy="672" rx="290" ry="70" fill="#1d0f07" opacity=".5" filter="url(#b20)"/>
+      <path fill="#1d0f07" opacity=".5" filter="url(#b8)" d="M610 600Q900 560 1230 590L1330 690Q900 720 560 700Z"/>
+      <path fill="url(#linen)" d="M640 566Q760 548 900 552T1190 548Q1232 600 1296 672 1200 690 1110 682T880 692 700 672 578 670Q560 669 570 656 614 610 640 566Z"/>
+      <g fill="none" stroke="#3c5f78" stroke-width="5" opacity=".75"><path d="M655 578Q770 560 900 564T1184 560"/><path stroke-width="2" d="M650 587Q770 569 900 573T1190 569"/><path d="M582 657Q640 654 706 658T880 677 1110 667 1272 658"/><path stroke-width="2" d="M594 646Q650 644 706 648T880 667 1110 657 1262 649"/></g>
+      <g filter="url(#b8)" fill="none" stroke-linecap="round"><path stroke="#8f7a60" stroke-width="16" opacity=".6" d="M700 640Q718 658 706 674M880 640Q876 670 884 694M1106 620Q1120 650 1112 684M1200 570Q1220 620 1262 664M650 590Q640 626 608 656"/><path stroke="#fffaf0" stroke-width="12" opacity=".8" d="M730 646Q746 664 736 678M912 640Q908 670 914 690M1070 640Q1078 660 1072 682"/></g>
+      <path fill="#2a1a10" opacity=".55" filter="url(#b8)" d="M930 588L1090 604 1330 560 1300 520 1100 540Z"/><path fill="#2a1a10" opacity=".6" filter="url(#b4)" d="M905 588Q1010 624 1120 590L1150 582 1120 610Q1010 632 910 604Z"/>
+      <path fill="none" stroke="#14222e" stroke-width="19" stroke-linecap="round" d="${HANDLE}"/><path fill="none" stroke="#5c8199" stroke-width="5" stroke-linecap="round" opacity=".85" d="M1084 361C1170 346 1178 470 1118 514" filter="url(#b2)"/>
+      <path fill="#213d52" d="${SPOUT}"/><path fill="#8fb1c6" opacity=".85" filter="url(#b2)" d="M916 456C896 430 880 398 864 356L871 353C888 392 902 416 922 438Z"/><path fill="#0b141b" d="M856 353L886 340 887 346 859 358Z"/>
+      <path fill="url(#enamel)" d="${POT}"/><g clip-path="url(#cp)"><g fill="#dfeaf0" opacity=".5">${specks}</g>
+        <path fill="#0a141d" opacity=".55" filter="url(#b8)" d="M880 575Q1010 612 1140 575V620H880Z"/><path fill="#05090d" opacity=".5" filter="url(#b4)" d="M930 336H1090V356Q1010 372 930 356Z"/>
+        <g fill="${pick('#fff6dc','#e3ecee')}" filter="url(#b2)" opacity=".85"><path d="M962 382L984 385 980 432 955 428ZM990 386L1006 387 1003 434 986 433ZM954 436L979 440 974 494 946 489ZM985 441L1002 442 999 496 980 495Z"/></g>
+        <path fill="#d99a5c" opacity=".4" filter="url(#b8)" d="M1096 430L1130 560 1112 590 1080 480Z"/></g>
+      <path fill="none" stroke="#0c151c" stroke-width="7" stroke-linecap="round" d="M899 580Q915 594 940 599 1010 612 1080 599 1106 594 1121 580"/>
+      <path fill="url(#lid)" d="${LID}"/><path fill="none" stroke="#0c151c" stroke-width="7" stroke-linecap="round" d="${RIM}"/><path fill="#fff" opacity=".7" filter="url(#b2)" d="M956 322Q964 305 990 300L992 306Q972 312 966 326Z"/>
+      <path fill="#1c120c" d="${KNOB}"/><ellipse cx="1005" cy="264" rx="4" ry="3" fill="#f0d6b0" opacity=".8" filter="url(#b2)"/>
+      <path fill="#2a1a10" opacity=".55" filter="url(#b8)" d="M700 606L826 624 1000 598 960 574 850 580Z"/><path fill="#2a1a10" opacity=".6" filter="url(#b4)" d="M690 612Q760 642 836 612L866 604 840 628Q760 652 700 630Z"/>
+      <path fill="none" stroke="#7d6d5c" stroke-width="15" d="M842 526C908 512 912 586 838 592"/><path fill="none" stroke="#f1e4cc" stroke-width="7" d="M842 523C904 510 906 580 842 588"/><path fill="none" stroke="#22384a" stroke-width="3" d="M846 518C918 504 922 592 842 599"/>
+      <path fill="url(#cream)" d="${cup}"/><g clip-path="url(#cc)"><path fill="#6b5a4b" opacity=".45" filter="url(#b8)" d="M660 604Q760 640 860 600V650H660Z"/><path fill="#fff" opacity=".85" filter="url(#b4)" d="M688 540L700 540 706 600 698 604Z"/><path fill="#5a4a3c" opacity=".3" filter="url(#b4)" d="M660 500Q760 532 860 500V510Q760 544 660 512Z"/></g>
+      <ellipse cx="760" cy="500" rx="91" ry="18" fill="url(#inner)"/><path fill="#5d4a3b" opacity=".5" filter="url(#b4)" d="M672 500A88 16 0 0 1 760 484V498Z"/><ellipse cx="760" cy="506" rx="79" ry="12.500" fill="#26120a"/><path fill="${pick('#ffe2ab','#ced8d8')}" opacity=".75" filter="url(#b2)" d="M700 507Q712 499 744 497L742 502Q722 504 712 511Z"/><path fill="none" stroke="#7a4a25" stroke-width="2" opacity=".8" d="M684 509A79 12.500 0 0 0 836 509"/>
+      <ellipse cx="760" cy="500" rx="91" ry="18" fill="none" stroke="#22384a" stroke-width="6"/><path fill="#1a222a" d="M836 512l9 -4 3 5 -7 5z"/><path fill="none" stroke="#a9c3d3" stroke-width="2" opacity=".9" d="M671 503A91 18 0 0 0 730 517"/>
+      <g transform="translate(0 -30)"><path fill="#1d0f07" opacity=".55" filter="url(#b8)" d="M410 612Q470 640 560 622L640 600 560 588Z"/><path fill="url(#lemon)" d="M392 590C402 560 436 548 470 550 504 552 528 566 536 580 548 584 552 592 546 600 536 604 532 608 526 616 506 636 470 640 440 632 412 626 392 612 392 590Z"/><path fill="#fffbd0" opacity=".7" filter="url(#b4)" d="M420 578Q438 560 470 560L468 568Q440 572 428 588Z"/></g>
+      <g transform="translate(0 -39)"><path fill="#1d0f07" opacity=".6" filter="url(#b8)" d="M470 690Q520 714 590 690L660 664 590 650Z"/><path fill="#c98a14" d="M470 654C470 620 500 604 530 606 566 610 584 640 578 668 572 694 548 702 524 700 492 698 470 684 470 654Z"/>
+        <g transform="translate(519 654) rotate(-8) scale(1.17 1.1)"><circle r="41" fill="#f3c02a"/><circle r="38.500" fill="#fff4cd"/><g fill="#ffd843" stroke="#fff0bd" stroke-width="1.500" stroke-linejoin="round">${segs}</g><g fill="#fff6b8" opacity=".55" filter="url(#b2)"><path d="M-24 -18Q-12 -32 4 -30L0 -22Q-14 -22 -20 -10Z"/></g><circle r="3.500" fill="#fff4cd"/></g></g>
+      <g><path fill="#1d0f07" opacity=".6" filter="url(#b8)" d="M1240 650L1300 712 1600 690V630Z"/><path fill="url(#pages)" d="M1244 634L1300 676 1586 650V672L1300 700 1244 656Z"/><g stroke="#8f7a5c" stroke-width="1.200" opacity=".6"><path d="M1302 683L1586 657M1302 689L1586 663M1302 694L1586 668"/></g>
+        <path fill="#5b261b" d="M1238 652L1300 699 1592 672V680L1300 709 1236 660Z"/><path fill="url(#cover)" d="M1240 626L1498 604 1592 646 1300 674Z"/><path fill="none" stroke="#f0c48c" stroke-width="2" opacity=".6" d="M1262 629L1494 610 1566 643 1306 665Z"/><path fill="#e9c98f" d="M1240 626L1300 674V680L1238 632Z" opacity=".7"/>
+        <g transform="translate(1410 628)"><path fill="none" stroke="#2a0f0a" stroke-width="5" opacity=".5" filter="url(#b2)" d="M-60 12a34 14 0 1 0 68 0a34 14 0 1 0 -68 0M20 8a34 14 0 1 0 68 0a34 14 0 1 0 -68 0"/><g fill="none" stroke="#1d1410" stroke-width="4.500"><ellipse cx="-34" cy="-2" rx="33" ry="15" fill="#ffe6bd" fill-opacity=".22"/><ellipse cx="46" cy="-8" rx="33" ry="15" fill="#ffe6bd" fill-opacity=".22"/><path d="M-1 -6Q6 -14 13 -9M-66 -6L-40 -34 -20 -36M78 -14L70 -42 50 -46"/></g><path fill="none" stroke="#fff" stroke-width="3" opacity=".8" stroke-linecap="round" d="M-56 -6Q-48 -13 -36 -13M24 -12Q32 -19 44 -19"/></g></g>
+      <rect width="1600" height="740" fill="url(#vig)"/></svg>`;
+  }
+  // Smooth noise from -1 to 1, one bump per unit, read from a table made once
+  const NT=(()=>{const t=new Float32Array(262144),r=seeded(5),l=Array.from({length:1024},()=>r()*2-1),e=k=>k*k*k*(k*(k*6-15)+10);
+    for(let y=0;y<512;y++)for(let x=0;x<512;x++){const i=x>>4,j=y>>4,a=e((x&15)/16),b=e((y&15)/16),q=(m,n)=>l[(n&31)*32+(m&31)];
+      t[y*512+x]=(q(i,j)*(1-a)+q(i+1,j)*a)*(1-b)+(q(i,j+1)*(1-a)+q(i+1,j+1)*a)*b}return t})();
+  function noise(x,y){x=x*16+8192;y=y*16+8192;const i=x|0,j=y|0,a=x-i,b=y-j,p=(j&511)<<9,q=((j+1)&511)<<9,m=i&511,n=(i+1)&511;
+    return (NT[p+m]*(1-a)+NT[p+n]*a)*(1-b)+(NT[q+m]*(1-a)+NT[q+n]*a)*b}
+  const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+  // The loop: a film of LOOP seconds whose last FADE seconds dissolve into the FADE seconds before its start. share(u) says how much
+  // of the start shows at the time u; the start is the same film one LOOP earlier, so the cut is never seen.
+  const LOOP=10,FADE=2.2,share=u=>sm(LOOP-FADE,LOOP,u);
+  // The steam, one row of it: threads that all start at the cup and run upward, bent by noise that rises with them, over a soft body.
+  // Low down they bend little and all alike, so they leave the cup calmly; higher up (up) each one curls by itself.
+  // A thread is never drawn finer than the grid (m0 and n0 are its place one step to the left), so none breaks into dots.
+  function wisps(Z,at,w,v,t,k,share){
+    const V=v/Math.min(1,.4+.6*k);if(V>=1)return;
+    const s=v*3-t*.62+36.5,up=sm(.08,.7,v),curl=.82+.4*Math.min(k,1.5),warp=curl*up,bend=curl*(.1+.95*sm(0,.8,v)),wd=.23+.3*Math.pow(v,.8)*(.72+.28*k),mid=(noise(s*.55,3.3)*.62+noise(s*1.2,9.1)*.12)*(.35+.4*k)*Math.pow(v,1.15);
+    const fade=share*sm(.01,.12,v)*Math.pow(1-V,.7)*sm(1,.55,V)*(.42+.62*Math.min(k,1)+.42*Math.max(0,k-1));
+    const from=Math.max(0,Math.floor((mid-1.85*wd+1)/2*w)),to=Math.min(w,Math.ceil((mid+1.85*wd+1)/2*w));let m0=9,n0=9;
+    for(let i=from;i<to;i++){
+      const x=(i+.5)/w*2-1,X=(x-mid)/wd;let e=1-X*X/3.4,side=Math.min(1,(1-Math.abs(x))*3.6);if(e<=0)continue;
+      const p=noise(X*.6+11+t*.09,s*.62+5),b=noise(X*.5+31-t*.07,s*.5+p*.45*warp),q=noise(X*(.1+.24*up)+p*.3*warp,s*.46+b*.36*warp),o=noise(X*(.15+.33*up)-b*.45*warp+50,s*.56-t*.05);
+      const m=X*.55+q*1.5*bend+.06,n=X*.75+(o*1.25+q*.5)*bend+.45,wm=Math.max(.3,Math.abs(m-m0)*2.1),wn=Math.max(.24,Math.abs(n-n0)*2.1);
+      let g=1-Math.abs(m-Math.floor(m+.5))/wm,z=.24+b*.42+q*.24;if(z<0)z=0;if(m0<9&&g>0)z+=g*g*(3-2*g)*.24/wm;
+      g=1-Math.abs(n-Math.floor(n+.5))/wn;if(n0<9&&g>0)z+=g*g*(3-2*g)*.082/wn;
+      m0=m;n0=n;Z[at+i]+=z*e*e*fade*side;
+    }
+  }
+  // The curtain, one row of it: folds that sway and ripple. L and R are its two edges there, r how far its folds have run.
+  function cloth(d,o,w,v,L,R,hang,t,t0,a){
+    const iw=1/(R-L),y=1-.18*Math.abs(v-.4),r=262-40*gray,g=240-16*gray,b=196+22*gray;
+    for(let i=0;i<w;i++,o+=4){
+      const x=470+(i+.5)/w*300;if(x<L-3||x>R+3){d[o+3]=0;continue}
+      const p=(x-L)*iw,edge=Math.min(1,(x-L+3)/9,(R+3-x)/9);let run=noise(p*1.8-t*.42,v*1.6-t*.22+4);if(a>0)run+=(noise(p*1.8-t0*.42,v*1.6-t0*.22+4)-run)*a;
+      const ph=6.283*(4.6*p+.55*noise(p*2.7+3,v*.55+1))+hang*2.1*run,fold=.5+.5*Math.sin(ph+.5*Math.cos(ph)),u=1-fold,deep=u*u*u;
+      let glow=(660-x-(v-.5)*20)/85;glow=glow<0?0:glow>1?1:glow*glow*(3-2*glow);
+      const lit=(.36+.64*glow)*(.72+.28*fold+.07*Math.sin(ph*2.3+v*3)-.16*deep)*(1-.22*Math.max(0,1-Math.min(p,1-p)*24))*y;
+      d[o]=r*lit+18;d[o+1]=g*lit+12;d[o+2]=b*lit+8;d[o+3]=255*edge*edge*(3-2*edge)*(.86+.12*deep);
+    }
+  }
+  const image=(P,c)=>{const w=c.canvas.width,h=c.canvas.height;return P.im&&P.im.width===w&&P.im.height===h?P.im:(P.im=c.createImageData(w,h))};
+  // The three things that can move, each in its own rectangle of the picture. draw(ctx,u,k) paints the film's picture at the time u with
+  // the strength k (1 is Softly).
+  const PARTS={
+    steam:{box:[590,96,340,414],step:4.2,draw(c,u,k){
+      const im=image(this,c),d=im.data,w=im.width,h=im.height,a=share(u),warm=232+15*gray;
+      const Z=this.Z&&this.Z.length===w*h?this.Z.fill(0):(this.Z=new Float32Array(w*h));
+      for(let j=0;j<h;j++){const v=1-(j+.5)/h;if(a<1)wisps(Z,j*w,w,v,u,k,1-a);if(a>0)wisps(Z,j*w,w,v,u-LOOP,k,a)}
+      for(let i=0,o=0;i<Z.length;i++,o+=4){d[o]=255;d[o+1]=248;d[o+2]=warm;d[o+3]=Z[i]>0?255*(1-Math.exp(-1.55*Z[i])):0}
+      c.putImageData(im,0,0)}},
+    curtain:{box:[470,0,300,500],step:3.6,draw(c,u,k){
+      const im=image(this,c),d=im.data,w=im.width,h=im.height,a=share(u);
+      // Its movement is blended, not its picture, so the cloth never shows double
+      const both=fn=>a<=0?fn(u):fn(u)*(1-a)+fn(u-LOOP)*a;
+      for(let j=0;j<h;j++){
+        const v=(j+.5)/h,hang=Math.pow(v,1.5)*k;
+        cloth(d,j*w*4,w,v,552-v*22+hang*both(t=>22*Math.sin(t*.95-v*1.5)+12*noise(t*.55-v*.9,2.2)),640+v*62+hang*both(t=>30*Math.sin(t*.95-v*1.9-.5)+18*noise(t*.6-v,7.7)),hang,u,u-LOOP,a);
+      }
+      c.putImageData(im,0,0);
+      // The cup stands in front of its foot
+      const z=w/300;c.save();c.setTransform(z,0,0,z,-470*z,0);c.globalCompositeOperation='destination-out';c.beginPath();c.ellipse(760,500,94,21,0,0,7);c.fill();c.restore()}},
+    rain:{box:[0,0,606,500],step:0,draw(c,u,k){
+      const W=c.canvas.width,z=W/606,a=share(u);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,c.canvas.height);c.setTransform(z,0,0,z,0,0);
+      c.save();inPanes(c);
+      if(a<1)this.run(c,u,k,1-a);if(a>0)this.run(c,u-LOOP,k,a);c.restore()},
+      run(c,t,k,alpha){
+        t+=100;const n=4+k*9;c.lineCap='round';
+        c.strokeStyle='#eef5f6';c.lineWidth=1.3;c.globalAlpha=alpha*.2;c.beginPath();
+        for(let i=0;i<10+k*22;i++){const s=(t*(1.1+DROPS[i].b*.5)+DROPS[i].a*7)%1,x=DROPS[i].c*640-10,y=s*640-80;c.moveTo(x,y);c.lineTo(x-5,y+46)}c.stroke();
+        for(let i=0;i<n&&i<22;i++){
+          const D=DROPS[i],on=Math.min(1,n-i),s=t/(5+D.a*5)+D.b,m=Math.floor(s),q=s-m,rr=seeded(i*131+m*17+7);rr();
+          const x0=D.x+(rr()-.5)*34,y0=rr()*190-60,R=(4.4+rr()*4.2)*(1-x0/2600),X=y=>x0+6*noise(y*.022+i*3,m*1.7);
+          // A drop waits, gathers and slips on: it falls faster and faster, with short stops
+          const y=y0+560*(q*q*.55+q*.45+.02*Math.sin(q*22+D.a*6)),x=X(y),A=alpha*on*sm(0,.06,q),top=Math.max(y0,y-60-D.c*110);
+          for(let j=1;j<11;j++){const yj=y-20-j*19-7*noise(j*2.3,i),age=(y-yj)/240;if(yj<y0||age>1)continue;c.globalAlpha=A*(1-age);const e=R*(.2+.3*Math.abs(noise(j*1.9+i,5)));c.drawImage(DROP,X(yj)-e*1.5,yj-e*1.5,e*3,e*3)}
+          c.globalAlpha=A*.75;c.save();c.transform(1,0,(x-X(top))/Math.max(1,y-top),1,0,0);c.drawImage(TRAIL,x-(x-X(top))/Math.max(1,y-top)*y-R*.8,top,R*1.6,y-top);c.restore();
+          c.globalAlpha=A;c.drawImage(DROP,x-R*1.5,y-R*1.9,R*3,R*3.6);
+        }c.globalAlpha=1}}
+  };
+  const PANES=[[-10,-46,322,-11,322,243,-10,217],[341,-9,583,17,583,268,341,247],[-10,252,322,272,322,476,-10,506],[341,274,583,288,583,453,341,474]];
+  const inPanes=c=>{c.beginPath();for(const p of PANES){c.moveTo(p[0],p[1]);for(let i=2;i<8;i+=2)c.lineTo(p[i],p[i+1]);c.closePath()}c.clip()};
+  const DROPS=(()=>{const r=seeded(23),xs=[470,140,400,250,540,60,365,510,200,440,300,20,570,110,490,280,420,170,350,525,90,240];return Array.from({length:52},(_,i)=>({x:xs[i]||0,a:r(),b:i*.618%1,c:r()}))})();
+  // One drop on the glass: a tiny lens that shows the sky at its foot and the dark ground at its head
+  const TRAIL=(()=>{const c=document.createElement('canvas');c.width=16;c.height=128;const x=c.getContext('2d'),q=x.createLinearGradient(0,0,0,128),e=x.createLinearGradient(0,0,16,0);
+    q.addColorStop(0,'rgba(240,248,248,0)');q.addColorStop(1,'rgba(240,248,248,.8)');x.fillStyle=q;x.beginPath();x.moveTo(8,0);x.lineTo(14,128);x.lineTo(2,128);x.fill();
+    e.addColorStop(.3,'rgba(20,34,32,0)');e.addColorStop(.9,'rgba(20,34,32,.5)');x.globalCompositeOperation='source-atop';x.fillStyle=e;x.fillRect(0,0,16,128);return c})();
+  const DROP=(()=>{const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d');
+    let q=x.createLinearGradient(0,8,0,40);q.addColorStop(0,'rgba(28,44,40,.78)');q.addColorStop(.45,'rgba(120,146,140,.42)');q.addColorStop(1,'rgba(246,252,252,.95)');
+    x.fillStyle=q;x.beginPath();x.moveTo(24,8);x.bezierCurveTo(33,9,40,18,40,26);x.arc(24,26,16,0,Math.PI);x.bezierCurveTo(8,18,15,9,24,8);x.fill();
+    x.fillStyle='rgba(255,255,255,.95)';x.beginPath();x.ellipse(18,18,3.2,4.4,.5,0,7);x.fill();return c})();
+  let part='steam',strength='softly',fast=1,slow=false,paused=false,mode='normal',wet=false,gray=0,ready=false,seen=true,last=null,raf=0,scale=1,tick=0,cost=0;
+  const AMT={barely:.45,softly:1,clearly:1.75},FRAME=1000/60;let amt=1;const K={rain:1,curtain:1,steam:1};
+  // U: where each film is, and K: how strong. The two that stand still wait at their picture. V: the same three in Compare's first half, all running.
+  const NAMES=['rain','curtain','steam'],U={steam:3,curtain:1.4,rain:4},V={steam:3,curtain:1.4,rain:4,sway:.25};
+  const phoneMQ=matchMedia('(max-width:600px),(max-height:500px)'),reduceMQ=matchMedia('(prefers-reduced-motion: reduce)');
+  const make=(tag,cls,html='')=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e};
+  // Compare's small marks: arrows show which way each thing moves, the sun that the light comes and goes
+  const SIDE='M5 12H19M8.500 8.500L5 12L8.500 15.500M15.500 8.500L19 12L15.500 15.500',MARKS=[['rain',470,330,'M12 5V19M8.500 15.500L12 19L15.500 15.500'],['curtain',606,400,SIDE],['steam',872,232,'M12 19V5M8.500 8.500L12 5L15.500 8.500'],['light',1100,215,'M12 8.500a3.500 3.500 0 1 0 .01 0M12 4V5M12 19V20M4 12H5M19 12H20M6.300 6.300L7 7M17 17L17.700 17.700M17.700 6.300L17 7M7 17L6.300 17.700']];
+  const LIGHT=[880,20,540,480];
+  // One picture: the still bitmap (dry and, once it is wanted, wet) and over it three small canvases, of which one is alive
+  function view(cls){
+    const el=make('div','half '+cls,'<div class="sway"><div class="photo"><canvas class="dry"></canvas><canvas class="wet"></canvas><canvas class="col"></canvas><canvas class="shade"></canvas>'+NAMES.map(n=>`<canvas class="${n}"></canvas>`).join('')+
+      '<svg class="edge" viewBox="0 0 1600 740"><path/></svg>'+MARKS.map(([n,x,y,d])=>`<svg class="mk ${n}" style="left:${x/16}%;top:${y/7.4}%" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.500"/><path d="${d}"/></svg>`).join('')+'</div></div>'),v={el,photo:el.querySelector('.photo'),c:{}};
+    for(const n of [...NAMES,'dry','wet','col','shade'])v.c[n]=el.querySelector('.'+n).getContext('2d');
+    for(const n of NAMES)fit(v.c[n].canvas,PARTS[n].box);
+    fit(v.c.shade.canvas,LIGHT);
+    stage.append(el);return v;
+  }
+  const fit=(c,b)=>{c.style.cssText=`left:${b[0]/16}%;top:${b[1]/7.4}%;width:${b[2]/16}%;height:${b[3]/7.4}%`};
+  const all=view('a'),main=view('b'),still={},done={};
+  all.el.inert=true;all.el.setAttribute('aria-hidden','true');
+  // See inside: the dashed edge of the living part, where its caption's line starts, and what its film pictures show (middle, top, height)
+  const LIVE={steam:{d:'M664 508C632 420 606 232 676 140Q760 74 846 140C916 232 888 420 856 508Q760 534 664 508Z',at:[864,165],film:[762,96,470],x0:540},
+    curtain:{d:'M536 4L666 4C676 190 742 360 770 499L484 499C510 330 534 170 536 4Z',at:[682,110],film:[624,0,505],x0:430},
+    rain:{d:'M8 6L596 72V462L8 514Z',at:[596,110],film:[476,300,150],x0:225}};
+  const strip=make('div','strip','<canvas></canvas><i></i><svg><path/></svg>'),film=strip.firstChild.getContext('2d'),mark=strip.children[1];
+  const cap=(cls,t)=>{const p=make('p','cap '+cls,t);p.dataset.hbCaption='';stage.append(p);return p};
+  stage.append(strip);
+  const capStill=cap('in','One still picture'),capLive=cap('in','Only this part <span>is a film</span>'),capLoop=cap('in','The end fades into the start'),reel=document.createElement('canvas').getContext('2d');
+  cap('two first','Everything moves');cap('two second','One thing moves');
+  const lead=make('i','lead');stage.append(lead);
+  stage.append(make('p','line','Open from seven.'));
+  // Covers the box W by H with the picture, vw by vh of it at least, the point (cx, cy) in the middle where the edges allow it
+  function place(v,W,H,vw,vh,cx,cy){
+    const s=Math.max(W/vw,H/vh),x=Math.min(0,Math.max(W-1600*s,W/2-cx*s)),y=Math.min(0,Math.max(H-740*s,H/2-cy*s));
+    v.s=s;v.photo.style.cssText=`width:${1600*s}px;height:${740*s}px;transform:translate(${x}px,${y}px)`;return{s,x,y};
+  }
+  // Draws the still picture at the box's own sharpness, then a little film grain over it. It is made out of sight, a piece in a frame,
+  // so a film that runs meanwhile goes on
+  const pause=()=>new Promise(r=>requestAnimationFrame(r));
+  function paint(kind){
+    const w=Math.round(1600*scale*Math.min(2,devicePixelRatio||1));if(still[kind]&&still[kind].w>=w*.95)return still[kind].p;
+    const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(scene(kind==='wet',w));
+    const p=im.decode().catch(()=>new Promise(r=>{if(im.complete)r();else im.onload=r})).then(async()=>{
+      const c=document.createElement('canvas'),x=c.getContext('2d'),h=c.height=Math.round(w*740/1600);c.width=w;await pause();x.drawImage(im,0,0,w,h);await pause();
+      const g=document.createElement('canvas');g.width=g.height=160;const gx=g.getContext('2d'),d=gx.createImageData(160,160),r=seeded(3);
+      for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=r()>.5?255:0;d.data[i+3]=r()*9}gx.putImageData(d,0,0);x.fillStyle=x.createPattern(g,'repeat');x.fillRect(0,0,w,h);
+      // Drops that cling to the glass belong to the still picture of the rain
+      if(kind==='wet'){x.scale(w/1600,w/1600);inPanes(x);for(let i=0;i<230;i++){if(i%50===49)await pause();const e=1.2+Math.pow(r(),4)*6.5,X=r()*600,Y=r()*520-20;x.globalAlpha=.45+r()*.5;x.drawImage(DROP,X-e*1.5,Y-e*1.6,e*3,e*3.2)}}
+      if(still[kind].w!==w)return still[kind].p;
+      const y=main.c[kind];y.canvas.width=w;y.canvas.height=h;y.drawImage(c,0,0);done[kind]=true;if(ready)dress();
+    });
+    still[kind]={w,p};return p;
+  }
+  // The rainy picture comes in over the sunny one, and the curtain grays with it
+  function tint(){const o=sm(0,1,gray);main.c.wet.canvas.style.opacity=main.c.rain.canvas.style.opacity=all.c.wet.canvas.style.opacity=o}
+  let roll=0;
+  const show=(v,n,u,k)=>PARTS[n].draw(v.c[n],u,k),bitmap=()=>main.c[wet&&done.wet?'wet':'dry'].canvas;
+  function redraw(){
+    tint();
+    for(const n of NAMES)main.c[n].canvas.classList.toggle('live',n===part);main.el.querySelectorAll('.mk').forEach(e=>e.classList.toggle('on',e.classList.contains(part)));
+    for(const n of NAMES)if(n!=='rain'||wet)show(main,n,U[n],K[n]);
+    if(mode==='compare')everything(0);if(mode==='inside')runMark();
+  }
+  // A box in the picture's own pixels for a piece of it: the still picture and the parts that stand
+  function piece(c,b,skip){
+    const k=bitmap().width/1600;c.drawImage(bitmap(),b[0]*k,b[1]*k,b[2]*k,b[3]*k,b[0],b[1],b[2],b[3]);
+    for(const n of NAMES)if(n!==skip&&(n!=='rain'||wet))c.drawImage(main.c[n].canvas,...PARTS[n].box);
+  }
+  // What a view needs besides the running film: drawn on a mode, a setting, a size or a new still picture, never in a frame
+  function dress(){
+    if(mode==='compare'){
+      for(const n of ['dry','wet'])if(done[n]){
+        const f=main.c[n].canvas,x=all.c[n],c=x.canvas,w=Math.min(f.width,Math.round(1700*all.s*Math.min(2,devicePixelRatio||1)));if(c.from===f.width&&c.width===w)continue;
+        c.from=f.width;c.width=w;c.height=Math.round(w*740/1600);x.imageSmoothingQuality='high';x.drawImage(f,0,0,w,c.height);
+      }
+      // The light on the wall comes and goes: the patch once more, without what stands in front of it. With the sun it is the wall's own
+      // color and a little larger than the patch, so no light edge is left around the panes
+      const x=all.c.shade,c=x.canvas,b=LIGHT,o=2000;if(c.from===wet)return;c.from=wet;c.width=b[2];c.height=b[3];x.translate(-b[0],-b[1]);
+      x.shadowBlur=18;x.shadowColor=wet?'#dde4e3':'#75593f';x.shadowOffsetX=o;x.translate(-o,0);x.lineWidth=wet?7:34;x.fill(new Path2D(PATCH));x.stroke(new Path2D(PATCH));x.translate(o,0);x.shadowColor='transparent';
+      x.globalCompositeOperation='destination-out';x.lineCap='round';x.lineWidth=17.5;x.stroke(new Path2D(HANDLE));x.lineWidth=5.5;x.stroke(new Path2D(RIM));
+      // Each cut a hair smaller than its thing, so no thread of light stands around it
+      for(const [p,X,Y,z] of [[POT,1010,342,.99],[LID,1010,350,.98],[KNOB,1010,285,.95],[SPOUT,900,410,.98]]){x.setTransform(z,0,0,z,X-X*z-b[0],Y-Y*z-b[1]);x.fill(new Path2D(p))}
+    }
+    if(mode!=='inside')return;
+    const L=LIVE[part],b=[part==='rain'?0:460,0,part==='rain'?640:480,560],x=main.c.col,c=x.canvas,k=Math.min(1,bitmap().width/1600);
+    main.el.querySelector('.edge path').setAttribute('d',L.d);
+    // The living part in color: that piece of the picture, cut with a soft edge
+    fit(c,b);c.width=b[2]*k;c.height=b[3]*k;x.setTransform(k,0,0,k,-b[0]*k,-b[1]*k);piece(x,b,part);
+    const soft=document.createElement('canvas'),m=soft.getContext('2d');soft.width=c.width;soft.height=c.height;m.setTransform(k,0,0,k,(-b[0]-3000)*k,0);m.shadowBlur=30*k;m.shadowColor='#000';m.shadowOffsetX=3000*k;m.fill(new Path2D(L.d));
+    x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='destination-in';x.drawImage(soft,0,0);x.globalCompositeOperation='source-over';
+    // The film: eight pictures of that part, evenly spread over the loop
+    const {pw,ph,gap,r}=strip.g,live=main.c[part].canvas,h=L.film[2],w=h*pw/ph,fx=L.film[0]-w/2,fy=L.film[1],id=++roll;reel.canvas.width=live.width;reel.canvas.height=live.height;
+    film.canvas.width=(8*(pw+gap)+gap)*r;film.canvas.height=(ph+16)*r;film.fillStyle='#0b0908';film.fillRect(0,0,film.canvas.width,film.canvas.height);film.fillStyle='#cfc6b6';
+    for(let i=4;i<8*(pw+gap);i+=11)for(const y of [2.5,ph+10.5]){film.fillRect(i*r,y*r,5*r,3*r)}
+    // One of them in a frame, so the running film never waits
+    (function shoot(i){
+      if(id!==roll||mode!=='inside')return;
+      PARTS[part].draw(reel,i*LOOP/8,AMT[strength]);film.save();film.setTransform(r,0,0,r,(gap+i*(pw+gap))*r,8*r);film.beginPath();film.rect(0,0,pw,ph);film.clip();film.scale(pw/w,pw/w);film.translate(-fx,-fy);film.imageSmoothingQuality='high';
+      piece(film,[fx,fy,w,h],part);film.drawImage(reel.canvas,...PARTS[part].box);film.restore();if(i<7)requestAnimationFrame(()=>shoot(i+1));
+    })(0);
+  }
+  const runMark=()=>{mark.style.transform=`translateX(${(strip.g.gap/2+U[part]/LOOP*8*(strip.g.pw+strip.g.gap)).toFixed(2)}px)`};
+  // Compare's first half: every film at once, the light, and the picture swaying as if held by hand
+  function everything(dt){
+    for(const n in V)V[n]=(V[n]+dt)%(n==='sway'?1e6:LOOP);
+    // Slow films look the same at half the pictures, so they take turns: the steam and the rain in one frame, the curtain and the other half in the next
+    for(const n of NAMES)if(!dt||(n==='curtain')===(tick%2===1))show(all,n,V[n],amt);
+    const t=V.sway,k=.45+.55*amt,m=Math.min(all.el.clientWidth,all.el.clientHeight)*.014*k;
+    all.el.firstChild.style.transform=`translate(${(m*(Math.sin(t*1.7)+.5*Math.sin(t*3.1+1))).toFixed(2)}px,${(m*(Math.sin(t*1.3+2)+.4*Math.sin(t*3.7))).toFixed(2)}px) rotate(${(.55*k*Math.sin(t*1.1+.4)).toFixed(3)}deg) scale(${1.03+.035*k})`;
+    all.c.shade.canvas.style.opacity=((.5+.5*Math.sin(t*1.5+.3))*(wet?.2:.7)*Math.min(1,k)).toFixed(3);
+  }
+  function lay(){
+    const W=stage.clientWidth,H=stage.clientHeight;if(!W)return;
+    const px=(c,l,t)=>{c.style.left=l+'px';c.style.top=t+'px'},narrow=W<560,stack=W/H<2;
+    main.el.style.cssText=all.el.style.cssText='';stage.classList.toggle('narrow',narrow);stage.classList.toggle('stack',stack);
+    let g;scale=Math.max(W/1480,H/740);
+    if(mode==='normal')place(main,W,H,1480,740,W/H>1.6?790:746,W/H>3?442:412);
+    if(mode==='compare'){
+      const w=stack?W:(W-2)/2,h=stack?(H-2)/2:H,a=[w,h,1480,stack?470:660,stack?770:752,stack?368:395];
+      all.el.style.cssText=`width:${w}px;height:${h}px`;main.el.style.cssText=`width:${w}px;height:${h}px;left:${W-w}px;top:${H-h}px`;place(all,...a);g=place(main,...a);
+    }
+    if(mode==='inside'){
+      // On a wide, low box the film lies beside the picture, else below it
+      const beside=W/H>2.9,gap=narrow?3:5,pw=beside?Math.floor(W*.052)-gap:Math.floor(Math.min((H>=350?74:H>=290?54:44)*.86,(W-16-gap)/8-gap)),ph=beside?Math.round(pw*1.2):H>=350?74:H>=290?54:44,L=LIVE[part];
+      const fw=8*(pw+gap)+gap,h=beside?H-12:H-ph-54,w=beside?W-fw-26:Math.min(W-12,1600*h/520),x=beside?6:(W-w)/2,sx=beside?W-fw-10:(W-fw)/2,sy=beside?(H-ph-38)/2:h+14;
+      strip.g={pw,ph,gap,r:Math.min(2,devicePixelRatio||1)};gray=+wet;
+      main.el.style.cssText=`left:${x}px;top:6px;width:${w}px;height:${h}px`;
+      g=place(main,w,h,1600,520,L.x0+w/h*260,315);
+      strip.style.cssText=`left:${sx}px;top:${sy}px;width:${fw}px;height:${ph+16}px`;mark.style.height=ph+12+'px';
+      // The way back: from under the last picture to under the first
+      const a=gap+pw/2,b=fw-a,y=ph+16,svg=strip.lastChild;svg.setAttribute('viewBox',`0 0 ${fw} ${ph+36}`);svg.firstChild.setAttribute('d',`M${b} ${y+1}V${y+11}H${a}V${y+2}M${a-4} ${y+6}L${a} ${y+1.5}L${a+4} ${y+6}`);
+      px(capStill,narrow&&part==='rain'?x+8:x+w-8-capStill.offsetWidth,6+h-8-capStill.offsetHeight);
+      const X=x+g.x+L.at[0]*g.s,Y=6+g.y+L.at[1]*g.s;px(lead,X,Y);
+      px(capLive,X+16,Math.max(12,Y-capLive.offsetHeight/2));px(capLoop,sx+fw/2-capLoop.offsetWidth/2,sy+y+11-capLoop.offsetHeight/2);
+    }
+    const q=scale*Math.min(1.5,devicePixelRatio||1);
+    for(const v of [main,all])for(const n of NAMES){const P=PARTS[n],c=v.c[n].canvas,z=P.step?1/(P.step*(phoneMQ.matches?1.35:1)*(mode==='compare'?1.25:1)):q,w=Math.round(P.box[2]*z),h=Math.round(P.box[3]*z);if(c.width!==w||c.height!==h){c.width=w;c.height=h}}
+    redraw();if(ready)dress();
+  }
+  function frame(ts){
+    raf=0;if(!ready||paused||!seen)return;
+    const dt=last===null?0:Math.min(ts-last,50),step=dt/1000*fast*(slow?1/3:1);last=ts;
+    if(gray!==+wet){gray=wet?Math.min(1,gray+step/fast/.6):Math.max(0,gray-step/fast/.6);tint();for(const n of ['curtain','steam'])if(gray===+wet||(n==='steam')===(tick%2===1))show(main,n,U[n],K[n])}
+    amt+=(AMT[strength]-amt)*(1-Math.pow(.94,dt/FRAME));K[part]=amt;
+    U[part]=(U[part]+step)%LOOP;
+    // On a slow device, and in Compare, the small canvas is drawn in every second frame; its time runs on all the same
+    if(++tick%2||(mode!=='compare'&&cost<4)){const t=performance.now();show(main,part,U[part],amt);cost+=(performance.now()-t-cost)*.1}
+    if(mode==='compare')everything(step);if(mode==='inside')runMark();
+    raf=requestAnimationFrame(frame);
+  }
+  const go=()=>{last=null;if(!raf)raf=requestAnimationFrame(frame)};
+  document.addEventListener('visibilitychange',go);
+  document.addEventListener('hb:pause',e=>{paused=e.detail.paused;say();go()});
+  document.addEventListener('hb:mode',e=>{if(e.detail.mode==='compare'&&mode!=='compare')for(const n of NAMES)V[n]=U[n];mode=e.detail.mode;lay();say()});
+  document.getElementById('slow-tog').addEventListener('change',e=>{slow=e.target.checked});
+  new IntersectionObserver(l=>{seen=l[l.length-1].isIntersecting;go()}).observe(stage);
+  // What the box shows, in words: its name and the two notes, for the part that moves and for a paused box under reduced motion
+  const WORD={steam:['steam over the cup','the steam'],curtain:['curtain','the curtain'],rain:['rain on the window','the rain on the window']},notes={};
+  for(const m of ['inside','compare']){const p=document.querySelector(`[data-hb-for="${m}"]`);notes[m]={p,said:p.textContent}}
+  function say(){
+    const w=WORD[part],held=paused&&reduceMQ.matches,put=(m,t)=>{if(notes[m].p.textContent!==t)notes[m].p.textContent=t};
+    stage.setAttribute('aria-label',mode==='inside'?`The picture in gray, with only the ${w[0]} in color, and a strip of eight pictures of that part`:mode==='compare'?`The same picture twice: in the first everything moves, in the second only the ${w[0]}`:`A still kitchen table by a window in the morning; only the ${w[0]} moves`);
+    put('inside',held?'Shown still: the gray picture never changes. Only the part in color is a short film, and its last picture fades into its first, so it can run without an end.':notes.inside.said);
+    put('compare',held?`Shown still. Everything moves: rain, curtain, light, steam and the picture itself, all at once when it plays. One thing moves: only ${w[1]}.`:notes.compare.said.replace('the steam.',w[1]+'.'));
+  }
+  function choices(id,pick){
+    const buttons=document.querySelectorAll('#'+id+' button');
+    buttons.forEach(b=>b.addEventListener('click',()=>{
+      buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});pick(b.dataset);
+    }));
+  }
+  // The rainy picture is drawn when it is first wanted, and the box changes once it is there
+  let want=part;
+  choices('part-seg',d=>{want=d.part;const turn=()=>{if(want!==d.part)return;part=want;amt=K[part]=paused?AMT[strength]:K[part];wet=part==='rain';if(paused||reduceMQ.matches)gray=+wet;lay();say()};if(want==='rain')paint('wet').then(turn);else turn()});
+  choices('amt-seg',d=>{strength=d.amt;if(paused){amt=K[part]=AMT[strength];redraw()}if(ready)dress()});
+  choices('fast-seg',d=>{fast=d.fast==='slowly'?.5:1});
+  // The still picture first; the movement starts once it is there
+  lay();
+  paint('dry').then(()=>{ready=true;stage.classList.add('ready');lay();go()});
+  let later=0;new ResizeObserver(()=>{lay();clearTimeout(later);later=setTimeout(()=>{if(ready)paint('dry').then(()=>wet&&paint('wet'))},200)}).observe(stage);
+  document.fonts.ready.then(lay);
+</script>
+</body>
+</html>

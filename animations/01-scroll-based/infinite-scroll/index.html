@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Infinite Scroll: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="New cards keep coming as you near the end of the list. Best for feeds. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/infinite-scroll/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Infinite Scroll: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="New cards keep coming as you near the end of the list. Best for feeds. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/infinite-scroll/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Infinite Scroll: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="New cards keep coming as you near the end of the list. Best for feeds. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Infinite Scroll", "name": "Infinite Scroll", "description": "New cards keep coming as you near the end of the list. Best for feeds. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/infinite-scroll/", "inLanguage": "en", "articleSection": "Scroll-Based", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Scroll-Based, Infinite Scroll"}</script>
+  <style>
+    :root{--ui-accent:#6ea8ff;--ink:#2b2a26;--paper:#faf5ea;--green:#2f5d50;--bar:48px;--k:1} /* --k: 3 in Slow motion */
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{position:relative;overflow:hidden;background:var(--paper);color:var(--ink)}
+    .app,.left{position:absolute;inset:0;overflow:hidden;background:var(--paper)}
+    .bar{position:absolute;inset:0 0 auto;z-index:2;height:var(--bar);display:flex;align-items:center;gap:9px;padding:0 clamp(12px,2.4vw,22px);background:var(--paper);border-bottom:1px solid #e5dcc8;font-size:14px}.bar svg{width:24px;height:24px;flex:none}.bar b{font-weight:800;font-size:17px;letter-spacing:-.02em;white-space:nowrap}.bar .sum{margin-left:auto;color:#6a6353;white-space:nowrap}
+    .scroller{position:absolute;inset:var(--bar) 0 0;overflow-y:auto;scrollbar-width:none;overflow-anchor:none;container-type:inline-size}.scroller::-webkit-scrollbar{display:none}.scroller[aria-busy=true]{overscroll-behavior:contain} /* a wheel that hits the end waits here instead of moving the page */
+    .hb-page .stage .scroller:focus-visible{outline:none}.ring{position:absolute;inset:var(--bar) 0 0;z-index:1;pointer-events:none}.scroller:focus-visible~.ring{box-shadow:inset 0 0 0 3px var(--green),inset 0 0 0 5px #fff} /* drawn above the cards, or they would cover it */
+    .feed{max-width:900px;margin:0 auto;padding:16px clamp(12px,2.4cqi,22px) 0}
+    .feed.again{animation:fade .3s}.list{position:relative}
+    /* A group is four cards. Its height depends only on the width, so a group taken out keeps its room with one number, --g */
+    .group{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-bottom:12px}.group.out{display:block;height:var(--g)}
+    .slot{display:grid;min-width:0}
+    .slot>*{grid-area:1/1;min-width:0;display:flex;flex-direction:column;overflow:hidden;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px #e8dfcc}
+    .pic{display:block;width:100%;aspect-ratio:2/1;flex:none;object-fit:cover}
+    .meta{height:54px;padding:8px 13px 0;font-size:13px;line-height:18px}.meta>*{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+    .meta b{font-size:16px;line-height:20px;letter-spacing:-.01em}.meta span{color:#6a6353}.meta .more{display:none}
+    @container (min-width:400px) and (max-width:599.9px){
+      .slot>*{flex-direction:row;align-items:center}.pic{width:43%;aspect-ratio:1.32}.meta{flex:1;min-width:0;height:auto;padding:0 16px}
+      .meta b{font-size:18px;line-height:24px}.meta .more{display:block;margin-top:6px;white-space:normal;color:var(--ink)}
+    }
+    @container (min-width:600px){.group{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-bottom:16px}}@container (min-width:600px) and (max-width:800px){.pic{aspect-ratio:1.72}}
+    @container (max-width:200px){.feed .foot button{padding:0 8px;font-size:13px}.pic{aspect-ratio:1.5}.meta{padding:7px 10px 0;height:50px}.meta b{font-size:14px}}@container (max-width:250px){.meta i{display:none}}.meta i{font-style:normal}
+    /* The gray shapes have the size of the cards that replace them, so nothing below moves when they turn into birds */
+    .shape{position:relative}.shape .pic,.shape .meta u{background:#e6dfce}
+    .shape .meta u{display:block;height:12px;margin-top:4px;border-radius:6px;width:46%}.shape .meta u+u{width:72%;height:10px;margin-top:10px}
+    .shape::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);transform:translateX(-100%);animation:sheen calc(1s*var(--k)) linear infinite}
+    @keyframes sheen{to{transform:translateX(100%)}}
+    /* A card that has loaded shows itself once it is in view: one by one, all together, or at once */
+    .slot.wait .card{opacity:0}.slot.rise .card{animation:rise calc(.56s*var(--k)) cubic-bezier(.18,.84,.28,1) var(--d,0s) both}.slot.fade .card{animation:fade calc(.55s*var(--k)) ease-out both}
+    .slot.rise .shape,.slot.fade .shape{animation:fade calc(.3s*var(--k)) ease-in var(--d,0s) reverse both}.slot.rise .shape::after,.slot.fade .shape::after{display:none}
+    @keyframes rise{from{opacity:0;transform:translateY(38px)}45%{opacity:1}}@keyframes fade{from{opacity:0}}
+    /* Under the last card: turning dots while a group loads, or the button when the settings ask for one */
+    .foot{position:relative;display:grid;place-items:center;height:0;overflow:hidden}.foot.dots,.foot.push{height:64px}.foot svg{display:none;grid-area:1/1;width:34px;height:34px;fill:var(--green)}
+    .foot.dots svg{display:block;animation:turn calc(1s*var(--k)) linear infinite}@keyframes turn{to{transform:rotate(1turn)}}
+    .foot button{display:none;grid-area:1/1;min-height:44px;margin-bottom:12px;padding:0 22px;border:0;border-radius:22px;background:var(--green);color:#fff;font:600 15px/1 var(--hb-font);cursor:pointer;transition:transform .18s,opacity .18s}
+    .foot.push button{display:block}.foot.push.dots button{opacity:0}.foot button[aria-disabled=true]{opacity:.45}.foot button.down,.foot button:active{transform:scale(.95)}
+    @media(hover:hover){.foot button:not([aria-disabled=true]):hover{background:#244a40}}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+    /* Show me's fingertip */
+    .tip{position:absolute;left:50%;top:0;z-index:3;width:44px;height:44px;margin:-22px;border-radius:50%;opacity:0;pointer-events:none;background:rgba(38,42,48,.34);border:2.5px solid #fff;box-shadow:0 0 0 1.5px rgba(38,42,48,.7),0 5px 14px rgba(38,42,48,.3)}
+    .hold .shape::after{display:none}.hold .foot svg{animation-play-state:paused!important}.left,.peek,.half{display:none}
+    .cap{padding:3px 8px;border-radius:6px;background:rgba(12,13,16,.93);color:#f4f2ec;font:600 13px/18px var(--hb-font);white-space:nowrap}
+    /* See inside: the list goes on at the left; at the right the whole list as a strip, one block a group */
+    .stage[data-hb-mode="inside"],.stage[data-hb-mode="compare"]{background:#15171c}
+    .stage[data-hb-mode="inside"] .app{right:auto;width:55%}
+    .stage[data-hb-mode="inside"] .peek{display:block;position:absolute;z-index:3;inset:0;pointer-events:none;color:#f4f2ec}
+    .strip{--n:30px;position:absolute;left:calc(55% + 44px);top:0;bottom:0;width:150px;overflow:hidden}.track,.block,.frame,.ln{position:absolute;left:0;right:0;top:0}.track,.frame,.ln{will-change:transform}
+    /* A block is one group: four small cards on a dark ground, its number beside it */
+    .block{left:8px;right:var(--n);padding:4px;border-radius:7px;background:#2c303a}.block em{position:absolute;left:calc(100% + 7px);top:36%;width:calc(var(--n) - 8px);padding:2px 0;translate:0 -50%;background:#15171c;font:700 15px/1 var(--hb-font);text-align:center}
+    .mini{display:grid;gap:3px;height:100%;grid-template-rows:repeat(4,minmax(0,1fr))}.mini p{position:relative;overflow:hidden;border-radius:3px;background:#fffaf0}
+    .mini img,.mini s{position:absolute;left:0;top:0;width:44%;height:100%;object-fit:cover}.mini u{position:absolute;left:52%;top:28%;width:28%;height:3px;border-radius:2px;background:#5d574a}.mini u+u{top:58%;width:38%;background:#cfc5b0}
+    .load .mini p{background:#4b505c}.load .mini s,.load .mini u{background:#737987}
+    .block.next,.block.gone{background:none;box-shadow:inset 0 0 0 1.5px #6d717c}.next em,.gone em{color:#a9adb8}.block.gone{background:repeating-linear-gradient(135deg,#262932 0 5px,transparent 5px 10px)}
+    .block.rise p{animation:pop calc(.45s*var(--k)) cubic-bezier(.18,.84,.28,1) calc(var(--i)*.11s*var(--k)) both}.block.fade p{animation:fade calc(.55s*var(--k)) ease-out both}@keyframes pop{from{opacity:0;transform:translateY(9px)}}.block.grow{animation:grow calc(.35s*var(--k)) cubic-bezier(.2,.8,.3,1) both;transform-origin:50% 0}@keyframes grow{from{opacity:0;scale:1 .1}}
+    .dot3{display:flex;height:100%;gap:4px;align-items:center;justify-content:center}.dot3 u{width:6px;height:6px;border-radius:50%;background:#9297a3}
+    .frame{left:2px;right:calc(var(--n) - 6px);border:3px solid #fff;border-radius:9px}
+    /* The invisible line: dashed while it waits, bright from the moment the frame touches it until the group has landed */
+    .ln{height:3px;margin-top:-1.5px;right:calc(var(--n) - 6px);background:repeating-linear-gradient(90deg,var(--ui-accent) 0 9px,transparent 9px 14px)}.ln.btn{height:10px;margin-top:-5px;left:24px;right:calc(var(--n) + 16px);border-radius:5px;background:var(--ui-accent)}.stage.slim .ln.btn,.stage.mid .ln.btn{left:12px;right:calc(var(--n) + 7px)}.stage.mid .ln.btn{left:15px}
+    .ln::before{content:"";position:absolute;inset:-.5px 0;border-radius:inherit;background:#b5d2ff;box-shadow:0 0 0 2px rgba(110,168,255,.5);opacity:0;transition:opacity .18s}.ln.hit::before{opacity:1}
+    .wires{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:1.5}.peek .cap{position:absolute;left:0;top:0;width:max-content}.c-line{box-shadow:inset 0 0 0 1.5px var(--ui-accent)}
+    /* Compare: two lists side by side; the first one always loads at its end */
+    .stage[data-hb-mode="compare"]{--bar:40px}.stage[data-hb-mode="compare"] .left{display:block;right:calc(50% + 1px)}.stage[data-hb-mode="compare"] .app{left:calc(50% + 1px)}
+    .stage[data-hb-mode="compare"] .bar{display:none}.stage[data-hb-mode="compare"] .tip{left:72%}
+    .stage[data-hb-mode="compare"] .half{position:absolute;inset:0 0 auto;z-index:2;height:var(--bar);display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:space-between;gap:2px 8px;padding:0 10px;background:#15171c;color:#f4f2ec;font:600 13px/18px var(--hb-font);white-space:nowrap}
+    .half .cap{padding:0;background:none}.half .n{display:flex;align-items:center;gap:6px;color:#b9d6c4}.half .n.bad{color:#ffb38a}.half .n::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+    /* See inside on narrower boxes: the same three columns, only slimmer, so no label ever lies on a bird */
+    .stage[data-hb-mode="inside"].mid .app{width:47%}.stage.mid .strip{left:50.5%;width:14%;--n:27px}
+    .stage[data-hb-mode="inside"].slim .app{width:46%}.stage.slim .peek{--w:clamp(62px,18%,100px)}.stage.slim .strip{left:calc(46% + 8px);width:var(--w);--n:23px}.stage.slim .block{left:4px;padding:3px}.stage.slim .block em{font-size:13px}.stage.slim .mini img,.stage.slim .mini s{width:60%}.stage.slim .mini u{left:68%;width:20%}.stage.slim .peek .cap{white-space:normal;max-width:calc(54% - var(--w) - 18px)}
+    .stage[data-hb-mode="inside"].slim .bar{gap:6px}.stage[data-hb-mode="inside"].slim .bar b{font-size:15px}.stage[data-hb-mode="inside"].slim .bar svg{width:20px}.stage[data-hb-mode="inside"].slim .sum{display:none}
+    .stage.nar .cap{font-size:12px;line-height:16px;padding:3px 6px}.stage[data-hb-mode="compare"].nar{--bar:48px}.stage[data-hb-mode="compare"].nar .half{padding:0 8px;font-size:12px;line-height:17px}.stage.nar .half>*{width:100%}.stage.nar .half .cap{padding:0}
+    @media(prefers-reduced-motion:reduce){.shape::after,.foot.dots svg,.block.grow{animation:none}.foot button{transition:none}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../motion-path/" rel="prev" aria-label="Previous: Motion Path"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Motion Path</span></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">01.34 · Scroll-Based</p>
+    <h1>Infinite Scroll</h1>
+    <p class="hb-lede">New cards keep coming as you near the end of the list. Best for feeds.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Scroll it</h2><p>Scroll down inside the box and keep going, or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <!-- The twelve birds, each on its own ground, drawn 400 by 200 with the bird in the middle so any crop keeps it -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <symbol id="b0" viewBox="0 0 400 200"><path fill="#bcd6cf" d="M0 0h400v200H0z"/><path fill="#d3e5de" d="M0 0h400v70C300 92 120 50 0 84z"/><path fill="#8fbab3" d="M0 158c90-10 300-8 400 2v40H0z"/><path fill="none" stroke="#e6f1ec" stroke-width="3" stroke-linecap="round" d="M132 184h52M196 190h62M226 178h34"/><path fill="none" stroke="#5d8a5a" stroke-width="5" stroke-linecap="round" d="M294 188c0-50 4-84 12-122M308 190c2-44 10-70 24-96M322 190c4-30 8-44 18-60"/><path stroke="#7a5230" stroke-width="10" stroke-linecap="round" d="M305 72l-3 24M331 98l-6 22"/><path fill="none" stroke="#a9834a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" d="M205 132l-3 24 2 30M220 132l5 22-3 32"/><path fill="#a3b1bb" d="M182 82c20-12 62 2 106 54-32 8-78 8-98-8-16-14-20-34-8-46z"/><path fill="#7c8d9a" d="M200 86c28-2 62 18 88 50-34 4-68 0-82-16-8-10-10-24-6-34z"/><path fill="#33404c" d="M236 122c18 2 38 8 60 18-24 6-50 6-68-4z"/><path fill="none" stroke="#5e6f7d" stroke-width="2" d="M212 98c18 6 34 16 46 26M208 108c14 4 26 10 36 18"/><path fill="none" stroke="#eef2f1" stroke-width="15" stroke-linecap="round" d="M190 98c-26-6-30-24-15-36 12-10 11-20-1-26"/><path fill="none" stroke="#4a5763" stroke-width="2.5" stroke-dasharray="5 5" d="M182 98c-18-6-20-20-9-30"/><path fill="#eef2f1" d="M156 34c4-10 22-12 28 0 0 8-10 12-20 11z"/><path fill="#2a333c" d="M160 31c10-8 26-2 50 16-16-6-30-8-46-9z"/><path fill="#e8a53a" d="M158 33l-54 9 56 3z"/><path fill="#c98324" d="M104 42l56 3-2-4z"/><circle cx="165" cy="37" r="2.6" fill="#1c1a18"/></symbol>
+      <symbol id="b1" viewBox="0 0 400 200"><path fill="#cfe0ea" d="M0 0h400v200H0z"/><g fill="#fff"><circle cx="96" cy="44" r="4.5"/><circle cx="60" cy="70" r="4"/><circle cx="136" cy="26" r="3.5"/><circle cx="92" cy="104" r="3.5"/><circle cx="276" cy="20" r="3.5"/><circle cx="300" cy="38" r="4.5"/><circle cx="352" cy="54" r="4"/><circle cx="322" cy="92" r="3.5"/></g><path fill="none" stroke="#6d4c35" stroke-width="10" stroke-linecap="round" d="M30 184c90-14 220 2 340-22M272 172c16-14 26-20 40-46"/><path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" d="M44 177c60-9 90-5 120-4M250 173c40-2 74-7 104-14"/><g fill="#c8372d"><circle cx="314" cy="120" r="8"/><circle cx="328" cy="132" r="8"/><circle cx="304" cy="136" r="7"/></g><path fill="#5f4632" d="M156 124l-58 24 10 14 66-22z"/><path fill="none" stroke="#5b3f2b" stroke-width="3.5" stroke-linecap="round" d="M194 154l-3 18M214 154l3 18"/><path fill="#937052" d="M136 104c0-38 30-62 68-62 32 0 52 18 55 44 4 38-18 70-55 73-40 2-68-19-68-55z"/><path fill="#f6efe1" d="M162 144c14-24 46-34 96-40-3 34-24 54-54 55-16 0-30-5-42-15z"/><path fill="#e2652c" d="M222 44c24 6 37 22 37 44 1 27-14 43-36 43-24 0-33-18-27-39 5-18 12-40 26-48z"/><path fill="#ef8145" d="M226 48c18 6 29 20 29 38 0 14-6 25-15 31 4-26-4-50-14-69z"/><path fill="#6b4f3a" d="M144 92c26-6 56 10 60 42-26 12-56 0-60-42z"/><path fill="none" stroke="#937052" stroke-width="2.5" d="M154 100c18 4 32 14 38 30M152 110c14 4 24 10 30 20"/><circle cx="232" cy="70" r="6" fill="#1d1815"/><circle cx="234" cy="68" r="2" fill="#fff"/><path fill="#3b312b" d="M257 72l22 9-21 7z"/></symbol>
+      <symbol id="b2" viewBox="0 0 400 200"><path fill="#2f3d5c" d="M0 0h400v200H0z"/><path fill="#3a4a6e" d="M112 0h176v200H112z"/><path fill="none" stroke="#2f3d5c" stroke-width="6" d="M200 0v200M112 96h176"/><g fill="#f4e3b0"><circle cx="136" cy="30" r="2.5"/><circle cx="266" cy="22" r="2.5"/><circle cx="272" cy="78" r="2"/><circle cx="128" cy="76" r="2"/></g><path fill="#6b4d38" d="M0 170h400v30H0z"/><path fill="#83614a" d="M0 170h400v7H0z"/><path fill="#c58c46" d="M146 76c-14 34-8 78 28 96l14-60zM254 76c14 34 8 78-28 96l-14-60z"/><path fill="#a87236" d="M144 108c0 28 10 52 30 64l4-26c-16-6-28-20-34-38zM256 108c0 28-10 52-30 64l-4-26c16-6 28-20 34-38z"/><path fill="#fbf4e6" d="M160 96h80c8 40-6 76-40 78-34-2-48-38-40-78z"/><g fill="#b98a52"><circle cx="184" cy="122" r="2.4"/><circle cx="202" cy="116" r="2.4"/><circle cx="218" cy="124" r="2.4"/><circle cx="192" cy="138" r="2.4"/><circle cx="210" cy="140" r="2.4"/><circle cx="200" cy="154" r="2.4"/><circle cx="178" cy="138" r="2"/><circle cx="224" cy="140" r="2"/></g><path fill="#dca45c" d="M140 70c0-34 28-50 60-50s60 16 60 50c0 28-28 42-60 42s-60-14-60-42z"/><path fill="#c58c46" d="M200 20c32 0 60 16 60 50 0 28-28 42-60 42 26-8 44-22 44-44 0-26-20-44-44-48z"/><path fill="#fdf9ef" stroke="#b97f3f" stroke-width="3" d="M200 46c-14-22-48-14-48 18 0 26 28 40 48 42 20-2 48-16 48-42 0-32-34-40-48-18z"/><path fill="#eadcc2" d="M200 48c-3 10-8 20-16 26 8 0 12 2 16 8 4-6 8-8 16-8-8-6-13-16-16-26z"/><circle cx="178" cy="66" r="8" fill="#1d1917"/><circle cx="222" cy="66" r="8" fill="#1d1917"/><circle cx="181" cy="63" r="2.5" fill="#fff"/><circle cx="225" cy="63" r="2.5" fill="#fff"/><path fill="#d8a878" d="M195 76h10l-5 18z"/><path fill="none" stroke="#e3c08a" stroke-width="5" stroke-linecap="round" d="M184 170v7M192 170v8M208 170v8M216 170v7"/></symbol>
+      <symbol id="b3" viewBox="0 0 400 200"><path fill="#f3cb63" d="M0 0h400v200H0z"/><path fill="#f8dc8c" d="M0 0h400v96C280 128 140 70 0 118z"/><path fill="#5ea3a8" d="M0 176c120-6 280-6 400 0v24H0z"/><path fill="none" stroke="#c4e2de" stroke-width="3" stroke-linecap="round" d="M108 188h54M242 190h60"/><path fill="#7b5538" d="M178 158h46l4 42h-54z"/><path fill="#94694a" d="M178 158h16l-2 42h-18z"/><path fill="#5d3f28" d="M174 154h54v8h-54z"/><path fill="#125a78" d="M226 142l26 42-14 6-28-40z"/><path fill="#ea8135" d="M156 90c-10 28 6 58 46 66 14-26 6-56-16-68z"/><path fill="#f39b54" d="M158 94c-6 20 0 40 20 52-4-20-2-36 8-54z"/><path fill="#1c84ab" d="M146 66c8-28 54-32 66-2 26 18 40 54 38 96-30-6-52-32-54-66-20 4-42 0-50-28z"/><path fill="#12617f" d="M206 86c28 14 44 40 44 74-28-8-48-34-44-74z"/><g fill="#7fdaea"><circle cx="216" cy="106" r="2.6"/><circle cx="224" cy="118" r="2.6"/><circle cx="231" cy="131" r="2.6"/><circle cx="216" cy="122" r="2.4"/><circle cx="224" cy="136" r="2.4"/><circle cx="168" cy="50" r="2.2"/><circle cx="180" cy="47" r="2.2"/><circle cx="192" cy="50" r="2.2"/><circle cx="174" cy="57" r="2"/><circle cx="187" cy="57" r="2"/></g><path fill="#fff6e2" d="M148 84c12 12 30 12 44 2l12 8c-6 10-42 14-54-2z"/><ellipse cx="184" cy="77" rx="13" ry="7" fill="#ea8135"/><ellipse cx="202" cy="82" rx="8" ry="6.5" fill="#fff6e2"/><path fill="#262a33" d="M150 66l-76 14 76 6z"/><path fill="#c25a2b" d="M96 80l54 0v6z"/><circle cx="162" cy="69" r="5" fill="#15161a"/><circle cx="164" cy="67" r="1.7" fill="#fff"/><path fill="none" stroke="#d2542c" stroke-width="4" stroke-linecap="round" d="M190 152v5M202 154v4"/></symbol>
+      <symbol id="b4" viewBox="0 0 400 200"><path fill="#8fc0d2" d="M0 0h400v200H0z"/><path fill="#5f9db7" d="M0 112h400v88H0z"/><path fill="none" stroke="#a9d2e0" stroke-width="3" stroke-linecap="round" d="M84 130h42M96 146h26M282 128h44M296 144h22"/><path fill="#57565f" d="M96 200c6-24 40-32 84-32 60 0 110 6 128 32z"/><path fill="#7a7983" d="M118 184c20-14 60-16 100-15 30 0 56 4 70 12-40-6-120-8-170 3z"/><g fill="#e9a6b4"><circle cx="122" cy="178" r="5"/><circle cx="132" cy="172" r="5"/><circle cx="134" cy="182" r="4"/></g><path fill="#ee7a2d" d="M184 160l-12 14h26l-2-14zM212 160l-4 14h28l-12-14z"/><path fill="#22252d" d="M152 92c0-46 24-70 54-70 26 0 40 20 36 46 14 26 14 72-20 96h-38c-30-18-34-48-32-72z"/><path fill="#fbfaf5" d="M208 82c26 0 40 22 34 50-4 20-18 32-38 32-16-18-18-66 4-82z"/><path fill="#e6e7e6" d="M208 84c-10 22-8 56 8 80h-12c-16-18-18-66 4-80z"/><path fill="#f3f2ec" d="M196 56c0-16 12-24 26-22 16 2 22 14 20 26-2 14-14 20-26 18-12-2-20-10-20-22z"/><path fill="#d5d9da" d="M196 56c0 12 8 20 20 22 6 1 12-1 17-4-14 0-26-8-30-32-4 4-7 8-7 14z"/><path fill="#e2502a" d="M236 34c26-2 44 14 48 38-18 6-36 6-46 4 6-12 6-30-2-42z"/><path fill="#4b5d73" d="M236 34c5 0 9 0 13 2 6 14 6 28 1 41-4 0-8 0-12-1 6-12 6-30-2-42z"/><path fill="#f2b845" d="M233 33c9 12 10 32 3 43l-5-2c6-12 6-28-3-40z"/><path fill="none" stroke="#f2b845" stroke-width="2.5" d="M262 42c4 10 5 22 3 33"/><circle cx="222" cy="51" r="5.5" fill="#d8402c"/><circle cx="222" cy="51" r="3.6" fill="#1a1a1e"/><path fill="none" stroke="#3a3f4b" stroke-width="2.5" stroke-linecap="round" d="M208 58c6 2 10 2 14 6"/><path fill="#383d49" d="M160 88c-8 30 0 58 24 72 8-24 0-56-24-72z"/></symbol>
+      <symbol id="b5" viewBox="0 0 400 200"><path fill="#c8d59c" d="M0 0h400v200H0z"/><path fill="#d7e1b2" d="M0 0h400v52C260 84 150 30 0 70z"/><path fill="none" stroke="#8aa35a" stroke-width="5" stroke-linecap="round" d="M302 190c4-46-2-80-22-110M304 150c14-10 22-22 26-40M300 124c-12-4-22-12-28-26"/><path fill="#8b8a7d" d="M76 200c4-32 50-50 116-50 70 0 120 16 130 50z"/><path fill="#6f9145" d="M86 180c22-22 62-31 106-31 56 0 100 10 118 32-30-10-50-2-70-12-20 12-44-4-66 6-26-8-56-6-88 5z"/><path fill="#85a855" d="M126 162c20-9 42-13 66-13 44 0 80 6 100 18-60-10-110-12-166-5z"/><path fill="none" stroke="#6b4a2e" stroke-width="3.5" stroke-linecap="round" d="M190 140l-4 16M210 140l4 15"/><path fill="#7b4c29" d="M228 92l26-62 20 7-14 74z"/><path fill="none" stroke="#a9713f" stroke-width="3" d="M247 50l20 6M243 62l20 5M239 73l20 5M235 84l22 5"/><path fill="#a86d3c" d="M130 86c2-28 32-40 56-28 20 12 60 14 74 42 2 32-32 48-68 44-34-3-60-22-62-58z"/><path fill="#ead0a6" d="M136 102c26-6 60 10 78 40-38 8-70-8-78-40z"/><path fill="#7f4f2b" d="M186 84c28-10 60 2 74 20-14 24-50 28-68 8-6-8-8-18-6-28z"/><path fill="none" stroke="#b9804c" stroke-width="3" d="M202 88c-2 10 0 18 6 26M218 87c-2 12 0 20 6 29M234 91c-1 10 0 16 4 22"/><path fill="none" stroke="#f3e2c0" stroke-width="5" stroke-linecap="round" d="M138 76c10-9 28-7 42 3"/><circle cx="150" cy="86" r="5" fill="#1c1613"/><circle cx="152" cy="84" r="1.7" fill="#fff"/><path fill="#4b3524" d="M131 82l-30-5 29 14z"/></symbol>
+      <symbol id="b6" viewBox="0 0 400 200"><path fill="#7ba796" d="M0 0h400v200H0z"/><path fill="#8bb5a4" d="M0 0h400v70c-120 40-260-20-400 24z"/><path fill="#5b8570" d="M0 172c130-14 270-10 400 0v28H0z"/><path fill="none" stroke="#a9c98a" stroke-width="4" stroke-linecap="round" d="M96 182c0-10-4-16-10-20M102 182c0-12 3-18 9-24M316 184c0-12 4-20 10-26M308 184c0-10-4-14-9-18"/><path fill="none" stroke="#6d5a4c" stroke-width="4" stroke-linecap="round" d="M208 140l-4 34M222 142l6 32"/><path fill="#25262c" d="M264 134l58 30-10 12-60-26z"/><path stroke="#fbf4e6" stroke-width="7" d="M296 148l-9 19"/><g><g fill="#ee9d5b"><path d="M180 60c-22-14-34-32-34-46 16 8 30 22 38 42z"/><path d="M182 58c-10-20-12-38-6-52 12 12 18 32 14 52z"/><path d="M186 58c4-22 14-38 28-46 2 18-6 36-20 50z"/><path d="M190 62c14-16 30-24 46-24-6 16-22 28-42 32z"/></g><g fill="#25262c"><path d="M146 14c5 2 10 6 14 10l-8 8c-4-6-6-12-6-18z"/><path d="M176 6c4 5 8 10 10 16l-11 2c-1-6-1-12 1-18z"/><path d="M214 12c0 6 0 12-3 18l-10-6c4-5 8-9 13-12z"/><path d="M236 38c-2 6-6 11-11 15l-6-10c6-3 11-5 17-5z"/></g></g><path fill="#ee9d5b" d="M168 68c4-16 28-18 34 0 14 10 40 30 54 64-28 24-74 14-84-20-4-14 2-26-4-44z"/><path fill="#d9803e" d="M176 110c6 30 46 42 78 24-6 16-26 22-46 18-20-5-32-20-32-42z"/><path fill="#25262c" d="M200 92c38 2 76 32 92 62-40 6-78-6-90-32-4-10-5-20-2-30z"/><path fill="none" stroke="#fbf4e6" stroke-width="6" d="M218 95c-4 14 0 28 10 40M238 104c-4 12 0 24 8 36M258 118c-2 10 0 18 6 28"/><path fill="#2b2728" d="M170 66c-28 0-54 12-70 36 22-16 46-22 72-24z"/><circle cx="182" cy="71" r="4.6" fill="#1c1613"/><circle cx="183.5" cy="69.5" r="1.6" fill="#fff"/></symbol>
+      <symbol id="b7" viewBox="0 0 400 200"><path fill="#b9dcec" d="M0 0h400v200H0z"/><g fill="#d5ebf5"><path d="M34 60c4-16 26-18 34-6 12-8 30 0 30 12H28c0-3 2-6 6-6zM286 150c4-14 24-16 32-4 12-8 32 0 32 12h-72c0-4 4-8 8-8z"/></g><path fill="none" stroke="#54748a" stroke-width="2.5" d="M0 178c130 14 270 14 400 0M0 190c130 12 270 12 400 0"/><path fill="#35528f" d="M186 96C172 58 130 34 78 28c34 22 62 50 88 84z"/><path fill="#1f3463" d="M250 112l98-10c-34 14-60 22-86 24zM252 120l84 40c-34-8-62-18-88-30z"/><path fill="#29457f" d="M122 112c10-26 46-32 82-18 30 12 52 18 66 30-30 16-88 20-120 8-14-4-24-10-28-20z"/><path fill="#fcf2de" d="M146 130c30 14 92 10 124-6-34-2-72-12-108-14z"/><path fill="#bb4527" d="M122 112c6-10 26-12 42-2-2 14-12 20-22 18-10-3-17-9-20-16z"/><path fill="#1f3463" d="M192 100c14-42 56-76 118-86-32 30-56 66-74 104-14 0-34-6-44-18z"/><path fill="none" stroke="#4a6bb0" stroke-width="3" stroke-linecap="round" d="M208 98c14-28 38-50 66-64M222 106c12-24 28-44 46-60"/><circle cx="142" cy="104" r="4.3" fill="#10131c"/><circle cx="143.5" cy="102.5" r="1.5" fill="#fff"/><path fill="#1c2233" d="M124 108l-17 5 18 4z"/></symbol>
+      <symbol id="b8" viewBox="0 0 400 200"><path fill="#ddca97" d="M0 0h400v200H0z"/><path fill="#e8d9b0" d="M0 0h190c-20 70-20 130-4 200H0z"/><path fill="#a9b678" d="M110 0c4 24-14 40-34 40-2-18 12-34 34-40zM140 0c14 14 14 34 2 46-12-12-12-34-2-46z"/><path fill="#7c5a3e" d="M238 0h74c-8 60-6 140 4 200h-84c10-60 12-140 6-200z"/><path fill="#94704f" d="M238 0h22c6 60 2 140-8 200h-20c10-60 12-140 6-200z"/><path fill="none" stroke="#5f432d" stroke-width="3" stroke-linecap="round" d="M284 20v44M298 70v52M280 120v38M296 160v30M270 76v26"/><ellipse cx="282" cy="96" rx="11" ry="14" fill="#3f2b1d"/><path fill="#1f2127" d="M200 146l-14 48 18 2 12-46z"/><path fill="#f7ecd4" d="M206 40c28 6 36 36 32 70-4 28-16 46-32 60-20-22-32-54-28-88 2-22 12-40 28-42z"/><path fill="#1f2127" d="M204 36c-26 6-40 36-40 70 0 32 16 56 40 70 2-26-2-46-2-70 0-28 8-46 2-70z"/><path fill="#fbf4e6" d="M180 76c8-2 14 4 14 18s-4 26-10 28c-8-12-10-30-4-46z"/><path fill="none" stroke="#fbf4e6" stroke-width="4" stroke-linecap="round" d="M176 134l16-6M182 146l16-6M190 158l12-5"/><path fill="#d8392a" d="M212 126c14-2 20 6 16 18-4 14-14 22-22 28-2-16 0-34 6-46z"/><path fill="#1f2127" d="M186 46c2-18 18-26 32-22 14 4 20 16 18 28-10 4-26 6-34 18-10-4-18-12-16-24z"/><path fill="#fdf8ec" d="M204 44c8-6 24-6 31 4 0 10-8 18-18 18-8 0-16-8-13-22z"/><path fill="#d8392a" d="M184 42c0-10 4-14 10-18 2 10 2 20 6 30-6 6-16-2-16-12z"/><circle cx="218" cy="46" r="4.3" fill="#17151a"/><circle cx="219.5" cy="44.5" r="1.5" fill="#fff"/><path fill="#4a4b52" d="M234 42l30 9-29 7z"/><path fill="none" stroke="#5d5f68" stroke-width="4" stroke-linecap="round" d="M226 116l18-6M224 128l20-2"/></symbol>
+      <symbol id="b9" viewBox="0 0 400 200"><path fill="#ecdcb0" d="M0 0h400v200H0z"/><path fill="#f4e8c8" d="M0 0h400v60C280 100 130 44 0 86z"/><path fill="#9db36a" d="M0 150c120-14 280-12 400 2v48H0z"/><path fill="#86a055" d="M0 172c120-8 280-6 400 4v24H0z"/><g fill="#fff"><circle cx="112" cy="170" r="4"/><circle cx="296" cy="172" r="4"/><circle cx="282" cy="184" r="3.5"/><circle cx="128" cy="184" r="3.5"/></g><g fill="#f0b93c"><circle cx="112" cy="170" r="1.6"/><circle cx="296" cy="172" r="1.6"/></g><path fill="none" stroke="#c56f60" stroke-width="4.5" stroke-linecap="round" d="M208 144l-4 36M224 144l6 36"/><path fill="#fbf7ec" d="M262 120l52 12-3 13-56-9z"/><path fill="#1f2326" d="M296 127l22 5-3 14-21-3zM240 104c26 2 50 8 74 18-22 8-46 10-70 6z"/><path fill="#d98642" d="M246 124c14-6 28-8 40-6-6 12-20 18-38 18z"/><path fill="#fbf7ec" d="M160 100c10 36 48 52 96 34-6 14-26 20-48 18-32-3-50-22-48-52z"/><path fill="#2f6350" d="M168 74c40-6 90 12 122 44-34 20-82 24-106 4-14-12-20-30-16-48z"/><path fill="#47806a" d="M176 78c36 0 72 14 98 34-34-8-70-10-94-12-4-8-6-14-4-22z"/><path fill="#6a4468" d="M186 108c24 0 48 4 70 12-24 10-52 12-70 2z"/><path fill="#1f2326" d="M150 78c-6 18 2 36 18 44 18-6 22-28 14-46z"/><path fill="#fbf7ec" d="M142 66c0-14 12-22 24-20 14 2 20 14 16 26-4 10-14 12-24 12-10-2-16-8-16-18z"/><path fill="#1f2326" d="M142 62c2-16 22-24 38-12 14-14 30-22 52-22-20 10-32 22-46 40-12-8-28-10-44-6z"/><path fill="#1f2326" d="M144 74c10 0 20 4 26 12l-14 0c-6-2-10-6-12-12z"/><circle cx="156" cy="66" r="4.3" fill="#17151a"/><circle cx="157.5" cy="64.5" r="1.5" fill="#fff"/><path fill="#33302c" d="M143 65l-20 6 20 5z"/></symbol>
+      <symbol id="b10" viewBox="0 0 400 200"><path fill="#b8aacb" d="M0 0h400v200H0z"/><path fill="#c8bcd8" d="M0 0h400v72C270 108 120 46 0 96z"/><path fill="none" stroke="#4f7a4c" stroke-width="7" stroke-linecap="round" d="M208 206c-4-20-2-30 4-46M284 206c2-40 4-66 0-92M108 206c4-30 4-46-2-70"/><path fill="#5c8a55" d="M284 160c12-12 28-14 40-8-10 12-24 16-40 12zM108 176c-12-10-24-12-34-6 8 10 20 14 34 10z"/><g fill="#8a3f8f"><path d="M262 100c0-20 4-32 0-44 8 6 12 12 14 20 2-8 4-16 8-24 4 8 6 16 8 24 2-8 6-14 14-20-4 12 0 24 0 44z"/><path d="M90 128c0-14 2-24-2-32 8 4 10 10 12 14 0-8 2-12 6-18 4 6 6 10 6 18 2-4 4-10 12-14-4 8-2 18-2 32z"/></g><path fill="#4f7a4c" d="M260 98h48c4 18-8 30-24 30s-28-12-24-30zM88 126h36c4 14-6 24-18 24s-22-10-18-24z"/><path fill="none" stroke="#7fa873" stroke-width="2.5" d="M268 104l28 16M300 104l-28 16M94 132l22 12M118 132l-22 12"/><path fill="#1f2027" d="M152 120l-54 22 10 14 60-20z"/><path stroke="#fbf4e6" stroke-width="5" d="M106 142l6 11"/><path fill="none" stroke="#a8806b" stroke-width="4" stroke-linecap="round" d="M196 146l4 16M212 144l2 16"/><path fill="#c8955e" d="M142 100c4-32 34-50 66-44 30 6 42 30 34 58-8 28-40 40-68 32-20-6-34-22-32-46z"/><path fill="#f6ead6" d="M172 144c14-26 42-40 72-44 2 28-20 50-50 48-8 0-16-1-22-4z"/><path fill="#1f2027" d="M142 98c26-12 64-2 76 26-20 16-60 16-76-6z"/><path fill="#f4c22b" d="M158 104c20-6 40 2 54 18l-10 8c-12-12-28-16-44-14z"/><g fill="#fbf4e6"><circle cx="150" cy="118" r="2.6"/><circle cx="160" cy="125" r="2.6"/><circle cx="172" cy="129" r="2.6"/></g><path fill="#fbf4e6" d="M198 66c4-20 28-26 44-14 12 10 12 30 0 38-20 8-46-2-44-24z"/><path fill="#1f2027" d="M204 48c14-14 36-10 42 4-14-4-22 0-26 8-2 12-2 20 2 30-16-4-26-24-18-42z"/><path fill="#cf2b2b" d="M224 54c12-8 28 0 32 16 0 12-10 22-22 20-10-4-16-24-10-36z"/><circle cx="237" cy="66" r="4.3" fill="#15131a"/><circle cx="238.5" cy="64.5" r="1.5" fill="#fff"/><path fill="#f0dcbb" d="M253 62l26 10-25 11z"/><path fill="#d6b98e" d="M254 74l25-2-25 11z"/></symbol>
+      <symbol id="b11" viewBox="0 0 400 200"><path fill="#eba98f" d="M0 0h400v200H0z"/><path fill="#f2bfa8" d="M0 0h400v84C260 60 140 116 0 76z"/><path fill="#d98d74" d="M0 162c60-12 110-10 160-4 80-12 160-10 240 2v40H0z"/><path fill="#c4755e" d="M0 182c130-10 270-8 400 0v18H0z"/><path fill="none" stroke="#a85c48" stroke-width="3.5" stroke-linecap="round" d="M296 188c0-20 4-34 10-46M304 188c2-16 8-26 16-34M90 190c0-18-4-30-10-40"/><path fill="none" stroke="#33363d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" d="M176 126l-2 28 3 32M192 126l6 26-4 34"/><path fill="#848c96" d="M150 86c-28 2-46 22-50 58 10-8 16-8 18 2 4-10 10-12 14-2 6-12 18-18 38-20z"/><path fill="#4b525c" d="M116 108c-12 10-16 22-16 36 10-8 16-8 18 2 4-10 10-12 14-2 2-10 4-14 8-18-10 0-20-6-24-18z"/><path fill="#d6dadd" d="M130 100c14-24 62-32 90-14 14 12 4 34-22 42-28 8-58-2-68-28z"/><path fill="#b3bac1" d="M142 92c22-8 48 0 62 18-20 12-48 12-66 2-4-8-2-14 4-20z"/><path fill="none" stroke="#8d959e" stroke-width="2.5" d="M152 98c14 0 26 4 36 12M150 106c10 0 18 2 26 6"/><path fill="none" stroke="#2b2f36" stroke-width="14" stroke-linecap="round" d="M212 94c26-2 32-18 27-32-4-10-3-18 3-24"/><path fill="none" stroke="#f3f3ef" stroke-width="6" stroke-linecap="round" d="M218 92c18-4 20-18 16-30-3-10-3-18 2-26"/><path fill="#2b2f36" d="M232 36c2-12 18-16 28-6 2 8-4 14-12 14-8 1-15-2-16-8z"/><path fill="#d8392a" d="M236 27c6-6 16-6 22 1-6 3-16 3-22-1z"/><path fill="#a59a72" d="M258 29l44 10-46 4z"/><path fill="#857a56" d="M302 39l-46 4 1-5z"/><circle cx="250" cy="34" r="2.6" fill="#f6d25a"/><circle cx="250" cy="34" r="1.3" fill="#15131a"/></symbol>
+      <symbol id="dots" viewBox="0 0 34 34"><circle cx="17.0" cy="5.0" r="3.2" opacity="0.16"/><circle cx="25.5" cy="8.5" r="3.2" opacity="0.28"/><circle cx="29.0" cy="17.0" r="3.2" opacity="0.40"/><circle cx="25.5" cy="25.5" r="3.2" opacity="0.52"/><circle cx="17.0" cy="29.0" r="3.2" opacity="0.64"/><circle cx="8.5" cy="25.5" r="3.2" opacity="0.76"/><circle cx="5.0" cy="17.0" r="3.2" opacity="0.88"/><circle cx="8.5" cy="8.5" r="3.2" opacity="1.00"/></symbol>
+    </defs></svg>
+    <div class="stage" id="stage">
+      <div class="left" aria-hidden="true">
+        <div class="half"><p class="cap" data-hb-caption>Loads at the end</p><p class="cap n" data-hb-caption>No wait yet</p></div>
+        <div class="scroller" tabindex="-1"><div class="feed"><div class="list"></div><div class="foot"><svg viewBox="0 0 34 34"><use href="#dots"/></svg></div></div></div>
+        <i class="tip"></i>
+      </div>
+      <div class="app">
+        <div class="bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#2f5d50" d="M21 2.5C12 2 5 7.5 5 15.5l-2.5 5 1.7 1 2.4-4.3C15.5 18.5 21 12 21 2.5z"/><path fill="none" stroke="#faf5ea" stroke-width="1.3" stroke-linecap="round" d="M6.8 17C9 12.5 12.5 8.8 17 6.2M9.3 13.2l-.5-4M12.6 9.7l.1-3.6M10.3 12.4l4.7.4M13.7 8.9l4.3.1"/></svg><b>Feather Log</b><span class="sum" id="sum">4 birds</span></div>
+        <div class="half" aria-hidden="true"><p class="cap" id="n2" data-hb-caption>Loads before the end</p><p class="cap n" data-hb-caption>No wait yet</p></div>
+        <div class="scroller" id="scroller" tabindex="0" role="feed" aria-label="Feather Log, a list of birds that never ends" aria-busy="false"><div class="feed"><div class="list"></div><div class="foot"><svg viewBox="0 0 34 34" aria-hidden="true"><use href="#dots"/></svg><button type="button" id="more">Show 4 more</button></div></div></div>
+        <i class="ring"></i><i class="tip"></i>
+      </div>
+      <p class="sr" role="status" id="say"></p>
+      <div class="peek" inert aria-hidden="true">
+        <svg class="wires"><path id="zoom" stroke="rgba(255,255,255,.45)"/><path id="lead" stroke="rgba(255,255,255,.7)"/></svg>
+        <div class="strip"><div class="track"><i class="ln"></i><i class="frame"></i></div></div>
+        <p class="cap c-gone" data-hb-caption>Emptied to stay fast</p><p class="cap c-see" data-hb-caption>What you see</p><p class="cap c-line" data-hb-caption>Invisible line: load more</p><p class="cap c-new" data-hb-caption>Group 1: the first four</p>
+      </div>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <button class="hb-play" type="button" id="btn-reset" data-hb-reset><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the strip is the whole list and the white frame is what you see; when it reaches the invisible line, the next group is added at the end. Scroll, or press Show me.</p>
+      <p data-hb-for="compare" hidden>Loads at the end: the list runs out, and you wait each time; Loads before the end: the next birds are usually there already. Scroll either half, or press Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then scroll again or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="when-lbl">When the next ones load</p>
+        <div class="seg" id="when-seg" role="group" aria-labelledby="when-lbl">
+          <button type="button" data-v="before" class="on" aria-pressed="true">Before you reach the end</button>
+          <button type="button" data-v="end" aria-pressed="false">At the end</button>
+          <button type="button" data-v="press" aria-pressed="false">When you press a button</button>
+        </div>
+        <p class="hb-hint">Before the end means you hardly ever wait.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="load-lbl">While they load</p>
+        <div class="seg" id="load-seg" role="group" aria-labelledby="load-lbl">
+          <button type="button" data-v="shapes" class="on" aria-pressed="true">Gray shapes</button>
+          <button type="button" data-v="dots" aria-pressed="false">Turning dots</button>
+        </div>
+        <p class="hb-hint">Gray shapes already show how much is coming.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="come-lbl">How new cards arrive</p>
+        <div class="seg" id="come-seg" role="group" aria-labelledby="come-lbl">
+          <button type="button" data-v="rise" class="on" aria-pressed="true">Rise in one by one</button>
+          <button type="button" data-v="fade" aria-pressed="false">Fade in together</button>
+          <button type="button" data-v="none" aria-pressed="false">Just appear</button>
+        </div>
+        <p class="hb-hint">Each new card plays this once, when it first comes into view.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add infinite scroll to [your list or feed]. Show the first cards at once. Load the next group when an invisible line near its end comes into view, or when a button there is pressed. While it loads, show what is coming, then bring in the new cards softly, moving only position and opacity, all as the settings choose. Load one group at a time and never let the page jump. Remove cards far above but keep their empty space. Tell screen readers when new cards arrive. If loading fails, offer Try again; when everything is shown, say so. Keep important links out of the footer, which nobody reaches. If the visitor has reduced motion turned on, let new cards simply appear. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>Infinite scroll keeps adding cards to a list as you near its end, so there is no next page to open. The next group is asked for a little before you get there and shows gray shapes until it arrives. Your place in the list never moves; only the end of it does.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Feeds</li><li>Photo walls</li><li>Search results</li><li>News lists</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Pages whose footer matters</li><li>Lists people want to finish</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../../04-micro-interactions/pull-to-refresh/"><b>Pull to Refresh</b><span>Dragging the list down brings the newest cards at its top</span></a><a class="hb-rel" href="../../04-micro-interactions/skeleton-loader/"><b>Skeleton Loader</b><span>Gray shapes hold the place of what is loading</span></a><a class="hb-rel" href="../stagger-reveal/"><b>Stagger Reveal</b><span>Cards arrive one after another as they scroll into view</span></a><a class="hb-rel" href="../hide-on-scroll-header/"><b>Hide-on-Scroll Header</b><span>The top bar steps aside in long lists</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  // Each bird: its name, a remark (shown where a card is wide enough), and three places
+  const BIRDS=[['Gray heron','Did not move for an hour.',['by the mill pond','at the weir','in the wet meadow']],['Robin','Sang from the holly, loudly.',['on the garden gate','by the bakery','near the old well']],
+    ['Barn owl','Looked in, then looked away.',['in the hay barn','over the lane','by the chapel']],['Kingfisher','One dive, one fish.',['under the bridge','by the lock','at the boathouse']],
+    ['Puffin','Landed badly, looked proud.',['on the west cliff','at the slipway','above the cove']],['Wren','So small, so much noise.',['behind the shed','in the ivy','under the hedge']],
+    ['Hoopoe','Raised its crown twice.',['on the golf green','in the orchard','by the vineyard']],['Swallow','Fast and low, twice around.',['over the stables','by the ferry','along the canal']],
+    ['Woodpecker','Started work before we did.',['in the beech wood','behind the school','at the campsite']],['Lapwing','Walked, stopped, walked on.',['in the long field','on the salt marsh','by the airfield']],
+    ['Goldfinch','Ate every thistle seed.',['at the allotment','on the rail bank','by the tennis court']],['Crane','Danced alone in the mist.',['by the reservoir','on the moor','by the peat bog']]];
+  // Each drawing becomes one picture, so a new card costs the browser almost nothing
+  const PICS=BIRDS.map((b,i)=>{const p=new Image();p.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200">'+document.getElementById('b'+i).innerHTML+'</svg>');return p});
+  const PEOPLE=['Ida','Tomas','Noor','June','Emil','Rosa','Kofi','Vera','Anton','Mabel','Yuki'];
+  const $=(s,r=document)=>r.querySelector(s),stage=$('#stage'),slowTog=$('#slow-tog'),more=$('#more'),say=$('#say'),sum=$('#sum');
+  const calm=matchMedia('(prefers-reduced-motion: reduce)');
+  const WAIT=700,AHEAD=.9; // the pretend loading time; the line sits up to this share of the box above the end
+  let mode='normal',when='before',loader='shapes',arrive='rise',kept=null;
+  const slow=()=>slowTog.checked?3:1;
+  document.addEventListener('hb:mode',e=>{setMode(e.detail.mode)});
+  document.addEventListener('hb:input',()=>{stopRun();worlds.forEach(letGo)});
+
+  // ── One list. The page has one; Compare adds a second beside it, which always loads at its end ──
+  function world(app,own){
+    const box=$('.scroller',app),w={app,box,feed:$('.feed',app),list:$('.list',app),foot:$('.foot',app),tip:$('.tip',app),count:$('.half .n',app),own,groups:[],here:0,busy:false,held:false,timer:0,last:0,waits:0,counted:false,todo:[],pad:16,G:1,view:1,cols:1};
+    w.line=w.list.appendChild(document.createElement('i'));w.line.style.cssText='position:absolute;left:0;right:0;pointer-events:none'; // the invisible line
+    // It reaches from its place down to the end of the list, so a jump past it (the End key) still finds it in view
+    w.eye=new IntersectionObserver(es=>{if(es[es.length-1].isIntersecting&&w.G>1)load(w)},{root:box});
+    box.addEventListener('scroll',()=>{
+      const d=box.scrollTop-w.last;w.last=box.scrollTop;
+      if(mode==='compare'&&d&&!run)worlds.forEach(o=>{ // the other list goes along; when one had to wait at its end, the gap closes softly on the way, at the top at the latest
+        if(o===w)return;const from=w.last-d,gap=from-o.box.scrollTop,most=Math.abs(d)*Math.max(.6,d<0?Math.abs(gap)/Math.max(from,1):0);letGo(o);o.box.scrollTop+=d+Math.max(-most,Math.min(most,gap));o.last=o.box.scrollTop;soon(o);
+      });
+      soon(w);
+    },{passive:true});
+    return w;
+  }
+  const policy=w=>w.own?when:'end';function soon(w){if(!w.tick)w.tick=requestAnimationFrame(()=>{w.tick=0;update(w)})}
+  function card(w,n){
+    const b=BIRDS[n%12],m=(460-n*13-n%3*4+7800)%780,h=Math.floor(m/60)||12;
+    const a=document.createElement('article');a.className='card';if(w.own){a.setAttribute('aria-posinset',n+1);a.setAttribute('aria-setsize',-1);a.setAttribute('aria-label',b[0])}
+    a.innerHTML='<img class="pic" alt="" decoding="sync" src="'+PICS[n%12].src+'"><div class="meta"><b>'+b[0]+'</b><span>'+PEOPLE[n%11]+', <i>'+b[2][Math.floor(n/12)%3]+', </i>'+h+':'+String(m%60).padStart(2,'0')+'</span><span class="more">'+b[1]+'</span></div>';
+    return a;
+  }
+  const SHAPE='<div class="shape" aria-hidden="true"><span class="pic"></span><div class="meta"><u></u><u></u></div></div>';
+  function slots(w,g,html){for(let i=0;i<4;i++){const s=document.createElement('div');s.className='slot';s.innerHTML=html||'';if(!html)s.append(card(w,g.i*4+i));g.el.append(s)}}
+  function addGroup(w,state){
+    const g={i:w.groups.length,state,el:document.createElement('div')};
+    g.el.className='group';slots(w,g,state==='load'?SHAPE:'');w.groups.push(g);w.list.insertBefore(g.el,w.line);return g;
+  }
+  function build(w,n){ // starts the list again with n groups, at its top
+    clearTimeout(w.timer);w.groups.forEach(g=>g.el.remove());w.groups=[];w.todo=[];w.here=0;w.busy=w.held=w.counted=false;w.waits=0;
+    while(w.here<n){addGroup(w,'in');w.here++}
+    w.app.classList.remove('hold');w.box.scrollTop=w.last=0;tally(w);foot(w);measure(w);
+  }
+  function tally(w){if(w.own)sum.textContent=w.here*4+' birds'}
+  function measure(w){ // sizes are read here (a start, a mode, a resize), never while the list scrolls
+    if(!w.box.clientWidth||!w.groups.length)return;
+    const place=w.G>1?(w.box.scrollTop-w.pad)/w.G:0,live=w.groups.find(g=>g.state!=='out');
+    w.view=w.box.clientHeight;w.G=live.el.getBoundingClientRect().height;w.cols=getComputedStyle(live.el).gridTemplateColumns.split(' ').length;
+    w.list.style.setProperty('--g',w.G+'px');
+    if(place>0){w.box.scrollTop=w.pad+place*w.G;w.last=w.box.scrollTop}
+    setLine(w);update(w);
+  }
+  const footH=w=>w.foot.classList.contains('dots')||w.foot.classList.contains('push')?64:0;
+  const lowest=w=>w.pad+w.groups.length*w.G+footH(w)-w.view;
+  // How far above the end the line sits: most of a box, but never in view while only the first group is there
+  const margin=w=>policy(w)==='before'?Math.max(24,Math.min(w.view*AHEAD,w.pad+w.G-w.view-24)):12;
+  function setLine(w){
+    w.line.style.height=margin(w)+'px';w.line.style.top=w.here*w.G-margin(w)+'px';
+    w.eye.disconnect();if(policy(w)!=='press')w.eye.observe(w.line); // observing again asks again: is the line still in view?
+  }
+  function foot(w){
+    w.foot.classList.toggle('push',w.own&&when==='press');w.foot.classList.toggle('dots',w.busy&&loader==='dots');
+    if(w.own)more.setAttribute('aria-disabled',w.busy);
+  }
+  function load(w){
+    if(w.busy)return;
+    w.busy=true;w.counted=false;w.box.setAttribute('aria-busy','true');if(loader==='shapes')addGroup(w,'load');
+    foot(w);w.timer=setTimeout(()=>land(w),WAIT*slow());
+    update(w);strip.blocks();
+  }
+  const rowY=(w,g,i)=>w.pad+g*w.G+Math.floor(i/w.cols)*w.G*w.cols/4; // where card i of group g starts
+  function land(w){
+    w.busy=w.held=false;w.app.classList.remove('hold');w.box.setAttribute('aria-busy','false');
+    let g=w.groups[w.here];
+    if(g)g.el.querySelectorAll('.slot').forEach((s,i)=>s.append(card(w,g.i*4+i)));else g=addGroup(w,'in');
+    g.state='in';w.here++;foot(w);const seen=w.last+w.view;
+    [...g.el.children].forEach((s,i)=>{
+      if(rowY(w,g.i,i)>seen)s.querySelector('.shape')?.remove(); // still below the box: no need for its gray shape
+      s.classList.add('wait');w.todo.push({s,g:g.i,i});
+    });
+    if(w.own){say.textContent='4 more birds, '+w.here*4+' in all';tally(w)}
+    setLine(w);update(w);strip.blocks();
+    if(w.own&&run&&run.landed){const f=run.landed;run.landed=null;f()}
+  }
+  function show(s,turn){ // a loaded card comes into view, in its turn (0, 1, 2 …) among those that come with it; without a turn it is just there
+    const how=calm.matches||turn<0?'none':arrive;
+    s.classList.remove('wait');if(how==='none'){s.querySelector('.shape')?.remove();return}
+    if(how==='rise')s.style.setProperty('--d',turn*110*slow()+'ms');s.classList.add(how);
+  }
+  stage.addEventListener('animationend',e=>{
+    const s=e.target.parentNode;e.target.classList.remove('again');if(!e.target.classList.contains('card'))return;
+    s.className='slot';s.style.removeProperty('--d');s.querySelector('.shape')?.remove();
+  });
+  // Once per frame while the list scrolls
+  function update(w){
+    if(w.G<2)return;
+    const top=w.last,end=top+w.view;let changed=false;
+    // Groups far above or below are taken out; an empty group of the same height keeps their room
+    for(const g of w.groups){
+      if(g.state==='load')continue;
+      const y=w.pad+g.i*w.G,off=Math.max(top-y-w.G,y-end)/w.view;
+      if(g.state==='in'&&off>1.4&&g.i<w.here-1){g.state='out';g.el.textContent='';g.el.classList.add('out');w.todo=w.todo.filter(t=>t.s.isConnected);changed=true}
+      else if(g.state==='out'&&off<1.1){g.state='in';g.el.classList.remove('out');slots(w,g);changed=true}
+    }
+    let turn=0;if(w.todo.length)w.todo=w.todo.filter(t=>{const y=rowY(w,t.g,t.i);if(y>end-14)return true;show(t.s,y+w.G*w.cols/4<top?-1:turn++)});
+    if(w.busy&&!w.counted&&end>=w.pad+w.here*w.G-6){w.counted=true;w.waits++;if(run&&run.pair&&w.waits>=run.max&&policy(w)==='end')hold(w)}
+    if(mode==='compare'){const n=w.waits;put(w.count,n?'Waited '+(n<2?'once':n<3?'twice':n+' times'):'No wait yet');w.count.classList.toggle('bad',n>0)}
+    if(mode==='inside'&&w.own){if(changed)strip.blocks();strip.draw();if(Math.abs(strip.want()-strip.off)>.5)strip.go()}
+  }
+  const put=(el,t)=>{if(el.textContent!==t)el.textContent=t};
+  function letGo(w){if(w.held){w.held=false;w.app.classList.remove('hold');w.timer=setTimeout(()=>land(w),WAIT*slow())}} // a wait shown still goes on
+  function hold(w){if(w.busy){w.held=true;clearTimeout(w.timer);w.app.classList.add('hold')}}
+  more.addEventListener('click',()=>{ // new cards push the button down: while it is out of sight, Enter moves on through them instead of loading more unseen
+    const w=real,rest=more.getBoundingClientRect().bottom+12-w.box.getBoundingClientRect().bottom;
+    if(rest>24)w.box.scrollBy({top:rest/Math.ceil(rest/(w.view*.88)),behavior:calm.matches?'auto':'smooth'});else load(w);
+  });
+
+  // ── See inside: the strip. It follows the frame, and only the blocks near it exist ──
+  const strip={H:0,U:0,off:0,ln:0,raf:0,t:null,made:new Map(),wide:{},at:{},order:['gone','see','line','new'],
+    blocks(){ // something changed: the words now, the blocks and places in the next frame
+      if(mode!=='inside')return;
+      const w=real,n=w.here,slim=stage.classList.contains('slim'),ln=$('.ln');
+      ln.classList.toggle('btn',when==='press');ln.classList.toggle('hit',w.busy);
+      put($('.c-line'),when==='press'?slim?'Button':'Button: loads more':slim?'Invisible line':when==='end'?'Invisible line: at the end':'Invisible line: load more');
+      put($('.c-new'),slim?w.busy?'On its way':n>1?'Just arrived':'The first four':w.busy?'Group '+(n+1)+': on its way':n>1?'Group '+n+': just arrived':'Group 1: the first four');
+      this.names=null;this.go();
+    },
+    // Where the strip should stand: its end in view, unless the frame is farther up
+    want(){const w=real,U=this.U;return Math.max(-8,Math.min((w.here+1)*U-this.H+8,(w.last-w.pad)/w.G*U-U*.6))},
+    go(snap){if(snap||calm.matches)this.snap=true;if(!this.raf){this.t=null;this.raf=requestAnimationFrame(t=>this.step(t))}},
+    step(t){
+      const S=this,w=real;S.raf=0;if(mode!=='inside'||w.G<2)return;
+      if(!S.H){ // sizes are read once for each box size, a label's once for each of its texts
+        const st=$('.strip');S.H=st.clientHeight;S.U=S.H/3.5;S.wide={};S.names=null;S.made.forEach(b=>b.el.remove());S.made.clear();
+        S.size={x:st.offsetLeft,w:st.offsetWidth,n:parseFloat(getComputedStyle(st).getPropertyValue('--n')),h:stage.clientHeight,app:w.app.offsetWidth,bar:w.box.offsetTop,gap:stage.clientWidth<700?8:20,btn:stage.clientWidth<860?7:16};
+      }
+      const dt=S.t===null?1000/60:Math.min(t-S.t,50),k=S.snap?1:1-Math.pow(.86,dt/(1000/60)/slow());S.t=t;S.snap=false;
+      const off=S.want(),ln=w.here*S.U-(when==='before'?margin(w)/w.G*S.U:5);
+      if(Math.abs(off-S.off)>S.H*2)S.off=off-Math.sign(off-S.off)*S.H*2; // a long jump (End, Home) shows only its last part
+      S.off+=(off-S.off)*k;S.ln+=(ln-S.ln)*k;
+      const more=Math.abs(off-S.off)>.2||Math.abs(ln-S.ln)>.2;if(!more){S.off=off;S.ln=ln}
+      S.fill();S.draw();if(more)S.raf=requestAnimationFrame(q=>S.step(q));
+    },
+    fill(){ // one block a group: here, emptied, loading, and fainter and fainter outlines for those to come
+      const S=this,w=real,U=S.U,a=Math.max(0,Math.floor(S.off/U-.2)),z=Math.ceil((S.off+S.H)/U+.2);
+      S.made.forEach((b,i)=>{if(i<a||i>z){b.el.remove();S.made.delete(i)}});
+      for(let i=a;i<=z;i++){
+        const st=i>w.here||i===w.here&&!w.busy?'next':i===w.here?'load':w.groups[i].state==='out'?'gone':'in',key=st+(st==='load'?loader:'');
+        let b=S.made.get(i);
+        if(!b){b={el:document.createElement('div')};S.made.set(i,b);$('.track').prepend(b.el);b.el.style.cssText='height:'+(U-6)+'px;top:'+i*U+'px'}
+        b.el.style.opacity=st==='next'?Math.max(.14,.8-.33*(i-w.here)):'';
+        if(b.key===key)continue;
+        b.el.className='block '+st+' '+(st==='load'?'grow':b.st==='load'&&st==='in'&&!calm.matches?arrive:'');b.key=key;b.st=st;
+        b.el.innerHTML=(st==='load'&&loader==='dots'?'<div class="dot3"><u></u><u></u><u></u></div>':st==='load'||st==='in'?'<div class="mini">'+[0,1,2,3].map(k=>'<p style="--i:'+k+'">'+(st==='in'?'<img alt="" decoding="sync" src="'+PICS[(i*4+k)%12].src+'">':'<s></s>')+'<u></u><u></u></p>').join('')+'</div>':'')+'<em>'+(i+1)+'</em>';
+      }
+    },
+    draw(){
+      const S=this,w=real;if(mode!=='inside'||!S.H)return;
+      if(!S.names){S.names={};S.order.forEach(c=>{const el=$('.c-'+c),t=el.textContent;S.names[c]={el,s:S.wide[t]=S.wide[t]||[el.offsetWidth,el.offsetHeight]}})}
+      const z=S.size,U=S.U,top=(w.last-w.pad)/w.G*U-S.off,fh=w.view/w.G*U,seen=(y,h)=>Math.min(y+h,S.H)-Math.max(y,0),mid=(y,h)=>(Math.min(y+h,S.H)+Math.max(y,0))/2;
+      $('.track').style.transform='translateY('+-S.off+'px)';$('.frame').style.cssText='height:'+fh+'px;transform:translateY('+(top+S.off)+'px)';$('.ln').style.transform='translateY('+S.ln+'px)';
+      // A label shows only while its part is on the strip. An emptied group counts from a third of a block on
+      let gone=null,most=U*.33;S.made.forEach((b,i)=>{const y=i*U-S.off,v=seen(y,U-6);if(b.st==='gone'&&v>most){most=v;gone=mid(y,U-6)}});
+      const g=w.busy?w.here:w.here-1,gy=(g+(w.busy?.5:when==='before'?.84:.66))*U-S.off;
+      const is={gone,see:seen(top,fh)>fh*.4?mid(top,fh):null,line:seen(S.ln-S.off-4,8)>7?S.ln-S.off:null,new:gy>8&&gy<S.H-8?gy:null};
+      // From top to bottom in the order of their parts; two labels change places only when it is clear which one is higher
+      const o=S.order;for(let n=0;n<3;n++)for(let i=0;i<3;i++){const a=is[o[i]],b=is[o[i+1]];if(a!==null&&b!==null&&a-b>4||a===null&&b!==null)o.splice(i,2,o[i+1],o[i])}
+      const live=o.filter(c=>is[c]!==null),ys={};let low=4;
+      live.forEach(c=>{const h=S.names[c].s[1];ys[c]=Math.max(low,is[c]-h/2);low=ys[c]+h+4});
+      low=z.h-4;for(const c of live.slice().reverse()){ys[c]=Math.min(ys[c],low-S.names[c].s[1]);low=ys[c]-4}let d='';
+      o.forEach(c=>{
+        const {el,s:[,h]}=S.names[c],y=ys[c],was=S.at[c];S.at[c]=y;el.style.visibility=y===undefined?'hidden':'';if(y===undefined)return;
+        const x=z.x+z.w+z.gap,from=z.x+z.w-z.n+(c==='line'&&when==='press'?-z.btn:c==='see'||c==='line'?6:0);el.style.transform='translate('+x+'px,'+y+'px)';
+        if((was===undefined||Math.abs(y-was)>14)&&!calm.matches)el.animate([{opacity:was===undefined?0:.35},{opacity:1}],{duration:200*slow()}); // it shows up, or hops past another one
+        d+='M'+from+' '+is[c]+'H'+(z.x+z.w)+'L'+x+' '+(y+h/2);
+      });
+      $('#lead').setAttribute('d',d);$('#zoom').setAttribute('d',is.see===null?'':'M'+z.app+' '+(z.bar+1)+'L'+(z.x+3)+' '+(top+2)+'M'+z.app+' '+(z.h-1)+'L'+(z.x+3)+' '+(top+fh-2));
+    }
+  };
+
+  // ── Show me: a fingertip flicks the list ──
+  let run=null;
+  function stopRun(){if(!run)return;cancelAnimationFrame(run.raf);run.timers.forEach(clearTimeout);run=null;worlds.forEach(w=>{w.tip.style.opacity=0;w.last=w.box.scrollTop});more.classList.remove('down')}
+  function later(fn,ms){const r=run;r.timers.push(setTimeout(()=>{if(run===r)fn()},ms))}
+  // The finger drags the lists for a moment, lets go, and they glide on, slower and slower, each to its own place in to
+  function flick(ws,to,soft,done){
+    if(calm.matches){ws.forEach((w,i)=>{w.box.scrollTop=Math.min(lowest(w),to[i]);w.last=w.box.scrollTop;update(w)});later(done,300);return}
+    const from=ws.map(w=>w.box.scrollTop),d=Math.max(...to.map((y,i)=>y-from[i]));if(d<2)return done();
+    const s=slow(),drag=190*s,far=Math.min(d*.5,ws[0].view*(ws[0].cols>1?.42:.55)),tau=Math.max(90*s,(d-far)/(2*far/drag)),glide=tau*(soft?3.4:2),full=1-Math.exp(-glide/tau),stuck=ws.map(()=>false);let t0=null;ws.forEach(w=>{w.tip.style.left=''});
+    const step=now=>{
+      if(t0===null)t0=now;
+      const t=now-t0,p=t<drag?far*(t/drag)**2:far+(d-far)*(1-Math.exp(-Math.min(glide,t-drag)/tau))/full;
+      ws.forEach((w,i)=>{
+        const max=lowest(w),y=from[i]+(to[i]-from[i])*p/d;
+        if(!stuck[i]){w.box.scrollTop=w.last=Math.min(max,y);if(y>max+1&&!(policy(w)==='before'&&loader==='shapes'))stuck[i]=true}
+        const up=Math.min(t/(70*s),1),off=t<drag?0:Math.min((t-drag)/(200*s),1);
+        w.tip.style.opacity=up*(1-off);
+        w.tip.style.transform='translateY('+(w.box.offsetTop+w.view*.78-Math.min(p,far+20*off))+'px) scale('+(1.25-.25*up+.25*off)+')';
+      });
+      if(t<drag+glide&&!(stuck.every(Boolean)&&t>drag+200*s))run.raf=requestAnimationFrame(step);else done();
+    };
+    run.raf=requestAnimationFrame(step);
+  }
+  function tap(done){ // the fingertip presses the button
+    const w=real,b=more.getBoundingClientRect(),a=w.app.getBoundingClientRect(),y=b.top-a.top+b.height/2,s=slow();
+    w.tip.style.left=b.left-a.left+b.width/2+'px';w.tip.style.transform='translateY('+y+'px) scale(1.2)';w.tip.style.opacity=1;
+    later(()=>{more.classList.add('down');w.tip.style.transform='translateY('+y+'px) scale(.9)'},260*s);
+    later(()=>{more.classList.remove('down');w.tip.style.opacity=0;load(w);done()},420*s);
+  }
+  // Where the row that came last stands whole in the box, a little of the one before still above it
+  const rest=(w,end)=>end-Math.max(w.view*.08,Math.min(w.view*.26,w.view-w.G*w.cols/4+8));
+  // Normal and See inside: when groups load early, scroll until the next one peeks in, see it arrive there, then go on to it. Else scroll right down to it.
+  function onward(left){
+    run.again=()=>onward(left);
+    const w=real,g=w.here,end=w.pad+g*w.G,early=when==='before',goal=Math.round(early?end-w.view*.76:rest(w,end));
+    const landed=()=>{
+      const to=Math.round(rest(w,end)),go=()=>later(()=>left>1?onward(left-1):finish(),calm.matches?600:(left>1?240:380)*slow());
+      to-w.box.scrollTop>30&&(left<2||w.cols>1||!early)?later(()=>flick([w],[to],true,go),early?240*slow():0):go();
+    };
+    const step=()=>{
+      if(w.here>g)return landed();
+      const y=w.box.scrollTop,d=goal-y,room=lowest(w)-y;
+      if(d<4||(w.busy&&room<4)){run.landed=landed;return}
+      if(room<4&&when==='press')return tap(()=>later(step,100));
+      if(room<4)return later(step,300*slow()); // stopped at the end
+      const parts=Math.ceil(d/(w.view*2.4));flick([w],[y+d/parts],parts<2,()=>later(step,parts<2?0:20));
+    };
+    step();
+  }
+  // Compare: the same flicks for both lists until the first one has hit its end twice; there it is shown waiting
+  function pair(){
+    run.again=pair;run.pair=true;run.max=calm.matches?1:2;
+    const a=other,b=real,v=a.view,y=a.box.scrollTop,end=a.pad+a.here*a.G,both=(to,soft,then)=>flick(worlds,[Math.min(to,lowest(a)),Math.min(to,lowest(a))],soft,then);
+    if(when==='press'&&!b.busy&&b.here<=a.here&&lowest(b)-b.box.scrollTop<4)return tap(()=>later(pair,60));
+    if(a.waits>=run.max)return both(end-v*.55,true,finish);
+    if(a.busy)return end-v*.6-y>8&&lowest(a)-y>8?both(end-v*.6,true,()=>later(pair,60)):later(pair,90); // a little into the gray shapes, then wait
+    // At a reading pace: up to a little before the end, a look until the early list has its birds, then on into the end
+    if(end-v*1.4-y>20)return flick(worlds,[end-v*1.4,end-v*1.4],true,()=>later(pair,30));
+    if(b.busy&&policy(b)==='before')return later(pair,40);
+    flick(worlds,[end-v*.75,end-v*.75],false,()=>later(pair,60));
+  }
+  // Every run starts from the first four cards and ends on the group that came last; under reduced motion it then goes back to the still
+  $('#btn-demo').addEventListener('click',()=>{
+    const from=run?run.from:spot();stopRun();fresh();
+    if(!calm.matches&&(from.n>1||from.place>0)){real.feed.classList.remove('again');void real.feed.offsetWidth;real.feed.classList.add('again')}
+    run={raf:0,timers:[],landed:null,from};later(()=>mode==='compare'?pair():onward(when==='press'||loader==='dots'?1:2),mode==='normal'?150:300);
+  });
+  function finish(){const from=run.from;stopRun();if(!calm.matches)return;if(mode==='normal')back(from);else pose()}
+  const spot=()=>({n:real.here+(real.busy?1:0),place:(real.box.scrollTop-real.pad)/real.G});
+  function back(k){build(real,k.n);if(k.place!==null)real.box.scrollTop=real.last=real.pad+k.place*real.G;update(real)} // a list as long as it was, at the same place
+  $('#btn-reset').addEventListener('click',()=>{stopRun();if(kept)kept={n:1,place:null};fresh();if(mode==='compare')pose()});
+  function fresh(){worlds.forEach(w=>{if(w.own||mode==='compare')build(w,1)});say.textContent='';strip.blocks();strip.go(true)}
+
+  // ── The modes ──
+  const real=world($('.app'),true),other=world($('.left'),false),worlds=[other,real];
+  $('.scroller',other.app).addEventListener('mousedown',e=>e.preventDefault()); // the second list scrolls but never takes focus
+  function setMode(m){
+    stopRun();if(mode==='normal'&&m!=='normal')kept=spot();
+    mode=m;narrow();words();strip.H=0;
+    if(m==='normal'){if(kept)back(kept);kept=null;return}
+    fresh();pose()}
+  // The still a mode rests on when nothing plays: a waiting first list beside a second that is already there (Compare),
+  // or three groups with the box over the second (See inside). A mode press plays Show me over it; under reduced motion it stays.
+  function pose(){
+    const w=real,at=(o,y)=>{o.box.scrollTop=y;o.last=o.box.scrollTop;update(o)};
+    if(mode==='inside'){build(w,3);at(w,rest(w,w.pad+2*w.G));strip.blocks();strip.go(true)}if(mode!=='compare')return;
+    build(other,1);build(w,when==='before'?2:1);const y=w.pad+w.G-w.view*.55;
+    worlds.forEach(o=>{
+      if(policy(o)==='end'){load(o);o.waits=1;o.counted=true;hold(o)}
+      at(o,Math.min(y,lowest(o)));
+    });
+  }
+  const narrow=()=>{const w=stage.clientWidth;stage.classList.toggle('nar',w<700);stage.classList.toggle('mid',w>=560&&w<860);stage.classList.toggle('slim',w<560)};
+  const notes={inside:$('[data-hb-for="inside"]'),compare:$('[data-hb-for="compare"]')},NOTE={inside:notes.inside.textContent,compare:notes.compare.textContent};
+  function words(){
+    put($('#n2'),when==='before'?'Loads before the end':when==='end'?'Loads at the end too':'Loads on a press');
+    put(notes.inside,when==='before'?NOTE.inside:'Inside, the strip is the whole list and the white frame is what you see; '+(when==='end'?'the line now sits at the very end, so the next group starts only there.':'the next group comes only when the button at the end is pressed.')+' Scroll, or press Show me.');
+    put(notes.compare,when==='before'?NOTE.compare:(when==='end'?'Both halves now load at the end, so both stop and wait; choose Before you reach the end in Try it to see the difference.':'Loads at the end: you stop and wait at each end; Loads on a press: you press a button first, so nothing loads by surprise.')+' Scroll either half, or press Show me.');
+    real.box.setAttribute('aria-label','Feather Log, a list of birds that never ends'+(mode==='inside'?', beside a small strip of the whole list':mode==='compare'?', beside the same list loading only at its end':''));
+  }
+
+  // ── Settings, Slow motion, sizes ──
+  function choices(id,pick){
+    const bs=document.querySelectorAll('#'+id+' button');
+    bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});pick(b.dataset.v);change()}));
+  }
+  function change(){ // a group that is loading takes the new loader; at rest a view shows the new setting at once
+    words();
+    if(mode==='compare'&&!run)return fresh(),pose();
+    worlds.forEach(w=>{
+      if(!w.groups.length)return;
+      const g=w.groups[w.here];
+      if(w.busy&&g&&loader==='dots'){g.el.remove();w.groups.pop()}
+      else if(w.busy&&!g&&loader==='shapes')addGroup(w,'load');
+      foot(w);setLine(w);update(w);
+    });
+    strip.blocks();
+  }
+  choices('when-seg',v=>{when=v});choices('load-seg',v=>{loader=v});choices('come-seg',v=>{arrive=v});
+  const pace=()=>document.documentElement.style.setProperty('--k',slow());slowTog.addEventListener('change',pace);
+  calm.addEventListener('change',()=>setTimeout(()=>{stopRun();pace();if(mode!=='normal'){fresh();pose()}},0));
+  build(real,1);document.fonts.ready.then(()=>{strip.H=0});
+  new ResizeObserver(()=>{
+    narrow();worlds.forEach(measure);strip.H=0;
+    if(run&&run.again){const {again:go,from}=run;stopRun();run={raf:0,timers:[],landed:null,from};later(go,60)} // a run goes on from here with the new sizes
+    else if(mode==='compare'&&worlds.some(w=>w.held))pose(); // the still is set again for the new size
+    if(mode==='inside'){strip.blocks();strip.go(true)}
+  }).observe(stage);
+</script>
+</body>
+</html>

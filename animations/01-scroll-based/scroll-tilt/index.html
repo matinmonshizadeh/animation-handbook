@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scroll Tilt: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="A flat picture stands up to face you as you scroll to it. Best for app pages. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/scroll-tilt/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Scroll Tilt: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="A flat picture stands up to face you as you scroll to it. Best for app pages. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/scroll-tilt/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Scroll Tilt: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="A flat picture stands up to face you as you scroll to it. Best for app pages. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Scroll Tilt", "name": "Scroll Tilt", "description": "A flat picture stands up to face you as you scroll to it. Best for app pages. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/scroll-tilt/", "inLanguage": "en", "articleSection": "Scroll-Based", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Scroll-Based, Scroll Tilt"}</script>
+  <style>
+    :root{--ui-accent:#6ea8ff;--navy:#0c1c2b;--paper:#f6eeda;--card:#fffaf0;--ink:#17323a;--soft:#4f656a;--green:#1f6f66;--coral:#c94a2e}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{position:relative;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;container-type:size;background:var(--navy)}
+    .stage::-webkit-scrollbar{display:none}
+    .stage svg{display:block}
+    /* The scroll is 2.6 boxes long, and the scene stays in view the whole time */
+    .track{height:360cqh}
+    .pin{position:sticky;top:0;height:100cqh;overflow:hidden;display:grid;grid-template:100% / minmax(0,1fr)}
+
+    /* The scene. Its parent holds the perspective, so everything in it shares one viewpoint */
+    .scene{position:relative;min-width:0;overflow:hidden;container:scene/size;color:#fff;background:radial-gradient(46% 62% at 82% 108%,rgba(255,178,108,.6),transparent),radial-gradient(96% 96% at 74% 116%,rgba(226,132,84,.72),rgba(176,92,74,.42) 34%,rgba(90,70,84,.16) 64%,transparent 84%),linear-gradient(#0a1825,#12293b)}
+    .depths{position:absolute;inset:0;width:100%;height:100%;opacity:.13}
+    .hero{position:absolute;inset:0 0 auto;padding:clamp(12px,4cqh,18px) 5cqw 0;text-align:center;will-change:transform,opacity}
+    .menu{display:flex;align-items:center;gap:22px;margin-bottom:clamp(8px,3.4cqh,20px);font:600 14px/1 var(--hb-font);color:#dbe4e6}
+    .menu b{display:flex;align-items:center;gap:7px;margin-right:auto;font-size:17px;font-weight:750;letter-spacing:-.01em;color:#fff}
+    .menu svg{width:20px;height:20px}
+    .menu i{padding:8px 14px;border-radius:99px;background:var(--coral);color:#fff;font-style:normal}
+    .hero h3{font:750 clamp(18px,min(6.6cqw,12cqh),50px)/1.06 var(--hb-font);letter-spacing:-.03em;text-wrap:balance}
+    .hero p{margin-top:.55em;font:500 clamp(13px,1.8cqw,17px)/1.35 var(--hb-font);color:#c9d6da}
+    .space{position:absolute;inset:0;perspective-origin:50% 50%}
+    .app{position:absolute;left:3cqw;width:94cqw;bottom:5cqh;height:90cqh;max-height:118cqw;transform-origin:50% 0;will-change:transform}
+    .edge{position:absolute;left:calc(3cqw + 3px);width:calc(94cqw - 6px);height:clamp(5px,min(1.3cqw,3cqh),12px);background:linear-gradient(90deg,#6d6a5f,#c9bfa6 30%,#ffe2bd 74%,#b48f70);transform-origin:50% 0;will-change:transform}
+
+    /* The app on the picture: a sailing planner, drawn at its final size, so it is sharp when it stands */
+    .face{position:absolute;inset:0;overflow:hidden;border-radius:clamp(9px,1.6cqw,14px) clamp(9px,1.6cqw,14px) 4px 4px;background:var(--paper);color:var(--ink);font:600 12px/1.2 var(--hb-font);container:app/size;display:flex;flex-direction:column}
+    .top{flex:none;display:flex;align-items:center;gap:16px;height:clamp(28px,10.5cqh,38px);padding:0 14px;background:var(--green);color:#fff}
+    .top b{display:flex;align-items:center;gap:6px;margin-right:auto;font-size:14.5px;font-weight:750}
+    .top svg{width:16px;height:16px}
+    .top span{opacity:.8}.top .is{opacity:1;box-shadow:0 5px 0 -3px #fff}
+    .cols{flex:1;min-height:0;display:grid;grid-template-columns:21.5% minmax(0,1fr) 25%;gap:8px;padding:8px}
+    .col{min-width:0;min-height:0;display:grid;grid-template:minmax(0,1fr) minmax(0,1fr) / minmax(0,1fr);gap:8px}
+    .card{position:relative;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:8px 10px;border-radius:8px;background:var(--card);box-shadow:0 0 0 1px #e6dabd}
+    .card h4{flex:none;font-size:12.5px;font-weight:750;display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+    .card h4 span{font-weight:600;color:var(--soft)}
+    .map{position:relative;min-width:0;min-height:0;overflow:hidden;border-radius:8px;box-shadow:0 0 0 1px #d9c9a2}
+    .map>svg{position:absolute;inset:0;width:100%;height:100%}
+    .dial{flex:1;min-height:0;display:flex;align-items:center;gap:10px}
+    .dial svg{height:100%;max-height:96px;aspect-ratio:1;min-width:0;flex:0 1 auto}
+    .dial p{color:var(--soft)}.dial strong{display:block;font-size:clamp(20px,9cqh,30px);line-height:1;font-weight:750;color:var(--ink);letter-spacing:-.03em}
+    .fleet{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-evenly;list-style:none}
+    .fleet li{display:flex;align-items:center;gap:8px;white-space:nowrap}
+    .fleet svg{flex:none;width:25px;height:25px}
+    .fleet span{color:var(--soft);font-weight:500;margin-left:auto}
+    .week{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr) auto / repeat(7,minmax(0,1fr));gap:4px clamp(3px,.6cqw,6px);margin-top:4px;text-align:center}
+    .week i{align-self:end;height:calc(var(--k)*4.4%);border-radius:3px 3px 0 0;background:#8dbdb0;font:650 12px/1 var(--hb-font);color:var(--ink);padding-top:3px;overflow:visible}
+    .week i.now{background:var(--coral);color:#fff}.week b{font-weight:600;color:var(--soft)}
+    .week b.now{color:var(--coral);font-weight:750}
+    .tide{position:relative;flex:1;min-height:0;margin:4px -10px -8px}
+    .tide>svg{position:absolute;inset:0;width:100%;height:100%}
+    .hour{position:absolute;left:0;top:0;bottom:0;width:0;border-left:1.5px dashed var(--coral);will-change:transform}
+    .hour i{position:absolute;left:-6.5px;top:-5.5px;width:11px;height:11px;border-radius:50%;background:var(--coral);border:2px solid #fff;will-change:transform}
+    .ft{position:absolute;bottom:3px;color:#fff;font-weight:600}
+    /* The boat and the stops lie over the chart as elements of their own: only transforms move them */
+    .boat,.stop{position:absolute;left:0;top:0;width:0;height:0}
+    .boat{will-change:transform}
+    .boat svg{position:absolute;width:42px;height:42px;left:-21px;top:-21px;filter:drop-shadow(0 1.5px 1px rgba(23,50,58,.4))}
+    .stop::before,.stop::after{content:"";position:absolute;inset:-6.5px;border-radius:50%;background:var(--card);border:3px solid var(--coral)}
+    .stop::after{inset:-3.5px;border:0;background:var(--coral);opacity:0;transition:opacity .3s}
+    .stop.in::after{opacity:1}
+    .stop b{position:absolute;font-style:normal;font-weight:750;font-size:12.5px;white-space:nowrap;text-shadow:0 0 3px var(--paper),0 0 3px var(--paper),0 0 2px var(--paper)}
+    .stop:nth-of-type(1) b{left:13px;top:-2px}.stop:nth-of-type(2) b{left:-10px;top:13px}.stop:nth-of-type(3) b{left:18px;top:-20px}
+    .shade,.shine{position:absolute;inset:0;pointer-events:none;will-change:opacity}
+    .shade{background:linear-gradient(#06182b,#0a1c30 60%,#152638)}
+    .shine{inset:-20% auto -20% 0;width:46%;background:linear-gradient(90deg,transparent,rgba(255,236,206,.16) 24%,rgba(255,240,216,.52) 50%,rgba(255,236,206,.16) 76%,transparent);will-change:transform,opacity;opacity:0}
+    .veil{display:none}
+    @container app (max-width:640px) or ((max-width:760px) and (min-height:270px)){.cols{grid-template:minmax(0,1fr) 37% / minmax(0,1fr);gap:6px;padding:6px}.left{display:none}
+      .right{grid-template:minmax(0,1fr) / repeat(2,minmax(0,1fr));gap:6px}.map{order:-1}.card{padding:7px 8px}.tide{margin:4px -8px -7px}.top{padding:0 10px}}
+    @container app (max-width:420px){.top span{display:none}.top .is{display:inline}.boat svg{scale:.76}.stop b{font-size:12px}.stop:nth-of-type(3) b{left:14px}.stop::before{inset:-5.5px}.stop::after{inset:-2.5px}.card h4 span{display:none}}
+    @container app (max-width:300px){.stop b{display:none}}
+    @container app (max-width:250px){.right{grid-template-columns:minmax(0,1fr)}.right .card:first-child,.top .is{display:none}.boat svg{scale:.6}.top b{font-size:13px}}
+    @container app (max-height:285px){.week i{color:transparent}.fleet li:nth-child(3){display:none}.dial svg{max-height:62px}}
+    @container app (max-width:640px) and (max-height:240px){.week i.now{color:transparent}.cols{grid-template-rows:minmax(0,1fr) 46%}}
+    @container app (min-width:320px) and (max-width:640px) and (max-height:215px){.cols{grid-template-rows:minmax(0,1fr)}.right{display:none}}
+    @container scene (max-height:330px){.menu{display:none}}
+    @container scene (max-width:560px){.menu{display:none}.hero h3{max-width:12em;margin-inline:auto}}
+    @container scene (max-width:330px){.hero p{display:none}}
+    @container (max-width:300px){.more{display:none}}
+
+    /* See inside and Compare. Normal never shows any of this */
+    .side,.half-name,.first{display:none}
+    .cap{position:absolute;left:0;top:0;width:max-content;padding:4px 9px;border-radius:9px;background:rgba(9,11,14,.93);border:1px solid rgba(244,244,242,.38);color:#f4f4f2;font:600 13px/1.25 var(--hb-font);white-space:nowrap;z-index:5}
+    .stage[data-hb-mode="inside"] .side,.stage[data-hb-mode="compare"] :is(.first,.half-name){display:block}
+    /* See inside: the real scene shrinks to a small picture of what the eye sees; beside it the same turn, drawn from the side */
+    .stage[data-hb-mode="inside"] .pin{background:#101e2b}
+    .stage[data-hb-mode="inside"] .main{transform-origin:0 0;transform:var(--mini);border-radius:26px}
+    .side{position:absolute;inset:0;pointer-events:none}
+    .side>*{position:absolute;left:0;top:0}
+    .fold{display:none}
+    .ray,.slab,.pivot,.c-hinge,.c-end{will-change:transform}
+    .side .frame{border:2px solid #f4f4f2;border-radius:10px}
+    .draw{width:100%;height:100%;overflow:visible;fill:none}
+    .ghost{fill:rgba(246,238,218,.1);stroke:#f6eeda;stroke-width:1.5;stroke-dasharray:5 4;opacity:.6}
+    .moved{stroke:var(--ui-accent);stroke-width:2;stroke-linecap:round;stroke-dasharray:.1 6}
+    .was{stroke:var(--ui-accent);stroke-width:2;fill:#101e2b}
+    .arc{stroke:var(--ui-accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+    .ray{width:100px;height:2px;margin-top:-1px;background:#ffd08a;transform-origin:0 50%}
+    .eye{width:46px;height:46px;margin:-23px 0 0 -23px}
+    .slab{width:14px;margin-left:-3px;transform-origin:3px 0;border-radius:3px;overflow:hidden;background:linear-gradient(90deg,#fff4d9 0 5px,#a99a7c 5px 7px,#6f675a 7px)}
+    .slab i{position:absolute;inset:0;background:#0a1521}
+    .slab b{position:absolute;left:0;width:6px;height:26%;top:0;background:linear-gradient(transparent,#ffb65e 30% 70%,transparent)}
+    .pivot{width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--ui-accent);border:3px solid #0b0b0d;box-shadow:0 0 0 2px #fff}
+    /* Compare: the scene twice under one scroll. The first is a copy that never turns */
+    .stage[data-hb-mode="compare"] .pin{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:#05090d}
+    .stage[data-hb-mode="compare"] .menu{display:none}
+    .stage[data-hb-mode="compare"] .hero{padding-top:42px}
+    .stage[data-hb-mode="compare"] .hero h3{font-size:clamp(17px,min(6.6cqw,11cqh),34px)}
+    .stage[data-hb-mode="compare"] .app{height:calc(95cqh - 46px)}
+    .hn1{left:8px;top:8px}.hn2{left:calc(50% + 9px);top:8px}
+    @media(max-width:600px),(max-width:900px) and (min-height:500px){.fold{display:inline}}
+    @media(max-width:600px){.cap{font-size:12px;padding:3px 7px}.eye{width:36px;height:36px;margin:-18px 0 0 -18px}}
+    @media(prefers-reduced-motion:reduce){
+      /* The picture stands from the start. A dark layer keeps the words readable over it, and both fade as the box scrolls */
+      .veil{display:block;position:absolute;inset:0;background:linear-gradient(#0c1c2b 34%,rgba(12,28,43,.9) 48%,rgba(12,28,43,.25) 82%,rgba(12,28,43,.1))}
+      .stop::after{transition:none}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="scroll" data-hb-autoplay data-hb-motion-note="The picture stands from the start and only the words over it fade">
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../solid-header/" rel="prev" aria-label="Previous: Solid Header"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Solid Header</span></a><a href="../zoom-through-letter/" rel="next" aria-label="Next: Zoom Through a Letter"><span><span class="hb-dir">Next: </span>Zoom Through a Letter</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">01.30 · Scroll-Based</p>
+    <h1>Scroll Tilt</h1>
+    <p class="hb-lede">A flat picture stands up to face you as you scroll to it. Best for app pages.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Scroll it</h2><p>Scroll inside the box, or press Play and it scrolls for you.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage" tabindex="0" role="region" aria-label="The page of a sailing app. Its large picture lies tilted back and stands up as you scroll">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+          <path id="p-depth" d="M560 112c19 32-19 5-28 6c-10 1-20 1-29-1c-9-3-17-9-26-13c-8-5-17-7-25-12c-8-5-16-12-23-19c-7-6-13-14-19-21c-6-8-14-15-17-23c-3-8 0-18-1-27c-2-9-9-16-8-24c1-8 9-17 15-25c5-8-9-48 18-21c27 26 124 149 143 180ZM-80 205c-35-29 18-9 27-10c10-1 20 2 30 2c10-0 22-3 31-1c9 3 14 14 22 18c9 3 21-1 30 2c8 3 15 10 22 15c8 5 16 10 23 16c8 6 13 15 20 21c7 7 16 11 23 19c6 7 14 16 17 25c2 10-1 20-2 30c-2 10 33 52-7 30c-41-23-201-137-236-167ZM202 34c9-2 21-0 30 2c9 2 19 4 25 11c5 7 6 20 6 29c-1 9-6 18-11 25c-5 8-12 18-20 22c-8 3-22-5-29-2c-7 4-8 16-13 23c-5 7-10 15-18 19c-7 4-19 4-29 4c-10 0-21 0-29-3c-9-4-18-11-22-18c-5-8-8-18-7-27c2-9 10-18 17-25c6-7 14-13 22-19c8-6 15-13 23-18c9-5 19-7 28-11c9-4 18-11 27-12ZM418 122c3-1 8-1 10 1c2 2 4 7 3 9c-2 3-6 5-9 6c-3 1-8-0-10-2c-2-2-4-7-3-9c1-2 6-5 9-5ZM318 152c10-0 19 4 29 6c9 3 20 4 29 7c9 4 18 9 26 15c7 6 16 14 21 22c5 8 10 18 11 27c2 9 1 19-4 26c-5 8-16 14-25 17c-9 3-21 4-30 3c-10-1-20-4-29-9c-9-4-16-11-25-16c-9-4-19-7-27-13c-7-6-15-14-19-23c-4-9-6-20-3-29c2-9 9-19 17-24c8-6 19-9 29-9ZM560 132c23 32-23 2-35 1c-12-1-25-3-36-7c-11-4-21-10-31-16c-10-6-22-11-31-19c-8-8-12-19-20-28c-8-9-19-16-26-25c-6-10-11-23-13-34c-2-12-2-25 1-36c4-11-13-57 19-30c32 27 149 161 172 194ZM-80 184c-38-28 23-2 35-3c11-1 23-3 35-2c11 1 23 2 34 7c10 4 19 14 29 18c11 5 23 5 34 9c10 5 20 12 29 19c9 8 18 16 26 24c8 8 17 16 24 26c6 9 13 20 15 31c3 11 45 55 2 34c-44-22-225-135-263-163ZM212 24c12-1 27-2 37 3c10 4 17 14 22 24c5 10 10 23 7 34c-2 10-13 21-21 30c-9 8-21 16-32 19c-10 2-27-9-32-5c-6 5 6 25 0 32c-5 8-22 10-34 13c-12 2-25 3-37 1c-12-3-25-8-34-15c-8-7-15-19-15-29c-1-11 8-24 15-34c6-10 15-19 25-26c9-8 20-14 31-20c10-6 21-12 33-17c11-4 23-9 35-10ZM420 118c5-0 12 1 14 4c2 3 2 10-1 14c-2 3-9 5-13 6c-5-0-12-2-14-5c-2-3-2-10 0-14c3-3 9-5 14-5ZM312 144c12-1 24 0 36 3c12 2 24 7 34 13c11 5 22 11 31 19c9 8 17 18 23 28c6 11 14 24 12 35c-1 10-12 22-21 29c-9 6-23 9-35 11c-11 1-25 1-36-3c-11-4-17-15-28-20c-10-6-24-5-34-11c-9-6-19-17-24-27c-6-10-11-24-9-35c1-11 8-24 17-31c8-7 22-10 34-11Z"/>
+          <path id="p-route" d="M90 264C98 196 150 160 206 146 262 132 268 92 306 100 344 108 330 150 352 176"/>
+          <g id="p-wind"><path d="M0 0 21-12M-1-1l-2-7M4-3l-2-7"/><path d="M21-12l-8 .5M21-12l-3.5 7"/></g>
+          <g id="s-chart">
+          <path fill="#f5edd9" d="M-80 0h640v300H-80Z"/>
+          <path stroke="#e3d8bb" fill="none" d="M0 0v300M80 0v300M160 0v300M240 0v300M320 0v300M400 0v300M480 0v300M-80 60h640M-80 150h640M-80 240h640"/>
+          <use href="#p-depth" fill="none" stroke="#b4cbbc"/>
+          <path fill="#d9e8d9" stroke="#a5c8b9" d="M560 93c-2 22-14 8-22 10c-7 2-16 6-23 3c-6-2-8-13-15-17c-6-3-16-1-23-3c-8-3-16-6-23-9c-7-4-15-7-20-13c-5-6-4-15-8-21c-5-6-15-7-18-14c-3-6-1-16-2-24c-0-7-1-15 0-23c1-8 4-16 7-23c4-7 9-18 14-18c5-1 10 13 17 14c6 1 15-4 23-7c7-2 14-7 22-7c8-1 15 4 23 6c8 2 16 4 22 8c7 4 13-8 17 15c4 23 11 101 9 123ZM-80 217c-31-25 15-4 23-6c8-1 15-1 23-1c7 1 16 1 23 3c8 2 15 5 22 8c7 3 13 8 20 9c7 2 16-5 23-3c7 2 12 11 18 16c6 5 12 10 18 15c6 4 13 7 19 12c6 5 13 10 17 16c4 6 5 14 7 21c2 7 2 13 5 20c2 6 9 13 8 19c-2 6 20 38-17 16c-38-21-178-119-209-145ZM202 42c8-2 17-2 24 0c8 1 18 3 23 8c4 6 5 17 4 24c-2 8-8 14-11 20c-4 7-7 17-13 21c-6 4-17-1-24 2c-7 3-14 9-18 15c-5 6-4 17-9 22c-6 5-16 5-24 6c-8 1-18 2-25-1c-7-2-11-11-17-16c-6-5-17-7-19-13c-2-6 5-16 9-23c4-6 9-13 15-19c6-5 14-8 21-13c6-5 11-13 18-17c7-4 16-4 23-7c8-2 15-8 23-9ZM316 162c7-0 15 4 22 7c7 3 12 10 19 11c7 1 16-7 23-6c6 2 11 11 17 16c6 5 15 8 19 15c4 6 6 15 7 22c1 7 3 15 0 21c-3 6-11 12-18 15c-7 4-15 5-23 5c-8 1-16 0-24-3c-7-3-12-10-19-13c-7-4-16-5-22-9c-7-3-13-8-19-14c-6-5-12-11-15-18c-3-7-4-15-2-22c2-7 7-16 12-20c6-5 16-7 23-7Z"/>
+          <path fill="#b3d6ca" stroke="#7fb3a4" d="M560 74c0 16-7 7-11 10c-4 3-8 7-13 9c-4 1-10 0-14-2c-4-2-6-8-11-10c-4-2-10-0-15-2c-4-1-8-6-13-7c-5-2-10-1-15-3c-4-1-10-3-13-6c-3-4-4-9-7-14c-2-4-5-8-7-13c-3-4-6-8-9-12c-2-4-5-9-8-13c-2-4-7-9-6-13c0-4 7-6 10-10c3-4 5-9 8-13c4-3 7-7 11-10c4-2 10-2 15-4c5-1 9-3 14-4c4-2 9-5 14-5c4 0 8 5 13 7c5 1 11 0 15 3c3 2 2 9 5 13c3 3 9 3 13 6c4 3 8-6 12 9c4 16 12 68 12 84ZM-80 245c-23-20 6 10 10 10c4-1 8-7 12-10c4-3 9-4 13-7c5-2 9-5 14-7c4-2 9-4 14-5c5-0 11 0 15 2c4 3 6 10 10 12c5 2 10 1 15 1c5-1 10-4 15-4c5 1 10 2 13 5c4 3 5 10 8 13c4 3 9 5 14 7c4 2 9 4 13 7c4 3 8 6 11 10c2 4 3 10 6 14c2 5 7 8 9 13c1 4 2 10 0 14c-1 4-7 8-9 12c-2 5-4 10-4 15c-1 5 3 10 2 15c-1 5-2 10-6 13c-3 3-9 4-14 4c-5 0 11 21-15-2c-27-22-123-111-146-132ZM216 48c5-1 11-1 15 1c4 2 9 5 11 9c2 4 2 10 2 15c-1 4-2 9-5 13c-2 4-6 8-9 12c-4 3-6 8-10 11c-4 2-10 2-14 4c-5 1-10 3-14 6c-4 3-6 8-9 12c-2 4-4 9-7 13c-4 3-9 5-14 6c-4 2-9 3-14 3c-5 0-11 0-15-2c-4-2-6-8-9-11c-4-4-10-5-12-9c-3-3-3-9-3-13c1-5 3-10 6-14c3-4 6-8 10-11c3-4 7-7 11-10c4-3 9-4 13-8c4-3 6-8 10-11c4-3 8-5 13-6c5-1 10-1 15-2c5-1 10-3 15-4c4-1 9-4 14-4ZM314 170c5-1 10-1 15 1c4 2 7 7 11 10c4 2 9 6 13 6c5 1 10-3 15-3c5-0 10 0 14 3c4 2 5 8 9 12c4 3 9 4 13 7c4 3 7 7 9 12c2 4 4 10 4 14c-1 5-4 9-7 13c-3 3-8 5-12 7c-4 3-8 7-12 9c-5 2-10 2-15 1c-5-0-10-2-14-5c-4-2-7-7-11-9c-5-3-10-4-14-6c-5-2-10-4-14-7c-4-2-7-6-11-9c-4-4-7-8-10-12c-3-3-8-7-9-11c-1-4 3-9 5-14c2-4 4-10 8-13c3-3 8-5 13-6Z"/>
+          <path fill="#cbb78c" opacity=".55" transform="translate(1.5 3)" d="M-80 288c-0-5 5-3 7-6c2-2 2-5 4-8c1-2 2-5 4-8c1-2 3-5 5-7c3-2 5-3 8-5c3-1 6-1 9-2c3-1 5-3 8-4c2-2 5-4 7-5c3-2 6-3 9-4c3-0 6-1 9 0c2 1 4 4 7 5c2 2 4 5 7 6c2 1 6 0 9 0c3 0 6-0 9 0c3-1 6-1 9 0c2 1 5 3 7 5c2 2 3 5 6 7c2 2 4 4 7 5c3 1 6 2 9 2c3 1 6 2 8 3c3 1 7 2 8 4c2 3 1 6 1 9c1 3 0 6 2 8c1 3 4 4 7 5c3 2 6 2 8 4c3 2 5 4 6 7c1 2 1 6 0 9c-0 2-3 5-5 7c-2 2-4 4-5 7c-2 3-2 6-3 9c-2 2-4 5-5 7c-2 3-3 6-4 8c-1 3-1 7-3 9c-2 1-6 1-9 2c-3 0-6-0-9 0c-3 0-6 1-9 1c-3 1-6 2-9 2c-3 1-5 3-8 3c-3 1-7 2-9 0c-1-1 1-6 0-8c-1-2-5-3-7-3c-3-0-6 0-9 1c-3 1-6 3-9 3c-3 1-6 2-8 1c-3-1-3-5-5-8c-2-2-5-4-7-5c-3-1-6-0-9-1c-3 0-6 1-9 0c-3-1-5-4-8-5c-3-1-6-2-8-3c-3-2-7-2-8-4c-1-2-0-6 1-9c0-3 4-5 4-8c-0-3-2-6-3-8c-2-2-6 1-9-3c-2-5-8-20-8-25ZM456-30c3-1 6-1 9 0c3 1 5 3 8 4c2 2 5 3 8 4c3 1 6 0 9 1c3 0 6 1 9 1c3 1 6 1 9 1c3 1 6 2 9 3c2 1 5 2 8 3c3 1 6 1 9 3c2 1 5 3 7 5c2 2 4 5 5 7c0 3-2 6-2 9c-0 3-0 6 0 9c0 3 2 6 2 9c-0 3-1 6-2 9c-1 3-3 5-5 8c-1 2-3 5-5 7c-2 2-4 4-7 6c-2 2-5 3-8 4c-2 2-5 3-8 5c-2 1-5 3-8 3c-3-0-6-2-8-3c-2-2-4-5-6-7c-2-2-5-3-8-4c-3-1-6-1-9-2c-2-2-4-4-6-7c-2-2-4-4-5-7c-2-2-4-4-6-7c-1-3-2-6-3-8c-1-3-2-6-4-8c-2-3-4-5-6-7c-1-3-3-7-3-9c1-1 4-1 7-1c2 1 4 6 6 6c3 1 6 1 9 0c3-1 6-2 8-4c3-1 7-2 8-4c1-3 1-6-1-9c-1-2-4-5-6-5c-3-1-6 1-9 1c-3 1-7 2-9 2c-3-1-6-3-6-5c-1-2 1-6 3-8c1-2 4-4 7-5ZM214 56c3-1 6-2 9-2c3 1 6 1 8 3c2 2 4 5 4 8c1 3 2 6 1 9c-0 3-1 6-3 8c-1 3-4 4-6 7c-2 2-3 4-5 6c-2 3-4 5-6 7c-2 2-5 4-8 5c-2 1-5 2-8 3c-3 1-6 2-8 3c-3 2-5 4-6 7c-2 2-3 5-5 8c-2 2-3 5-6 6c-2 2-5 3-8 4c-2 2-5 3-8 4c-3 1-6 3-8 3c-3 0-7-0-9-2c-1-2 1-6 0-9c-0-3-1-6-2-8c-2-3-5-4-7-6c-2-2-6-4-7-6c-0-2 2-6 3-8c1-3 3-5 5-7c2-3 3-6 6-8c2-2 5-3 7-4c3-1 6-1 9-2c3-1 6-3 7-5c2-2-0-6 1-9c1-2 4-5 6-6c3-1 6-1 9-2c3-0 6-0 9-1c3-1 6-1 9-2c3-0 6-1 8-2c3-1 6-2 9-2ZM318 176c3-1 6-0 9 1c3 1 5 3 7 5c2 2 3 6 6 7c2 2 6 2 8 3c3-0 7-0 10 0c3-0 6-1 9 0c2 1 4 4 6 6c2 2 4 5 6 7c2 2 5 3 8 4c3 1 5 3 8 4c3 1 6 3 8 4c2 2 4 5 5 8c1 2 2 6 1 9c-1 2-4 4-7 6c-2 2-5 3-8 4c-2 2-4 5-6 6c-3 2-5 4-8 5c-3 1-6 1-9 1c-3-0-6-1-9-3c-2-2-4-4-5-7c-2-3-1-7-3-9c-2-1-6-1-9-2c-2-1-5-2-8-4c-2-2-4-4-7-6c-2-2-5-2-8-4c-3-1-5-3-8-4c-2-2-5-4-7-6c-2-2-6-4-6-6c-1-3 0-6 2-8c1-3 3-5 5-8c1-2 1-6 3-8c1-2 4-4 7-5Z"/>
+          <path fill="#e8cd98" stroke="#8d7345" stroke-width="1.3" stroke-linejoin="round" d="M-80 288c-0-5 5-3 7-6c2-2 2-5 4-8c1-2 2-5 4-8c1-2 3-5 5-7c3-2 5-3 8-5c3-1 6-1 9-2c3-1 5-3 8-4c2-2 5-4 7-5c3-2 6-3 9-4c3-0 6-1 9 0c2 1 4 4 7 5c2 2 4 5 7 6c2 1 6 0 9 0c3 0 6-0 9 0c3-1 6-1 9 0c2 1 5 3 7 5c2 2 3 5 6 7c2 2 4 4 7 5c3 1 6 2 9 2c3 1 6 2 8 3c3 1 7 2 8 4c2 3 1 6 1 9c1 3 0 6 2 8c1 3 4 4 7 5c3 2 6 2 8 4c3 2 5 4 6 7c1 2 1 6 0 9c-0 2-3 5-5 7c-2 2-4 4-5 7c-2 3-2 6-3 9c-2 2-4 5-5 7c-2 3-3 6-4 8c-1 3-1 7-3 9c-2 1-6 1-9 2c-3 0-6-0-9 0c-3 0-6 1-9 1c-3 1-6 2-9 2c-3 1-5 3-8 3c-3 1-7 2-9 0c-1-1 1-6 0-8c-1-2-5-3-7-3c-3-0-6 0-9 1c-3 1-6 3-9 3c-3 1-6 2-8 1c-3-1-3-5-5-8c-2-2-5-4-7-5c-3-1-6-0-9-1c-3 0-6 1-9 0c-3-1-5-4-8-5c-3-1-6-2-8-3c-3-2-7-2-8-4c-1-2-0-6 1-9c0-3 4-5 4-8c-0-3-2-6-3-8c-2-2-6 1-9-3c-2-5-8-20-8-25ZM456-30c3-1 6-1 9 0c3 1 5 3 8 4c2 2 5 3 8 4c3 1 6 0 9 1c3 0 6 1 9 1c3 1 6 1 9 1c3 1 6 2 9 3c2 1 5 2 8 3c3 1 6 1 9 3c2 1 5 3 7 5c2 2 4 5 5 7c0 3-2 6-2 9c-0 3-0 6 0 9c0 3 2 6 2 9c-0 3-1 6-2 9c-1 3-3 5-5 8c-1 2-3 5-5 7c-2 2-4 4-7 6c-2 2-5 3-8 4c-2 2-5 3-8 5c-2 1-5 3-8 3c-3-0-6-2-8-3c-2-2-4-5-6-7c-2-2-5-3-8-4c-3-1-6-1-9-2c-2-2-4-4-6-7c-2-2-4-4-5-7c-2-2-4-4-6-7c-1-3-2-6-3-8c-1-3-2-6-4-8c-2-3-4-5-6-7c-1-3-3-7-3-9c1-1 4-1 7-1c2 1 4 6 6 6c3 1 6 1 9 0c3-1 6-2 8-4c3-1 7-2 8-4c1-3 1-6-1-9c-1-2-4-5-6-5c-3-1-6 1-9 1c-3 1-7 2-9 2c-3-1-6-3-6-5c-1-2 1-6 3-8c1-2 4-4 7-5ZM214 56c3-1 6-2 9-2c3 1 6 1 8 3c2 2 4 5 4 8c1 3 2 6 1 9c-0 3-1 6-3 8c-1 3-4 4-6 7c-2 2-3 4-5 6c-2 3-4 5-6 7c-2 2-5 4-8 5c-2 1-5 2-8 3c-3 1-6 2-8 3c-3 2-5 4-6 7c-2 2-3 5-5 8c-2 2-3 5-6 6c-2 2-5 3-8 4c-2 2-5 3-8 4c-3 1-6 3-8 3c-3 0-7-0-9-2c-1-2 1-6 0-9c-0-3-1-6-2-8c-2-3-5-4-7-6c-2-2-6-4-7-6c-0-2 2-6 3-8c1-3 3-5 5-7c2-3 3-6 6-8c2-2 5-3 7-4c3-1 6-1 9-2c3-1 6-3 7-5c2-2-0-6 1-9c1-2 4-5 6-6c3-1 6-1 9-2c3-0 6-0 9-1c3-1 6-1 9-2c3-0 6-1 8-2c3-1 6-2 9-2ZM318 176c3-1 6-0 9 1c3 1 5 3 7 5c2 2 3 6 6 7c2 2 6 2 8 3c3-0 7-0 10 0c3-0 6-1 9 0c2 1 4 4 6 6c2 2 4 5 6 7c2 2 5 3 8 4c3 1 5 3 8 4c3 1 6 3 8 4c2 2 4 5 5 8c1 2 2 6 1 9c-1 2-4 4-7 6c-2 2-5 3-8 4c-2 2-4 5-6 6c-3 2-5 4-8 5c-3 1-6 1-9 1c-3-0-6-1-9-3c-2-2-4-4-5-7c-2-3-1-7-3-9c-2-1-6-1-9-2c-2-1-5-2-8-4c-2-2-4-4-7-6c-2-2-5-2-8-4c-3-1-5-3-8-4c-2-2-5-4-7-6c-2-2-6-4-6-6c-1-3 0-6 2-8c1-3 3-5 5-8c1-2 1-6 3-8c1-2 4-4 7-5Z"/>
+          <path fill="#d6b478" d="M504-8c4-2 10-2 14 0c3 1 8 5 9 8c2 3-1 8 1 12c1 4 7 7 9 11c1 4-1 9-3 13c-2 3-8 5-11 8c-3 3-6 7-9 10c-4 2-9 5-13 4c-4-0-7-6-10-8c-4-3-8-5-12-7c-4-2-9-3-12-6c-3-3-4-8-4-12c0-4 3-9 6-12c3-3 8-4 12-6c5-2 9-3 13-6c4-2 6-7 10-9ZM212 62c4-1 10-2 13 0c3 2 5 9 4 12c-0 4-5 7-8 11c-2 3-5 7-8 10c-3 4-6 7-10 9c-4 3-9 3-13 5c-3 3-6 7-9 10c-3 4-4 9-8 11c-3 3-8 4-12 4c-5-0-9-2-12-5c-3-3-7-8-7-12c0-3 4-7 7-10c3-3 8-3 12-6c3-3 4-8 8-11c3-3 8-5 11-8c3-3 3-9 6-12c4-3 8-4 13-5c4-2 9-3 13-3ZM320 184c1-1 7 4 9 7c2 2-0 8 3 9c3 1 9-3 13-3c5-1 10-1 14 0c4 2 5 8 9 11c3 2 8 3 12 5c4 2 9 3 13 5c4 3 9 6 10 9c0 4-4 8-7 11c-3 3-8 6-12 7c-4 2-10 5-13 3c-3-2-1-9-4-13c-2-3-6-5-10-7c-4-2-9-3-13-5c-4-2-8-5-12-7c-3-3-9-5-11-8c-2-3 1-8 0-12c0-4-2-11-1-12ZM10 260c4-1 10-1 14 1c3 2 3 8 5 12c2 4 2 10 5 13c3 3 9 3 13 4c5-0 10-4 14-3c4 2 7 7 10 10c3 3 10 7 10 10c1 3-3 5-6 7c-3 3-9 5-11 9c-2 3 2 10 1 13c-1 4-3 5-6 6c-4 0-10-1-14-1c-5 0-10 1-14 1c-5 1-10-1-14 1c-4 2-6 8-10 9c-4 2-9 2-14 1c-4-1-8-4-12-6c-5-1-10-2-14-4c-4-2-9-3-12-7c-3-3-2-8-4-13c-2-4-3-9-5-13c-2-4-9-8-8-10c0-2 8 0 12 0c4-1 11-2 13-5c1-2-1-10-3-12c-3-2-10 4-14 3c-3-1-8-5-8-9c-1-3 3-10 6-12c3-3 9-3 13-2c5-0 9 2 14 3c4 1 9 3 13 3c5 0 10-1 14-2c4-2 8-6 12-7Z"/>
+          <path fill="none" stroke="#a88650" stroke-width="1.2" stroke-linecap="round" d="M168 114l5-6 5 6M182 100l6-7 6 7M203 84l5-6 5 6M327 206l5-6 5 6M352 216l5-6 5 6M377 234l5-6 5 6M22 276l6-7 6 7M44 290l5-6 5 6M462 24l5-6 5 6"/>
+          <g fill="#fffaf0" stroke="#8d7345"><path d="M226 57l1.5-13h5l1.5 13Z"/><path fill="#c94a2e" d="M226.5 44l3.5-5 3.5 5ZM226.9 53l.5-4h5.200l.5 4Z"/><path d="M60 275h9v7h-9ZM70 279h8v6h-8Z"/><path fill="#c94a2e" d="M58.5 275l6-5 6 5ZM69 279l5-4 5 4Z"/></g>
+          <path stroke="#8d7345" stroke-width="2" d="M76 281l12-12"/>
+          <g fill="#6f9486" font-size="10" font-weight="600" style="opacity:var(--depth,1)"><text x="22" y="196">6</text><text x="112" y="192">11</text><text x="252" y="196">24</text><text x="286" y="60">18</text><text x="408" y="200">15</text><text x="256" y="276">31</text><text x="60" y="122">19</text><text x="336" y="34">22</text><text x="446" y="222">12</text><text x="112" y="34">27</text><text x="-44" y="120">8</text><text x="520" y="196">9</text></g>
+          <g fill="none" stroke="#1f6f66" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity=".72"><use href="#p-wind" x="66" y="178"/><use href="#p-wind" x="276" y="42"/><use href="#p-wind" x="176" y="222"/><use href="#p-wind" x="268" y="236"/><use href="#p-wind" x="380" y="96"/><use href="#p-wind" x="432" y="268"/><use href="#p-wind" x="102" y="66"/><use href="#p-wind" x="-30" y="168"/><use href="#p-wind" x="506" y="236"/></g>
+          <use href="#p-route" fill="none" stroke="#fffaf0" stroke-width="6" stroke-linecap="round" opacity=".85"/><use href="#p-route" fill="none" stroke="#c94a2e" stroke-width="2.8" stroke-linecap="round" stroke-dasharray=".1 6.2"/>
+        </g>
+          <g id="s-rose"><circle r="25" fill="#fbf4e2" stroke="#8fb5a6"/><circle r="20" fill="none" stroke="#8fb5a6" stroke-dasharray="1 3.190"/><path fill="#1f6f66" d="M0-23 4-4H0ZM0 23-4 4H0ZM23 0 4 4V0ZM-23 0-4-4V0Z"/><path fill="#8dbdb0" d="M0-23-4-4H0ZM0 23 4 4H0ZM23 0 4-4V0ZM-23 0-4 4V0Z"/><text y="-28" text-anchor="middle" font-size="11" font-weight="750" fill="#1f6f66">N</text></g>
+        </defs>
+        <symbol id="s-mark" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M12 2.500V18M12 3.500c5 3.5 7 8 7 12h-7M9 7c-3 3-4 6-4 8.500h4M3.5 20.500q4.2 2.5 8.5 0t8.5 0"/></symbol>
+        <symbol id="s-boat" viewBox="-17 -17 34 34"><path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" d="M-14-3.500l-3-1.500M-14 3.500l-3 1.5"/><path fill="#17323a" stroke="#fffaf0" stroke-width="1.8" stroke-linejoin="round" d="M-12-5.500C-4-8.5 7-7 15.5 0 7 7-4 8.5-12 5.500Z"/><path fill="#c98f58" d="M-10-3.500C-4-5.5 4-5 10 0 4 5-4 5.5-10 3.500Z"/><path fill="#fff" d="M9 0C3-10-5-11-9-9-4-6 0-3 1 0Z"/><path fill="#d9e3de" d="M9 0C5-6 0-9-9-9-3-7 0-3 1 0Z"/><circle r="1.6" cx="1" fill="#17323a"/></symbol>
+        <symbol id="s-sloop" viewBox="0 0 25 25"><path fill="currentColor" d="M2 17h21c-1.5 3.5-3.5 5-6 5H7.500C5 22 3 20 2 17Z"/><path fill="#fff" stroke="#17323a" stroke-width="1.1" stroke-linejoin="round" d="M12.5 2.500V15H21C20 9.5 17 5 12.5 2.500ZM10.5 6v9H4.500C5.5 11 7.5 8 10.5 6Z"/></symbol>
+      </svg>
+      <div class="track"><div class="pin">
+        <div class="scene main">
+          <svg class="depths" viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#p-depth" fill="none" stroke="#fff" stroke-width=".8"/></svg>
+          <div class="space"><i class="edge"></i><div class="app" role="img" aria-label="Fairlead, a sailing planner: a sea chart with a route, the wind, the tide and a list of boats">
+            <div class="face">
+              <div class="top"><b><svg aria-hidden="true"><use href="#s-mark"/></svg>Fairlead</b><span class="is">Chart</span><span>Harbors</span><span>Logbook</span></div>
+              <div class="cols">
+                <div class="col left">
+                  <div class="card"><h4>Wind now</h4><div class="dial"><svg viewBox="-50 -50 100 100"><circle r="46" fill="#e4efe6"/><circle r="40" fill="none" stroke="#1f6f66" stroke-width="7" stroke-dasharray="1.500 8.970" stroke-dashoffset=".75"/><path fill="none" stroke="#c94a2e" stroke-width="7" stroke-linecap="round" d="M-20 20 12-12"/><path fill="#c94a2e" stroke="#c94a2e" stroke-width="3" stroke-linejoin="round" d="M26-26 19 3-3-19Z"/><circle r="7" cx="-20" cy="20" fill="#c94a2e"/></svg><p><strong>14</strong>knots</p></div></div>
+                  <div class="card"><h4>Boats</h4><ul class="fleet"><li style="color:#c94a2e"><svg><use href="#s-sloop"/></svg><b style="color:var(--ink)">Petrel</b><span>28 ft</span></li><li style="color:#1f6f66"><svg><use href="#s-sloop"/></svg><b style="color:var(--ink)">Marigold</b><span>31 ft</span></li><li style="color:#d99a3a"><svg><use href="#s-sloop"/></svg><b style="color:var(--ink)">Old Tom</b><span>24 ft</span></li></ul></div>
+                </div>
+                <div class="map"><svg class="sea"><use href="#s-chart"/><use class="rose" href="#s-rose"/></svg><i class="stop"><b>Merrow Quay</b></i><i class="stop"><b>Tern Holm</b></i><i class="stop"><b>Skerry</b></i><i class="boat"><svg><use href="#s-boat"/></svg></i></div>
+                <div class="col right">
+                  <div class="card"><h4>This week <span>knots</span></h4><div class="week"><i style="--k:9">9</i><i style="--k:13">13</i><i style="--k:19">19</i><i style="--k:17">17</i><i style="--k:11">11</i><i style="--k:14" class="now">14</i><i style="--k:8">8</i><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b class="now">S</b><b>S</b></div></div>
+                  <div class="card"><h4>Tide <span>high at 12:10</span></h4><div class="tide"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="water" fill="#3b8072"/></svg><i class="hour"><i></i></i><b class="ft" style="left:8px">6</b><b class="ft" style="left:calc(50% - 7px)">12</b><b class="ft" style="right:8px">18</b></div></div>
+                </div>
+              </div>
+              <i class="shade"></i><i class="shine"></i>
+            </div>
+          </div></div>
+          <div class="veil"></div>
+          <div class="hero"><div class="menu"><b><svg aria-hidden="true"><use href="#s-mark"/></svg>Fairlead</b><span>Charts</span><span>Boats</span><i>Get the app</i></div><h3>Know the wind before you go.</h3><p>Plan a day on the water in two minutes.</p></div>
+        </div>
+        <!-- Shown only in See inside: the same turn drawn from the side -->
+        <div class="side" aria-hidden="true">
+          <svg class="draw"><path class="ghost"/><path class="ghost"/><path class="moved"/><circle class="was" r="5"/><path class="arc"/></svg>
+          <i class="frame"></i><i class="ray"></i><i class="ray"></i>
+          <svg class="eye" viewBox="0 0 46 46"><path fill="#fff" stroke="#0b0b0d" stroke-width="2.5" d="M3 23C10 10 32 8 43 23 32 38 10 36 3 23Z"/><circle cx="27" cy="22.5" r="9.5" fill="#2c7f8f"/><circle cx="29" cy="22.5" r="5" fill="#0b0b0d"/><circle cx="31.500" cy="19.500" r="2" fill="#fff"/></svg>
+          <div class="slab"><i></i><b></b></div><i class="pivot"></i>
+          <p class="cap c-you" data-hb-caption>You</p><p class="cap c-hinge" data-hb-caption>Hinge: this edge stays</p><p class="cap c-end" data-hb-caption>The picture<span class="more">, <br class="fold">from the side</span></p><p class="cap c-see" data-hb-caption>What you see</p>
+        </div>
+        <p class="cap half-name hn1" aria-hidden="true" data-hb-caption>Slides up</p><p class="cap half-name hn2" aria-hidden="true" data-hb-caption>Stands up</p>
+      </div></div>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-scroll" data-hb-autoscroll><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>Play</button>
+      <button class="hb-play" type="button" id="btn-top" data-hb-top><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Back to top</button>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, you see the page from the side: the picture is a thin board that turns around its hinge until its front faces the eye. Scroll the box or press Play to watch.</p>
+      <p data-hb-for="compare" hidden>Slides up faces you all the time; Stands up starts lying back and turns until it faces you too, so at the end both look alike. Scroll the box or press Play to watch.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then scroll again or press Play.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="flat-lbl">How flat it starts</p>
+        <div class="seg" id="flat-seg" role="group" aria-labelledby="flat-lbl">
+          <button type="button" data-v="50" aria-pressed="false">A little</button>
+          <button type="button" data-v="61" class="on" aria-pressed="true">Medium</button>
+          <button type="button" data-v="73" aria-pressed="false">Almost flat</button>
+        </div>
+        <p class="hb-hint">Almost flat makes a bigger entrance.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="hinge-lbl">Where it turns</p>
+        <div class="seg" id="hinge-seg" role="group" aria-labelledby="hinge-lbl">
+          <button type="button" data-v="1" class="on" aria-pressed="true">Bottom edge</button>
+          <button type="button" data-v="0.5" aria-pressed="false">Middle</button>
+          <button type="button" data-v="0" aria-pressed="false">Top edge</button>
+        </div>
+        <p class="hb-hint">This line stays in place while the rest turns.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Grows as it stands up</span><input class="hb-switch" type="checkbox" role="switch" id="grow-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">It starts smaller and ends at full width.</p>
+        </div>
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Light slides over it</span><input class="hb-switch" type="checkbox" role="switch" id="light-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">A soft shine passes as it turns.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a scroll tilt to [the screenshot or picture you want to show]. It starts lying back in 3D, tilted away from the visitor and in shade. As the visitor scrolls to it, turn it up around the line the settings choose until it faces them straight on, in full light. Have it standing before it reaches the middle of the screen, so there is time to look at it. Tie the turn to the scroll with a very short, soft delay, so scrolling back lays it down again. Turn it with transforms only, and draw it large enough to stay sharp. Let the headline above move away as it rises. If the visitor has reduced motion turned on, show it standing from the start. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A scroll tilt starts with a large picture lying back, tilted away from you and in shade. As you scroll to it, the picture turns up around one line, often its bottom edge, until it faces you straight on, in full light. The scroll moves it, so scrolling back lays it down again.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>App pages</li><li>Product pages</li><li>Case studies</li><li>Launch pages</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Long text</li><li>Very small pictures</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../../06-3d-advanced/scroll-driven-3d-rotation/"><b>Scroll-Driven 3D Rotation</b><span>An object turns in space as you scroll</span></a><a class="hb-rel" href="../zoom-into-image/"><b>Zoom Into Image</b><span>The scroll moves you into a picture</span></a><a class="hb-rel" href="../../06-3d-advanced/parallax-3d-tilt/"><b>Parallax 3D Tilt</b><span>A card leans toward your pointer</span></a><a class="hb-rel" href="../scrub-animation/"><b>Scrub Animation</b><span>The scroll plays an animation forward and back</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $ = q => document.querySelector(q), stage = $('#stage'), pin = $('.pin'), track = $('.track');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
+  const soft = t => t * t * (3 - 2 * t), FRAME = 1000 / 60, STANDS = .6, DARK = .42; // it stands after 60 percent of the scroll
+
+  // The route and the tide are worked out once: points along the route with their direction, and the height of the water
+  const route = $('#p-route'), long = route.getTotalLength(), way = [];
+  for (let i = 0; i <= 120; i++) {
+    const p = route.getPointAtLength(long * i / 120), a = route.getPointAtLength(long * (i + .5) / 120), b = route.getPointAtLength(long * (i - .5) / 120);
+    way.push({ x: p.x, y: p.y, turn: Math.atan2(a.y - b.y, a.x - b.x) });
+  }
+  const second = way.reduce((best, p, i) => Math.hypot(p.x - 206, p.y - 146) < Math.hypot(way[best].x - 206, way[best].y - 146) ? i : best, 0);
+  const STOPS = [0, second / 120, 1], water = x => 36 - 20 * Math.cos((x - .5) * 6.08);
+  $('.water').setAttribute('d', 'M0 100' + Array.from({ length: 41 }, (_, i) => `L${i * 2.5} ${water(i / 40).toFixed(1)}`).join('') + 'V100Z');
+
+  // Compare's first half: a copy of the scene, made once, that never turns. Its pictures are shared symbols, so no id is doubled
+  const main = $('.main'), copy = main.cloneNode(true);
+  copy.className = 'scene first'; copy.inert = true; copy.setAttribute('aria-hidden', 'true');
+  copy.querySelectorAll('[role]').forEach(n => { n.removeAttribute('role'); n.removeAttribute('aria-label'); });
+  pin.prepend(copy);
+  const scene = (el, flat) => {
+    const one = q => el.querySelector(q);
+    return { el, flat, app: one('.app'), space: one('.space'), hero: one('.hero'), veil: one('.veil'), shade: one('.shade'), shine: one('.shine'),
+      map: one('.map'), sea: one('.sea'), rose: one('.rose'), boat: one('.boat'), stops: [...el.querySelectorAll('.stop')], tide: one('.tide'), hour: one('.hour'), dot: one('.hour i'), edge: one('.edge') };
+  };
+  const real = scene(main, false), twin = scene(copy, true);
+  // The settings, and the values the picture has right now: a changed setting eases over
+  const goal = { tilt: 61, small: .8, hinge: 1 }, now = { ...goal };
+  let light = true, mode = 'normal', room = 0, at = 0, shown = 0, target = 0, posed = false, raf = 0, lastT = null, S = null; // S: the places of See inside
+
+  function measure(v) {
+    v.W = v.el.clientWidth; v.H = v.el.clientHeight;
+    if (!v.W) return;
+    v.top = v.app.offsetTop; v.h = v.app.offsetHeight; v.w = v.app.offsetWidth;
+    v.P = Math.max(v.H * 3.1, v.w * 1.1);
+    v.space.style.perspective = v.P + 'px';
+    v.thick = v.edge.offsetHeight; v.edge.style.top = v.top + 'px';
+    // The chart fills its box and shows its whole width if it can; where its height is cut, the top goes, never the quay below
+    const w = v.map.clientWidth, h = v.map.clientHeight, k = Math.max(w / 640, h / 300), x0 = 240 - w / k / 2, y0 = 300 - h / k;
+    v.sea.setAttribute('viewBox', `${x0} ${y0} ${w / k} ${h / k}`);
+    v.sea.style.setProperty('--depth', k < .6 ? 0 : 1);         // too small to read there
+    v.rose.setAttribute('transform', `translate(${Math.max(x0, -66) + 46} ${y0 + 62})`);
+    v.at = p => `translate(${(p.x - x0) * k}px,${(p.y - y0) * k}px)`;
+    v.stops.forEach((s, i) => { s.style.transform = v.at(way[Math.round(STOPS[i] * 120)]); });
+    v.end = 1 - (w < 300 ? 21 : 27) / (long * k);               // the boat stops with its bow at the last stop
+    v.tw = v.tide.clientWidth; v.th = v.tide.clientHeight;
+    v.hour0 = Math.max(.16, 25 / (v.tw || 999)); v.wet = undefined;
+    begin(v);
+  }
+  // Where the picture starts. Around its bottom edge it only turns; around another line it starts lower, clear of the headline
+  function begin(v) {
+    const a = now.tilt * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), low = clamp(now.hinge * 2 - 1);
+    v.foot = v.hero.offsetTop + v.hero.offsetHeight;            // the end of the words
+    const clear = Math.max(v.foot + v.H * .06, v.H * .47) - v.H / 2;
+    v.y = v.top + now.hinge * v.h - v.H / 2;                    // the line it turns around, from the middle of the box
+    const fits = v.P * (v.y - clear) / (now.hinge * v.h * (c * v.P + clear * s) || 1);
+    v.small = now.small - Math.max(0, now.small - fits) * low;  // not larger than the room under the headline
+    // its top edge under the headline and its near edge inside the box: how far away, then how low its line starts
+    const up = now.hinge * v.h * v.small, down = v.h * v.small - up, foot = v.H * .485, high = up * (c * v.P + clear * s);
+    const far = Math.max(v.P, v.w * v.small * v.P / (v.W * .97) + down * s, (high + (down * c + v.thick * v.small * s) * v.P + foot * down * s) / (foot - clear));
+    v.lift = Math.max(0, clear + high / far - v.y) * (1 - low);
+  }
+  // t from 0 (lying) to 1 (standing) gives everything. A lifted picture first rises, then turns around a line that keeps still
+  function pose(v, t) {
+    const late = clamp(2 - now.hinge * 2), tt = clamp((t - .25 * late) / (1 - .25 * late)), slope = .45 * (1 - late);
+    const e = tt * (slope + (1 - slope) * tt * (3 - 2 * tt)), a = now.tilt * (1 - e) * Math.PI / 180, size = 1 - (1 - v.small) * (1 - e);
+    const c = Math.cos(a), s = Math.sin(a), risen = v.lift * soft(clamp(t / .45)), y = v.y + v.lift - risen, up = now.hinge * v.h * size, down = (1 - now.hinge) * v.h * size;
+    const near = down * s, foot = v.H * .485;
+    const far = Math.max(v.P, v.w * size * v.P / (v.W * .97) + near, ((down * c + v.thick * size * s) * v.P + foot * near) / (foot - y));
+    return { e, a, c, s, size, up, down, risen, back: far - v.P, y: y * far / v.P + v.H / 2, top: v.H / 2 + (y * far - up * c * v.P) / (far + up * s) };
+  }
+  function paint(v, q) {
+    if (!v.W) return;
+    const t = clamp(q / STANDS), p = pose(v, t), still = calm.matches && mode === 'normal';
+    const place = still ? '' : v.flat ? `translateY(${p.top - v.top}px) scale(${p.size})`
+      : `translate3d(0,${p.y - v.top}px,${-p.back}px) rotateX(${p.a}rad) scale(${p.size}) translateY(${-now.hinge * v.h}px)`;
+    v.app.style.transform = place;
+    v.edge.style.transform = `${place} translateY(${v.h - 1}px) rotateX(-90deg)`; // the front edge, behind the picture once it stands
+    v.shade.style.opacity = still ? 0 : DARK * (1 - p.e);
+    const k = clamp((t - .15) / .85), up = Math.max(v.H * .34 * soft(clamp(t / .8)), p.risen); // the headline leaves room for the picture
+    v.shine.style.opacity = light && !still ? Math.sin(Math.PI * k) : 0;
+    v.shine.style.transform = `translateX(${-120 + 370 * k}%) skewX(-14deg)`;
+    const near = mode === 'compare' && v.W < 380, lifted = near ? Math.min(7, up) : up; // in a narrow half the words keep clear of its name
+    v.hero.style.transform = still ? 'none' : `translateY(${-lifted}px)`;
+    v.hero.style.opacity = (1 - soft(clamp(still ? q / .16 : mode === 'compare' || calm.matches ? (t - .1) / .25 : (t - .22) / .35))) * (near ? clamp((p.top - v.foot + lifted) / (v.H * .045)) : 1);
+    v.veil.style.opacity = still ? 1 - soft(clamp((q - .06) / .3)) : 0;
+    sail(v, still ? .5 : soft(clamp((q - STANDS - .02) / .35)));
+  }
+  function sail(v, u) {
+    if (v.wet === u) return;
+    v.wet = u;
+    const go = u * v.end, i = Math.min(119, Math.floor(go * 120)), f = go * 120 - i, a = way[i], b = way[i + 1];
+    v.boat.style.transform = `${v.at({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f })} rotate(${a.turn + (b.turn - a.turn) * f}rad)`;
+    const x = v.hour0 + (.8 - v.hour0) * u;                                  // the hour moves along the tide while the boat sails
+    v.hour.style.transform = `translateX(${x * v.tw}px)`;
+    v.dot.style.transform = `translateY(${water(x) / 100 * v.th}px)`;
+    v.stops.forEach((s, n) => s.classList.toggle('in', n < 2 ? go >= STOPS[n] - .01 : u > .99));
+  }
+  function draw() {
+    paint(real, shown);
+    if (mode === 'compare') paint(twin, shown);
+    if (mode === 'inside') drawSide(shown);
+  }
+
+  // The picture follows the scroll with a short soft delay, by elapsed time; a jump shows its new place at once
+  function tick(ts) {
+    raf = 0;
+    const dt = lastT === null ? FRAME : Math.min(ts - lastT, 50), k = 1 - Math.pow(.8, dt / FRAME);
+    lastT = ts;
+    shown += (target - shown) * k;
+    if (Math.abs(target - shown) < .0004) shown = target;
+    let moving = shown !== target;
+    if (settle(k)) { moving = true; begin(real); if (mode === 'compare') begin(twin); if (mode === 'inside') buildSide(); }
+    draw();
+    if (moving) raf = requestAnimationFrame(tick); else lastT = null;
+  }
+  function settle(k) {
+    let moved = false;
+    for (const n in goal) if (now[n] !== goal[n]) { now[n] += (goal[n] - now[n]) * k; if (Math.abs(goal[n] - now[n]) < .002) now[n] = goal[n]; moved = true; }
+    return moved;
+  }
+  const run = () => { raf = raf || requestAnimationFrame(tick); }, read = () => { const y = stage.scrollTop; return room > 0 ? y > room - 1.5 ? 1 : clamp(y / room) : 0; };
+  function follow(jump) {
+    const was = at, d = (at = read()) - was;
+    // Out of its pose the picture always goes the way the scroll goes, and meets it again at the top or at the end
+    if (calm.matches) posed = posed && !d, target = mode === 'normal' ? at : posed || at < STANDS ? POSE : 1;
+    else if (posed && d) { target = d > 0 ? target + (1 - target) * d / (1 - was) : target * at / was; posed = at > 0 && at < 1; }
+    else if (!posed) target = at;
+    if (calm.matches) { describe(); jump = true; }
+    if (jump || Math.abs(d) > .3) { shown = target; draw(); } else if (shown !== target) run();
+  }
+  // Compare waits partway up where both halves would rest alike or hide the difference: at the start, at the end, and under reduced motion
+  const POSE = STANDS * .42;
+  function rest() {
+    at = read();
+    posed = calm.matches ? mode !== 'normal' : mode === 'compare' && (at < .02 || at >= STANDS);
+    target = posed ? POSE : at;
+  }
+  function refresh(deal) {                                      // deal: a mode was pressed; a new size alone leaves the picture where it is
+    if (calm.matches) Object.assign(now, goal);
+    room = track.offsetHeight - stage.clientHeight;             // read once per size, never while it scrolls
+    if (deal) rest(); else { at = read(); if (!posed && !(calm.matches && mode !== 'normal')) target = at; }
+    measure(real); if (mode === 'compare') measure(twin); if (mode === 'inside') buildSide();
+    shown = target; describe(); draw();
+  }
+
+  // ── See inside: the same turn, seen from the side ──
+  const side = $('.side'), eye = $('.eye'), slab = $('.slab'), pivot = $('.pivot'), rays = side.querySelectorAll('.ray'), frame = $('.frame');
+  const arc = $('.arc'), moved = $('.moved'), was = $('.was'), ghosts = side.querySelectorAll('.ghost'), caps = {};
+  ['you', 'hinge', 'end', 'see'].forEach(n => { const el = $('.c-' + n); caps[n] = { el, w: 0, h: 0 }; });
+  const HINGE = { 0: 'Hinge: the top edge', .5: 'Hinge: the middle', 1: 'Hinge: this edge stays' };
+  // The two ends of the picture at the moment t, as seen from the side: x is how far away, y is how high
+  function ends(t) {
+    const p = pose(real, t), point = d => ({ x: p.back + d * p.s, y: p.y - d * p.c });
+    return { ...p, hinge: point(0), up: point(p.up), down: point(-p.down) };
+  }
+  function buildSide() {
+    const W = stage.clientWidth, H = stage.clientHeight, small = W < 600, tight = W < 740, all = Array.from({ length: 25 }, (_, i) => ends(i / 24)), pts = all.flatMap(o => [o.up, o.down]);
+    say(caps.hinge.el, HINGE[goal.hinge].replace(small ? 'the ' : '-', ''));
+    for (const n in caps) { caps[n].w = caps[n].el.offsetWidth; caps[n].h = caps[n].el.offsetHeight; }
+    const k = small ? .34 : .35, mini = small ? { x: 10, y: 34 } : { x: 20, y: (H - H * k) / 2 + 12 };
+    main.style.setProperty('--mini', `translate(${mini.x}px,${mini.y}px) scale(${k})`);
+    frame.style.cssText = `width:${W * k}px;height:${H * k}px;transform:translate(${mini.x}px,${mini.y}px)`;
+    const at = small ? { x: 30, y: H * .72 } : { x: mini.x + W * k + 46, y: H / 2 };
+    const box = small ? { x: W * (now.hinge > .9 ? .48 : .42), y: H * .36, r: W - (now.hinge > .9 ? 40 : 24), b: H - (now.hinge < .75 ? 58 : 42) } : { x: at.x + (tight ? 60 : 90), y: caps.end.h + 20, r: W - 46, b: H - 50 };
+    const x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x)), y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y));
+    // room at the right for the name of the picture, or of the hinge
+    const low = now.hinge > .9, room = low ? caps.end.w + 30 : tight && now.hinge < .1 ? caps.hinge.w / 2 + 6 : caps.hinge.w + (small ? 22 : 34), last = low ? x1 : Math.max(...all.map(o => o.hinge.x));
+    const z = Math.min((box.r - box.x) / (x1 - x0), (box.b - box.y) / (y1 - y0), low && W < 480 ? 9 : (W - room - box.x) / (last - x0)), dx = Math.max(box.x - x0 * z, Math.min((box.x + box.r - (x0 + x1) * z) / 2, W - room - last * z)), dy = (box.y + box.b - (y0 + y1) * z) / 2;
+    const to = p => ({ x: dx + p.x * z, y: dy + p.y * z }), free = now.hinge < .3 ? 'down' : 'up', path = all.map(o => to(o[free]));
+    S = { W, H, small, tight, edge: mini.x + W * k + 10, low: mini.y + H * k, base: Math.max(...all.map(o => to(o.down).y)) + 14, under: now.hinge < (small ? .75 : .3), at, to, z };
+    slab.style.height = real.h + 'px';
+    const half = all.findIndex(o => o.e >= .5);
+    [all[0], all[half]].forEach((o, i) => {                    // two earlier positions, as thin boards
+      const a = to(o.up), b = to(o.down), l = Math.hypot(b.x - a.x, b.y - a.y), nx = (a.y - b.y) / l * -11, ny = (b.x - a.x) / l * -11;
+      ghosts[i].setAttribute('d', `M${a.x} ${a.y}L${b.x} ${b.y}l${nx} ${ny}L${a.x + nx} ${a.y + ny}Z`);
+    });
+    // the way of its free end, from the second position on; the arrow stops just before the board that stands
+    const from = small && goal.hinge === .5 ? all.findIndex(o => o.e > .1) : half, left = p => Math.hypot(p.x - path[24].x, p.y - path[24].y);
+    const way = path.slice(from).filter(p => left(p) > Math.min(17, left(path[from]) / 2)), n = way[way.length - 1], m = way[Math.max(0, way.length - 3)], q = Math.atan2(n.y - m.y, n.x - m.x), tip = s => `L${n.x - 11 * Math.cos(q + s)} ${n.y - 11 * Math.sin(q + s)}`;
+    arc.setAttribute('d', 'M' + way.map(p => `${p.x} ${p.y}`).join('L') + tip(.6) + `M${n.x} ${n.y}` + tip(-.6));
+    const line = all.map(o => to(o.hinge)), h0 = line[0], far = Math.hypot(line[24].x - h0.x, line[24].y - h0.y) > 26; // its line rises first
+    moved.setAttribute('d', far ? 'M' + line.map(p => `${p.x} ${p.y}`).join('L') : '');
+    was.setAttribute('transform', `translate(${h0.x} ${h0.y}) scale(${far ? 1 : 0})`);
+    eye.style.transform = `translate(${at.x}px,${at.y}px)`;
+    put('you', at.x - caps.you.w / 2, at.y + (small ? 20 : 26));
+    put('see', mini.x, mini.y - caps.see.h - 6);
+  }
+  function put(n, x, y, c = caps[n]) {
+    c.el.style.transform = `translate(${Math.round(clamp(x, 6, S.W - c.w - 6))}px,${Math.round(clamp(y, 6, S.H - c.h - 6))}px)`;
+  }
+  function drawSide(q) {
+    const t = clamp(q / STANDS), o = ends(t), h = S.to(o.hinge), a = S.to(o.up), b = S.to(o.down);
+    slab.style.transform = `translate(${h.x}px,${h.y}px) rotate(${o.a}rad) scaleY(${o.size * S.z}) translateY(${-now.hinge * real.h}px)`;
+    slab.firstElementChild.style.opacity = DARK * (1 - o.e);
+    const k = clamp((t - .15) / .85);
+    Object.assign(slab.lastElementChild.style, { opacity: light ? Math.sin(Math.PI * k) : 0, transform: `translateY(${310 - 330 * k}%)` });
+    pivot.style.transform = `translate(${h.x}px,${h.y}px)`;
+    [a, b].forEach((p, i) => { rays[i].style.transform = `translate(${S.at.x + 24}px,${S.at.y}px) rotate(${Math.atan2(p.y - S.at.y, p.x - S.at.x - 24)}rad) scaleX(${Math.hypot(p.x - S.at.x - 24, p.y - S.at.y) / 100})`; });
+    put('hinge', now.hinge > .9 ? h.x - 22 : S.tight && now.hinge < .1 ? Math.max(S.edge, h.x - caps.hinge.w / 2) : h.x + (S.small ? 16 : 22),
+      now.hinge > .9 ? h.y + 13 : S.tight && now.hinge < .1 ? h.y - caps.hinge.h - 13 : h.y - 4);
+    if (S.under) return put('end', Math.max(S.small ? 62 : 0, b.x - caps.end.w / 2), S.base);
+    const r = Math.hypot(a.x - h.x, a.y - h.y), ux = (a.x - h.x) / r, uy = (a.y - h.y) / r, w = caps.end.w / 2, d = caps.end.h / 2, off = 12 + Math.abs(ux) * w + Math.abs(uy) * d;
+    const y = a.y + uy * off - d, x = a.x + ux * off - w;
+    put('end', S.small && y < S.low ? Math.max(x, S.edge) : x, y); // just past the free end, on the line that runs on from the hinge
+  }
+  const say = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+  const notes = document.querySelectorAll('.hb-mode-notes p'), words = [...notes].map(n => n.textContent);
+  function describe() {
+    const still = calm.matches;
+    say(notes[0], still ? words[0].replace(/ Scroll the box.*/, posed || at < STANDS ? ' Shown still, partway up.' : ' Here it stands.') : words[0]);
+    say(notes[1], !still ? words[1] : posed || at < STANDS ? 'Shown still, partway up: Slides up faces you all the time; Stands up is still turning toward you.' : 'Stands up has turned all the way, so now both face you and look alike. Back to top shows it partway up again.');
+    stage.setAttribute('aria-label', mode === 'inside' ? 'The picture drawn from the side, turning around its hinge until it faces an eye, beside a small view of what the eye sees'
+      : mode === 'compare' ? 'The page twice: with a picture that only slides up, and with one that stands up'
+      : still ? 'The page of a sailing app. Its large picture stands facing you, and the words over it fade as you scroll'
+      : 'The page of a sailing app. Its large picture lies tilted back and stands up as you scroll');
+  }
+  document.addEventListener('hb:mode', e => { mode = e.detail.mode; refresh(true); });
+
+  stage.addEventListener('scroll', () => follow(), { passive: true });
+  // Back to top, and Play from the end, jump the box before the click gets here: the picture jumps with it
+  document.addEventListener('click', e => { if (e.target.closest('#btn-top,#btn-scroll') && !calm.matches) { posed = false; follow(e.target.closest('#btn-top')); } });
+  function choices(id, pick) {
+    const buttons = document.querySelectorAll(id + ' button');
+    buttons.forEach(b => b.addEventListener('click', () => {
+      buttons.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+      pick(+b.dataset.v); change();
+    }));
+  }
+  function change() {                                          // a changed setting: the picture eases to it, or shows it at once under reduced motion
+    if (calm.matches) return refresh(true);
+    rest();
+    if (mode === 'inside') buildSide();
+    run();
+  }
+  choices('#flat-seg', v => { goal.tilt = v; });
+  choices('#hinge-seg', v => { goal.hinge = v; });
+  $('#grow-tog').addEventListener('change', e => { goal.small = e.target.checked ? .8 : 1; change(); });
+  $('#light-tog').addEventListener('change', e => { light = e.target.checked; change(); });
+  calm.addEventListener('change', () => refresh(true));
+  new ResizeObserver(() => refresh()).observe(stage);
+  document.fonts.ready.then(() => refresh());
+  refresh(true);
+</script>
+</body>
+</html>

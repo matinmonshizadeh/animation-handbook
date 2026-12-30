@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Motion Path: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="A small plane flies along a curved line as you scroll. Best for travel pages. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/motion-path/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Motion Path: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="A small plane flies along a curved line as you scroll. Best for travel pages. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/motion-path/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Motion Path: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="A small plane flies along a curved line as you scroll. Best for travel pages. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Motion Path", "name": "Motion Path", "description": "A small plane flies along a curved line as you scroll. Best for travel pages. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/motion-path/", "inLanguage": "en", "articleSection": "Scroll-Based", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Scroll-Based, Motion Path"}</script>
+  <style>
+    :root{--ui-accent:#6ea8ff;--ink:#4a2618;--night:#0b0b0d;--light:#f4f4f2}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{position:relative;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;container-type:size;background:#f4b680}
+    .stage::-webkit-scrollbar{display:none}
+    /* Three boxes of scroll. The picture stays in view for all of it; the scroll only says how far along the line the plane is */
+    .track{height:400cqh}
+    .view{position:sticky;top:0;height:100cqh;overflow:hidden}
+    .scene{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#efa36c,#f6bd86 30%,#fbd8a6 58%,#fde8c6 70%)}
+    .base,.lines,.trail,.over,.veil{position:absolute;left:0;top:0;width:100%;height:100%}
+    .stage :where(svg){display:block;overflow:visible}
+    .base,.lines,.over{will-change:transform}
+    .over{z-index:3}
+    .plane,.shade{position:absolute;left:0;top:0;width:var(--pw);height:calc(var(--pw)*.54);margin:calc(var(--pw)*-.28) 0 0 calc(var(--pw)*-.47);transform-origin:47% 52%;z-index:2;will-change:transform}
+    .shade{z-index:1;will-change:transform,opacity}
+    .flag{transform:rotate(88deg);transition:transform .55s cubic-bezier(.3,1.9,.5,1)}
+    .home .flag{transform:none}
+    .word{position:absolute;left:0;top:0;white-space:nowrap;color:var(--ink);font:700 var(--ws)/1.2 var(--hb-font);letter-spacing:-.012em;opacity:0;translate:0 7px;transition:opacity .45s ease-out,translate .6s cubic-bezier(.2,.8,.2,1)}
+    .word.on{opacity:1;translate:0 0}
+    .snap .word,.snap .flag{transition:none}
+    /* Reduced motion: two planes take turns, one fades out where it was while the other fades in where it is now */
+    .plane.b,.first,.veil,.wire,.ticks,.nums,.arrow,.hud,.ghosts{display:none}
+    .calm .plane.b{display:block}
+    .calm .plane{opacity:0;transition:opacity .45s ease}
+    .calm .plane.at{opacity:1}
+    .calm.snap .plane{transition:none}.calm .shade{display:none}
+    .calm .word{translate:0 0;transition:opacity .45s ease}
+    .calm .flag{transition:none}
+    /* See inside: the town goes dark, and the whole line lights up above it with its ticks, its numbers and an arrow at the plane */
+    .stage[data-hb-mode="inside"] :is(.veil,.wire,.ticks,.nums,.arrow,.hud,.gauge),.stage[data-hb-mode="compare"] :is(.first,.hud,.ghosts){display:block}
+    .stage[data-hb-mode="inside"] .word,.stage[data-hb-mode="compare"] .word,.stage[data-hb-mode="inside"] :is(.shade,.name),.stage[data-hb-mode="compare"] :is(.cap:not(.name),.gauge){display:none}
+    .veil{z-index:4;background:rgba(18,16,30,.66)}
+    .stage[data-hb-mode="inside"] :is(.lines,.trail,.nums){z-index:5}
+    .stage[data-hb-mode="inside"] .plane{z-index:6}
+    .wire{fill:none;stroke:var(--ui-accent);stroke-width:calc(var(--dw)*1.9)}
+    .ticks path{fill:none;stroke:var(--night);stroke-width:calc(var(--dw)*2.1);stroke-linecap:round}.ticks path+path{stroke:var(--light);stroke-width:calc(var(--dw)*1.05)}
+    .nums{position:absolute;inset:0}
+    .nums b{position:absolute;left:0;top:0;min-width:22px;padding:2px 5px;margin:-10px 0 0 -11px;border-radius:7px;background:var(--night);color:var(--light);font:700 12px/16px var(--hb-font);text-align:center}
+    .arrow{position:absolute;left:0;top:0;width:50px;height:22px;margin:-11px 0 0;transform-origin:0 50%;z-index:9;fill:none;stroke-linecap:round;stroke-linejoin:round;will-change:transform}
+    .arrow path{stroke:var(--night);stroke-width:8}.arrow path+path{stroke:#ffd166;stroke-width:4}
+    .hud{position:absolute;inset:0;z-index:8;pointer-events:none}
+    .cap{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:7px;white-space:nowrap;padding:3px 8px;border-radius:8px;background:rgba(11,11,13,.93);border:1px solid rgba(244,244,242,.35);color:var(--light);font:600 12px/1.35 var(--hb-font)}
+    .cap svg{width:20px;height:12px;fill:none;stroke:var(--light);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .c-scroll{top:auto;bottom:22px;font-variant-numeric:tabular-nums}
+    .gauge{position:absolute;left:8px;right:8px;bottom:8px;height:8px;border-radius:4px;background:var(--night);box-shadow:0 0 0 1px rgba(244,244,242,.45)}
+    .gauge i{position:absolute;inset:0;border-radius:4px;background:var(--ui-accent);transform-origin:0 50%}
+    .gauge svg{position:absolute;left:-13px;top:-5px;width:26px;height:14px;margin-top:2px;color:#fff;will-change:transform}
+    /* Compare: the picture twice, driven by the same scroll. Faint planes stand at the same places of the line in both */
+    .stage[data-hb-mode="compare"] .side .scene{width:50%}.stage[data-hb-mode="compare"] .side .main{left:50%}
+    .stage[data-hb-mode="compare"] .stack .scene{height:50%}.stage[data-hb-mode="compare"] .stack .main{top:50%}
+    .stage[data-hb-mode="compare"] .hud::after{content:"";position:absolute;background:var(--night);left:0;right:0;top:calc(50% - 1px);height:2px}
+    .stage[data-hb-mode="compare"] .side .hud::after{left:calc(50% - 1px);right:auto;top:0;height:100%;width:2px}
+    .ghosts svg{position:absolute;left:0;top:0;width:var(--pw);height:calc(var(--pw)*.54);margin:calc(var(--pw)*-.28) 0 0 calc(var(--pw)*-.47);transform-origin:47% 52%;opacity:0;will-change:opacity}
+    .name{left:auto;right:8px}
+    @media(max-width:600px){.c-arrow,.stacked .c-tick{white-space:normal;width:125px}.arrow{width:36px;height:16px;margin-top:-8px}}
+    .side .n1{right:calc(50% + 9px)}.stack .n2{top:calc(50% + 8px)}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="scroll" data-hb-autoplay data-hb-motion-note="The plane rests at five places along the line">
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../swirl-to-clear/" rel="prev" aria-label="Previous: Swirl to Clear"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Swirl to Clear</span></a><a href="../infinite-scroll/" rel="next" aria-label="Next: Infinite Scroll"><span><span class="hb-dir">Next: </span>Infinite Scroll</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">01.33 · Scroll-Based</p>
+    <h1>Motion Path</h1>
+    <p class="hb-lede">A small plane flies along a curved line as you scroll. Best for travel pages.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Scroll it</h2><p>Scroll inside the box, or press Play and it scrolls for you.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage" tabindex="0" role="region" aria-label="A paper plane flies over a hillside town as you scroll">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <linearGradient id="g-room" x1="0" x2="1" y2="1"><stop stop-color="#a8673a"/><stop offset=".55" stop-color="#6d3d2a"/><stop offset="1" stop-color="#462720"/></linearGradient>
+        <radialGradient id="g-glow"><stop stop-color="#ffe7a3" stop-opacity=".95"/><stop offset=".4" stop-color="#ffd27a" stop-opacity=".45"/><stop offset="1" stop-color="#ffc766" stop-opacity="0"/></radialGradient>
+        <linearGradient id="g-water" x2="0" y2="1"><stop stop-color="#83b0a6"/><stop offset=".45" stop-color="#4f8a8b"/><stop offset="1" stop-color="#2f6470"/></linearGradient>
+        <linearGradient id="g-under" x2="0" y2="1"><stop stop-color="#2d5560"/><stop offset=".5" stop-color="#5d9391"/><stop offset="1" stop-color="#4f8a8b"/></linearGradient>
+        <linearGradient id="g-box" x2="0" y2="1"><stop stop-color="#f0705a"/><stop offset=".3" stop-color="#d9412f"/><stop offset="1" stop-color="#a32a20"/></linearGradient>
+        <linearGradient id="g-meadow" x2="0" y2="1"><stop stop-color="#a3ab6f"/><stop offset="1" stop-color="#6b8055"/></linearGradient>
+        <symbol id="s-plane" viewBox="0 0 100 54" overflow="visible">
+          <g stroke="#54301f" stroke-width="2" stroke-linejoin="round"><path d="M98 27 8 3l24 20z" fill="#efe3d3"/><path d="M98 27 32 23l5 28z" fill="#bda795"/><path d="M98 27 37 51l9-20z" fill="#d9c7b5"/><path d="M98 27 32 23 2 37z" fill="#fffdf8"/></g>
+          <path d="M98 27 32 23" stroke="#cdb9a6" stroke-width="1.5"/>
+        </symbol>
+        <radialGradient id="g-shade"><stop stop-color="#4a1c0e"/><stop offset=".45" stop-color="#4a1c0e" stop-opacity=".8"/><stop offset="1" stop-color="#4a1c0e" stop-opacity="0"/></radialGradient>
+        <!-- Three houses. --w is the wall, --r the roof, --s the shutters -->
+        <symbol id="s-h1" overflow="visible">
+          <path d="M0-50h76V0H0z" fill="var(--w)"/><path d="M60-50h16V0H60zM0-50h76v5H0z" fill="#8a4a2c" fill-opacity=".2"/>
+          <path d="M12-88h10v18H12z" fill="#e2b98c"/><path d="M18-88h4v18h-4z" fill="#8a4a2c" fill-opacity=".3"/><path d="M10-91h14v4H10z" fill="#a94d30"/>
+          <path d="M-5-47 6-76h64l11 29z" fill="var(--r)"/><path d="M6-76h64l1.500 4h-67z" fill="#fff" fill-opacity=".28"/><path d="M58-76h12l11 29H66z" fill="#6d2616" fill-opacity=".22"/>
+          <path d="M14-66h10m8 0h10m8 0h10M7-57h10m9 0h10m9 0h10m9 0h6" stroke="#6d2616" stroke-opacity=".32" stroke-width="2" stroke-linecap="round"/>
+          <path d="M12-35h11v17H12zM34-35h11v17H34zM55-35h11v17H55z" fill="#5a3a35"/><path d="M34-35h11v17H34z" fill="#ffd98a"/>
+          <path d="M7-35h5v17H7zM23-35h5v17h-5zM29-35h5v17h-5zM45-35h5v17h-5zM50-35h5v17h-5zM66-35h5v17h-5z" fill="var(--s)"/>
+        </symbol>
+        <symbol id="s-h2" overflow="visible">
+          <path d="M0-66 24-92 48-66V0H0z" fill="var(--w)"/><path d="M36-79l12 13V0H36zM0-66l24-26 24 26v7L24-85 0-59z" fill="#8a4a2c" fill-opacity=".2"/>
+          <path d="M-6-62 24-95l30 33 0-7L24-102-6-69z" fill="var(--r)"/><path d="M-6-69 24-102v3L-5-67z" fill="#fff" fill-opacity=".35"/>
+          <circle cx="24" cy="-73" r="5" fill="#5a3a35"/><path d="M8-52h11v17H8zM29-52h11v17H29zM8-26h11v17H8z" fill="#5a3a35"/><path d="M29-52h11v17H29z" fill="#ffd98a"/>
+          <path d="M4-52h4v17H4zM19-52h4v17h-4zM25-52h4v17h-4zM40-52h4v17h-4zM4-26h4v17H4zM19-26h4v17h-4z" fill="var(--s)"/><path d="M30 0v-20a6 6 0 0 1 12 0V0z" fill="#7a4630"/>
+        </symbol>
+        <symbol id="s-h3" overflow="visible">
+          <path d="M0-40h66V0H0z" fill="var(--w)"/><path d="M52-40h14V0H52zM0-40h66v5H0z" fill="#8a4a2c" fill-opacity=".2"/>
+          <path d="M-5-38 5-60h56l11 22z" fill="var(--r)"/><path d="M5-60h56l1.500 4h-59z" fill="#fff" fill-opacity=".28"/><path d="M50-60h11l11 22H57z" fill="#6d2616" fill-opacity=".22"/>
+          <path d="M12-51h9m8 0h9m8 0h9M4-43h9m9 0h9m9 0h9" stroke="#6d2616" stroke-opacity=".32" stroke-width="2" stroke-linecap="round"/>
+          <path d="M9 0v-16a7 7 0 0 1 14 0V0zM27 0v-16a7 7 0 0 1 14 0V0zM45 0v-16a7 7 0 0 1 14 0V0z" fill="#7a4a38"/><path d="M27 0v-16a7 7 0 0 1 14 0V0z" fill="#ffcf7d"/>
+        </symbol>
+        <symbol id="s-tree" overflow="visible"><path d="M0 0C-9-6-8-30 0-46 8-30 9-6 0 0z" fill="#5f7a58"/><path d="M0 0C9-6 8-30 0-46c3 14 4 32 0 46z" fill="#3f5a48"/></symbol>
+        <symbol id="s-tower" overflow="visible">
+          <path d="M-24 150h48v174h-48z" fill="#f3d9b0"/><path d="M9 150h15v174H9z" fill="#c99868"/><path d="M-24 150h5v174h-5z" fill="#fdeccb"/>
+          <path d="M-14 214h11m6 14h-9m-8 32h11m3 18h-9m-6 22h12" stroke="#c99868" stroke-width="2" stroke-linecap="round"/><path d="M-6 250v-14a6 6 0 0 1 12 0v14z" fill="#5a3a35"/>
+          <path d="M-22 106h44v40h-44z" fill="#ecca9b"/><path d="M9 106h13v40H9z" fill="#c08c5d"/>
+          <path d="M-16 146v-22a7 7 0 0 1 14 0v22zM3 146v-22a7 7 0 0 1 14 0v22z" fill="#5a3029"/>
+          <path d="M-29 146h58v7h-58z" fill="#fbe6c2"/><path d="M9 146h20v7H9z" fill="#d6a677"/><path d="M-27 153h54v3h-54z" fill="#8a4a2c" fill-opacity=".3"/>
+          <circle cy="176" r="16.5" fill="#8f4a2f"/><circle cy="176" r="13.5" fill="#fffaf0"/><path d="M0 165v2.500M0 184.500v2.500M-11 176h2.500M8.500 176H11" stroke="#8f4a2f" stroke-width="1.8"/><path d="M0 176-8 171.500M0 176 .8 183" stroke="#3a2320" stroke-width="2.2" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="s-spire" overflow="visible">
+          <path d="M0 50V34" stroke="#6b4433" stroke-width="2.2"/><path d="M0 37h12l-4 3.5 4 3.500H0z" fill="#f0b84e"/><circle cy="33" r="2.6" fill="#f0b84e"/>
+          <path d="M0 48 31 107h-62z" fill="#d06a42"/><path d="M0 48 31 107H9z" fill="#9c4229"/><path d="M0 48-31 107h5z" fill="#ee9566"/><path d="M-32 105h64v5h-64z" fill="#fbe6c2"/><path d="M9 105h23v5H9z" fill="#d6a677"/>
+          <path d="M-9 74h7m-13 11h7m4 0h5m-18 11h7m5 0h6" stroke="#8a3a22" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/>
+        </symbol>
+        <symbol id="s-attic" overflow="visible">
+          <path d="M50 58 128 150V400H-60V190z" fill="#f2d3a4"/><path d="M50 58 128 150v22L50 80-60 210v-20z" fill="#a8623a" fill-opacity=".32"/><path d="M116 172h12v228h-12z" fill="#b77747" fill-opacity=".3"/>
+          <path d="M50 44 142 153l-9 9L50 63-60 194v-24z" fill="#cc6540"/><path d="M50 44 142 153l-3 3L50 51-60 178v-8z" fill="#ec9263"/><path d="m64 72-4 6m16 8-4 6m16 8-4 6m16 8-4 6m16 8-4 6m16 8-4 6M36 70l5 6M24 84l5 6M12 98l5 6M0 112l5 6" stroke="#8a3a22" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+          <path d="M21 178v-52q30-14 60 0v52z" fill="url(#g-room)"/>
+          <path d="M60 129h13v15H60z" fill="#fbeed3" transform="rotate(4 66 136)"/><path d="m62 139 9-6-4 7-2-1z" fill="#b5764c"/>
+          <circle cx="37" cy="146" r="30" fill="url(#g-glow)"/>
+          <path d="M21 163h60v5H21z" fill="#c98a55"/><path d="M21 168h60v10H21z" fill="#5a3326"/>
+          <path d="M31 163h12l-2-3h-8z" fill="#3f2a28"/><path d="m37 160-6-12 8-9" fill="none" stroke="#3f2a28" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="m35 134 13 7-9 10z" fill="#f4b942" stroke="#9c5a26" stroke-width="1"/>
+          <g fill="#fffaf0" stroke="#a88a74" stroke-width=".8" stroke-linejoin="round"><path d="m50 163-3-4 2-4 5-1 4 3v5z"/><path d="m59 163-2-3 3-3 4 1 1 5z"/><path d="m53 154 2-4 4 1 1 4-4 1z"/></g><path d="m50 158 4 2m-2-4 3 4m5-1 3 2" stroke="#a88a74" stroke-width=".8"/>
+          <path d="M18 180v-55q33-16 66 0v55h-4v-52q-29-13-58 0v52z" fill="#fff3da"/>
+          <path d="M-1 126 17 121v59l-18 3zM85 121l18 5v57l-18-3z" fill="#6f8f7b"/><path d="m2 133 12-3m-12 9 12-2.500m-12 9 12-2m-12 8.5 12-2m-12 8.5 12-1.500m-12 8 12-1.500m-12 8 12-1.500m-12 8 12-1m73-47 12 3m-12 4 12 2.500m-12 4.5 12 2m-12 5 12 1.500m-12 5.5 12 1.500m-12 5.5 12 1m-12 5.5 12 1.500m-12 5 12 1" stroke="#4c6c5b" stroke-width="1.8"/>
+          <path d="M12 178h78v7H12z" fill="#fff3da"/><path d="M12 185h78v4H12z" fill="#a8623a" fill-opacity=".45"/><path d="M84 178h6v7h-6z" fill="#d9b487"/>
+          <path d="M26 246h50v60H26z" fill="#fff3da"/><path d="M30 250h42v56H30z" fill="#5a3a35"/><path d="M30 250h20v56H30zM52 250h20v56H52z" fill="#6f8f7b"/><path d="M33 257h14m-14 7h14m-14 7h14m-14 7h14m-14 7h14m-14 7h14M55 257h14m-14 7h14m-14 7h14m-14 7h14m-14 7h14m-14 7h14" stroke="#4c6c5b" stroke-width="2"/>
+          <path d="M20 304h62l-4 15H24z" fill="#b5553a"/><path d="M78 304h4l-4 15h-4z" fill="#8a3a22"/><path d="M20 306c2-12 9-7 11-12 4 5 9-3 13 3 4-7 9 0 12-3 4 5 9-2 12 4 6-3 11 1 14 8z" fill="#66835a"/><g fill="#fff3da"><circle cx="29" cy="299" r="2.8"/><circle cx="44" cy="296" r="2.8"/><circle cx="60" cy="299" r="2.8"/><circle cx="73" cy="298" r="2.8"/></g><g fill="#e2654a"><circle cx="36" cy="301" r="2.6"/><circle cx="52" cy="297" r="2.6"/><circle cx="67" cy="302" r="2.6"/></g>
+          <path d="M112 400c-9-30 8-60-3-92-8-26 7-44 0-68" fill="none" stroke="#66835a" stroke-width="3"/><g fill="#7d9766"><circle cx="107" cy="244" r="6"/><circle cx="114" cy="262" r="6.5"/><circle cx="104" cy="280" r="7"/><circle cx="116" cy="298" r="7.5"/><circle cx="106" cy="318" r="8"/><circle cx="117" cy="338" r="9"/><circle cx="104" cy="358" r="10"/></g><g fill="#58764f"><circle cx="117" cy="270" r="4"/><circle cx="121" cy="306" r="5"/><circle cx="112" cy="326" r="5"/><circle cx="122" cy="348" r="6"/></g>
+        </symbol>
+        <symbol id="s-home" overflow="visible">
+          <path d="M18 360h66l26 24H-10z" fill="#e6c18f"/><path d="M84 360l26 24h-8l-24-24z" fill="#c39a68"/><path d="M30 370h20m12 0h16" stroke="#c39a68" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M0 200h260v160H0z" fill="#fbe8c8"/><path d="M0 206h260v13H0z" fill="#a8623a" fill-opacity=".3"/>
+          <path d="M52 120h16v40H52z" fill="#e6bf92"/><path d="M62 120h6v40h-6z" fill="#b5834f"/><path d="M49 116h22v6H49z" fill="#a94d30"/>
+          <path d="M-14 208 10 142h250v66z" fill="#cc6540"/><path d="M10 142h250v5H8z" fill="#f0a072"/><path d="M-14 208h274v5H-14z" fill="#8a3a22"/>
+          <path d="M22 156h12m12 0h12m12 0h12m12 0h12m12 0h12M12 170h12m12 0h12m12 0h12m12 0h12m12 0h12m12 0h12M8 184h12m12 0h12m12 0h12m12 0h12m12 0h12M0 198h12m12 0h12m12 0h12m12 0h12m12 0h12m12 0h12" stroke="#8a3a22" stroke-opacity=".45" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M34 350v-72a17 17 0 0 1 34 0v72z" fill="#fffaf0"/><path d="M38 350v-72a13 13 0 0 1 26 0v72z" fill="#2f6f98"/><path d="M52 265a13 13 0 0 1 12 13v72H52z" fill="#255a7e"/><path d="M42 292h7v20h-7zM54 292h7v20h-7zM42 319h7v22h-7zM54 319h7v22h-7z" fill="#4d8eb5"/><path d="M42 284v-5a9 9 0 0 1 18 0v5z" fill="#ffdc91"/><circle cx="60" cy="316" r="2" fill="#f6c556"/>
+          <path d="M28 349h46v7H28z" fill="#e8cfa8"/><path d="M22 356h58v8H22z" fill="#cfae80"/>
+          <circle cx="82" cy="270" r="18" fill="url(#g-glow)"/><path d="M78 258h8l2 5H76zM78 264h8l-1.5 11h-5z" fill="#3f2a28"/><path d="M79.500 265h5l-1 8h-3z" fill="#ffe7a3"/>
+          <path d="M98 238h40v50H98z" fill="#fffaf0"/><path d="M102 242h32v44h-32z" fill="#ffd98a"/><path d="M118 242v44m-16-22h32" stroke="#fffaf0" stroke-width="3"/><path d="M88 238h10v50H88zM138 238h10v50h-10z" fill="#2f6f98"/>
+          <path d="M94 288h48l-3 13H97z" fill="#b5553a"/><path d="M94 290c5-12 11-5 15-10 5 5 11-3 16 2 7-4 13 0 17 8z" fill="#66835a"/><g fill="#e2654a"><circle cx="104" cy="284" r="2.8"/><circle cx="118" cy="282" r="2.8"/><circle cx="131" cy="284" r="2.8"/></g>
+          <path d="M12 226h14v18H12z" fill="#fffaf0"/><path d="M14 228h10v14H14z" fill="#5a3a35"/>
+        </symbol>
+        <!-- The mailbox: its opening looks left; the plane slips in between the dark opening and the red body -->
+        <symbol id="s-boxin" overflow="visible"><path d="M-3 0h7v52h-7z" fill="#8a5a3c"/><path d="M1 0h3v52H1z" fill="#6b4433"/><path d="M-31 0v-16a10 16 0 0 1 20 0V0z" fill="#4a1512"/><path d="M-32 0h21l-5 15c-6 4-15 3-20-2z" fill="#e8604c"/><path d="M-32 0h21l-.8 2.500H-33z" fill="#8a211a"/></symbol>
+        <symbol id="s-box" overflow="visible"><path d="M-21-32H18a11 16 0 0 1 11 16V0h-40v-16a10 16 0 0 0-10-16z" fill="url(#g-box)"/><path d="M-21-32a10 16 0 0 1 10 16V0" fill="none" stroke="#f79a86" stroke-width="2"/><path d="M-6-26H18" stroke="#ffc1b3" stroke-width="2.5" stroke-linecap="round" stroke-opacity=".8"/></symbol>
+        <!-- 0 is the water. The banks reach up to the ends of the bridge -->
+        <symbol id="s-banks" overflow="visible">
+          <path d="M-92-52C-130-46-170-24-215-20C-196 2-184 30-178 60h63C-104 30-96 10-90 2zM92-52c38 6 78 28 123 32H440V60H115C104 30 96 10 90 2z" fill="url(#g-meadow)"/><path d="M-92-52C-130-46-170-24-215-20v5c45-4 85-24 122-30zM92-52c38 6 78 28 123 32v5C170-19 130-39 93-45z" fill="#c4c47f"/>
+          <path d="M-215-20C-196 2-184 30-178 60" fill="none" stroke="#a8764c" stroke-width="8"/><path d="M-216-20C-197 2-185 30-179 60" fill="none" stroke="#f3d9b0" stroke-width="6" stroke-dasharray="10 1.6"/>
+        </symbol>
+        <symbol id="s-bridge" overflow="visible">
+          <path fill-rule="evenodd" d="M-98-54Q0-98 98-54L94 6H48V-14A48 46 0 0 0-48-14V6h-46zM-84 6V-16a11 13 0 0 1 22 0V6zM62 6V-16a11 13 0 0 1 22 0V6z" fill="#dcb589"/>
+          <path d="M48-14V6h-6v-20A42 40 0 0 0-42-14V6h-6v-20a48 46 0 0 1 96 0z" fill="#b98a60"/><path d="M-98-54Q0-98 98-54l-.6 9Q0-88-97.4-45z" fill="#f6dcb2"/><path d="M-97.4-45Q0-88 97.4-45v3.500Q0-84-97.2-41.500z" fill="#8a4a2c" fill-opacity=".35"/>
+          <path d="M-60-40l-4 9m18-20-6 9m60-20 1 9m-24-8-2 8m46-3 5 8m14-1 5 8M-88-34h10m-14 14h7M74-34h12m-8 11h12M-56-22h7M50-26h8m-8 14h9" stroke="#a87850" stroke-width="2" stroke-linecap="round" fill="none"/>
+        </symbol>
+        <symbol id="s-cat" overflow="visible"><path d="M7 0c9 0 12-7 9-13" fill="none" stroke="#3c2e33" stroke-width="3.5" stroke-linecap="round"/><path d="M-7 0c-2-12 2-19 7-19s9 7 8 19z" fill="#3c2e33"/><path d="M-4-14c0 5 5 6 6 1z" fill="#f4e6d0"/></symbol>
+        <symbol id="s-head" overflow="visible"><path d="M-7-6-6-14l4 3h4l4-3 1 8c0 5-3 7-7 7s-7-2-7-7z" fill="#3c2e33"/><circle cx="-2.8" cy="-6" r="1.5" fill="#ffd166"/><circle cx="2.8" cy="-6" r="1.5" fill="#ffd166"/></symbol>
+      </svg>
+      <div class="track"><div class="view" id="view">
+        <div class="scene main" id="scene">
+          <svg class="base" aria-hidden="true">
+            <g class="far">
+              <g fill="#fff1d6" fill-opacity=".75"><path d="M-252 84c4-13 22-15 30-7 7-14 34-13 38 1 14-3 24 4 24 12h-104c-1-3 4-6 12-6zM282 52c4-12 20-14 28-6 7-13 31-12 35 1 13-3 22 4 22 11h-96c-1-3 4-6 11-6z"/></g>
+              <path d="M-760 400V206c90-46 150-52 230-22 70-46 160-62 250-14 70-40 150-36 214 2 90-50 190-54 266-6 60-28 150-30 210 6 80-40 190-46 350 10v218z" fill="#c9bf97"/>
+              <path d="M-760 400V236c120-40 200-34 290-10 100-44 210-38 300-2 90-30 170-22 250 8 90-44 200-40 290-4 110-40 260-30 390 14v158z" fill="#9aa97b"/>
+              <g fill="#b9be8a"><path d="M-430 244c40-14 90-16 130-6-40 0-90 4-130 14zM-120 236c40-12 80-10 120 4-40-6-80-6-120 4zM230 238c40-14 100-14 140 2-50-6-90-6-140 6z"/></g>
+              <g class="back"></g>
+              <path d="M-760 400V282c200-24 360-10 520-22 180 14 330-8 500 4 170-8 330 4 500 18v118z" fill="#7f9468"/>
+            </g>
+            <g class="town"></g>
+            <path class="street" fill="#e6c18f"/>
+            <g class="ground"><path d="M-330 322h56l34 22h-52zM-196 322h60l40 26h-58zM-24 322h48l70 58h-62zM-112 322h70l30 20h-66z" fill="#8a4a2c" fill-opacity=".2"/><path d="M-300 352h26m30-14h20m-70 32h30m46-10h24m28-24h18m8 20h26m-60 16h22m66-24h20m14 22h24m-6-36h14m30 8h18m-20 26h22" stroke="#c39a68" stroke-width="2.2" stroke-linecap="round"/><path d="M-214 330v-6h40v6M-211 330v9M-177 330v9" fill="none" stroke="#7a4630" stroke-width="3"/><g class="pot"><path d="M-60 330h16l-2 14h-12z" fill="#b5553a"/><circle cx="-52" cy="322" r="10" fill="#66835a"/><circle cx="-56" cy="318" r="5" fill="#8ba06f"/></g></g>
+            <g class="river"><path d="M-88-60H88V2H-88z" fill="url(#g-under)"/><path d="M-60-2h120q40 24 70 62h-260q30-38 70-62z" fill="url(#g-water)"/><path d="M-40 10h30m24 4h34m-74 12h40m30 6h36M-90 40h44m26 2h50" stroke="#cfe3d2" stroke-opacity=".6" stroke-width="2.2" stroke-linecap="round"/></g>
+            <g class="bridge"><use href="#s-banks"/></g><g class="house"><use href="#s-home"/></g><g class="post"><use href="#s-boxin"/></g>
+            <g class="attic"><use href="#s-attic"/></g>
+          </svg>
+          <svg class="base" aria-hidden="true"><g class="alive"></g></svg>
+          <svg class="lines" aria-hidden="true"><path class="wire"/><g class="ticks"></g></svg><canvas class="trail" aria-hidden="true"></canvas>
+          <div class="nums"><b>0</b><b>25</b><b>50</b><b>75</b><b>100</b></div><div class="ghosts"></div>
+          <svg class="shade" viewBox="0 0 100 54" aria-hidden="true"><ellipse cx="50" cy="28" rx="40" ry="11" fill="url(#g-shade)"/></svg><svg class="plane at" aria-hidden="true"><use href="#s-plane"/></svg><svg class="plane b" aria-hidden="true"><use href="#s-plane"/></svg>
+          <svg class="over" aria-hidden="true">
+            <g class="spire"><use href="#s-spire"/></g><g class="bridge"><use href="#s-bridge"/></g>
+            <g class="post"><use href="#s-box"/><g transform="translate(-2 -9)"><g class="flag"><path d="M0 0v-32" stroke="#7a4a12" stroke-width="2.6" stroke-linecap="round"/><path d="M0-33h16v11H0z" fill="#f7c64a"/><path d="M0-25h16v3H0z" fill="#d99a26"/></g><circle r="2.6" fill="#7a4a12"/></g></g>
+          </svg>
+          <i class="veil"></i>
+          <svg class="arrow" viewBox="0 0 50 22" aria-hidden="true"><path d="M4 11h38M34 4l9 7-9 7"/><path d="M4 11h38M34 4l9 7-9 7"/></svg>
+        </div>
+        <p class="word">Out the window.</p><p class="word">Around the bells.</p><p class="word">Home by six.</p>
+        <!-- Shown only in See inside (what the marks mean, and the scroll) and in Compare (the names of the halves) -->
+        <div class="hud" aria-hidden="true">
+          <p class="cap c-tick" data-hb-caption><svg viewBox="0 0 20 12"><path d="M0 6h20" stroke="#6ea8ff"/><path d="M3 1v10M10 1v10M17 1v10"/></svg>Equal steps along the line</p>
+          <p class="cap c-arrow" data-hb-caption><svg viewBox="0 0 20 12"><path d="M1 6h17M13 1l5 5-5 5" stroke="#ffd166"/></svg>Arrow: where the line goes</p>
+          <p class="cap c-scroll" data-hb-caption>Scroll: 0%</p>
+          <div class="gauge"><i></i><svg><use href="#s-plane"/></svg></div>
+          <p class="cap name n1" data-hb-caption>Always points right</p><p class="cap name n2" data-hb-caption>Follows the line</p>
+        </div>
+      </div></div>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-scroll" data-hb-autoscroll><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>Play</button>
+      <button class="hb-play" type="button" id="btn-top" data-hb-top><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Back to top</button>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, ticks cut the line into equal steps, numbers count how much of it is flown, the arrow shows where it goes next, and the bar shows your scroll. Scroll the box or press Play.</p>
+      <p data-hb-for="compare" hidden>Always points right slides through the bends like a cutout; Follows the line turns its nose along them, and faint planes mark the same places in both. Scroll the box or press Play.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then scroll again or press Play.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="shape-lbl">Shape of the line</p>
+        <div class="seg" id="shape-seg" role="group" aria-labelledby="shape-lbl">
+          <button type="button" data-v="gentle" aria-pressed="false">Gentle curves</button>
+          <button type="button" data-v="loop" class="on" aria-pressed="true">With a loop</button>
+          <button type="button" data-v="zigzag" aria-pressed="false">Zigzag</button>
+        </div>
+        <p class="hb-hint">With its nose along the line, the loop turns the plane upside down for a moment.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="follow-lbl">How it follows</p>
+        <div class="seg" id="follow-seg" role="group" aria-labelledby="follow-lbl">
+          <button type="button" data-v="right" aria-pressed="false">Right with the scroll</button>
+          <button type="button" data-v="soft" class="on" aria-pressed="true">Softly behind</button>
+        </div>
+        <p class="hb-hint">Softly behind glides on a little after you stop.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>The nose follows the line</span><input class="hb-switch" type="checkbox" role="switch" id="nose-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">Off, the plane always points to the right.</p>
+        </div>
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Leaves a trail</span><input class="hb-switch" type="checkbox" role="switch" id="trail-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">Small dashes show where the plane has been.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a motion path to [the section of your page that tells a journey]. Draw one line across the section and let a small object, such as a paper plane, travel along it from start to end as the visitor scrolls, while the section stays in view. Measure the line in equal steps, so the object keeps an even speed. The settings choose the shape of the line, how closely the object follows the scroll, and whether it turns along the line and leaves a trail. Keep text clear of the line. Move and turn the object with one transform. Scrolling back sends it backward. If the visitor has reduced motion turned on, show it resting at a few places, with a fade between them. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A motion path sends a small object along a curved line instead of straight from one place to another. Here the line belongs to the scroll: a paper plane leaves a window, circles a bell tower, passes under a bridge and lands in a mailbox as you scroll. It turns its nose along the line, and scrolling back flies it home again.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Travel pages</li><li>Story pages</li><li>Step-by-step guides</li><li>Maps</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Dense text</li><li>Pages with many moving parts</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../svg-line-draw/"><b>SVG Line Draw on Scroll</b><span>The line draws itself instead of carrying something</span></a><a class="hb-rel" href="../../05-text-typography/text-on-path/"><b>Text on a Path</b><span>Letters follow a curved line</span></a><a class="hb-rel" href="../scrollytelling/"><b>Scrollytelling</b><span>A picture changes as a story scrolls by</span></a><a class="hb-rel" href="../../06-3d-advanced/fly-through/"><b>Fly-Through</b><span>The scroll flies you through the pictures</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $ = q => document.querySelector(q), stage = $('#stage'), view = $('#view');
+  const calmQuery = matchMedia('(prefers-reduced-motion: reduce)'), clamp = (v, a, b) => Math.min(Math.max(v, a), b), mix = (a, b, t) => a + (b - a) * t;
+  const phoneQuery = matchMedia('(max-width:600px),(max-height:500px)'), N = 600, FRAME = 1000 / 60, RAD = Math.PI / 180;
+  let shape = 'loop', soft = true, nose = true, trail = true, mode = 'normal';
+  // The town. Every house: kind, distance from the tower, ground line, size, wall, roof, shutters. The same list says how high the
+  // roofs are, so the shadow of the plane can run over them
+  const HOUSES = [['h2', -330, 322, 1, '#eec694', '#c25a38', '#5f8a83'], ['h1', -276, 322, 1, '#f7dfb8', '#d06a42', '#6f8f7b'], ['h3', -196, 322, 1.05, '#e9b98a', '#b9532f', '#6f8f7b'],
+    ['h1', -112, 322, 1.08, '#f3d3a2', '#cc6540', '#5f8a83'], ['h2', 32, 322, .95, '#e8b688', '#b9532f', '#6f8f7b'], ['h1', 88, 322, 1.05, '#f7dfb8', '#d06a42', '#b5654a'], ['h3', 176, 322, 1.1, '#eec694', '#c25a38', '#6f8f7b'],
+    ['h2', 258, 322, 1.05, '#f7dfb8', '#cc6540', '#5f8a83'], ['h1', 318, 322, 1, '#e9b98a', '#b9532f', '#6f8f7b'], ['h3', 404, 322, 1, '#f3d3a2', '#d06a42', '#6f8f7b'], ['h1', 478, 322, 1, '#f7dfb8', '#c25a38', '#5f8a83']];
+  const BACK = [['h3', -250, 262, .62], ['h1', -190, 256, .6], ['h2', -128, 254, .66], ['h1', -78, 250, .6], ['h3', 44, 250, .62], ['h1', 100, 252, .62], ['h2', 160, 256, .6], ['h3', 200, 258, .62], ['h1', 262, 254, .6], ['h2', 322, 256, .62], ['h1', 372, 258, .6], ['h3', 440, 258, .6]];
+  const use = ([kind, x, y, s, w, r, sh]) => `<use href="#s-${kind}" transform="translate(${x} ${y}) scale(${s})" style="--w:${w || '#e9c79a'};--r:${r || '#bf7350'};--s:${sh || '#8f9f88'}"/>`;
+  const tree = (x, y, s) => `<use href="#s-tree" transform="translate(${x} ${y}) scale(${s})"/>`;
+  $('.back').innerHTML = BACK.map(use).join('') + tree(-140, 262, .7) + tree(24, 256, .8) + tree(36, 258, .6) + tree(150, 262, .7) + tree(250, 262, .8) + tree(366, 264, .7);
+  $('.town').innerHTML = tree(-206, 324, 1.9) + tree(172, 324, 2) + tree(314, 324, 1.9) + HOUSES.map(use).join('') + '<use href="#s-tower"/>';
+  // what moves with the plane: on a layer of its own, so the drawn town is never painted again
+  $('.alive').innerHTML = '<g class="line" fill="none"><path d="M-118 262q-40 16-82 2" stroke="#6b4433" stroke-width="1.5"/><g class="wash"><path d="M-128 266l-14 2 1 24 14-1z" fill="#fffaf0"/><path d="M-128 266l-5 .7 1 24 5-.4z" fill="#dcc7ae"/></g><g class="wash"><path d="M-157 270l-5 1-4 6 4 3 1 13 14-1v-13l4-3-5-6-4 1q-2 2-5-1z" fill="#d9543c"/></g><g class="wash"><path d="M-179 270l-9-.6v13l5 6 4-1z" fill="#4d8eb5"/></g></g>' +
+    '<g class="bell"><path d="M-9 121c5 0 5 7 6 14h-12c1-7 1-14 6-14z" fill="#f0b84e"/><circle cx="-9" cy="137" r="2" fill="#b87a26"/></g><g class="bell"><path d="M10 121c5 0 5 7 6 14H4c1-7 1-14 6-14z" fill="#f0b84e"/><circle cx="10" cy="137" r="2" fill="#b87a26"/></g>' +
+    '<g class="puss"><use href="#s-cat"/><g class="cat"><use href="#s-head" y="-17"/></g></g>';
+  // A line of smooth curves through stops [x, y, heading in degrees, size of the plane]: every piece is one cubic curve
+  const curve = stops => stops.slice(1).map((b, i) => {
+    const a = stops[i], d = Math.hypot(b[0] - a[0], b[1] - a[1]) * .39, h = k => [Math.cos(k * RAD) * d, Math.sin(k * RAD) * d], p = h(a[2]), q = h(b[2]);
+    return [a[0], a[1], a[0] + p[0], a[1] + p[1], b[0] - q[0], b[1] - q[1], b[0], b[1], a[3], b[3]];
+  });
+  // Straight pieces with small round corners
+  const zigzag = pts => {
+    const out = []; let from = pts[0], size = pts[0][2]; pts.slice(1).forEach((p, i) => {
+      const next = pts[i + 2], len = Math.hypot(p[0] - from[0], p[1] - from[1]), cut = next ? Math.min(20, len / 3) / len : 0;
+      const a = [mix(p[0], from[0], cut), mix(p[1], from[1], cut)];
+      out.push([from[0], from[1], mix(from[0], a[0], .33), mix(from[1], a[1], .33), mix(from[0], a[0], .67), mix(from[1], a[1], .67), a[0], a[1], size, p[2]]);
+      if (!next) return; const c = Math.min(20, Math.hypot(next[0] - p[0], next[1] - p[1]) / 3) / Math.hypot(next[0] - p[0], next[1] - p[1]), b = [mix(p[0], next[0], c), mix(p[1], next[1], c)];
+      out.push([a[0], a[1], mix(a[0], p[0], .6), mix(a[1], p[1], .6), mix(b[0], p[0], .6), mix(b[1], p[1], .6), b[0], b[1], p[2], p[2]]); from = b; size = p[2];
+    });
+    return out;
+  };
+  // One picture of the town. Compare has two of them; "turns" says whether the nose of its plane may follow the line
+  function makeScene(el, turns) {
+    const q = s => el.querySelector(s), all = s => [...el.querySelectorAll(s)];
+    const S = { el, u: -1, X: new Float32Array(N + 1), Y: new Float32Array(N + 1), A: new Float32Array(N + 1), Z: new Float32Array(N + 1), R: new Float32Array(N + 1).fill(1) }; const planes = all('.plane'), shade = q('.shade'), cat = q('.cat'), wash = all('.wash'), bells = all('.bell'); const ghosts = q('.ghosts'), arrow = q('.arrow'), nums = all('.nums b'), board = q('.trail'), pen = board.getContext('2d'); let shown = -1, fading = 0, dw = 2.4, k = 1, extra = 0, size = 40, roofs = [], spans = [], faint = [], catX = 0, catY = 0, hung = true, lively = true;
+    S.measure = () => {
+      const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
+      k = Math.min(h / 380, w / 430); const W = w / k, H = h / k; extra = H - 380;
+      const t = clamp((W - 430) / 470, 0, 1), tx = 178 + (W - 430) * .38, bs = mix(.7, 1, t), bx = 235 + (W - 430) * .74, hx = W - mix(78, 146, t), mx = hx - 8, rx = mix(52, 70, t), by = 338;
+      el.querySelectorAll('.base,.lines,.over').forEach(s => s.setAttribute('viewBox', `0 ${-extra} ${W} ${H}`));
+      const put = (s, x, y = 0, z = 1) => all(s).forEach(n => n.setAttribute('transform', `translate(${x} ${y}) scale(${z})`));
+      put('.far', tx); put('.town', tx); put('.alive', tx); hung = tx > 330; q('.line').style.display = hung ? '' : 'none'; // a narrow box has no room for the washing
+      lively = mode !== 'compare' || !phoneQuery.matches; S.tip = innerWidth <= 600 ? 31 : 43; put('.ground', tx); put('.pot', Math.min(0, bx - 215 * bs - tx + 32)); put('.spire', tx); put('.river', bx, by, bs); put('.bridge', bx, by, bs); put('.house', hx); put('.post', mx, 306, 1.15);
+      q('.street').setAttribute('d', `M0 322H${W}V400H0z`);
+      // the line: out of the window, over the roofs, around the bells, under the bridge, into the mailbox
+      const start = [66, 168, -24, .8], arch = [bx, by - 25 * bs, 0, .62], up = [mix(bx, mx - 20, .62), 236, 6, .86], slot = [mx - 36, 283, 46, .56], end = [mx - 20, 291, 14, .5], far = bx - tx > 190;
+      const d = tx - 66, crest = [66 + d * .46, mix(160, 122, clamp((d - 112) / 160, 0, 1)), 0, .98], cat1 = [mix(tx, bx - 95 * bs, .7), 172, 0, .86], low = [tx + 8, 262, 0, .92];
+      const segs = shape === 'loop' ? curve([start, crest, [tx, 200, 0, .96], [tx + rx, 126, -90, .85], [tx, 52, -180, .75], [tx - rx, 126, -270, .85], ...(far ? [low, cat1] : []), arch, up, slot, end])
+        : shape === 'gentle' ? curve([start, crest, [tx, 200, far ? 8 : 22, .92], ...(far ? [cat1] : []), arch, up, slot, end])
+        : zigzag([start, [66 + d * .45, 92, .84], [tx - 4, 212, .92], [mix(tx, bx, far ? .42 : .75) + (far ? 0 : 14), far ? 92 : 104, .78], [bx - 26 * bs, by - 24 * bs, .62], [bx + 34 * bs, by - 24 * bs, .62], [up[0], 226, .8], slot, end].map(p => p.length > 3 ? [p[0], p[1], p[3]] : p));
+      // measure it once: walk along every curve in tiny steps, then read off N + 1 places at equal distances
+      const P = [[start[0], start[1], start[3], 0]]; let L = 0;
+      for (const c of segs) for (let i = 1; i <= 40; i++) {
+          const t = i / 40, m = 1 - t, a = m * m * m, b = 3 * m * m * t, e = 3 * m * t * t, f = t * t * t, x = a * c[0] + b * c[2] + e * c[4] + f * c[6], y = a * c[1] + b * c[3] + e * c[5] + f * c[7], o = P[P.length - 1];
+          L += Math.hypot(x - o[0], y - o[1]); P.push([x, y, mix(c[8], c[9], t * t * (3 - 2 * t)), L]);
+      }
+      S.L = L; for (let i = 0, j = 1; i <= N; i++) {
+        const want = L * i / N; while (j < P.length - 1 && P[j][3] < want) j++;
+        const a = P[j - 1], b = P[j], t = clamp((want - a[3]) / (b[3] - a[3] || 1), 0, 1);
+        S.X[i] = mix(a[0], b[0], t); S.Y[i] = mix(a[1], b[1], t); S.Z[i] = mix(a[2], b[2], t);
+      }
+      // the angle comes from the line just before and just after each place, and is counted on so that it never jumps by a whole turn
+      for (let i = 0, last = 0; i <= N; i++) {
+        const a = Math.max(0, i - 3), b = Math.min(N, i + 3); let g = Math.atan2(S.Y[b] - S.Y[a], S.X[b] - S.X[a]) / RAD;
+        while (g - last > 180) g -= 360; while (g - last < -180) g += 360;
+        S.A[i] = last = g; }
+      // the trail is drawn on a canvas, in dashes along the line
+      const dpr = Math.min(devicePixelRatio || 1, 2); S.step = 13.5 / Math.max(k, .55); shown = -1; cancelAnimationFrame(fading); dw = 2.4 / Math.max(k, .6); el.style.setProperty('--dw', dw);
+      board.width = Math.round(w * dpr); board.height = Math.round(h * dpr); pen.scale(k * dpr, k * dpr); pen.lineCap = 'round'; pen.strokeStyle = '#fffaf0'; pen.lineWidth = dw;
+      size = mix(80, 102, clamp((w - 560) / 200, 0, 1)) * Math.max(k, .54) * (mode === 'compare' ? mix(.78, .95, t) : 1); el.style.setProperty('--pw', size + 'px');
+      // where the roofs are, for the shadow: it shows on them, never across the tower or in the air between two of them
+      spans = HOUSES.filter(o => Math.abs(tx + o[1] + 30 - bx) > 90 * bs + 20).map(([kind, x, y, s]) => { const [a, b, r] = { h1: [8, 66, 60], h2: [10, 38, 78], h3: [6, 58, 48] }[kind]; return [tx + x + a * s, tx + x + b * s, y - r * s]; });
+      spans.push([bx - 40 * bs, bx + 40 * bs, by - 3, 230]); spans.sort((a, b) => a[0] - b[0]); roofs = spans.flatMap(([a, b, y]) => [[a, y], [b, y]]);
+      // places the picture comes back to: where the plane rests under reduced motion, where Compare keeps its faint planes, when the words come
+      const near = ([x, y], from = 0) => { let best = from, d = 1e9; for (let i = from; i <= N; i++) { const e = Math.hypot(S.X[i] - x, S.Y[i] - y); if (e < d) { d = e; best = i; } } return best / N; };
+      const bells = shape === 'loop' ? near([tx + rx, 126]) : near([tx, 206]), under = near(arch, Math.round(bells * N)), first = near(shape === 'zigzag' ? [66 + d * .72, 150] : crest);
+      S.bells = bells; S.rest = [0, shape === 'zigzag' ? bells + .06 : bells, mix(bells, under, shape === 'loop' ? .72 : .6), under, 1];
+      const clear = Math.hypot(crest[0] - tx + rx, crest[1] - 126) * k > size * 1.5;   // room for a faint plane before the loop
+      S.ghosts = shape === 'loop' ? [...(clear ? [first] : []), bells, near([tx, 52]), near([tx - rx, 126]), mix(under, 1, .4)] : [first, bells + (shape === 'zigzag' ? .08 : .02), mix(bells, under, .55), mix(under, 1, .4)];
+      if (mode !== 'compare') faint = []; else { ghosts.innerHTML = S.ghosts.map(u => `<svg style="transform:${S.pose(S.place(u))}"><use href="#s-plane"/></svg>`).join(''); faint = [...ghosts.children].map((n, i) => ({ n, at: S.place(S.ghosts[i]) })); }
+      if (mode === 'inside') marks();
+      // the cat sits in the town, or on the last roof when the line would run through it
+      const away = Math.abs(up[0] - tx - 118) < 60; catX = away ? hx + 26 : tx + 118; catY = away ? 126 : 226; put('.puss', catX - tx, catY + 17); S.k = k; S.extra = extra; S.tx = tx; S.W = W; S.rx = rx; S.u = -1;
+    };
+    const turn = (n, t) => { if (n.t !== t) n.setAttribute('transform', n.t = t); };   // nothing is written while it stays the same
+    S.point = i => { const a = clamp(Math.floor(i), 0, N - 1), t = i - a; return `${mix(S.X[a], S.X[a + 1], t).toFixed(1)} ${mix(S.Y[a], S.Y[a + 1], t).toFixed(1)}`; };
+    S.place = u => { const f = clamp(u, 0, 1) * N, i = Math.min(N - 1, Math.floor(f)), t = f - i, r = T => mix(T[i], T[i + 1], t); return { x: r(S.X), y: r(S.Y), a: r(S.A), z: r(S.Z) }; };
+    // See inside: the line itself, a tick at every twentieth of its length and a number at every quarter. A number goes where it is
+    // nearest to its own tick and clear of the rest of the line, the other ticks, the edges, the captions, the wings and everything the arrow sweeps over
+    function marks() {
+      const side = (i, r, on = 0) => { const a = S.A[i] * RAD; return [S.X[i] - Math.sin(a) * r + Math.cos(a) * on, S.Y[i] + Math.cos(a) * r + Math.sin(a) * on]; };
+      const w = el.clientWidth, h = el.clientHeight, sweep = [], set = [], dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) * k, less = (want, d) => Math.max(0, want - d);
+      for (let j = 0; j <= N; j += 3) { const from = size * S.Z[j] * .56, tip = S.tip; if ((N - j) / N * S.L * k > (from + tip) * .7) for (const f of [0, .35, .7, 1]) sweep.push(side(j, 0, (from + tip * f) / k)); }
+      const ticks = Array.from({ length: 21 }, (_, i) => { const r = (i % 5 ? 8 : 9) / k; return [side(i * N / 20, r), side(i * N / 20, -r)]; });
+      nums.forEach((n, i) => {
+        const at = i * N / 4, wing = Math.max(20, size * S.Z[at] * .27 + 9); let best = null, cost = 1e9;
+        for (const r of [22, 26, 31, 37, 44, 52, 62, 74]) for (const s of [1, -1]) for (const on of [0, -12, 12, -24, 24, -36, 36]) {
+          const c = side(at, r * s / k, on / k), x = c[0] * k, y = (c[1] + extra) * k; let own = 99, other = 99, arrow = 99, tick = 99, bad = r * .3 + Math.abs(on) * .3;
+          for (let j = 0; j <= N; j += 3) { const d = dist([S.X[j], S.Y[j]], c); if (Math.abs(j - at) <= 21) own = Math.min(own, d); else other = Math.min(other, d); }
+          for (const p of sweep) arrow = Math.min(arrow, dist(p, c));
+          ticks.forEach((p, j) => { if (j !== i * 5) tick = Math.min(tick, dist(p[0], c), dist(p[1], c)); });
+          bad += 2 * less(wing, own) + 3 * less(Math.max(24, own + 7), other) + 4 * less(23, arrow) + 2 * less(20, tick) + 9 * (less(16, x) + less(16, w - x) + less(44, y) + less(28, h - y)) + (x < 110 ? 9 * less(56, h - y) : 0) + (w < 700 && x > w - (w < 570 ? 154 : 230) ? 9 * less(108, y) : 0);
+          for (const o of set) bad += 3 * less(48, dist(o, c)); if (bad < cost) { cost = bad; best = c; }
+        }
+        set.push(best); ticks[i * 5][dist(ticks[i * 5][0], best) < dist(ticks[i * 5][1], best) ? 0 : 1] = best;   // its tick reaches out to it
+        n.style.transform = `translate(${best[0] * k}px,${(best[1] + extra) * k}px)`;
+      });
+      const d = ticks.map(([a, b]) => `M${a.map(v => v.toFixed(1))}L${b.map(v => v.toFixed(1))}`).join('');
+      q('.wire').setAttribute('d', 'M' + Array.from({ length: N / 3 + 1 }, (_, i) => S.point(i * 3)).join('L')); q('.ticks').innerHTML = `<path d="${d}"/><path d="${d}"/>`;
+    }
+    // See inside: how long the arrow may be at every place. Its tip stays in the box and off the captions, and it grows and shrinks softly
+    S.reach = boxes => {
+      for (let i = 0; i <= N; i++) {
+        const c = Math.cos(S.A[i] * RAD), s = Math.sin(S.A[i] * RAD), hit = d => { const x = S.X[i] * k + c * d, y = (S.Y[i] + extra) * k + s * d; return y < 9 || boxes.some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3]); };
+        let room = 1; while (room > .5 && hit(size * S.Z[i] * .56 + S.tip * room)) room -= .02; S.R[i] = room; }
+      for (let i = 1; i <= N; i++) S.R[i] = Math.min(S.R[i], S.R[i - 1] + .02);
+      for (let i = N; i--;) S.R[i] = Math.min(S.R[i], S.R[i + 1] + .02); };
+    // a stretch of the trail, measured along the line
+    function ink(from, to, alpha) {
+      pen.globalAlpha = alpha; pen.beginPath();
+      for (let i = Math.max(0, Math.floor((from - 30) / S.step)); 30 + i * S.step < to; i++) {
+        const a = Math.max(from, 30 + i * S.step), b = Math.min(to, 30 + (i + .5) * S.step);
+        if (b > a) [a, (a + b) / 2, b].forEach((d, n) => { const p = S.place(d / S.L); pen[n ? 'lineTo' : 'moveTo'](p.x, p.y + extra); });
+      }
+      pen.stroke(); }
+    function redraw(from, to, alpha) { pen.clearRect(0, 0, 9e3, 9e3); ink(0, from, 1); if (alpha) ink(from, to, alpha); }
+    // forward, only the new piece is added. With reduced motion the new piece fades in, or the old one out, together with the plane
+    function lay(to) {
+      const from = shown, start = performance.now(); if (to === from) return; shown = to; cancelAnimationFrame(fading);
+      if (from < 0 || !view.matches('.calm:not(.snap)')) return to > from && from >= 0 ? ink(from, to, 1) : redraw(to, to, 0);
+      const step = () => { const t = clamp((performance.now() - start) / 450, 0, 1); redraw(Math.min(from, to), Math.max(from, to), to > from ? t : 1 - t); if (t < 1) fading = requestAnimationFrame(step); };
+      step(); } const roof = x => { let i = 1; while (i < roofs.length - 1 && roofs[i][0] < x) i++; const a = roofs[i - 1], b = roofs[i]; return mix(a[1], b[1], clamp((x - a[0]) / (b[0] - a[0] || 1), 0, 1)); };
+    S.pose = (p, angle = turns && nose ? p.a : 0) => `translate(${(p.x * k).toFixed(2)}px,${((p.y + extra) * k).toFixed(2)}px) rotate(${angle.toFixed(2)}deg) scale(${p.z.toFixed(4)})`;
+    // the plane that comes next goes out at once where it was, is moved, and only then fades in
+    S.swap = () => { S.turn = !S.turn; const n = planes[S.turn ? 1 : 0]; n.style.cssText = 'transition:none;opacity:0'; getComputedStyle(n).opacity; n.style.cssText = ''; planes.forEach((n, i) => n.classList.toggle('at', i === (S.turn ? 1 : 0))); };
+    S.first = () => { S.turn = false; planes.forEach((n, i) => n.classList.toggle('at', !i)); };
+    S.draw = u => {
+      if (u === S.u || !S.L) return; S.u = u; const p = S.place(u), plane = planes[S.turn ? 1 : 0]; plane.style.transform = S.pose(p);
+      if (mode === 'inside') { const nose = size * p.z * .56, i = Math.round(u * N); arrow.style.opacity = S.ahead = clamp(((1 - u) * S.L * k / (nose + S.tip) - .55) / .3, 0, 1).toFixed(2); arrow.style.transform = `translate(${(p.x * k).toFixed(1)}px,${((p.y + extra) * k).toFixed(1)}px) rotate(${p.a.toFixed(1)}deg) translateX(${nose.toFixed(1)}px) scale(${S.R[i].toFixed(3)})`; }
+      for (const g of faint) { const o = (.36 * clamp((Math.hypot(p.x - g.at.x, p.y - g.at.y) * k / size - .5) / .5, 0, 1)).toFixed(2); if (g.o !== o) g.n.style.opacity = g.o = o; } // a faint plane makes room for the real one
+      const sx = p.x + 16, sy = roof(sx), high = clamp(1 - (sy - p.y) / 260, .35, 1), over = spans.reduce((m, [a, b, , low = 0]) => p.y < low ? m : Math.max(m, clamp((Math.min(sx - a, b - sx) - 3) / 14, 0, 1)), 0);   // on the water only from under the bridge
+      shade.style.transform = `translate(${(sx * k).toFixed(1)}px,${((sy + extra) * k).toFixed(1)}px) scale(${p.z.toFixed(3)})`;
+      shade.style.opacity = (.8 * high * over * clamp((p.x - 130) / 30, 0, 1) * clamp((1 - u) * 14 - .4, 0, 1)).toFixed(3);
+      lay(trail ? clamp(Math.round((u * S.L - size / k * .42 * p.z) / 2) * 2, 0, S.L - 8) : 0);
+      // the cat watches it, the washing swings when it comes by, and the bells swing while it goes around them (they hang still in two pictures at once on a phone)
+      const cx = p.x - catX, cy = p.y - catY, far = Math.hypot(cx, cy) || 1;
+      turn(cat, `translate(${Math.round(cx / far * 6) / 2} ${Math.round(cy / far * 4) / 2}) rotate(${Math.round(cx / far * 5) * 2} 0 -18)`);
+      if (hung) wash.forEach((n, i) => { const d = p.x - (S.tx - 145 - i * 18), near = lively ? Math.exp(-d * d / 2600) : 0; turn(n, `translate(${-145 - i * 18} 268) skewX(${Math.round(-near * 16 * Math.cos(d / 24 + i))}) translate(${145 + i * 18} -268)`); });
+      const ring = !lively ? 0 : Math.max(0, 1 - Math.hypot(p.x - S.tx, p.y - 126) / 130); bells.forEach((n, i) => turn(n, `rotate(${Math.round(Math.sin(u * 95 + i) * 13 * ring) * 2} ${i ? 10 : -9} 121)`));
+      el.classList.toggle('home', u > .985);
+    };
+    return S;
+  }
+  // Compare's first half: a copy of the picture, made once, whose plane never turns
+  const second = $('#scene'), copy = second.cloneNode(true);
+  copy.removeAttribute('id'); copy.classList.replace('main', 'first'); copy.inert = true; copy.setAttribute('aria-hidden', 'true'); view.prepend(copy);
+  const main = makeScene(second, true), plain = makeScene(copy, false);
+  const fill = $('.gauge i'), mini = $('.gauge svg'), capArrow = $('.c-arrow'), capScroll = $('.c-scroll'), nameTwo = $('.n2');
+  const note = document.querySelector('[data-hb-for="compare"]'), noteText = note.textContent, say = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+  let max = 1, H = 0, lastY = 0, goal = 0, now = 0, raf = 0, lastT = null, snapping = 0; function measure() {
+    snap(); H = stage.clientHeight; max = Math.max(1, stage.scrollHeight - H - 1); view.classList.toggle('calm', calmQuery.matches);
+    const w = view.clientWidth, side = w / 2 / H * 380 >= 400;     // the halves stand side by side while each is wide enough for the town
+    view.classList.toggle('side', side); view.classList.toggle('stack', !side);
+    main.measure(); if (mode === 'compare') plain.measure(); else placeWords(); if (mode === 'inside') {
+      // side by side above a wide town. Where the first would lie over the top of the loop, both stand at the right, one below the other
+      const capTick = $('.c-tick'), stacked = w < 700 && (main.extra + 52) * main.k < 70; view.classList.toggle('stacked', stacked);
+      const last = w - capArrow.offsetWidth - 8, left = w < 700 ? last : Math.min((main.tx + main.rx + 22) * main.k, last);
+      capTick.style.left = (stacked ? w - capTick.offsetWidth - 8 : 8) + 'px'; capArrow.style.left = left + 'px';
+      capArrow.style.top = (stacked ? capTick.offsetHeight + 13 : left < capTick.offsetWidth + 13 ? 34 : 8) + 'px';
+      main.reach([capTick, capArrow].map(n => [n.offsetLeft - 8, n.offsetTop - 8, n.offsetLeft + n.offsetWidth + 8, n.offsetTop + n.offsetHeight + 8]));
+    }
+    say(nameTwo, nose ? 'Follows the line' : 'Yours: points right too');
+    say(note, nose ? calmQuery.matches ? 'Always points right stays level at every resting place; Follows the line has its nose along the line. Faint planes mark the same places in both. Scroll the box or press Play.' : noteText : 'The nose does not follow the line now, so both halves are the same. Switch on The nose follows the line in Try it to see the difference.');
+    stage.setAttribute('aria-label', mode === 'inside' ? 'The dark town with the whole line of the paper plane lit up, equal ticks along it and an arrow at the plane'
+      : mode === 'compare' ? 'The flight of the paper plane twice: ' + (nose ? 'always pointing to the right, and turning along the line' : 'pointing to the right in both halves') : 'A paper plane flies over a hillside town as you scroll');
+    show(now);
+  }
+  // Words beside the line: each takes the first of its places that is far enough from every part of the line
+  const words = [...document.querySelectorAll('.word')]; function placeWords() {
+    const k = main.k, e = main.extra, W = main.W, taken = []; words[1].textContent = shape === 'loop' ? 'Around the bells.' : 'Past the bells.';
+    view.style.setProperty('--ws', clamp(18 * k, 13.5, 19) + 'px');
+    const after = main.tx + main.rx + 30, tries = [[[12, 14], [12, 34], [150, 60], [150, 20]], [[after, 40], [after, 20], [after, 70], [after + 50, 50], [main.tx + 40, 12]], [[W, 84], [W, 104], [W, 60], [W, 30]]];
+    words.forEach((n, i) => {
+      const w = n.offsetWidth / k, h = n.offsetHeight / k; let best = null, room = -1;
+      for (let [x, y] of tries[i]) {
+        x = Math.min(x, W - w - 14); y -= e * .5; let near = 999;
+        for (let j = 0; j <= N; j += 4) near = Math.min(near, Math.hypot(Math.max(x - main.X[j], 0, main.X[j] - x - w), Math.max(y - main.Y[j], 0, main.Y[j] - y - h)));
+        for (const t of taken) if (x < t[0] + t[2] + 10 && t[0] < x + w + 10 && y < t[1] + t[3] + 6 && t[1] < y + h + 6) near = 0;
+        if (near > room + .1) { room = near; best = [x, y]; } if (near > 30) break;
+      }
+      taken.push([best[0], best[1], w, h]); n.style.left = best[0] * k + 'px'; n.style.top = (best[1] + e) * k + 'px';
+    });
+  }
+  // Reduced motion: the plane rests at the nearest of five places, and its twin fades in at the next one
+  function show(u) {
+    now = u; let at = u; if (calmQuery.matches) at = main.rest.reduce((a, b) => Math.abs(b - u) < Math.abs(a - u) ? b : a);
+    for (const s of mode === 'compare' ? [plain, main] : [main]) {
+      if (calmQuery.matches && s.u >= 0 && s.u !== at) s.swap(); s.draw(at); }
+    words.forEach((n, i) => n.classList.toggle('on', at >= [.04, main.bells, .96][i]));
+    if (mode !== 'inside') return;
+    const w = view.clientWidth - 16; fill.style.transform = `scaleX(${goal})`; mini.style.transform = `translateX(${(calmQuery.matches ? goal : at) * w}px)`; capArrow.style.opacity = main.ahead;
+    say(capScroll, `Scroll: ${Math.round(goal * 100)}%`);
+  }
+  function snap() { view.classList.add('snap'); cancelAnimationFrame(snapping); snapping = requestAnimationFrame(() => { snapping = requestAnimationFrame(() => view.classList.remove('snap')); }); }
+  // The plane glides after the place the scroll asks for, by elapsed time; a jump puts it there at once
+  function read(jump) {
+    if (!jump && stage.clientHeight !== H) return; // the box was just resized: the observer reads the new place
+    const y = stage.scrollTop; goal = clamp(y / max, 0, 1); if (jump || Math.abs(y - lastY) > H * .6) { snap(); show(goal); } lastY = y;
+    if (!soft || calmQuery.matches) show(goal); else if (!raf && now !== goal) { lastT = null; raf = requestAnimationFrame(tick); } }
+  function tick(ts) {
+    const dt = lastT === null ? FRAME : Math.min(ts - lastT, 50); lastT = ts; const next = now + (goal - now) * (1 - Math.pow(1 - .07, dt / FRAME));
+    show(Math.abs(goal - next) < .0004 ? goal : next);
+    raf = now === goal ? 0 : requestAnimationFrame(tick);
+  }
+  stage.addEventListener('scroll', () => read(), { passive: true });
+  // Back to top, and Play from the end, have moved the box before the click gets here: the plane jumps with it
+  document.addEventListener('click', e => { const b = e.target.closest('#btn-top,#btn-scroll'); if (b && (b.id === 'btn-top' || stage.scrollTop < 2)) read(true); });
+  calmQuery.addEventListener('change', () => { main.first(); plain.first(); measure(); read(true); });
+  document.addEventListener('visibilitychange', () => { lastT = null; }); document.addEventListener('hb:mode', e => { mode = e.detail.mode; measure(); });
+  function choices(id, pick) {
+    const buttons = document.querySelectorAll(id + ' button');
+    buttons.forEach(b => b.addEventListener('click', () => { buttons.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); pick(b.dataset.v); }));
+  }
+  choices('#shape-seg', v => { shape = v; measure(); }); choices('#follow-seg', v => { soft = v === 'soft'; read(); });
+  $('#nose-tog').addEventListener('change', e => { nose = e.target.checked; measure(); }); $('#trail-tog').addEventListener('change', e => { trail = e.target.checked; measure(); });
+  // a new height keeps the share of the flight, not the pixels
+  new ResizeObserver(() => { const share = goal, old = H; measure(); if (old !== H && share) stage.scrollTop = share * max; read(true); }).observe(stage);
+  if (document.fonts) document.fonts.ready.then(measure); measure();
+</script>
+</body>
+</html>

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Counting Loader: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="A big number counts to 100, and then the page opens. Best for portfolio sites. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/counting-loader/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Counting Loader: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="A big number counts to 100, and then the page opens. Best for portfolio sites. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/counting-loader/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Counting Loader: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="A big number counts to 100, and then the page opens. Best for portfolio sites. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Counting Loader", "name": "Counting Loader", "description": "A big number counts to 100, and then the page opens. Best for portfolio sites. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/counting-loader/", "inLanguage": "en", "articleSection": "Micro-Interactions", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Micro-Interactions, Counting Loader"}</script>
+  <style>
+    :root{--ui-accent:#ff9d5c;--ink:#14161a;--chalk:#f4f1e8;--copper:#e39a63}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{position:relative;overflow:hidden;background:var(--ink)}
+    .defs{position:absolute;width:0;height:0;overflow:hidden}
+    .scene{position:absolute;inset:0;overflow:hidden;container-type:size;--n:min(64cqh,38cqw);--pad:clamp(12px,2.6cqw,26px)}
+    /* The page behind: complete from the first moment */
+    .page{position:absolute;inset:0;color:var(--chalk);background:linear-gradient(#11303f,#1c4d5b 42%,#3b7d7c 76%,#5f9d8c)}
+    .art,.words{position:absolute;will-change:transform}
+    .art{right:0;bottom:0;height:min(100cqh,92cqw);aspect-ratio:560/380}
+    .art svg{display:block;width:100%;height:100%;overflow:visible}
+    .words{left:var(--pad);right:var(--pad);bottom:calc(var(--pad) * .9)}
+    .words p{font-weight:700;font-size:clamp(17px,min(4.9cqw,13cqh),46px);line-height:1.06;letter-spacing:-.02em}
+    .words span{display:inline-block;margin-right:.24em}
+    @container (min-width:561px){.words span{display:table}}
+    .site{position:absolute;left:var(--pad);right:var(--pad);top:calc(var(--pad) * .7);display:flex;align-items:center;gap:8px;font-weight:600;font-size:clamp(12px,1.5cqw,15px);white-space:nowrap}
+    .site svg{width:22px;height:22px;flex:none}
+    .site :is(i,em){font-style:normal}
+    .site i{margin-left:auto}
+    .site i+i{margin-left:14px}
+    @container (max-width:560px){.site i{display:none}}
+    @container (max-width:250px){.site svg,.site em{display:none}.art{bottom:46px}}
+    /* The screen: ink, one big number, small words and a thin line. A strip is a copy of it behind a narrow opening. */
+    .screen,.strips,.strip{position:absolute;inset:0}
+    .screen,.strip{will-change:transform}
+    .in{position:absolute;inset:0;background:var(--ink);color:var(--chalk)}
+    .strip{width:calc(100% / 6 + 1px);left:calc(100% / 6 * var(--i));right:auto;overflow:hidden}
+    .strip .in{width:100cqw;left:calc(100cqw / -6 * var(--i));right:auto}
+    .num{position:absolute;left:calc(var(--pad) - var(--n) * .05);bottom:calc(var(--pad) - var(--n) * .06);display:flex;font-size:var(--n);line-height:1;font-weight:700}
+    /* Every digit has a place of equal width; a wheel with all ten of them stands behind it */
+    .num span{position:relative;display:block;width:.63em;height:1em;overflow:hidden}
+    .num b{position:absolute;left:0;right:0;top:0;white-space:pre;text-align:center;font-weight:inherit;will-change:transform}
+    .rolls .num span{-webkit-mask-image:linear-gradient(transparent 1%,#000 13%,#000 87%,transparent 99%);mask-image:linear-gradient(transparent 1%,#000 13%,#000 87%,transparent 99%)}
+    .num .fast{display:none;opacity:0}
+    .rolls .num .fast{display:block}
+    .num .fast u{display:block;text-decoration:none;filter:url(#cl-smear)}
+    .say{position:absolute;left:var(--pad);top:calc(var(--pad) * .8);font-weight:600;font-size:clamp(13px,1.9cqw,18px);white-space:nowrap}
+    .say{height:1.3em;line-height:1.3}
+    .say s{position:absolute;left:0;top:0;text-decoration:none;opacity:0}
+    .line{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--copper);transform:scaleX(0);transform-origin:0 50%;will-change:transform}
+    .no-line .line,.no-say .say{display:none}
+    .comb,.chart,.cap{display:none}
+    .cap{position:absolute;z-index:6;padding:3px 8px;border-radius:6px;background:rgba(9,11,14,.92);color:var(--chalk);font:600 13px/1.25 var(--hb-font);white-space:nowrap}
+    .cap svg{width:18px;height:12px;margin-right:6px;fill:none;stroke-width:2.4;vertical-align:-1px}
+    /* See inside: the screen stays half open, so the page behind it shows; a chart on it draws the files and the number against time */
+    .stage[data-hb-mode="inside"] .scene{--n:min(36cqh,17cqw)}
+    .stage[data-hb-mode="inside"] .say{top:auto;bottom:calc(var(--pad) + var(--n) * .9)}
+    .stage[data-hb-mode="inside"] .chart{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);gap:8px;position:absolute;z-index:4;left:42%;right:2.6%;top:3.2%;height:48%}
+    .stage[data-hb-mode="inside"] .cap.tip{display:block}
+    /* A faded screen covers the page evenly, so its number stands higher, clear of the page's own words, and the chart gets a back */
+    .stage[data-hb-mode="inside"].fades .scene{--n:min(30cqh,17cqw)}
+    .stage[data-hb-mode="inside"] .line{background:var(--chalk)}
+    .stage[data-hb-mode="inside"].fades .num{bottom:calc(41cqh + var(--pad) - var(--n) * .06)}
+    .stage[data-hb-mode="inside"].fades .say{bottom:calc(41cqh + var(--pad) + var(--n) * .9)}
+    .stage[data-hb-mode="inside"].fades .chart{background:rgba(9,11,14,.86);box-shadow:0 0 0 7px rgba(9,11,14,.86);border-radius:4px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .row .cap{position:static}
+    .files{display:flex;gap:6px}
+    .files svg{width:16px;height:20px;fill:none;stroke:var(--copper);stroke-width:1.6;stroke-linejoin:round}
+    .files .tick{opacity:0;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+    .files .ok{fill:var(--copper)}
+    .files .ok .tick{opacity:1}
+    .plot{position:relative;border:solid rgba(244,241,232,.4);border-width:0 0 1.5px 1.5px}
+    .plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-width:3;stroke-linejoin:round}
+    .plot path,.cap path{vector-effect:non-scaling-stroke}
+    .t{stroke:var(--copper)}
+    .n{stroke:var(--chalk)}
+    .plot .faint{opacity:.22}
+    /* The bright lines stand in a window that opens to the right, moved by a transform, while they stay where they are */
+    .bright{position:absolute;inset:-9px 0;overflow:hidden;will-change:transform}
+    .bright svg{inset:9px 0;height:calc(100% - 18px);will-change:transform}
+    .plot i{position:absolute;inset:0;will-change:transform}
+    .plot i::before{content:"";position:absolute;left:-5.5px;top:-5.5px;width:11px;height:11px;border-radius:50%;background:var(--chalk);box-shadow:0 0 0 3px var(--ink)}
+    .plot i.d::before{background:var(--copper)}
+    .stage[data-hb-mode="inside"] .behind{left:36%;top:62%}
+    /* Compare: the same eight files twice. Each number a half has shown leaves a small mark above its line. */
+    .stage[data-hb-mode="compare"] .scene{right:calc(50% + 1px)}
+    .stage[data-hb-mode="compare"] #scene{left:calc(50% + 1px);right:0}
+    .stage[data-hb-mode="compare"]{background:#4d5257}
+    .scene.first{display:none}
+    .stage[data-hb-mode="compare"] .scene.first,.stage[data-hb-mode="compare"] .cap.half{display:block}
+    /* A half has room for the short name only, and its drawing starts below it. The first screen reaches over the edge of its half. */
+    .stage[data-hb-mode="compare"] .site{top:44px}
+    .stage[data-hb-mode="compare"] .site em{display:none}
+    .stage[data-hb-mode="compare"] .art{height:min(100cqh - 60px,92cqw)}
+    .scene.first .screen{right:-1px}
+    .stage[data-hb-mode="compare"] .say{top:46px}
+    .stage[data-hb-mode="compare"] .num{bottom:calc(var(--pad) - var(--n) * .06 + 20px)}
+    .stage[data-hb-mode="compare"] .comb{display:block;position:absolute;left:0;right:0;bottom:8px;height:16px;overflow:hidden;will-change:transform}
+    .comb b{position:absolute;inset:0;will-change:transform}
+    .comb u{position:absolute;top:0;bottom:0;width:2px;margin-left:-2px;background:var(--chalk)}
+    .half{left:8px;top:8px}
+    .half.b{left:calc(50% + 9px)}
+    @media(max-width:800px),(max-height:500px){.chart .time{display:none!important}.files{gap:4px}}
+    @media(max-width:800px) and (min-height:501px){.stage[data-hb-mode="inside"] .behind{left:2.6%}.stage[data-hb-mode="inside"] .chart .row:first-child{display:grid;gap:5px;justify-content:start}}
+    @media(max-width:600px),(max-height:500px){
+      .plot i::before{left:-4px;top:-4px;width:8px;height:8px;box-shadow:0 0 0 2px var(--ink)}.plot svg{stroke-width:2.4}.files{gap:3px}.files svg{width:11px;height:14px}.files .tick{stroke-width:3}
+      .cap.tip{padding:2px 6px;font-size:12px}.half,.behind{font-size:12px}
+      .stage[data-hb-mode="inside"] .chart{gap:5px}
+    }
+    @media(max-width:360px){.stage[data-hb-mode="inside"].fades .chart{left:45.5%!important;right:2.2%}}
+    @media(max-width:600px){
+      .stage[data-hb-mode="inside"] .chart{left:44%}
+      .stage[data-hb-mode="inside"] .say{font-size:12px}
+      .stage[data-hb-mode="inside"] .behind{left:12px;top:60%}
+      /* Faded, on a phone: the page's label stands above the planet, the number below it */
+      .stage[data-hb-mode="inside"].fades .chart{left:51%}
+      .stage[data-hb-mode="inside"].fades .behind{top:9px}
+      .stage[data-hb-mode="inside"].fades .num{bottom:calc(31cqh - var(--n) * .06)}
+      .stage[data-hb-mode="inside"].fades .say{bottom:calc(31cqh + var(--n) * .9)}
+    }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="once" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../dim-the-others/" rel="prev" aria-label="Previous: Dim the Others"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Dim the Others</span></a><a href="../dock-zoom/" rel="next" aria-label="Next: Dock Zoom"><span><span class="hb-dir">Next: </span>Dock Zoom</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">04.52 · Micro-Interactions</p>
+    <h1>Counting Loader</h1>
+    <p class="hb-lede">A big number counts to 100, and then the page opens. Best for portfolio sites.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Watch it</h2><p>It plays by itself. Turn on slow motion to see each part of the movement.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <svg class="defs" aria-hidden="true">
+        <defs>
+          <linearGradient id="cl-dome" x1="0" y1=".1" x2="1" y2=".55"><stop offset="0" stop-color="#f3b483"/><stop offset=".3" stop-color="#d5834f"/><stop offset=".68" stop-color="#9c5234"/><stop offset="1" stop-color="#5f2f24"/></linearGradient>
+          <linearGradient id="cl-wall"><stop offset="0" stop-color="#e4dcc4"/><stop offset=".45" stop-color="#a9ae9f"/><stop offset="1" stop-color="#4f6668"/></linearGradient>
+          <linearGradient id="cl-hill" x2="0" y2="1"><stop offset="0" stop-color="#17434a"/><stop offset="1" stop-color="#0a2127"/></linearGradient>
+          <linearGradient id="cl-tube" x2="0" y2="1"><stop offset="0" stop-color="#7f8d8a"/><stop offset=".6" stop-color="#f1ead7"/><stop offset="1" stop-color="#fffaf0"/></linearGradient>
+          <linearGradient id="cl-beam"><stop offset="0" stop-color="#fdf3d3" stop-opacity=".85"/><stop offset="1" stop-color="#fdf3d3" stop-opacity=".06"/></linearGradient>
+          <linearGradient id="cl-sat" x1=".1" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#fff0c9"/><stop offset=".5" stop-color="#eab977"/><stop offset="1" stop-color="#8f5a45"/></linearGradient>
+          <radialGradient id="cl-lamp"><stop offset="0" stop-color="#ffdb95" stop-opacity=".9"/><stop offset="1" stop-color="#ffdb95" stop-opacity="0"/></radialGradient>
+          <filter id="cl-smear" x="-5%" y="-2%" width="110%" height="104%"><feGaussianBlur stdDeviation="0 12"/></filter>
+          <g id="cl-pine"><path fill="#0c2a30" d="M0 0 14 24H8l10 17H9l12 19H-21L-9 41h-9L-8 24h-6Z"/><path fill="#1d5355" d="M0 0-14 24h6l-10 17h9l-12 19h15l-3-19 5-17-3-6Z"/></g>
+        </defs>
+        <symbol id="cl-obs" viewBox="0 0 560 380" overflow="visible">
+          <g fill="#fdf6e0"><circle cx="-352" cy="122" r="1.6"/><circle cx="-284" cy="92" r="1.1"/><circle cx="-226" cy="168" r="1.3"/><circle cx="-168" cy="96" r="2"/><circle cx="-120" cy="196" r="1.1"/><circle cx="-88" cy="90" r="1.2"/><circle cx="-34" cy="142" r="1.7"/><circle cx="22" cy="94" r="1.2"/><circle cx="58" cy="176" r="1.4"/><circle cx="112" cy="98" r="1.8"/><circle cx="142" cy="146" r="1.1"/><circle cx="196" cy="196" r="1.5"/><circle cx="338" cy="118" r="1.3"/><circle cx="396" cy="96" r="2"/><circle cx="474" cy="132" r="1.4"/><circle cx="520" cy="98" r="1.8"/><circle cx="538" cy="176" r="1.1"/></g>
+          <path fill="#fdf6e0" d="m-168 86 1.6 8.4 8.4 1.6-8.4 1.6-1.6 8.4-1.6-8.4-8.4-1.6 8.4-1.6Zm564 0 1.6 8.4 8.4 1.6-8.4 1.6-1.6 8.4-1.6-8.4-8.4-1.6 8.4-1.6Z"/>
+          <path fill="#2f6c6d" d="M-1400 300C-1000 250-800 290-560 262c180-22 300 24 480-4 140-22 230 10 330 4 130-8 220-30 350-12 200 22 300 0 600 20v200h-2600Z"/>
+          <path fill="#1f5359" d="M-1400 320c500-30 900 0 1160-24 180-16 300 16 440 8 100-6 280-18 400-12 200 8 400 4 600 18v200h-2600Z"/>
+          <g transform="translate(378 216) rotate(-135)"><path fill="url(#cl-beam)" d="M50-10 168-27V27L50 10Z"/><path fill="url(#cl-beam)" d="M50-4 168-10V10L50 4Z"/></g>
+          <g transform="translate(254 92) rotate(-20)">
+            <path fill="#b98a68" d="M-86 0A86 23 0 0 1 86 0H72A72 18.5 0 0 0-72 0Z"/><path fill="#d8b083" d="M-68 0A68 17.4 0 0 1 68 0H52A52 12.6 0 0 0-52 0Z"/>
+            <circle r="37" fill="url(#cl-sat)"/>
+            <path fill="#c98d58" opacity=".55" d="M-33.500-15.700Q0-7 33.500-15.700A37 37 0 0 1 36.200-7.700Q0 1.500-36.200-7.700A37 37 0 0 1-33.500-15.700Z"/>
+            <path fill="#7d4a3c" opacity=".5" d="M-36.900 3Q0 21 36.900 3 37 9 34.500 13.400 0 29-34.500 13.400-37 9-36.900 3Z"/>
+            <path fill="#f7dba6" d="M-68 0A68 17.400 0 0 0 68 0H52A52 12.600 0 0 1-52 0Z"/><path fill="#e2b27d" d="M-86 0A86 23 0 0 0 86 0H72A72 18.500 0 0 1-72 0Z"/>
+          </g>
+          <path fill="url(#cl-hill)" d="M-1400 352c500-12 980-2 1220-12 240-10 370-22 470-41 40-7 190-8 230-2 120 19 280 33 680 35v200h-2600Z"/>
+          <path fill="none" stroke="#5f9d8c" stroke-opacity=".6" stroke-width="1.500" d="M-180 340c240-10 370-22 470-41 14-2.500 40-4 70-4.600"/>
+          <use href="#cl-pine" transform="translate(206 258) scale(.95)"/><use href="#cl-pine" transform="translate(238 266) scale(.72)"/><use href="#cl-pine" transform="translate(178 278) scale(.66)"/>
+          <use href="#cl-pine" transform="translate(552 246)"/><use href="#cl-pine" transform="translate(582 262) scale(.8)"/>
+          <ellipse cx="403" cy="303" rx="112" ry="19" fill="url(#cl-lamp)" opacity=".42"/>
+          <path fill="#4d8379" opacity=".6" d="M394 299c-3 20-48 25-72 44-18 15-8 28 0 37 14 18 4 60-60 130h110c36-60 30-104 4-130-18-12-22-24-8-36 20-16 47-24 45-45Z"/>
+          <path fill="#c0683f" d="M480 274h46v26h-46Z"/><path fill="#6c3a2c" d="M503 274h23v26h-23Z"/><path fill="#22393f" d="M474 276l14-15h38l8 15Z"/><path fill="#ffd993" d="M487 281h10v10h-10Z"/>
+          <path fill="url(#cl-wall)" d="M322 258h156v42H322Z"/>
+          <path stroke="#3f5557" stroke-opacity=".35" stroke-width="1" fill="none" d="M322 272h156M322 286h156M340 258v14m32 0v14m-24 0v14m82-42v14m-10 0v14m36-14v14m-10-28v14m-94 0v14m108 0v14"/>
+          <path fill="#3b4a49" d="M389 300v-17a14 14 0 0 1 28 0v17Z"/><path fill="#ffd993" d="M392 300v-16a11 11 0 0 1 22 0v16Z"/><path fill="#f0a95c" d="M403 273v27h11v-16a11 11 0 0 0-11-11Z"/>
+          <g fill="#ffd993" stroke="#3b4a49" stroke-width="2.500"><circle cx="352" cy="279" r="7.500"/><circle cx="452" cy="279" r="7.500"/></g><path stroke="#3b4a49" stroke-width="1.500" d="M352 271v16m-8-8h16m92-8v16m-8-8h16"/>
+          <path fill="url(#cl-dome)" d="M316 250a84 84 0 0 1 168 0Z"/>
+          <path fill="none" stroke="#5f2f24" stroke-opacity=".5" stroke-width="1.300" d="M400 166c18 14 28 48 29 84m-29-84c36 12 56 46 58 84M319 228q81 15 162 0M333 199q14 5 24 7m38 3q48 1 72-10"/>
+          <path fill="none" stroke="#ffe0bd" stroke-opacity=".8" stroke-width="2" stroke-linecap="round" d="M319 240q3-20 12-34M368 173q15-5.500 32-5.500"/>
+          <path fill="#1a1518" d="M360.600 175.800C377 192 390 218 393 247h-36c-2-18-11-36-23.200-48.700a84 84 0 0 1 26.800-22.500Z"/>
+          <path fill="#ffdb95" opacity=".32" d="M388 247c-1-10-4-20-8-29l-19 22 1 7Z"/>
+          <path fill="none" stroke="#f3b483" stroke-width="5" d="M333 197.500C346 211 355 229 357 247"/><path fill="none" stroke="#7a3d2b" stroke-width="5" d="M361 175c17 17 30 43 32.500 72"/>
+          <g transform="translate(378 216) rotate(-135)"><path fill="url(#cl-tube)" d="M-4-8.500H46V8.500H-4Z"/><path fill="#c0683f" d="M8-9.500h5v19H8Zm32-2h9v23h-9Z"/><path fill="#f3b483" d="M8 4h5v5.500H8Zm32 1h9v6.500h-9Z"/><ellipse cx="49.500" rx="3.200" ry="10" fill="#fffbe9"/></g>
+          <path fill="#c97a4b" d="M311 245h178v9H311Z"/><path fill="#f3b483" d="M311 245h70v3h-70Z"/><path fill="#7a3d2b" d="M430 245h59v9h-59Z"/><path fill="#33474a" d="M303 254h194v5H303Z"/>
+          <path stroke="#c9cdbd" stroke-opacity=".75" stroke-width="1.300" fill="none" d="M304 241h28m136 0h28M304 241v13m9-13v13m9-13v13m9-13v13m137-13v13m9-13v13m9-13v13m9-13v13"/>
+          <path stroke="#33474a" stroke-width="2" d="M400 166v-13m0 1h12"/><path fill="#ffd993" d="m402 153 13-1-3 4 3 4-13-1Z"/>
+          <circle cx="326" cy="312" r="20" fill="url(#cl-lamp)"/><circle cx="456" cy="324" r="20" fill="url(#cl-lamp)"/><path stroke="#0a2127" stroke-width="2.200" d="M326 334v-20m130 33v-21"/><circle cx="326" cy="312" r="3" fill="#fff1cc"/><circle cx="456" cy="324" r="3.200" fill="#fff1cc"/>
+          <g transform="translate(6 -6)"><path fill="#0a2127" d="M360 330c1-10 12-10 13 0l2 14h-17Zm14 7c1-7 9-7 10 0l1.500 8h-13Z"/><circle cx="366.500" cy="321.500" r="3.800" fill="#f0c08e"/><circle cx="379" cy="331" r="3.100" fill="#f0c08e"/><path fill="#e2703f" d="M362 321a4.500 5 0 0 1 9 0Zm13 9.500a4 4.500 0 0 1 8 0Z"/></g>
+        </symbol>
+      </svg>
+    <div class="stage" role="img" aria-label="A dark loading screen counts to 100, then opens onto the page of an observatory at night">
+      <div class="scene" id="scene">
+        <div class="page">
+          <div class="art"><svg viewBox="0 0 560 380" aria-hidden="true"><use href="#cl-obs"/></svg></div>
+          <div class="site"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f3b483" d="M3 14a9 9 0 0 1 18 0Z"/><path fill="#14161a" d="M9 5.600a9 9 0 0 1 2.600-.6C13 8 13.500 11 13.500 14H9.800c0-3-.2-6-.8-8.400Z"/><path fill="#f4f1e8" d="M4.500 15.500h15V20h-15Z"/></svg><span>Harrow Hill <em>Observatory</em></span><i>Tonight</i><i>Find us</i></div>
+          <div class="words"><p><span>Open tonight,</span><span>if the sky is.</span></p></div>
+        </div>
+        <div class="screen"><div class="in">
+          <div class="say"><s>Opening the dome</s><s>Cooling the mirror</s><s>Looking for Saturn</s></div>
+          <div class="num"></div>
+          <i class="comb"><b></b></i><i class="line"></i>
+        </div></div>
+      </div>
+      <div class="chart" aria-hidden="true">
+        <div class="row"><span class="cap tip" data-hb-caption><svg viewBox="0 0 18 12"><path class="t" d="M1 11h5V6h5V1h6"/></svg><span id="cap-l">Really loaded: in jumps</span></span><span class="files"><svg viewBox="0 0 16 20"><path d="M2 1.500h8l4.500 4.500v12.500H2Z"/><path class="tick" d="m5 11.500 2.500 2.800 4-5"/></svg></span></div>
+        <div class="plot"><svg class="faint" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="t"/><path class="n"/></svg><div class="bright"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="t"/><path class="n"/></svg></div><i class="d"></i><i></i></div>
+        <div class="row"><span class="cap tip" data-hb-caption><svg viewBox="0 0 18 12"><path class="n" id="key-n" d="M1 11C7 10.500 9 2 17 1"/></svg><span id="cap-n">Number shown: runs after it</span></span><span class="cap tip time" id="cap-t" data-hb-caption></span></div>
+      </div>
+      <span class="cap tip behind" id="cap-p" data-hb-caption aria-hidden="true">Page: already behind it</span>
+      <span class="cap half" data-hb-caption aria-hidden="true">Shows every jump</span>
+      <span class="cap half b" id="cap-b" data-hb-caption aria-hidden="true">Runs after it</span>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-play" data-hb-replay><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Replay</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="loop-tog" data-hb-loop autocomplete="off"><span>Loop</span></label>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the screen is half rolled up, so the page shows behind it. The files arrive in jumps; the number shown runs after them and never goes back.</p>
+      <p data-hb-for="compare" hidden>Shows every jump: the number stands still, then leaps with each file. Runs after it: the same files, but it counts up to them; the small marks show how evenly it climbs.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting and the animation plays again.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="move-lbl">How the number moves</p>
+        <div class="seg" id="move-seg" role="group" aria-labelledby="move-lbl">
+          <button type="button" data-move="runs" class="on" aria-pressed="true">Runs</button>
+          <button type="button" data-move="rolls" aria-pressed="false">Rolls like a meter</button>
+          <button type="button" data-move="steps" aria-pressed="false">Jumps in steps</button>
+        </div>
+        <p class="hb-hint">One by one, on turning wheels, or ten at a time.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="open-lbl">How the page opens</p>
+        <div class="seg" id="open-seg" role="group" aria-labelledby="open-lbl">
+          <button type="button" data-open="lift" class="on" aria-pressed="true">The screen lifts</button>
+          <button type="button" data-open="strips" aria-pressed="false">It splits into strips</button>
+          <button type="button" data-open="fade" aria-pressed="false">It fades away</button>
+        </div>
+        <p class="hb-hint">What happens to the screen after 100.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="time-lbl">How long it takes</p>
+        <div class="seg" id="time-seg" role="group" aria-labelledby="time-lbl">
+          <button type="button" data-ms="1500" aria-pressed="false">Short</button>
+          <button type="button" data-ms="2400" class="on" aria-pressed="true">Normal</button>
+          <button type="button" data-ms="4000" aria-pressed="false">Long</button>
+        </div>
+        <p class="hb-hint">On a real page, the loading decides.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Shows a thin line</span><input class="hb-switch" type="checkbox" role="switch" id="line-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">It grows along the bottom with the number.</p>
+        </div>
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Small words tell what happens</span><input class="hb-switch" type="checkbox" role="switch" id="say-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">Three short lines, one after the other.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a counting loader to [the start of a page with many large pictures]. Cover it with a plain screen and one huge number that counts from 0 to 100 by what has really loaded. Loading comes in jumps, so let the number follow it as the settings say, never backward. If the settings ask for them, a thin line along the bottom grows with the number, and small words tell what is happening. At 100, wait a moment, open the screen, and let the page glide to rest. Show it only on a first visit, when loading takes longer than a second. Tell screen readers when the page is ready. With reduced motion, change the number in steps and fade the screen out. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A counting loader covers a page with a plain screen and one big number that goes from 0 to 100 while the page loads. The real loading comes in jumps, so the number shown runs after it softly and never goes back. At 100 it waits a breath, then the screen moves away and the page stands there, finished.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Portfolio sites</li><li>Film and game pages</li><li>Pages with heavy pictures</li><li>Campaign sites</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Pages that load at once</li><li>Shops and tools</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../skeleton-loader/"><b>Skeleton Loader</b><span>Gray shapes hold the place of each piece while it loads</span></a><a class="hb-rel" href="../rolling-numbers/"><b>Rolling Numbers</b><span>Digits that roll to a new value</span></a><a class="hb-rel" href="../progress-animation/"><b>Progress Animation</b><span>A bar that shows how much is done</span></a><a class="hb-rel" href="../../02-entrance-and-exit/curtain-reveal/"><b>Curtain Reveal</b><span>A panel covers one piece of the page, then slides away</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  let t=0,lead=0,mode='normal';
+  const $=(s,el=document)=>el.querySelector(s),$$=(s,el=document)=>[...el.querySelectorAll(s)];
+  const stage=$('.stage'),real=$('#scene'),loopTog=$('#loop-tog'),slowTog=$('#slow-tog');
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x;
+  // The settings: how the number moves, how the page opens, how long the count takes
+  let move='runs',opens='lift',countMs=2400,showLine=true,showSay=true;
+
+  // The pretend loading: eight files, when each is done (a share of the count's time) and how much is loaded by then.
+  // On a real page these come from the pictures' own load events.
+  const FILES=[[.02,10],[.09,24],[.17,37],[.42,54],[.5,70],[.58,82],[.84,93],[.88,100]];
+  const loadedAt=u=>{let n=0;for(const [at,share] of FILES)if(u>=at)n=share;return n};
+  // The shown number runs after the true one: faster the further behind it is, up to a top speed, and it never goes back
+  function follow(s,loaded,dt){
+    const gap=loaded-s.shown,want=gap>0?Math.min(190,20+gap*16):0;
+    s.speed=gap>0?s.speed+(want-s.speed)*(1-Math.exp(-30*dt)):0;
+    s.shown=Math.min(loaded,s.shown+s.speed*dt);
+  }
+  // Worked out once for the whole count, so any moment of it can be drawn: the number at every thousandth of the time
+  const N=1000,TRACK=(()=>{const s={shown:0,speed:0},a=[0];for(let i=1;i<=N;i++){follow(s,loadedAt(i/N),1/N);a.push(s.shown)}a[N]=100;return a})();
+  function trackAt(u){const x=clamp(u)*N,i=Math.min(N-1,Math.floor(x));return TRACK[i]+(TRACK[i+1]-TRACK[i])*(x-i)}
+
+  const BREATH=280,OPEN={lift:950,strips:1150,fade:700},SETTLE=400,LEAD=300;
+  const how=()=>reduced.matches?'steps':move;
+  const shownAt=u=>{const v=trackAt(u);return how()==='steps'?Math.floor(v/10+.001)*10:how()==='rolls'?v:Math.round(v)};
+  const end=()=>countMs+BREATH+OPEN[opens]+SETTLE;
+  // Starts gently, hurries, and slows softly at its end
+  const ease=x=>x>=1?1:x<.42?.42*Math.pow(x/.42,3):1-.58*Math.pow((1-x)/.58,3.4);
+  const soft=x=>1-Math.pow(1-x,3);
+
+  // One scene: its screen, the six strips (copies of the screen) and everything that moves in them
+  const DIGITS='0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0',STRIPS=6;
+  function make(el,first){
+    const screen=$('.screen',el);
+    $('.num',screen).innerHTML=[0,1,2].map(()=>`<span><b>${DIGITS}</b><b class="fast"><u>${DIGITS}</u></b></span>`).join('');
+    const set=document.createElement('div');set.className='strips';el.append(set);
+    const strips=[...Array(STRIPS)].map((_,i)=>{const s=document.createElement('div');s.className='strip';s.style.setProperty('--i',i);s.append($('.in',screen).cloneNode(true));set.append(s);return s});
+    const faces=[screen,...strips].map(f=>({el:f,cells:$$('.num span',f),wheels:$$('.num b:not(.fast)',f),fast:$$('.fast',f),says:$$('.say s',f),texts:$$('.say,.num,.comb',f),line:$('.line',f),comb:$('.comb',f),marks:$('.comb b',f)}));
+    return{el,first,screen,set,strips,faces,art:$('.art',el),site:$('.site',el),words:$('.words',el)};
+  }
+  const main=make(real,false),scenes=[main];
+
+  // Where the three wheels stand for a number. The tens turn only while the ones go from 9 to 0, as on a meter.
+  function wheels(v){
+    const ones=v%10,t=Math.floor(v/10),turn=Math.max(0,ones-9),tens=t%10,h=Math.floor(v/100);
+    return[h+(tens===9?turn:0),tens+turn,ones];
+  }
+  // Opens a window from the left to a share of its width; what stands in it does not move
+  function slide(win,held,share){win.style.transform=`translateX(${share-100}%)`;held.style.transform=`translateX(${100-share}%)`}
+  function drawNumber(f,v,speed){
+    const p=wheels(v),smear=how()==='rolls'?clamp((speed-14)/30):0;
+    p.forEach((d,i)=>{
+      const at=`translate3d(0,${-d}em,0)`,s=i===2?smear:0;
+      f.wheels[i].style.transform=at;f.wheels[i].style.opacity=1-s*.85;
+      f.fast[i].style.transform=at;f.fast[i].style.opacity=s;
+      // The places in front of the number stay faint until it reaches them
+      f.cells[i].style.opacity=i===2?1:.12+.88*clamp(i===1?v>=100?1:p[0]*10+p[1]:p[0]);
+    });
+  }
+  // The small words change while the number waits: at these shares of the count, softly, in a tenth of it
+  const SAY=[.3,.64];
+  function drawSay(f,u){
+    const still=reduced.matches,step=(at,from,over)=>{const x=(u-at-from)/over;return still?(x>=0?1:0):clamp(x)};
+    const [a,b]=SAY,come=[1,step(a,.045,.115),step(b,.045,.115)],go=[step(a,0,.07),step(b,0,.07),0];
+    f.says.forEach((s,i)=>{const c=soft(come[i]),g=soft(go[i]);s.style.opacity=c*(1-g);s.style.transform=still?'none':`translateY(${(1-c)*.7-g*.7}em)`});
+  }
+
+  // The whole demo is drawn from one time, t: the count, a breath at 100, the opening, and the page coming to rest. The views go
+  // on: they hold the open page for a moment, then the screen comes back to the state they rest in.
+  const HALF=.44,HALVES=[.48,.46,.44,.41,.375,.34],FADED=.45,POSE=.55,HOLD=1000,BACK=700;
+  const opened=()=>countMs+BREATH+OPEN[opens],total=()=>end()+(mode==='normal'||loopTog.checked?0:HOLD+BACK);
+  function draw(){
+    const still=reduced.matches,inside=mode==='inside',back=mode==='normal'?0:clamp((t-end()-HOLD)/BACK);
+    const u=back?mode==='compare'?POSE:1:clamp(t/countMs),p=clamp((t-countMs-BREATH)/OPEN[opens]);
+    const fade=opens==='fade'||still,split=opens==='strips'&&(inside||t>=countMs&&!back&&!still);
+    // How far a part has opened: never less than where the view holds it, and on its way back from fully open to there
+    const to=(least,x)=>back?1-(1-least)*(1-ease(1-back)):Math.max(least,x);
+    const place=(least,x)=>`translate3d(0,${-101*(still?least:to(least,x))}%,0)`;
+    // A fading screen lets its words go first and the plain ink after them; at the start of a round the ink comes first
+    const q=clamp((p-.25)/.75),ink=lead?clamp((1-lead)/.6):1,seen=ink*(fade?1-to(inside&&opens==='fade'?FADED:0,q*q*(3-2*q)):1);
+    const text=lead?clamp((.4-lead)/.4):!fade?1:back?clamp((back-.6)/.4):1-clamp(p/.35);
+    const rest=still||inside||lead?0:1-soft(clamp((t-countMs-BREATH-OPEN[opens]*.12)/(OPEN[opens]*.88+SETTLE)));
+    const speed=back?0:(trackAt(u+.004)-trackAt(u-.004))/.008/countMs*1000;
+    for(const sc of scenes){
+      const v=sc.first?loadedAt(u):back?Math.round(shownAt(u)):shownAt(u);
+      sc.screen.style.visibility=split||seen<=0?'hidden':'visible';
+      sc.screen.style.opacity=seen;
+      sc.screen.style.transform=place(inside&&opens==='lift'?HALF:0,opens==='lift'?ease(p):0);
+      sc.set.style.display=split?'block':'none';sc.set.style.opacity=seen;
+      if(split)sc.strips.forEach((s,i)=>{s.style.transform=place(inside?HALVES[i]:0,ease(clamp(p*1.5-i*.1)))});
+      (split?sc.faces.slice(1):sc.faces.slice(0,1)).forEach(f=>{
+        drawNumber(f,v,sc.first?0:speed);drawSay(f,u);f.texts.forEach(x=>{x.style.opacity=text});
+        f.line.style.transform=`scaleX(${v/100})`;slide(f.comb,f.marks,v);
+      });
+      sc.art.style.transform=`translate3d(0,${rest*9}cqh,0)`;
+      sc.words.style.transform=`translate3d(0,${rest*24}cqh,0)`;
+    }
+    // The chart and the page's label leave when the screen opens. Behind a faded screen the page's name waits until they are gone.
+    const views=lead?ink:back?clamp((back-.75)*4):1-clamp(p*5);
+    if(inside)drawChart(u,views);
+    main.site.style.opacity=inside&&opens==='fade'?1-views:1;
+  }
+  // See inside's chart: the same two lines the count follows, bright as far as it has come (whole under reduced motion, where only the files tick)
+  const chart=$('.chart'),bright=$('.bright'),dots=$$('.plot i'),behind=$('.behind'),files=$('.files');
+  files.innerHTML=files.innerHTML.repeat(FILES.length);
+  function drawChart(u,seen){
+    const still=reduced.matches;
+    chart.style.opacity=behind.style.opacity=seen;slide(bright,bright.firstElementChild,still?100:u*100);
+    [loadedAt(u),shownAt(u)].forEach((v,i)=>{dots[i].style.transform=`translate(${u*100}%,${100-v}%)`;dots[i].style.visibility=u<1&&!still?'visible':'hidden'});
+    [...files.children].forEach((f,i)=>f.classList.toggle('ok',u>=FILES[i][0]));
+  }
+  function drawLines(){
+    let a='M0 100',b=a;
+    for(let i=1;i<=400;i++)b+=`L${i/4} ${(100-shownAt(i/400)).toFixed(1)}`;
+    FILES.forEach(([at,share])=>{a+=`H${at*100}V${100-share}`});a+='H100';
+    $$('.plot .t').forEach(p=>p.setAttribute('d',a));$$('.plot .n').forEach(p=>p.setAttribute('d',b));
+  }
+
+  // The run: one clock, moved by elapsed time, three times slower in Slow motion
+  let raf=0,lastT=null,again=0,hold=0,running=false;
+  function tick(ts){
+    const dt=(lastT===null?0:Math.min(ts-lastT,50))*(slowTog.checked&&!(t>end()&&t<end()+HOLD)?1/3:1);lastT=ts;
+    if(lead>0){lead=Math.max(0,lead-dt/LEAD);if(!lead)t=0}else t=Math.min(total(),t+dt);
+    draw();
+    if(t<total()||lead>0){raf=requestAnimationFrame(tick);return}
+    stop();
+    if(loopTog.checked)again=setTimeout(play,mode==='normal'?2200:600);
+  }
+  function stop(){running=false;cancelAnimationFrame(raf);clearTimeout(again);clearTimeout(hold)}
+  // A timer waits for as long as the run goes on, so the page knows that it is not at rest yet
+  function wait(){hold=setTimeout(()=>{if(running)wait()},400)}
+  function play(){
+    const open=t>=opened()&&t<=end()+(mode==='normal'?0:HOLD);
+    t=0;lead=open?1:0;run();
+  }
+  function run(){stop();running=true;lastT=null;wait();raf=requestAnimationFrame(tick)}
+  document.addEventListener('visibilitychange',()=>{lastT=null});
+  $('#btn-play').addEventListener('click',play);
+  slowTog.addEventListener('change',()=>words());
+  loopTog.addEventListener('change',()=>{if(loopTog.checked)play();else{clearTimeout(again);if(!running&&t<total())run()}});
+
+  function choices(id,pick){
+    const all=$$('#'+id+' button');
+    all.forEach(b=>b.addEventListener('click',()=>{all.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});pick(b.dataset);refresh()}));
+  }
+  choices('move-seg',d=>{move=d.move});
+  // The run keeps its place: rest stays rest when the opening or the count gets another length
+  const keep=fn=>{const done=t>=total();fn();if(done)t=total()};
+  choices('open-seg',d=>keep(()=>{opens=d.open}));
+  choices('time-seg',d=>keep(()=>{const was=countMs;countMs=+d.ms;t=t<was?t/was*countMs:t+countMs-was}));
+  $('#line-tog').addEventListener('change',e=>{showLine=e.target.checked;refresh()});
+  $('#say-tog').addEventListener('change',e=>{showSay=e.target.checked;refresh()});
+  // The words of the views, for every setting. A note is written only when its words change.
+  const SECONDS={1500:'a second and a half',2400:'two and a half seconds',4000:'four seconds',4500:'four and a half seconds',7200:'seven seconds',12000:'twelve seconds'};
+  const NOTE_OPEN={lift:'is half rolled up',strips:'is half open in strips',fade:'is half faded'};
+  const put=(el,text)=>{if(el.textContent!==text)el.textContent=text};
+  function words(){
+    const m=how(),verb={runs:'runs',rolls:'rolls',steps:'steps'}[m];
+    put($('#cap-l'),(stage.clientWidth<(opens==='fade'?400:330)?'Loaded':'Really loaded')+': in jumps');
+    put($('#cap-n'),(stage.clientWidth<400?'Shown: ':'Number shown: ')+(m==='steps'?'ten at a time':verb+' after it'));
+    put($('#cap-p'),stage.clientWidth<400?'Page: behind it':'Page: already behind it');
+    $('#key-n').setAttribute('d',m==='steps'?'M1 11h3V8h4V5h4V2h5':'M1 11C7 10.500 9 2 17 1');
+    put($('#cap-t'),`In about ${SECONDS[countMs*(slowTog.checked?3:1)]}`);
+    const name=m==='steps'?'Goes up by tens':verb[0].toUpperCase()+verb.slice(1)+' after it';
+    put($('#cap-b'),name);
+    put($('[data-hb-for="inside"]'),`Inside, the screen ${NOTE_OPEN[opens]}, so the page shows behind it. The files arrive in jumps; the number shown ${m==='steps'?'follows ten at a time':verb+' after them'} and never goes back.`);
+    put($('[data-hb-for="compare"]'),`Shows every jump: the number stands still, then leaps with each file. ${name}: the same files, but it ${{runs:'counts up to them; the small marks show how evenly it climbs',rolls:'rolls up to them; the small marks show how evenly it climbs',steps:'climbs ten at a time, as the small marks show'}[m]}.`);
+  }
+  const LABELS={normal:stage.getAttribute('aria-label'),inside:'The loading screen half open over the page, with a chart: what has really loaded goes up in jumps, and the number shown follows it',
+    compare:'The same loading screen twice: on one the number leaps with every file, on the other it follows softly'};
+  // The numbers a half has shown, as marks above its line
+  function drawCombs(){
+    const wide=real.clientWidth>250,m=how();
+    scenes.forEach(sc=>{const at=sc.first?FILES.map(f=>f[1]):m==='steps'?[...Array(10)].map((_,i)=>i*10+10):[...Array(wide?100:50)].map((_,i)=>(i+1)*(wide?1:2));
+      sc.faces.forEach(f=>{f.marks.innerHTML=at.map(x=>`<u style="left:${x}%${at.length>10?';width:1px':''}"></u>`).join('')})});
+  }
+  // A strip draws only the digits that stand in its opening, so six copies cost little more than one
+  function trim(){
+    scenes.forEach(sc=>{const w=sc.el.clientWidth/STRIPS,places=sc.faces[0].cells.map(c=>[c.parentNode.offsetLeft+c.offsetLeft,c.offsetWidth]);
+      sc.faces.slice(1).forEach((f,i)=>f.cells.forEach((c,k)=>{const [x,wide]=places[k];c.style.visibility=x+wide<w*i-2||x>w*(i+1)+2?'hidden':''}))});
+  }
+  function refresh(){
+    stage.classList.toggle('no-line',!showLine);stage.classList.toggle('no-say',!showSay);
+    stage.classList.toggle('rolls',how()==='rolls');stage.classList.toggle('fades',opens==='fade');
+    words();drawLines();trim();if(mode==='compare')drawCombs();draw();
+  }
+  document.addEventListener('hb:mode',e=>{
+    // The first half of Compare is a copy, made at the first press
+    if(e.detail.mode==='compare'&&!scenes[1]){
+      const el=real.cloneNode(true);el.removeAttribute('id');el.classList.add('first');el.inert=true;el.setAttribute('aria-hidden','true');
+      $('.strips',el).remove();real.before(el);scenes.push(make(el,true));
+    }
+    mode=e.detail.mode;stage.setAttribute('aria-label',LABELS[mode]);
+    if(!running&&t>0)t=total();
+    refresh();
+  });
+  // The smear of a fast wheel is as tall as its digits ask for
+  function measure(){const px=parseFloat(getComputedStyle($('.num',real)).fontSize);$('#cl-smear feGaussianBlur').setAttribute('stdDeviation','0 '+(px*.075).toFixed(1));words();trim();if(mode==='compare')drawCombs();draw()}
+  new ResizeObserver(measure).observe(stage);
+  refresh();
+</script>
+</body>
+</html>

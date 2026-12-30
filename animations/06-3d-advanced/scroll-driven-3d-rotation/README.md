@@ -82,3 +82,4 @@ The demo asks for another frame only while the cube is still catching up, and st
 - [Scrub Animation](../../01-scroll-based/scrub-animation/) — scroll position drives any animation, without 3D
 - [Sticky Section](../../01-scroll-based/sticky-section/) — the pinning that keeps the object in view
 - [Cube Transition](../../03-page-transitions/cube-transition/) — a click turns a cube of pages instead of scrolling
+- [Scroll Tilt](../../01-scroll-based/scroll-tilt/) — a flat picture that stands up to face you as you scroll

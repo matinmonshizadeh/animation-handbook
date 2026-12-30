@@ -56,3 +56,4 @@ On `pointerup`, if `pull >= threshold` the view enters the refreshing state: the
 - [Loading Spinner](../loading-spinner/) — spinners on their own
 - [Drawer / Panel Slide](../drawer-slide/) — a panel that slides in from an edge
 - [Stretchy Header](../../01-scroll-based/stretchy-header/) — the same pull, but the top picture stretches
+- [Infinite Scroll](../../01-scroll-based/infinite-scroll/) — new cards come by themselves at the end of the list

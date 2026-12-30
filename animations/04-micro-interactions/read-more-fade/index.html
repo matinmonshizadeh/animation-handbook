@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Read-More Fade: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="Long text fades out, and a button opens the rest. Best for articles. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/read-more-fade/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Read-More Fade: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="Long text fades out, and a button opens the rest. Best for articles. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/read-more-fade/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Read-More Fade: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="Long text fades out, and a button opens the rest. Best for articles. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Read-More Fade", "name": "Read-More Fade", "description": "Long text fades out, and a button opens the rest. Best for articles. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/read-more-fade/", "inLanguage": "en", "articleSection": "Micro-Interactions", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Micro-Interactions, Read-More Fade"}</script>
+  <style>
+    :root{--ui-accent:#ff9d5c;--paper:#fbf2df;--ink:#33241a;--soft:#6f5a45;--rule:#e2d2b3;--honey:#f0b23d;--desk:#2b2620;--fs:16px;--lh:24px}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{position:relative;overflow:hidden;background:var(--paper);--hb-stage-h-phone:416px;--t:1;-webkit-tap-highlight-color:transparent}
+    .defs{position:absolute;width:0;height:0}
+    /* The page of the magazine: the picture beside the column, or above it on phones */
+    .page{position:absolute;inset:0;display:grid;grid-template:minmax(0,1fr)/38% minmax(0,1fr);background:var(--paper);color:var(--ink);overflow:hidden}
+    .pic{position:relative;overflow:hidden}.pic svg{position:absolute;inset:0;width:100%;height:100%}
+    .col{position:relative;min-width:0;padding:20px clamp(18px,3vw,30px) 0}
+    .head,.story{width:var(--tw,auto);max-width:35.5rem}
+    .kick{display:flex;align-items:center;gap:7px;color:#96520f;font-size:13px;font-weight:600;line-height:18px}
+    .kick svg{width:20px;height:14px}
+    .ttl{margin:2px 0 8px;font-size:clamp(23px,3vw,30px);font-weight:700;line-height:round(1.15em,1px);letter-spacing:-.02em}
+    /* Closed, the story's box is as tall as the lines that show; the text in it always keeps its full height and is clipped */
+    .story{position:relative;height:var(--cut)}.open .story{height:var(--full)}
+    .text,.ghost{font-size:var(--fs);line-height:var(--lh);text-wrap:pretty}
+    .hb-page .stage .text:focus-visible{outline:none}
+    .s1 .c1,.s2 .c1,.s2 .c2,.s3 .c1,.s3 .c2,.s3 .c3{display:none}
+    .fade{position:absolute;left:0;top:0;width:100%;height:var(--fh);pointer-events:none;transform-origin:0 100%;will-change:transform,opacity;
+      background:linear-gradient(rgba(251,242,223,0),rgba(251,242,223,.2) 18%,rgba(251,242,223,.55) 40%,rgba(251,242,223,.86) 60%,var(--paper) 78%)}
+    .dots{position:absolute;left:var(--dx,0);right:0;top:var(--dy,0);height:var(--lh);background:var(--paper);font-size:var(--fs);line-height:var(--lh);font-weight:700;display:none;pointer-events:none}
+    .end-dots .dots{display:block}
+    /* Everything below the text is one layer: the button, the two cards and the page number move as one */
+    .below{position:relative;margin-top:var(--gap);will-change:transform}
+    .more{position:relative;display:flex;align-items:center;gap:8px;width:max-content;height:var(--bh);margin:0 auto;padding:0 16px 0 20px;border:0;border-radius:99px;background:var(--honey);color:#2c1c0c;box-shadow:0 1px 0 #fff3cf inset,0 2px 0 #b87a17,0 8px 18px rgba(92,58,14,.26);font:600 15px/1 var(--hb-font);cursor:pointer;transition:transform calc(.16s*var(--t)),background-color calc(.16s*var(--t))}
+    .more b{display:grid;font-weight:600}
+    .more span{grid-area:1/1;text-align:center;transition:opacity calc(.13s*var(--t)),transform calc(.2s*var(--t))}
+    .more .less{opacity:0;transform:translateY(7px)}
+    .open .more .less,.page:not(.open) .rest{transition:opacity calc(.16s*var(--t)) calc(.05s*var(--t)),transform calc(.24s*var(--t)) calc(.03s*var(--t))}
+    .open .more .less{opacity:1;transform:none}.open .more .rest{opacity:0;transform:translateY(-7px)}
+    .more svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform calc(.36s*var(--t)) cubic-bezier(.3,.8,.3,1)}
+    .open .more svg{transform:rotate(180deg)}
+    @media(hover:hover){.more:hover{background:#f7c25a}}
+    .more:active,.more.down{transform:scale(.95)}
+    .hb-page .stage .more:focus-visible{outline:2.5px solid #2c1c0c;outline-offset:-5px}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px;max-width:35.5rem}
+    .card{display:flex;height:var(--ch);background:#fffaf0;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+    .card svg{flex:none;width:min(var(--ch),40%);height:100%}
+    .card div{align-self:center;min-width:0;padding:6px 10px}
+    .card strong{display:block;font-size:15px;font-weight:700;line-height:1.2}.card p{margin-top:3px;color:var(--soft);font-size:13px;line-height:1.3}
+    .foot{display:flex;justify-content:space-between;margin-top:14px;padding-top:7px;border-top:1px solid var(--rule);color:var(--soft);font-size:12px;max-width:35.5rem}
+    .low .kick,.no-foot .foot,.low .card p{display:none}.low .col{padding-top:10px}.low .ttl{margin:0 0 4px;font-size:20px}.stage[data-hb-mode="compare"].low .col{padding-top:8px}.stage[data-hb-mode="inside"].low .head{display:none}
+    .ptr{position:absolute;left:0;top:0;z-index:4;width:22px;height:26px;opacity:0;transition:opacity .18s;pointer-events:none;will-change:transform}.ptr.on{opacity:1}
+    .sheet,.frame,.ghost,.to,.arrow,.cap,.twin{display:none}
+    .cap{position:absolute;left:0;top:0;z-index:5;padding:3px 8px;border-radius:6px;background:rgba(18,14,10,.93);color:#fbf2df;font:600 13px/1.25 var(--hb-font);pointer-events:none}
+    .stage[data-hb-mode="inside"] .cap.in,.stage[data-hb-mode="compare"] .cap.half{display:block}
+    .stage[data-hb-mode="inside"] .pic,.stage[data-hb-mode="compare"] .pic,.stage[data-hb-mode="inside"] .foot,.stage[data-hb-mode="inside"] .kick{display:none}
+    .stage[data-hb-mode="inside"] .page,.stage[data-hb-mode="compare"] .page{grid-template-columns:minmax(0,1fr)}
+    /* See inside: the text, the fade and what stands below it pulled apart as three layers on a desk */
+    .stage[data-hb-mode="inside"],.stage[data-hb-mode="inside"] .page{background:var(--desk)}
+    .stage[data-hb-mode="inside"] .col{padding:16px 0 0 26px}.stage[data-hb-mode="inside"] .ttl{margin:0 0 6px;font-size:21px}
+    .stage[data-hb-mode="inside"] :is(.sheet,.frame,.to,.arrow){display:block;position:absolute;pointer-events:none}
+    .sheet{left:14px;top:8px;width:calc(var(--tw) + 24px);height:var(--sh);border-radius:8px;background:var(--paper);box-shadow:0 12px 26px rgba(0,0,0,.4)}
+    .stage[data-hb-mode="inside"] .head,.stage[data-hb-mode="inside"] .story{position:relative}
+    .stage[data-hb-mode="inside"] .ghost{display:block;position:absolute;inset:0;color:#a08c70}
+    .stage[data-hb-mode="inside"] .text{position:relative}
+    .frame{left:-6px;right:-6px;top:var(--ft);height:calc(var(--full) - var(--ft) + 2px);border:1.5px dashed #a5682a;border-radius:6px}
+    .how-lines .frame{background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),rgba(165,104,42,.35) calc(var(--lh) - 1px) var(--lh))}
+    .stage[data-hb-mode="inside"] .fade{left:var(--pull);z-index:1;border:1.5px solid #ffd487;border-radius:5px;background:repeating-linear-gradient(135deg,rgba(240,178,61,.5) 0 5px,rgba(251,242,223,.3) 5px 13px)}
+    .stage[data-hb-mode="inside"] .dots{right:calc(var(--pull)*-1);padding-left:1px;box-shadow:0 5px 12px rgba(60,38,12,.28);z-index:1;border:1.5px solid #ffd487;border-radius:5px;background:repeating-linear-gradient(135deg,rgba(240,178,61,.75) 0 6px,#f8e3b4 6px 13px)}
+    .stage[data-hb-mode="inside"] .below,.to{margin-left:var(--gx);width:var(--gw)}
+    .stage[data-hb-mode="inside"] .card div{padding:4px 8px}
+    .stage[data-hb-mode="inside"] .card strong,.stage[data-hb-mode="compare"] .card strong{font-size:13px}
+    .stage[data-hb-mode="inside"] .card p,.stage[data-hb-mode="compare"] .card p{display:none}
+    .stage[data-hb-mode="inside"] .cards{gap:8px;margin-top:10px}
+    .stage[data-hb-mode="inside"].pile .cards{grid-template-columns:minmax(0,1fr)}.stage[data-hb-mode="inside"].pile .card div{padding:0 10px}.pile .card+.card{display:none}.stage[data-hb-mode="inside"].pile .col{padding-top:11px}.pile .sheet{top:4px}
+    .to{left:26px;height:var(--gh);outline:1.5px dashed rgba(251,242,223,.6);outline-offset:4px;border-radius:9px}
+    .arrow{width:3px;background:#ffd487;border-radius:2px}
+    .arrow::after{content:"";position:absolute;left:-5.5px;bottom:-2px;border:7px solid transparent;border-top:10px solid #ffd487;border-bottom:0}
+    /* Compare: the page twice, the same cut in both; the first has no fade */
+    .stage[data-hb-mode="compare"]{background:#17120d}
+    .stage[data-hb-mode="compare"] .twin{display:grid}
+    .twin .fade,.twin .dots{display:none!important}
+    .stage[data-hb-mode="compare"] .col{padding-top:14px}.stage[data-hb-mode="compare"] .ttl{font-size:21px}
+    @media(max-width:900px){.card p,.stage[data-hb-mode="inside"] .card svg{display:none}.card strong{font-size:13px}}
+    @media(max-width:600px){
+      .page{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+      .stage[data-hb-mode="inside"] .page,.stage[data-hb-mode="compare"] .page{grid-template-rows:minmax(0,1fr)}
+      .pic{aspect-ratio:64/21}
+      .pic svg{width:81.563%;height:auto;aspect-ratio:522/420;top:-72.4%;overflow:visible}
+      /* A wide, low picture of the same garden: the crown hangs lower, the sun and the bees come down, the beekeeper is a little smaller */
+      .p-crown{transform:translate(-20px,72px)}.p-sun{transform:translate(118px,130px)}.p-bees{transform:translate(8px,32px)}.p-low{transform:translateY(12px)}.p-one{display:none}
+      .p-man{transform:translate(456px,356px) scale(.88)}
+      .col{padding:12px 16px 0}
+      .ttl{margin-bottom:6px;font-size:clamp(20px,6vw,23px)}
+      .card div{padding:4px 8px}.cards{gap:8px}
+      .stage[data-hb-mode="inside"] .col{padding:12px 0 0 14px}
+      .stage[data-hb-mode="inside"] .ttl{font-size:16px}
+      .sheet{left:6px;width:calc(var(--tw) + 16px)}
+      .to{left:14px;outline-offset:2px}
+      .stage[data-hb-mode="inside"] .cards{grid-template-columns:minmax(0,1fr);gap:6px}
+      .stage[data-hb-mode="inside"] .more svg{display:none}
+      .stage[data-hb-mode="compare"] .card{flex-direction:column}
+      .stage[data-hb-mode="compare"] .card svg{width:100%;height:64px}
+      .stage[data-hb-mode="inside"] .more,.stage[data-hb-mode="compare"] .more{padding:0 10px;gap:5px;font-size:13px}
+      .stage[data-hb-mode="compare"] .col{padding:10px 10px 0}.stage[data-hb-mode="compare"] .ttl{font-size:16px;letter-spacing:-.01em}.stage[data-hb-mode="compare"] .kick{font-size:12px}
+    }
+    @media(max-width:360px){.stage[data-hb-mode="inside"] .head,.stage[data-hb-mode="compare"] :is(.kick svg,.foot){display:none}.stage[data-hb-mode="inside"] .more{padding:0 3px;font-size:12px}.stage[data-hb-mode="inside"] .col{padding-top:22px}}
+    @media(max-width:600px),(max-height:500px){.cap{font-size:12px;padding:2px 7px}.ptr{width:18px;height:21px}}
+    @media(prefers-reduced-motion:reduce){.more,.more span,.more svg,.ptr{transition:none}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../mega-menu/" rel="prev" aria-label="Previous: Mega Menu"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Mega Menu</span></a><a href="../gray-to-color/" rel="next" aria-label="Next: Gray to Color"><span><span class="hb-dir">Next: </span>Gray to Color</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">04.55 · Micro-Interactions</p>
+    <h1>Read-More Fade</h1>
+    <p class="hb-lede">Long text fades out, and a button opens the rest. Best for articles.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Click it</h2><p id="help">Press Read the rest to open the story, and press again to close it, or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage">
+      <svg class="defs" aria-hidden="true"><defs>
+        <linearGradient id="rm-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe3b4"/><stop offset="1" stop-color="#fdf1d6"/></linearGradient>
+        <linearGradient id="rm-mead" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c873"/><stop offset="1" stop-color="#7d9c45"/></linearGradient>
+        <linearGradient id="rm-trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9a6a43"/><stop offset="1" stop-color="#5f3c24"/></linearGradient>
+        <pattern id="rm-comb" width="8" height="7" patternUnits="userSpaceOnUse"><path fill="#f3b638" d="M0 0h8v7H0z"/><circle cx="2" cy="1.800" r="1.700" fill="#c97f1c"/><circle cx="6" cy="5.300" r="1.700" fill="#c97f1c"/></pattern>
+        <pattern id="rm-mesh" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0 5 5M5 0 0 5" stroke="#3a2c1f" stroke-width=".6" opacity=".55"/></pattern>
+        <g id="rm-bee"><path d="M-2-4Q-12-17-3-18 5-16 1-4ZM2-4Q3-17 11-15 16-10 4-3Z" fill="#fffdf5" stroke="#8a6a45" stroke-width=".8" opacity=".92"/><ellipse rx="10" ry="6.500" fill="#f3b638"/><path d="M-3-6.300Q-1 0-3 6.300L.5 6.500Q2 0 .5-6.500ZM-8-3.800Q-6.500 0-8 3.800L-5.400 5.500Q-4 0-5.400-5.500ZM5-5.600Q10-3 10 0T5 5.600Q7 0 5-5.600Z" fill="#3a2516"/><path d="M9-3Q12-7 14-7M10-1.500Q14-4 16-3.500" fill="none" stroke="#3a2516" stroke-linecap="round"/></g>
+        <g id="rm-hive"><ellipse cx="56" cy="146" rx="66" ry="7" fill="#3c5320" opacity=".34"/><path d="M8 120H20V147H11ZM80 120H92L89 147H80Z" fill="#8a5c34"/>
+          <path d="M4 18H96V115H4Z" fill="currentColor"/><path d="M76 18H96V115H76Z" fill="#2a1a10" opacity=".14"/><path d="M4 18H9V115H4Z" fill="#fff" opacity=".4"/><path d="M4 66.500H96" stroke="#2a1a10" stroke-width="2.500" opacity=".3"/><path d="M4 68.500H96" stroke="#fff" stroke-width="1.500" opacity=".35"/>
+          <rect x="38" y="30" width="24" height="7" rx="3.500" fill="#2a1a10" opacity=".45"/><rect x="29" y="104" width="42" height="9" rx="3" fill="#2b190e"/>
+          <path d="M-3 113H103V121H-3Z" fill="#c8915a"/><path d="M-3 118H103V122H-3Z" fill="#8a5c34"/><path d="M27 119H73L80 128H20Z" fill="#dda86d"/><path d="M20 128H80V131H20Z" fill="#8a5c34"/>
+          <path d="M4 20H96V26H4Z" fill="#2a1a10" opacity=".22"/><path d="M-7 5Q-7 0-2 0H102Q107 0 107 5V13H-7Z" fill="#fff8e8"/><path d="M-7 13H107V20H-7Z" fill="#d9c7a1"/></g>
+        <g id="rm-daisy"><g fill="#fffaf0"><ellipse id="rm-pet" cy="-7" rx="3.200" ry="5.500"/><use href="#rm-pet" transform="rotate(60)"/><use href="#rm-pet" transform="rotate(120)"/><use href="#rm-pet" transform="rotate(180)"/><use href="#rm-pet" transform="rotate(240)"/><use href="#rm-pet" transform="rotate(300)"/></g><circle r="3.600" fill="#eba72c"/></g>
+        <g id="rm-apple"><path d="M0-8Q2-14 6-15" fill="none" stroke="#5f3c24" stroke-width="2" stroke-linecap="round"/><path d="M1-9Q8-17 14-12 9-6 1-9Z" fill="#a9c767"/><path d="M0-8Q-10-12-11-1-10 11 0 10 10 11 11-1 10-12 0-8Z" fill="#d6452f"/><path d="M4-9Q12-9 11-1 10 11 0 10 9 4 4-9Z" fill="#a92c22" opacity=".7"/><path d="M-7-3Q-7-7-4-7" fill="none" stroke="#ffc9a8" stroke-width="2" stroke-linecap="round"/></g>
+        <g id="rm-tuft" fill="none" stroke-linecap="round" stroke-width="3"><path d="M0 0Q-2-16-12-26M3 0Q4-20 2-36M6 0Q10-14 20-22" stroke="#5f7f34"/><path d="M-3 0Q-10-10-20-13M9 0Q14-18 13-30" stroke="#8fae50"/></g>
+        <symbol id="rm-scene" viewBox="0 0 640 420">
+          <path fill="url(#rm-sky)" d="M0 0H640V300H0Z"/><g class="p-sun"><circle cx="452" cy="74" r="58" fill="#fff6da" opacity=".6"/><circle cx="452" cy="74" r="38" fill="#fffbec"/></g>
+          <path d="M0 236Q90 196 190 222 300 178 420 214 520 180 640 216V320H0Z" fill="#d9dca4"/><path d="M0 262Q120 226 260 252 400 214 520 246 590 232 640 244V330H0Z" fill="#c3cf86"/>
+          <g fill="#93ad5c"><circle cx="556" cy="236" r="15"/><circle cx="576" cy="230" r="19"/><circle cx="598" cy="237" r="15"/><circle cx="352" cy="230" r="10"/><circle cx="366" cy="226" r="13"/></g>
+          <path d="M0 284Q160 260 330 276T640 268V420H0Z" fill="url(#rm-mead)"/>
+          <path d="M0 322Q200 300 420 330T640 322V420H0Z" fill="#6d8c39" opacity=".35"/>
+          <!-- The apple tree: trunk and branches, then its crown in three greens lit from the upper left -->
+          <path d="M96 352Q116 300 112 230 106 150 78 96L104 90Q122 126 134 150 168 104 232 72L242 84Q176 128 152 188 142 260 170 352Q132 344 96 352Z" fill="url(#rm-trunk)"/><path d="M118 330Q128 260 122 196M136 336Q138 270 138 210" fill="none" stroke="#4c2f1b" stroke-width="2.500" stroke-linecap="round" opacity=".45"/>
+          <g class="p-crown"><g fill="#5a7f39"><circle cx="6" cy="78" r="66"/><circle cx="82" cy="46" r="76"/><circle cx="168" cy="26" r="72"/><circle cx="250" cy="14" r="64"/><circle cx="322" cy="2" r="50"/><circle cx="376" cy="-14" r="42"/><circle cx="54" cy="112" r="42"/><circle cx="212" cy="72" r="36"/><circle cx="286" cy="50" r="32"/></g>
+          <g fill="#7ba046"><circle cx="-6" cy="60" r="56"/><circle cx="68" cy="28" r="66"/><circle cx="154" cy="10" r="60"/><circle cx="238" cy="0" r="52"/><circle cx="312" cy="-10" r="42"/><circle cx="40" cy="98" r="32"/><circle cx="200" cy="58" r="26"/><circle cx="276" cy="38" r="23"/></g>
+          <g fill="#a3c25d"><circle cx="50" cy="14" r="42"/><circle cx="136" cy="-4" r="42"/><circle cx="222" cy="-10" r="34"/><circle cx="24" cy="82" r="16"/><circle cx="190" cy="44" r="13"/><circle cx="268" cy="28" r="12"/></g>
+          <g fill="#c3d982"><path id="rm-leaf" d="M0 0Q8-12 20-9 14 3 0 0Z"/><use href="#rm-leaf" transform="translate(70 60) rotate(20)"/><use href="#rm-leaf" transform="translate(150 50) rotate(-14)"/><use href="#rm-leaf" transform="translate(232 40) rotate(30)"/><use href="#rm-leaf" transform="translate(306 18)"/></g><g fill="#48692d"><use href="#rm-leaf" transform="translate(118 104) rotate(70)"/><use href="#rm-leaf" transform="translate(246 92) rotate(60)"/><use href="#rm-leaf" transform="translate(176 92) rotate(110)"/><use href="#rm-leaf" transform="translate(318 68) rotate(70)"/><use href="#rm-leaf" transform="translate(372 24) rotate(40)"/></g>
+          <use href="#rm-apple" x="102" y="92"/><use href="#rm-apple" transform="translate(162 62) scale(.9)"/><use href="#rm-apple" x="222" y="96"/><use href="#rm-apple" transform="translate(292 72) scale(.95)"/><use href="#rm-apple" transform="translate(258 34) scale(.8)"/><use href="#rm-apple" transform="translate(344 34) scale(.85)"/><use href="#rm-apple" transform="translate(40 126) scale(.95)"/></g>
+          <!-- The bees and the way they came -->
+          <g class="p-bees" fill="none" stroke="#a2662a" stroke-width="2.200" stroke-linecap="round" stroke-dasharray=".1 7"><path d="M212 300Q226 252 204 214 184 176 214 158 246 150 240 178 226 202 196 178"/><path d="M286 304Q326 262 308 218 292 176 322 150"/><path d="M380 304Q420 268 396 222 380 184 400 156"/></g>
+          <!-- Three painted hives -->
+          <g style="color:#6fa9be"><use href="#rm-hive" transform="translate(140 224) scale(.84)"/></g><g style="color:#efb23e"><use href="#rm-hive" transform="translate(232 230) scale(.84)"/></g><g style="color:#df6e4c"><use href="#rm-hive" transform="translate(324 224) scale(.84)"/></g>
+          <use href="#rm-daisy" transform="translate(168 296)"/><use href="#rm-daisy" transform="translate(194 300) scale(.7)"/><path transform="translate(-14)" d="M252 298Q260 288 268 298T284 298 300 298 316 298 326 298" fill="none" stroke="#fffaf0" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><path transform="translate(-18)" d="M368 303Q356 294 361 288 366 285 368 290 371 285 376 288 380 294 368 303ZM398 303Q386 294 391 288 396 285 398 290 401 285 406 288 410 294 398 303Z" fill="#fffaf0"/>
+          <!-- The beekeeper lifts a frame of comb -->
+          <g class="p-man" transform="translate(456 356)"><ellipse cx="4" cy="1" rx="50" ry="7" fill="#3c5320" opacity=".34"/><path d="M-31-22H-7V-3Q-7 1-11 1H-37Q-41 1-40-4-38-10-31-12ZM31-22H7V-3Q7 1 11 1H37Q41 1 40-4 38-10 31-12Z" fill="#6b5a35"/>
+            <path d="M-26-146Q0-154 26-146 40-142 41-124L37-70 34-16H4L0-58-4-16H-34L-37-70-41-124Q-40-142-26-146Z" fill="#fbf4e2"/><path d="M12-150Q40-146 41-124L37-70 34-16H20Q28-86 12-150Z" fill="#cdb98f" opacity=".5"/><path d="M0-66V-150M-33-40Q-22-36-8-40M8-40Q20-36 33-40M-24-54H-10V-40" fill="none" stroke="#bfa877" stroke-width="1.800" stroke-linecap="round"/>
+            <circle cy="-174" r="19" fill="#e9ae83"/><path d="M-19-174Q-22-196 0-196T19-174Q15-184 0-184T-19-174Z" fill="#6b3d22"/><path d="M-9-174Q-6.500-177-4-174M4-174Q6.500-177 9-174M-7-166Q0-159 7-166" fill="none" stroke="#5a2f1a" stroke-width="2" stroke-linecap="round"/><circle cx="-11" cy="-168" r="3.500" fill="#de7f62" opacity=".6"/><circle cx="11" cy="-168" r="3.500" fill="#de7f62" opacity=".6"/>
+            <path d="M-30-194H30L38-147Q0-132-38-147Z" fill="#4a3826" opacity=".16"/><path d="M-30-194H30L38-147Q0-132-38-147Z" fill="url(#rm-mesh)"/><path d="M-38-147Q0-132 38-147L39-141Q0-126-39-141Z" fill="#df6e4c"/>
+            <ellipse cy="-194" rx="46" ry="9.500" fill="#dba852"/><ellipse cy="-196" rx="46" ry="8.500" fill="#f2cd84"/><path d="M-25-197Q-26-223 0-223T25-197Q0-190-25-197Z" fill="#f7d994"/><path d="M-25.500-203Q0-195 25.500-203L25-196Q0-188-25-196Z" fill="#df6e4c"/>
+            <path d="M-46-114H46V-105H-46Z" fill="#c8915a"/><path d="M-36-106H36V-60H-36Z" fill="#8a5c34"/><path d="M-31-104H31V-65H-31Z" fill="url(#rm-comb)"/><path d="M-31-104H31V-94Q10-86-6-93-20-98-31-90Z" fill="#fbe3a6"/>
+            <path d="M-34-136Q-56-124-52-106M34-136Q56-124 52-106" fill="none" stroke="#eadfc3" stroke-width="17" stroke-linecap="round"/><path d="M-39-134Q-55-122-53-110" fill="none" stroke="#fffaf0" stroke-width="7" stroke-linecap="round"/><path d="M-60-112Q-50-120-41-111L-42-98Q-50-92-58-99ZM60-112Q50-120 41-111L42-98Q50-92 58-99Z" fill="#e2913a"/><use href="#rm-bee" transform="translate(-8 -78) rotate(-24) scale(.62)"/><use href="#rm-bee" transform="translate(16 -84) rotate(160) scale(.62)"/></g>
+          <g class="p-bees"><use href="#rm-bee" transform="translate(190 172) rotate(26) scale(1.150)"/><use href="#rm-bee" transform="translate(330 146) rotate(-24) scale(1.150)"/><use href="#rm-bee" transform="translate(406 142) rotate(-30) scale(1)"/><use class="p-one" href="#rm-bee" transform="translate(262 196) rotate(-160) scale(.8)"/></g>
+          <!-- Long grass and flowers in front -->
+          <g class="p-low"><path d="M0 372Q150 352 320 374T640 364V420H0Z" fill="#6f8f3b"/><path d="M0 396Q180 378 360 398T640 390V420H0Z" fill="#5c7c30"/>
+          <use href="#rm-tuft" x="132" y="392"/><use href="#rm-tuft" x="236" y="386"/><use href="#rm-tuft" x="330" y="394"/><use href="#rm-tuft" x="432" y="390"/><use href="#rm-tuft" x="516" y="396"/><use href="#rm-tuft" x="60" y="388"/><use href="#rm-tuft" x="596" y="388"/>
+          <g fill="none" stroke="#5f7f34" stroke-width="2.500"><path d="M160 402Q158 384 152 372M290 404Q292 386 288 374M382 404Q384 388 392 376M452 402Q450 386 444 376"/></g>
+          <use href="#rm-daisy" transform="translate(152 370) scale(1.300)"/><use href="#rm-daisy" transform="translate(288 372) scale(1.300)"/><use href="#rm-daisy" transform="translate(444 374) scale(1.200)"/><g fill="#e2593f"><path id="rm-poppy" d="M380 378Q374 364 386 362 392 358 398 362 410 364 404 378 392 386 380 378Z"/><use href="#rm-poppy" x="-180" y="12"/><use href="#rm-poppy" x="104" y="8"/></g><g fill="#3a2516"><circle cx="392" cy="372" r="3.500"/><circle cx="212" cy="384" r="3.500"/><circle cx="496" cy="380" r="3.500"/></g><use href="#rm-apple" transform="translate(336 382) rotate(24) scale(.9)"/></g>
+        </symbol>
+        <!-- One flower twice: as people see it on the left, as bees see it on the right -->
+        <g id="rm-petals"><ellipse id="rm-p1" cx="40" cy="19" rx="9.500" ry="16"/><use href="#rm-p1" transform="rotate(45 40 40)"/><use href="#rm-p1" transform="rotate(90 40 40)"/><use href="#rm-p1" transform="rotate(135 40 40)"/><use href="#rm-p1" transform="rotate(180 40 40)"/><use href="#rm-p1" transform="rotate(225 40 40)"/><use href="#rm-p1" transform="rotate(270 40 40)"/><use href="#rm-p1" transform="rotate(315 40 40)"/></g>
+        <clipPath id="rm-lh"><path d="M0 0H40V80H0Z"/></clipPath><clipPath id="rm-rh"><path d="M40 0H80V80H40Z"/></clipPath>
+        <symbol id="rm-see" viewBox="0 0 80 80" preserveAspectRatio="xMidYMid slice"><path fill="#8fb554" d="M0 0H40V80H0Z"/><path fill="#33295c" d="M40 0H80V80H40Z"/><g clip-path="url(#rm-lh)"><use href="#rm-petals" fill="#fbd043" stroke="#d99a1f" stroke-width="1.200"/><circle cx="40" cy="40" r="10" fill="#c9761d"/></g><g clip-path="url(#rm-rh)"><use href="#rm-petals" fill="#dcd3ff" stroke="#8d7fd0" stroke-width="1.200"/><circle cx="40" cy="40" r="20" fill="#a0287e" opacity=".8"/><circle cx="40" cy="40" r="10" fill="#2a1238"/></g><path d="M40 0V80" stroke="#fffaf0" stroke-width="2.500"/></symbol>
+        <symbol id="rm-sow" viewBox="0 0 80 80" preserveAspectRatio="xMinYMid slice"><path fill="#bfe0e2" d="M0 0H80V56H0Z"/><circle cx="62" cy="16" r="9" fill="#fff3cf"/><path fill="#7a4e2f" d="M0 54Q20 46 40 52T80 50V80H0Z"/><path fill="#5d3920" d="M0 64Q24 58 46 64T80 62V80H0Z"/><path d="M29 54Q30 40 28 30" fill="none" stroke="#5a8a36" stroke-width="4" stroke-linecap="round"/><path d="M28 33Q12 34 9 20 25 17 28 33Z" fill="#7fb049"/><path d="M28 31Q30 14 46 16 45 32 28 31Z" fill="#9cc85c"/><path d="M57 34 66 32 72 60Q66 72 62 74 57 68 54 62Z" fill="#c9d2d3"/><path d="M61 33 66 32 72 60Q66 72 62 74Z" fill="#98a6a8"/><path d="M59 34 57 24 62 23 64 33Z" fill="#7d8a8c"/><path d="M55 24 52 9Q52 4 57 3T63 7L65 22Z" fill="#df6e4c"/></symbol>
+      </defs></svg>
+      <article class="page">
+        <div class="pic"><svg viewBox="0 0 522 420" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><use href="#rm-scene" width="640" height="420"/></svg></div>
+        <div class="col">
+          <i class="sheet"></i><i class="to"></i><i class="arrow"></i>
+          <div class="head"><p class="kick"><svg viewBox="-13 -19 32 27" aria-hidden="true"><use href="#rm-bee"/></svg>Notes from the Hive</p><p class="ttl">Forty thousand housemates</p></div>
+          <div class="story">
+            <p class="ghost" aria-hidden="true"></p>
+            <p class="text" id="story" tabindex="-1">By June, some forty thousand bees share a box no bigger than a bedside table. <span class="c2">It should be chaos. </span>Instead it hums along like a good kitchen. The youngest bees clean, the next in age feed the brood, and only the oldest fly out for flowers. <span class="c3">One that finds a tree in bloom comes home and dances the directions: which way to go, and how far. </span><span class="c1">On cold nights they huddle around the nursery and shiver, until it is as warm as you are. </span>I lift the lid once a week, call it an inspection, and mostly just look. In all these years, not one has looked back.</p>
+            <span class="dots" aria-hidden="true">…</span>
+            <i class="fade"></i><i class="frame"></i>
+          </div>
+          <div class="below">
+            <button class="more" type="button" aria-expanded="false" aria-controls="story"><b><span class="rest">Read the rest</span><span class="less" aria-hidden="true">Show less</span></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+            <div class="cards">
+              <div class="card"><svg aria-hidden="true"><use href="#rm-see"/></svg><div><strong>What bees see</strong><p>Colors we cannot</p></div></div>
+              <div class="card"><svg aria-hidden="true"><use href="#rm-sow"/></svg><div><strong>Plant this in March</strong><p>Flowers by June</p></div></div>
+            </div>
+            <p class="foot"><span>The bee issue</span><span>Page 23</span></p>
+          </div>
+        </div>
+        <svg class="ptr" viewBox="0 0 22 26" aria-hidden="true"><path d="M3 2v18.500l4.800-4.300 3.100 7.300 3.600-1.500-3.100-7.200H18Z" fill="#1c1510" stroke="#fff" stroke-width="1.800" stroke-linejoin="round"/></svg>
+      </article>
+      <p class="cap in" id="c-hid" data-hb-caption aria-hidden="true">Hidden, but already here</p>
+      <p class="cap in" id="c-fade" data-hb-caption aria-hidden="true">The fade: a layer on top</p>
+      <p class="cap in" id="c-far" data-hb-caption aria-hidden="true">Everything below moves this far</p>
+      <p class="cap half" id="c-one" data-hb-caption aria-hidden="true">Cut off</p>
+      <p class="cap half" id="c-two" data-hb-caption aria-hidden="true">Fades out</p>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the whole text is there from the start, and the fade is a layer on top of its last lines. Press the button: the hidden part shows, and everything below it moves down.</p>
+      <p data-hb-for="compare" hidden>Cut off: the last line is sliced through, so the text looks broken; Fades out: the last lines sink into the paper, so you know there is more. Press a button, or Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then press the button again or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="show-lbl">How much shows at first</p>
+        <div class="seg" id="show-seg" role="group" aria-labelledby="show-lbl">
+          <button type="button" data-n="2" aria-pressed="false">Two lines</button>
+          <button type="button" data-n="4" class="on" aria-pressed="true">Four lines</button>
+          <button type="button" data-n="6" aria-pressed="false">Six lines</button>
+        </div>
+        <p class="hb-hint">Enough to make people curious, not the whole story.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="end-lbl">How the text ends</p>
+        <div class="seg" id="end-seg" role="group" aria-labelledby="end-lbl">
+          <button type="button" data-end="short" aria-pressed="false">A short fade</button>
+          <button type="button" data-end="long" class="on" aria-pressed="true">A long fade</button>
+          <button type="button" data-end="dots" aria-pressed="false">Three dots</button>
+        </div>
+        <p class="hb-hint">What tells people that there is more.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="how-lbl">How it opens</p>
+        <div class="seg" id="how-seg" role="group" aria-labelledby="how-lbl">
+          <button type="button" data-how="unroll" class="on" aria-pressed="true">Unrolls</button>
+          <button type="button" data-how="lines" aria-pressed="false">Line by line</button>
+          <button type="button" data-how="once" aria-pressed="false">All at once</button>
+        </div>
+        <p class="hb-hint">How the hidden lines appear while the cards move down.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>The button turns into Show less</span><input class="hb-switch" type="checkbox" role="switch" id="turn-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">Off: it goes away once the text is open. Show me starts over.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a read-more fade to [the long text on your page]. Show the first lines, and end them as the settings choose, so it is clear there is more. Put a button under them that says Read the rest. When pressed, the hidden lines appear as the settings choose, while everything below slides down, slowing softly at the end. The words never move. If the settings turn the button into Show less, it closes the text and brings the visitor back to its start; if not, it goes away. Keep the whole text in the page for search engines and screen readers, and tell them whether it is open. Use transforms and fades, never changing heights. With reduced motion turned on, open it at once. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A read-more fade shows the first lines of a long text and lets the last of them sink into the page, so it is clear that there is more. A button on the fade uncovers the rest: the text appears downward, and everything below it moves down as one. The words never move, and the whole text is on the page from the start.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Articles</li><li>Reviews</li><li>Product descriptions</li><li>Comments</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Short text</li><li>Rules people must read</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../accordion/"><b>Accordion Open/Close</b><span>A stack of questions that each open to an answer</span></a><a class="hb-rel" href="../../05-text-typography/text-clip-path-reveal/"><b>Text Clip-Path Reveal</b><span>Uncovers a text from an edge when it arrives</span></a><a class="hb-rel" href="../../02-entrance-and-exit/curtain-reveal/"><b>Curtain Reveal</b><span>Panels move aside and show what was behind them</span></a><a class="hb-rel" href="../mega-menu/"><b>Mega Menu</b><span>A wide panel that opens under a word in the menu</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $=s=>document.querySelector(s),stage=$('.stage'),page=$('.page'),more=$('.more'),story=$('#story'),slowTog=$('#slow-tog'),turnTog=$('#turn-tog');
+  const reduceMQ=matchMedia('(prefers-reduced-motion: reduce)'),slimMQ=matchMedia('(max-width:600px)'),sideMQ=matchMedia('(max-height:500px)');
+  const cHid=$('#c-hid'),cFade=$('#c-fade'),cFar=$('#c-far'),cOne=$('#c-one'),cTwo=$('#c-two');
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),smooth=v=>{v=clamp(v,0,1);return v*v*(3-2*v)};
+  const parts=el=>{const q=s=>el.querySelector(s);return{el,col:q('.col'),text:q('.text'),fade:q('.fade'),dots:q('.dots'),below:q('.below'),more:q('.more'),ptr:q('.ptr')}};
+  const real=parts(page);
+  let mode='normal',twin=null,show=4,end='long',how='unroll',open=false;
+  // p: how far the text is open, 0 to 1. carry: what a new setting left to glide away. Both are springs: x where it is, v its speed.
+  // clock: the time since the text began to open, for the lines that appear by themselves; the fade then dissolves where it is (veil).
+  // soft: the short fade of reduced motion.
+  const p={x:0,v:0},carry={x:0,v:0,edge:0,below:0,fade:1,was:''};
+  let clock=9,lines=[],soft=1,veil=1,ptr={x:0,y:0,on:false},tween=null,raf=0,lastT=null,runId=0,plan=[],pause=0;
+  // The measured page, in px: the line height, the height that shows (cut), the whole text (full), the gaps under each, and how far
+  // everything below moves (far). beat: the time from one line to the next
+  const g={lh:24,cut:0,full:0,shut:0,wide:0,far:0,fade:0,top:0,btn:[0,0]};
+  const worlds=()=>mode==='compare'?[twin,real]:[real];
+  const set=(k,v)=>stage.style.setProperty('--'+k,typeof v==='number'?Math.round(v*2)/2+'px':v);
+
+  // The biggest letters, and the most sentences, with which the open text and its button still fit the box
+  function fit(H,below){
+    const sizes=mode==='normal'?[[16,24],[15,22],[14,20],[13.5,19],[13,18]]:slimMQ.matches?[[14,20],[13.5,19],[13,18],[12.5,17],[12,16]]:[[15.5,22],[15,21],[14,20],[13.5,19],[13,18],[12.5,17]];
+    const room=H-story.parentNode.offsetTop-below;
+    for(const [fs,lh] of sizes)for(let cut=0;cut<4;cut++){
+      set('fs',fs);set('lh',lh);g.lh=lh;stage.classList.remove('s1','s2','s3');if(cut)stage.classList.add('s'+cut);
+      g.full=real.text.offsetHeight;
+      if(g.full<=room&&(g.full>=(H<300?7:8)*lh||fs===sizes[sizes.length-1][0]))return;
+    }
+  }
+  function measure(){
+    const W=stage.clientWidth,H=stage.clientHeight,slim=slimMQ.matches,inside=mode==='inside',compare=mode==='compare';if(!W||!H)return;
+    stage.classList.toggle('low',H<300);stage.classList.toggle('end-dots',end==='dots');stage.classList.toggle('how-lines',how==='lines');
+    for(const f of worlds()){const s=f.el.style,w=(W-4)/2;Object.assign(s,compare?{left:(f===real?W-w:0)+'px',right:'auto',width:w+'px',top:'28px'}:{left:'',right:'',width:'',top:''})}
+    const h=real.col.offsetHeight,bh=slim||sideMQ.matches?44:H<330?34:38,tight=W<860,pile=inside&&tight&&!slim&&H<300,tw=inside?W*(slim?.555:tight?.4:.43):0;
+    stage.classList.toggle('pile',pile);set('bh',bh);set('tw',inside?tw:'auto');
+    if(inside){set('pull',W*(slim?.035:.04));set('gx',W*(slim?.625:tight?.46:.55));set('gw',W*(slim?.3:tight?.26:.28))}
+    let ch=pile?26:slim?(inside?38:compare?122:62):H<300&&inside?36:H<330?44:inside?54:compare?clamp(H*.2,44,86):clamp(H*.24,72,104);set('ch',ch);
+    const group=bh+10+ch+(slim?ch+6:0);
+    fit(h,inside?group+(H<300?14:20):bh+(H<300?12:22));
+    // For the fade the cut goes through the middle of the next line, which it hides; for the dots, and in See inside, it is clean under a line
+    const lh=g.lh,dots=end==='dots',n=Math.min(show,Math.round(g.full/lh)-2);
+    g.cut=Math.round((dots||inside?n:n+.5)*lh);g.shut=dots||compare?8:4-bh/2+(inside?lh/2:0);g.beat=clamp(.9*lh/(g.full-g.cut),.09,.14);g.wide=turnTog.checked?12:10-bh;g.far=g.full+g.wide-g.cut-g.shut;
+    g.fade=lh*(end==='short'?(inside?1:1.35):inside?Math.min(3,n):clamp(n*.7+.5,2.4,3.1));g.run=g.full-g.cut+(dots?0:g.fade); // the fade runs on until it has left the text
+    set('cut',g.cut);set('full',g.full);set('fh',g.fade);place();
+    g.top=story.parentNode.offsetTop;
+    // Open, the cards run past the edge of the box: they get a little lower where it would slice through a title
+    const card=real.el.querySelector('.card+.card'),name=card.querySelector('strong'),a=name.offsetTop-card.offsetTop,b=a+name.offsetHeight+4,seen=h-g.top-g.full-g.wide-bh-14;
+    if(!inside&&seen>a+2&&seen<b&&ch-2*(b-seen)>name.offsetHeight+14)set('ch',ch-=2*(b-seen));
+    else if(!inside&&seen>a+2&&seen<b){g.wide+=seen-a-2;g.far+=seen-a-2;place()} // no room to get lower: the cards go down a little further
+    stage.classList.toggle('no-foot',g.top+g.cut+g.shut+bh+ch+50>h); // half a line at the edge of the box is no page number
+    const bx=real.col.offsetLeft+real.below.offsetLeft+real.more.offsetLeft+real.more.offsetWidth/2;g.btn=[bx,real.col.offsetTop+g.top+g.cut+g.shut+bh/2];
+    if(dots)dotsAt();
+    if(inside)layers(W,H,slim,tw,group);
+    if(compare)for(const [c,x] of [[cOne,0],[cTwo,(W+4)/2]])c.style.transform=`translate(${x+4}px,3px)`;
+    draw();
+  }
+  // The three dots stand after the last word that leaves room for them on the last line; their paper covers the rest of the line
+  function dotsAt(){
+    const box=real.text.getBoundingClientRect(),y=(Math.round(g.cut/g.lh)-.5)*g.lh,walk=document.createTreeWalker(real.text,4),r=document.createRange();let x=0;
+    for(let n;n=walk.nextNode();)for(const w of n.data.matchAll(/\S+/g)){
+      r.setStart(n,w.index);r.setEnd(n,w.index+w[0].replace(/[.,;:]+$/,'').length);const b=r.getClientRects()[0];
+      if(b&&b.top-box.top<y&&b.bottom-box.top>y&&b.right-box.left<box.width-g.lh*.8)x=b.right-box.left;
+    }
+    set('dx',x);set('dy',g.cut-g.lh);
+  }
+  // Closed or open, the layout is set at once; only transforms, a clip and fades then show the way there
+  function place(){
+    set('gap',open?g.wide:g.shut);
+    for(const f of worlds())f.el.classList.toggle('open',open);
+  }
+  // See inside: the sheet, the frame around the hidden part, where the lower layer stands now and then, the arrow and the names
+  function layers(W,H,slim,tw,group){
+    const x=real.col.offsetLeft+(slim?14:26),y=g.top+g.cut+g.shut,gx=x+parseFloat(stage.style.getPropertyValue('--gx')),gw=parseFloat(stage.style.getPropertyValue('--gw')),q=s=>page.querySelector(s).style;
+    set('sh',g.top+g.full+(slim?0:2));set('ft',g.cut);set('gh',group);
+    q('.to').top=y+g.far+'px';
+    Object.assign(q('.arrow'),{left:(slim?gx-9:gx+gw+16)+'px',top:y+4+'px',height:g.far-6+'px'});
+    const put=(c,cx,cy,w)=>{c.style.maxWidth=w?w+'px':'none';c.style.transform=`translate(${cx}px,${cy}px)`},bottom=g.top+g.full;
+    cFade.textContent=end==='dots'?'The dots: a patch on top':'The fade: a layer on top';
+    if(slim){put(cHid,6,bottom+8,tw+16);put(cFade,gx-4,Math.max(3,y-42),W-gx);put(cFar,0,0,gx-20);put(cFar,gx-14-cFar.offsetWidth,bottom+38,gx-20)}
+    else{put(cHid,x-12,bottom+10);put(cFade,x+tw+W*.04+8,g.top+g.cut-(end==='dots'?g.lh+3:g.fade+8));put(cFar,gx+gw+28,y+g.far/2-26,W-gx-gw-32)}
+  }
+
+  // Everything on screen comes from p: the edge of the text, the fade that stands on it, and the way of all that is below
+  function draw(){
+    const q=p.x,c=carry.x,edge=g.cut+g.run*q+carry.edge*c,down=g.far*q+carry.below*c,rest=open?g.far:0,gone=turnTog.checked?0:smooth(q/.35),room=g.cut+g.shut+down-g.wide*gone,dots=end==='dots',was=carry.was;
+    const lift=smooth((1-q)/(mode==='inside'?.45:.08))*smooth(veil)*(open||!reduceMQ.matches?1:soft);
+    for(const f of worlds()){
+      const cut=dots?g.cut-g.lh*.45:g.cut,e=f===twin?cut+(how==='unroll'?(g.full-cut)*q:(room+g.lh-cut)*Math.min(1,q*5))+carry.edge*c:edge;
+      f.text.style.clipPath=q>=1&&!c?'none':`inset(-4px -6px ${Math.max(-4,g.full-(dots&&how==='unroll'&&f!==twin&&q>0?Math.ceil(e/g.lh-.02)*g.lh:e))}px -6px)`; // with the dots a new line comes in whole, never sliced
+      f.fade.style.transform=`translateY(${e-g.fade+(mode==='inside'?0:2)}px) scaleY(${1+(carry.fade-1)*c})`;
+      f.fade.style.opacity=lift*(dots?(was==='dots'?0:c):was==='dots'?1-c:1);
+      f.dots.style.opacity=(1-smooth(q/.25))*(1-c);
+      f.below.style.transform=`translateY(${down-rest}px)`;f.below.style.opacity=soft;
+      mask(f.text,how==='unroll'?(dots?e:1e4):room,q,f===twin&&!dots);
+      f.more.style.opacity=1-gone;f.more.style.visibility=gone>=1?'hidden':'';
+      f.ptr.classList.toggle('on',ptr.on);f.ptr.style.transform=`translate(${ptr.x-3}px,${ptr.y-2}px)`;
+    }
+    if(mode==='inside'){cHid.style.opacity=1-smooth(q/.3);cFade.style.opacity=dots?1-smooth(q/.25):(1-smooth(q/.3))*smooth(veil)}
+  }
+  // Each hidden line has its own strength: all are there from the start when the text unrolls, else they come one by one or together,
+  // and none before the button has made room for it
+  function mask(el,edge,q,hard){
+    const lh=g.lh,from=hard?g.cut:Math.floor(g.cut/lh+.01)*lh;let stops='',plain=true;
+    if(q>0)for(let i=Math.floor(from/lh+.01),y=from;y<g.full-1;i++){
+      const a=(lines[i]??1)*clamp((edge-i*lh)/lh,0,1),b=(i+1)*lh;if(a<.996)plain=false;
+      stops+=`,rgba(0,0,0,${a.toFixed(3)}) ${y}px,rgba(0,0,0,${a.toFixed(3)}) ${b}px`;y=b;
+    }
+    el.style.webkitMaskImage=el.style.maskImage=plain?'none':`linear-gradient(#000 ${from}px${stops})`;
+  }
+  function strengths(){
+    const first=Math.floor(g.cut/g.lh+.01),n=Math.round(g.full/g.lh);let done=true;
+    for(let i=first;i<n;i++){
+      const a=reduceMQ.matches?soft:how==='lines'?smooth((clock-.1-(i-first)*g.beat)/g.beat/1.3):smooth((clock-.1)/.55);
+      lines[i]=Math.max(lines[i]??0,a);if(lines[i]<1)done=false;
+    }
+    return done;
+  }
+
+  // One frame loop, by the time that passed (a third of it in slow motion). The springs slow down softly, never swing past their goal
+  // and turn around at any moment; under reduced motion they jump and a short fade covers the change.
+  function spring(s,to,speed,dt){const d=s.x-to,e=Math.exp(-speed*dt),t=(s.v+speed*d)*dt;s.x=to+(d+t)*e;s.v=(s.v-speed*t)*e}
+  const moving=()=>raf!==0;
+  function step(ts){
+    const dt=(lastT===null?1000/60:Math.min(ts-lastT,50))/1000/(slowTog.checked?3:1),to=open?1:0,px=Math.max(1,g.far);lastT=ts;raf=0;
+    let busy=false;
+    if(tween){const t=tween.t=reduceMQ.matches?1:Math.min(1,tween.t+dt/tween.s),e=t*t*t*(t*(t*6-15)+10);ptr.x=tween.a[0]+(tween.b[0]-tween.a[0])*e;ptr.y=tween.a[1]+(tween.b[1]-tween.a[1])*e;if(t>=1)tween=null;else busy=true}
+    if(reduceMQ.matches){p.x=to;p.v=0;carry.x=0;soft=Math.min(1,soft+dt/.22);if(soft<1)busy=true}
+    else{
+      spring(p,to,open?({unroll:7.6,lines:4.7/(.14+g.beat*(g.full-g.cut)/g.lh),once:9}[how]):10.5,dt);spring(carry,0,11,dt);soft=1;
+      if(Math.abs(p.x-to)*px<.25&&Math.abs(p.v)*px<6){p.x=to;p.v=0}else busy=true;
+      if(carry.x<.004){carry.x=carry.v=0;carry.was=''}else busy=true;
+    }
+    clock+=dt;if(open&&!strengths())busy=true;
+    veil=reduceMQ.matches?1:clamp(veil+(open&&how!=='unroll'?-dt:dt)/.2,0,1);if(!open&&veil<1)busy=true;
+    draw();if(busy)raf=requestAnimationFrame(step);else lastT=null;
+  }
+  const kick=()=>{if(!raf){lastT=null;raf=requestAnimationFrame(step)}};
+  document.addEventListener('visibilitychange',()=>{lastT=null});
+
+  // The button: it says whether the text is open, and the same button closes it. at: without any movement
+  function turn(to,at){
+    if(to&&!open){
+      const edge=g.cut+g.run*p.x;clock=0;
+      for(let i=0;i<40;i++)lines[i]=how==='unroll'&&!reduceMQ.matches||(i+.6)*g.lh<edge&&p.x>0?1:0;
+    }
+    if(to!==open&&reduceMQ.matches)soft=0;
+    open=to;more.setAttribute('aria-expanded',String(to));
+    const [on,off]=to?['.less','.rest']:['.rest','.less'];more.querySelector(on).removeAttribute('aria-hidden');more.querySelector(off).setAttribute('aria-hidden','true');
+    place();
+    if(at){p.x=to?1:0;p.v=carry.x=carry.v=0;soft=veil=1;clock=9;lines=[]}
+    draw();kick();
+  }
+  more.addEventListener('click',e=>{
+    turn(!open);if(!e.isTrusted)return;
+    // A button that goes away hands the keyboard to the text it opened; closing brings the start of the text back into the window
+    if(open&&!turnTog.checked&&e.detail===0)story.focus({preventScroll:true});
+    const top=page.getBoundingClientRect().top;if(!open&&top<56)scrollBy({top:top-70,behavior:reduceMQ.matches?'auto':'smooth'});
+  });
+  more.addEventListener('keydown',e=>{if(e.repeat)e.preventDefault()}); // a key held down is one press
+
+  // Show me: a drawn pointer presses the button, waits, follows it to the end of the text and presses it again. A pause waits on a timer
+  // and starts when the movement before it is over, however slow.
+  const at=()=>[g.btn[0]+g.lh*.9,g.btn[1]+6+(open?g.far:0)],running=()=>runId!==0;
+  function stopRun(){clearTimeout(runId);runId=0;plan=[];pause=0;tween=null;ptr.on=false;page.querySelector('.more').classList.remove('down');twin?.more.classList.remove('down')}
+  function glide(to,s){tween={t:0,s,a:[ptr.x,ptr.y],b:to};kick()}
+  const push=down=>worlds().forEach(f=>f.more.classList.toggle('down',down));
+  function next(){
+    if(moving()){runId=setTimeout(next,30);return}
+    if(pause){runId=setTimeout(next,pause);pause=0;return}
+    const go=plan.shift();if(!go){runId=0;draw();return}
+    runId=setTimeout(next,30);pause=go[1];go[0]();
+  }
+  $('#btn-demo').addEventListener('click',()=>{
+    stopRun();if(open)turn(false);
+    const press=[()=>push(true),130],let_go=[()=>{push(false);turn(!open)},0];
+    plan=[[()=>{const b=at();ptr={x:b[0]+g.lh*3.4,y:b[1]+g.lh*2,on:true};glide(b,.5)},120],press,let_go];
+    if(turnTog.checked)plan.push([()=>glide(at(),.45),reduceMQ.matches?1600:450],press,let_go);
+    else plan.push([()=>{ptr.on=false;draw()},1600],[()=>turn(false),0]);
+    plan.push([()=>{ptr.on=false;draw()},0]);
+    runId=setTimeout(next,0);
+  });
+  document.addEventListener('hb:input',()=>{if(running()){stopRun();draw()}});
+  stage.addEventListener('focusin',e=>{if(e.isTrusted&&running()){stopRun();draw()}});
+
+  // Compare's first half: a copy of the page, made once, without its picture, ids or focus. A press on its button presses the real one.
+  function makeTwin(){
+    const el=page.cloneNode(true);el.classList.add('twin');el.inert=true;el.setAttribute('aria-hidden','true');el.querySelector('.pic').remove();
+    el.querySelectorAll('[id],[tabindex],[aria-controls],[aria-expanded]').forEach(n=>['id','tabindex','aria-controls','aria-expanded'].forEach(a=>n.removeAttribute(a)));
+    stage.insertBefore(el,page);twin=parts(el);
+  }
+  const onTwin=e=>{if(mode!=='compare'||open&&!turnTog.checked)return false;const b=twin.more.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom};
+  stage.addEventListener('click',e=>{if(e.isTrusted&&onTwin(e))turn(!open)});
+  stage.addEventListener('pointermove',e=>{stage.style.cursor=onTwin(e)?'pointer':''});
+
+  // A mode shows the page as it stands: closed after a run, open if the visitor opened it. A view that stands still starts closed,
+  // where there is something to see
+  document.addEventListener('hb:mode',e=>{
+    const run=running();stopRun();mode=e.detail.mode;if(mode==='compare'&&!twin)makeTwin();
+    page.querySelector('.ghost').innerHTML=mode==='inside'?story.innerHTML:'';
+    turn(open&&!run&&!(mode!=='normal'&&reduceMQ.matches),true);measure();notes();
+  });
+  const say=(el,s)=>{if(el.textContent!==s)el.textContent=s};
+  function notes(){
+    const dots=end==='dots';say($('#help'),`Press Read the rest to open the story,${turnTog.checked?' and press again to close it,':''} or press Show me.`);
+    say(cTwo,dots?'Ends in dots':'Fades out');
+    say($('[data-hb-for="inside"]'),`Inside, the whole text is there from the start, and ${dots?'the dots are a patch on top of its last line':'the fade is a layer on top of its last lines'}. Press the button: the hidden part shows, and everything below it moves down.`);
+    say($('[data-hb-for="compare"]'),`Cut off: the last line is sliced through, so the text looks broken; ${dots?'Ends in dots: the last line ends cleanly':'Fades out: the last lines sink into the paper'}, so you know there is more. Press a button, or Show me.`);
+  }
+  new ResizeObserver(()=>{measure()}).observe(stage);
+  document.fonts?.ready.then(measure);
+
+  // A setting starts the page over: an open text closes, and edge, button and cards glide from where they are to their new place
+  function changed(pick){
+    if(running())stopRun();
+    const was=end,edge=g.cut+g.run*p.x+carry.edge*carry.x,below=g.cut+g.shut+g.far*p.x+carry.below*carry.x,fade=g.fade;
+    pick();if(reduceMQ.matches)p.x=0;turn(false);measure();
+    Object.assign(carry,{x:1,v:0,edge:edge-g.cut-g.run*p.x,below:below-g.cut-g.shut-g.far*p.x,fade:fade/g.fade,was});
+    if(reduceMQ.matches)carry.x=0;draw();kick();notes();
+  }
+  function choices(id,pick){
+    const buttons=document.querySelectorAll('#'+id+' button');
+    buttons.forEach(b=>b.addEventListener('click',()=>{
+      buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});
+      changed(()=>pick(b.dataset));
+    }));
+  }
+  choices('show-seg',d=>{show=+d.n});
+  choices('end-seg',d=>{end=d.end});
+  choices('how-seg',d=>{how=d.how});
+  turnTog.addEventListener('change',()=>changed(()=>{}));
+  slowTog.addEventListener('change',()=>set('t',slowTog.checked?'3':'1'));
+  measure();
+</script>
+</body>
+</html>

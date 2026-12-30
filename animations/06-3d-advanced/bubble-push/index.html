@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bubble Push: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="One bubble grows and pushes the others away. Best for picking topics. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/bubble-push/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Bubble Push: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="One bubble grows and pushes the others away. Best for picking topics. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/bubble-push/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Bubble Push: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="One bubble grows and pushes the others away. Best for picking topics. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Bubble Push", "name": "Bubble Push", "description": "One bubble grows and pushes the others away. Best for picking topics. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/bubble-push/", "inLanguage": "en", "articleSection": "3D & Advanced", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, 3D & Advanced, Bubble Push"}</script>
+  <style>
+    :root{--ui-accent:#3fd6c4;--dark:#2a1030;--cream:#fff3df;--sun:#ffcf45;--push:#ffd45c}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{--sp:1;position:relative;overflow:hidden;background:radial-gradient(ellipse 70% 90% at 62% 42%,#54285f,#381844 58%,#260e30);-webkit-user-select:none;user-select:none}
+    @media(max-width:600px){.stage{--hb-stage-h-phone:400px}}
+    /* The question: beside the bubbles where there is room, above them where there is not */
+    .ask{position:absolute;left:clamp(26px,3.4%,38px);top:50%;width:214px;transform:translateY(-50%);color:var(--cream);font:800 37px/1.04 var(--hb-font);letter-spacing:-.025em;text-wrap:balance}
+    .ask b{color:var(--sun);font-weight:800}
+    .stage.top .ask{left:0;top:0;width:100%;transform:none;padding:12px 10px 0;text-align:center;font-size:clamp(19px,2.9vw,26px);line-height:1.1;letter-spacing:-.015em}
+    .scene{position:absolute;inset:0;touch-action:pan-y}
+    /* A bubble is as large as it can grow (--d) and shown smaller, so its picture and its words stay sharp at every size */
+    .b{position:absolute;left:0;top:0;width:var(--d);height:var(--d);border:0;border-radius:50%;background:none;color:var(--dark);font-family:var(--hb-font);text-align:center;cursor:pointer;
+      box-shadow:0 calc(var(--d)*.06) calc(var(--d)*.12) rgba(18,3,26,.42);-webkit-tap-highlight-color:transparent;will-change:transform}
+    .b.lit{color:var(--cream)}
+    .b svg{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+    /* Light from the top left, a darker edge at the bottom right, and the ring for a mouse or the keyboard */
+    .b::before{content:"";position:absolute;inset:0;z-index:1;border-radius:50%;background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.2),rgba(255,255,255,0) 44%),radial-gradient(circle at 42% 38%,rgba(42,16,48,0) 62%,rgba(42,16,48,.26) 100%)}
+    .b::after{content:"";position:absolute;inset:0;z-index:1;border-radius:50%;border:calc(3px*var(--up)) solid #fff;opacity:0;transition:opacity .15s}
+    @media(hover:hover){.b:hover::after,.b.hov::after{opacity:.75}}
+    .hb-page .stage .b:focus-visible{outline:calc(3px*var(--up)) solid #fff;outline-offset:calc(2px*var(--up))}
+    /* The gentle drift: the whole group sways, and each bubble a little on its own */
+    @keyframes sway{30%{translate:7px -3px}68%{translate:-6px 4px}}
+    @keyframes own{33%{translate:var(--own) calc(var(--own)*-.6)}66%{translate:calc(var(--own)*-.8) calc(var(--own)*.8)}}
+    .adrift .scene{animation:sway 9s ease-in-out infinite}.adrift .b{animation:own var(--w) ease-in-out infinite}.adrift .b:nth-child(even){animation-direction:reverse}
+    .stage.still .scene,.stage.still .b{animation-play-state:paused}
+    .stage[data-hb-mode="inside"] .b,.stage[data-hb-mode="compare"] .b{animation:none}
+    .n,.l{position:absolute;left:0;right:0;z-index:2;line-height:1;white-space:nowrap}
+    .n{top:73%;margin-top:-.5em;font-weight:800;font-size:var(--n);letter-spacing:-.015em}
+    .l{top:85%;margin-top:-.55em;font-weight:600;font-size:var(--l);line-height:1.12;opacity:0;visibility:hidden;transform:translateY(-.5em);transition:opacity calc(.16s*var(--sp)),transform calc(.32s*var(--sp)),visibility 0s calc(.16s*var(--sp))}
+    .b.big .l{opacity:1;visibility:visible;transform:none;transition-delay:calc(.12s*var(--sp)),calc(.08s*var(--sp)),0s}
+    .b.two .l i{display:none}.l i{font-style:normal}
+    .ptr{position:absolute;left:0;top:0;width:22px;height:26px;z-index:60;opacity:0;pointer-events:none;transition:opacity .18s}
+    .ptr path{transform-origin:3px 2px;transition:transform .12s}.ptr.on{opacity:1}.ptr.dn path{transform:scale(.78)}
+    /* See inside and Compare */
+    .marks,.key,.half,.mid{display:none}
+    .marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+    .cap{padding:4px 10px;border-radius:9px;background:rgba(20,6,28,.92);color:#f8f1f7;font:600 13px/1.25 var(--hb-font);white-space:nowrap;pointer-events:none}
+    .stage[data-hb-mode="inside"] .marks{display:block}
+    .stage[data-hb-mode="inside"] .b>svg,.stage[data-hb-mode="inside"] .b::before{opacity:.3}
+    .stage[data-hb-mode="inside"] .n,.stage[data-hb-mode="inside"] .b .l{opacity:0}
+    .stage[data-hb-mode="inside"] .b{box-shadow:none}
+    .stage[data-hb-mode="inside"] .ask,.stage[data-hb-mode="compare"] .ask{display:none}
+    .stage[data-hb-mode="inside"] .key{position:absolute;left:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;gap:12px;pointer-events:none;z-index:41}
+    .key .cap{display:flex;align-items:center;gap:8px;padding-left:7px}.key svg{width:30px;height:18px;flex:none;overflow:visible}
+    .stage.top .key{left:6px;right:6px;top:8px;transform:none;flex-flow:row wrap;justify-content:center;gap:5px 6px}
+    .stage[data-hb-mode="compare"] .half{display:block;position:absolute;top:7px;left:25%;transform:translateX(-50%);z-index:41}.stage[data-hb-mode="compare"] .half.second{left:75%}
+    .stage[data-hb-mode="compare"] .mid{display:block;position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,243,223,.26)}
+    @media(max-width:600px),(max-height:500px){.cap{font-size:12px;padding:3px 8px}.key .cap{gap:5px;padding-left:5px}.key svg{width:25px;height:15px}.ptr{width:18px;height:21px}}
+    @media(prefers-reduced-motion:reduce){.b{will-change:auto}.adrift .scene,.adrift .b{animation:none}.l,.b.big .l,.ptr,.ptr path,.b::after{transition:none}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../floating-pictures/" rel="prev" aria-label="Previous: Floating Pictures"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Floating Pictures</span></a><a href="../dot-globe/" rel="next" aria-label="Next: Dot Globe"><span><span class="hb-dir">Next: </span>Dot Globe</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">06.32 · 3D &amp; Advanced</p>
+    <h1>Bubble Push</h1>
+    <p class="hb-lede">One bubble grows and pushes the others away. Best for picking topics.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Click it</h2><p>Click or tap a bubble to make it grow, drag one through the others, or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="d-swim" viewBox="0 0 200 200"><!-- the lake lane from above -->
+      <path fill="#22b8c8" d="M0 0h200v200H0z"/><path fill="#17a3b6" d="M0 0h200v24H0zM0 122h200v78H0z"/><path fill="#3fccd8" d="M0 122h200v5H0z"/><g fill="none" stroke="#7fe3e8" stroke-width="3" stroke-linecap="round"><path d="M22 42q7-5 14 0t14 0M140 104q7-5 14 0t14 0M150 40q6-4 12 0t12 0M58 108q6-4 12 0t12 0"/></g><g fill="none" stroke-width="8" stroke-linecap="round"><path stroke="#fff6e4" d="M-4 25h210M-4 124h210"/><path stroke="#ff5b4a" stroke-dasharray="1 26" d="M10 25h200M0 124h210"/></g><path fill="#fff" opacity=".9" d="M20 70c-9-7-3-15 6-13 1-9 14-9 16-1 10-2 13 7 7 12 6 5 2 13-6 12-1 8-14 9-17 1-9 2-13-6-6-11z"/><path fill="#d5f6f7" d="M34 62c6-3 11 0 10 5M30 74c5 4 10 2 11-2" />
+      <g stroke-linecap="round" fill="none"><path stroke="#d88a5e" stroke-width="10" d="M76 80 46 77"/><path stroke="#f2b184" stroke-width="10" d="M78 69 48 64"/><path stroke="#d88a5e" stroke-width="10" stroke-linejoin="round" d="M112 86 100 104 80 101"/></g><path fill="#f2b184" d="M74 63c14-4 34-6 45-1 9 4 9 22 0 26-11 5-31 2-45-3z"/><path fill="#ffcf45" d="M72 63c8-3 17-4 24-4.500 2 9 2 21 0 30-8-.5-16-2-24-4-3-7-3-15 0-21.500z"/><path fill="#e0a92c" d="M72 77.500h25c0 4-.4 8-1 11-8-.5-16-2-24-4z"/><path fill="none" stroke="#f2b184" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M114 66 134 54 166 60"/><path fill="#f7c49d" d="M162 54c8-1 13 3 13 7s-6 6-13 4z"/><circle cx="133" cy="75" r="13.500" fill="#ff5b4a"/><path fill="#d63f36" d="M121 81a13.500 13.500 0 0 0 25 0z"/><path fill="none" stroke="#fff6e4" stroke-width="3.500" d="M120 75h26.500"/>
+      <path fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" d="M150 74q7 3 9 10M152 68q10 2 15 11"/>
+    </symbol>
+    <symbol id="d-nap" viewBox="0 0 200 200"><!-- a cat rolled up on a cushion -->
+      <path fill="#8fb0ff" d="M0 0h200v200H0z"/><g transform="translate(0 -8)"><path fill="#6d92f3" d="M0 118h200v96H0z"/><path fill="#fff3d6" d="M34 22h48v58H34z"/><path fill="#36479c" d="M38 26h40v50H38z"/><path fill="#ffe08a" d="M64 34a11 11 0 1 0 8 18 13 13 0 0 1-8-18z"/><path fill="#fff" d="M46 38h3v3h-3zM50 60h2.500v2.500H50zM44 54h2v2h-2z"/><path fill="#fff3d6" d="M56.500 26h3v50h-3zM38 50h40v3H38z"/><path fill="#dbe4ff" d="M30 78h56v6H30z"/><ellipse cx="104" cy="132" rx="72" ry="8" fill="#4d70d4"/><path fill="#b8386f" d="M36 108c10-7 122-9 134 0 9 6 8 20-2 24-14 6-116 7-132 0-9-4-9-18 0-24z"/><path fill="#e2558c" d="M36 108c10-7 122-9 134 0 5 4 4 10-2 11-20 4-110 5-130 0-7-2-7-8-2-11z"/><path fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round" d="M31 122c8 7 134 8 142 0"/><path fill="#ffd166" d="m30 118-9 13 13 0zM174 118l9 13h-13z"/>
+      <path fill="#f39a3d" d="M56 110c-6-34 18-56 50-55 34 1 52 27 47 54-2 9-93 11-97 1z"/><path fill="#d97b22" d="M60 114c24 4 66 4 90 0 3-2 4-9 4-15-10 12-34 13-50 9-20 4-36 2-47-5 0 5 1 10 3 11z"/><path fill="none" stroke="#c9671a" stroke-width="5" stroke-linecap="round" d="M108 56c3 6 3 11 1 16M124 60c2 6 1 10-2 15M138 69c1 5-1 9-4 12"/><path fill="#f39a3d" d="m54 77 3-20 14 11c5-1 10-1 15 0l14-10 1 21c5 19-10 30-24 30S48 96 54 77z"/><path fill="#ffc9b0" d="m59 71 1.500-9 7 6zM96 71l-1-9-7 6z"/><path fill="#fff0dc" d="M67 94c2-6 8-5 10-2 2-3 9-4 10 2 1 7-4 11-10 11s-11-4-10-11z"/><path fill="none" stroke="#5a2a10" stroke-width="3" stroke-linecap="round" d="M61 86q5 5 10 0M84 86q5 5 10 0"/><path fill="#e2558c" d="M74 92h7l-3.500 4z"/><path fill="none" stroke="#c9671a" stroke-width="4" stroke-linecap="round" d="M77 69v7M70 71l1 5M84 71l-1 5"/>
+      <path fill="none" stroke="#f39a3d" stroke-width="13" stroke-linecap="round" d="M150 102c-8 14-36 14-52 10"/><path fill="none" stroke="#fff0dc" stroke-width="12" stroke-linecap="round" d="M101 113l-5-2"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="5" d="M128 34h15l-15 18h15"/><path stroke-width="4" d="M106 38h10l-10 12h10"/></g></g>
+    </symbol>
+    <symbol id="d-cook" viewBox="0 0 200 200"><!-- a steaming pan on the flame -->
+      <path fill="#ea5a43" d="M0 0h200v200H0z"/><path fill="#c23a2e" d="M0 124h200v76H0z"/><path fill="#f7c65a" d="M0 122h200v4H0z"/><g fill="none" stroke="#fff3df" stroke-linecap="round" stroke-width="7"><path d="M74 50c-10-9 8-15 0-27"/><path d="M98 46c-12-11 10-18 0-33"/><path d="M122 50c-10-9 8-15 0-27"/></g><path fill="#ffd45c" d="M66 122c-4-8 4-10 4-17 7 5 8 11 6 17zM90 122c-4-9 5-11 5-19 8 6 9 13 6 19zM116 122c-4-8 4-10 4-17 7 5 8 11 6 17z"/><path fill="#7fd0ff" d="M69 122c-1-4 2-5 2-8 3 3 3 5 2 8zM93 122c-1-5 3-6 3-9 3 3 4 6 2 9zM119 122c-1-4 2-5 2-8 3 3 3 5 2 8z"/><path fill="#f4b04a" stroke="#8a3a1e" stroke-width="0" d="M142 74 182 58c6-2 10 6 4 9l-41 18z"/><path fill="#d98f2e" d="m144 81 43-17c1 1 1 2-1 3l-41 18z"/>
+      <path fill="#26305c" d="M46 72h102c0 24-8 34-20 34H66c-12 0-20-10-20-34z"/><path fill="#18204a" d="M50 90c8 8 84 9 95-1-3 12-9 17-17 17H66c-8 0-13-5-16-16z"/><path fill="#4a5a9c" d="M54 80c1 9 3 14 7 17 3 1 4-1 3-3-2-4-3-8-3-14z"/><ellipse cx="97" cy="71" rx="52" ry="12" fill="#3a4784"/><ellipse cx="97" cy="71" rx="46" ry="9" fill="#ffc34d"/><path fill="#f0a02c" d="M52 73c10 8 80 8 90 0-3 9-86 9-90 0z"/><circle cx="78" cy="69" r="6" fill="#ff7a59"/><circle cx="76" cy="67" r="2" fill="#ffc2ad"/><circle cx="108" cy="73" r="6" fill="#ff7a59"/><circle cx="106" cy="71" r="2" fill="#ffc2ad"/><path fill="#5fbf63" d="M90 67c5-6 12-4 13 0-5 4-10 4-13 0zM120 66c4-4 9-2 10 1-4 3-8 2-10-1zM62 72c3-4 8-4 9 0-3 3-7 3-9 0z"/>
+    </symbol>
+    <symbol id="d-read" viewBox="0 0 200 200"><!-- an armchair under a lamp -->
+      <path fill="#fbc440" d="M0 0h200v200H0z"/><g transform="translate(0 -7)"><path fill="#eda52c" d="M0 118h200v96H0z"/><path fill="#fff1b8" opacity=".75" d="m134 50-34 74h84l-22-74z"/><path fill="#fff3df" d="M38 26h34v26H38z"/><path fill="#ef6f51" d="M41 29h28v20H41z"/><path fill="#fbc440" d="M41 49l9-11 7 7 5-5 7 9z"/><ellipse cx="98" cy="129" rx="72" ry="8" fill="#d6503f"/><ellipse cx="98" cy="127.500" rx="60" ry="5" fill="#f08463"/><path fill="#7b3f1d" d="M52 116h8l-2 13h-5zM108 116h8l-1 13h-5z"/><path fill="#1f6f78" d="M54 60c0-12 60-12 60 0l4 58H50z"/><path fill="#2d8f96" d="M60 62c0-9 48-9 48 0l3 34H57z"/><path fill="none" stroke="#1f6f78" stroke-width="2.500" stroke-linecap="round" d="M84 58v36"/><circle cx="72" cy="72" r="2" fill="#1f6f78"/><circle cx="96" cy="72" r="2" fill="#1f6f78"/>
+      <path fill="#49b0b2" d="M56 94h56c5 0 5 13 0 13H56c-5 0-5-13 0-13z"/><path fill="#1a5d66" d="M56 107h56v13H56z"/><path fill="#2d8f96" d="M40 86c0-9 18-9 18 0v34H44zM110 86c0-9 18-9 18 0l-4 34h-14z"/><path fill="#49b0b2" d="M40 86c0-9 18-9 18 0 0 6-18 6-18 0zM110 86c0-9 18-9 18 0 0 6-18 6-18 0z"/><path fill="#fffaf0" d="m84 86-20-5v16l20 6 20-6V81z"/><path fill="#e6d9bd" d="m84 86 20-5v16l-20 6z"/><path fill="none" stroke="#b9a988" stroke-width="1.600" d="m68 87 12 3M68 92l12 3M88 90l12-3M88 95l12-3"/><path fill="#d6503f" d="m64 97 20 6 20-6v3l-20 6-20-6z"/><path fill="#5b2c1c" d="M146 50h4.500v76H146zM134 126c0-5 28-5 28 0z"/><path fill="#ef6f51" d="M134 26h28l10 26h-48z"/><path fill="#d6503f" d="M152 26h10l10 26h-15z"/><path fill="#fff1b8" d="M124 52h48c0 5-48 5-48 0z"/></g>
+    </symbol>
+    <symbol id="d-climb" viewBox="0 0 200 200"><!-- a rope up to a peak -->
+      <path fill="#ff9a56" d="M0 0h200v200H0z"/><g transform="translate(0 -3)"><circle cx="146" cy="52" r="24" fill="#ffd27a"/><path fill="#f47a42" d="M0 104 34 74l26 24 30-30 40 34 34-26 36 30v40H0z"/><path fill="#f2dcc8" d="M92 18 24 128h140z"/><path fill="#8a3c56" d="m92 18 18 34-8 20 16 22-6 34h52z"/><path fill="#6f2c47" d="m118 94 20-2 26 36h-52z"/><path fill="#d9b8a4" d="m92 18-12 40 10 18-14 26 6 26h30l6-34-16-22 8-20z"/><path fill="#fff" d="m92 18-19 31 8 8 7-6 6 9 8-10 10 6 4-2z"/><path fill="#dfe6f5" d="m92 18 2 42 8-10 10 6 4-2z"/><path fill="#ffad5e" d="M0 124c50-8 150-8 200 0v96H0z"/><path fill="#fbbf6d" d="M0 124c50-8 150-8 200 0v5C150 121 50 121 0 129z"/><path fill="none" stroke="#5b2338" stroke-width="3" stroke-linecap="round" d="M92 20V3"/><path fill="#e8343f" d="M93 3h20l-6 6 6 6H93z"/>
+      <path fill="none" stroke="#2456c9" stroke-width="3.200" stroke-linecap="round" d="M92 20C84 42 76 58 68 74M62 92c-8 14 6 18-4 32"/><g stroke-linecap="round" stroke-linejoin="round" fill="none"><path stroke="#2b2f55" stroke-width="7" d="M60 91 70 98 66 110M58 92 50 102 54 113"/><path stroke="#1f9f9a" stroke-width="11" d="M66 78 60 90"/><path stroke="#1f9f9a" stroke-width="5.500" d="M66 77 70 68M64 78 54 72 53 64"/></g><circle cx="63" cy="66" r="6.500" fill="#f2b184"/><path fill="#ffd23f" d="M55 65a8 8 0 0 1 16 0z"/><path fill="#d6503f" d="M66 80 58 76l-5 11 8 4z"/></g>
+    </symbol>
+    <symbol id="d-stars" viewBox="0 0 200 200"><!-- a telescope on the roof -->
+      <path fill="#2a3f8f" d="M0 0h200v200H0z"/><path fill="#22347c" d="M0 0h200v40C130 60 60 40 0 70z"/><path fill="#17245a" d="M0 128 100 116l100 12v72H0z"/><path fill="#3a51a8" d="M0 128 100 116l100 12v4L100 120 0 132z"/><path fill="none" stroke="#7f95e6" stroke-width="2" stroke-dasharray="4 5" d="M36 72 54 46 82 54 92 28"/><g fill="#fff6d8"><circle cx="36" cy="72" r="3.500"/><circle cx="54" cy="46" r="4"/><circle cx="82" cy="54" r="3.500"/><circle cx="92" cy="28" r="4.500"/><circle cx="118" cy="18" r="2"/><circle cx="180" cy="66" r="2.500"/><circle cx="66" cy="22" r="2"/><circle cx="24" cy="98" r="2"/><circle cx="170" cy="100" r="2"/></g><path fill="#ffd45c" d="m150 14 5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/>
+      <g transform="translate(0 -11)"><g stroke-linecap="round"><path stroke="#8f5a2e" stroke-width="6" d="M92 96 66 134"/><path stroke="#b87a3e" stroke-width="6" d="M94 96v40"/><path stroke="#8f5a2e" stroke-width="6" d="M96 96l27 38"/><path stroke="#6d4322" stroke-width="3" d="M80 114h29"/></g><g transform="rotate(-34 94 88)"><path fill="#fff0d2" d="M72 76h50v24H72z"/><path fill="#e2c391" d="M72 90h50v10H72z"/><path fill="#ef6f51" d="M118 72h26v32h-26z"/><path fill="#c94b39" d="M118 91h26v13h-26z"/><path fill="#ffd9a8" d="M144 74h5v28h-5z"/><path fill="#f4b04a" d="M52 80h20v16H52z"/><path fill="#d08c2c" d="M52 89h20v7H52z"/><path fill="#26305c" d="M43 77h9v22h-9z"/><path fill="#ef6f51" d="M84 74h6v28h-6z"/><path fill="#f4b04a" d="M88 66h24v6H88zM94 72h3v4h-3zM104 72h3v4h-3z"/></g><circle cx="94" cy="95" r="7.500" fill="#f4b04a"/><circle cx="94" cy="95" r="3" fill="#8f5a2e"/></g>
+    </symbol>
+    <symbol id="d-paint" viewBox="0 0 200 200"><!-- a brush and one big stroke -->
+      <path fill="#ff9db1" d="M0 0h200v200H0z"/><path fill="#f8839d" d="M0 126c60-10 140-10 200 0v74H0z"/><path fill="none" stroke="#2f49c8" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" d="M36 92C40 40 74 32 78 66s14 48 32 22c8-12 14-20 24-26"/><g fill="none" stroke-linecap="round" stroke-width="3.500"><path stroke="#5f79ee" d="M28 88C33 40 70 20 84 48M94 96c10 0 18-14 28-28"/><path stroke="#1f349e" d="M46 92c2-30 18-40 22-14 2 18 8 38 24 38 14 0 20-14 28-24"/><path stroke="#7f95f8" d="M35 74c4-16 12-26 22-30"/></g><path fill="#2f49c8" d="M24 96c2 10 3 18 6 18s2-8 5-8 3 14 6 14 2-12 5-14 3 6 5 2-1-12-1-12z"/>
+      <g transform="rotate(38 134 62)"><path fill="#2f49c8" d="M120 70c-2-12 4-18 4-28h20c0 10 6 16 4 28-3 10-9 14-14 20-5-6-11-10-14-20z"/><path fill="#5f79ee" d="M126 66c-1-8 3-14 3-22h4c0 10-2 18-3 28z"/><path fill="#e8e4ee" d="M122 22h24v22h-24z"/><path fill="#b9b2c9" d="M138 22h8v22h-8zM122 28h24v2.500h-24zM122 36h24v2.500h-24z"/><path fill="#ffc34d" d="M125 22c-4-20-1-40 3-64h12c4 24 7 44 3 64z"/><path fill="#e39a27" d="M136 22c3-20 3-40 0-64h4c4 24 7 44 3 64z"/></g><g fill="#fff3df"><circle cx="156" cy="104" r="6"/><circle cx="170" cy="92" r="3"/><circle cx="102" cy="34" r="4"/><circle cx="112" cy="24" r="2.500"/></g>
+    </symbol>
+    <symbol id="d-plant" viewBox="0 0 200 200"><!-- a seedling in an old boot -->
+      <path fill="#9bdc7c" d="M0 0h200v200H0z"/><g transform="translate(0 -7)"><circle cx="152" cy="40" r="16" fill="#fff2a8"/><path fill="#7ccb66" d="M0 96c40-20 70-10 100-2s70-14 100-4v40H0z"/><path fill="#5bb557" d="M0 124c50-8 150-8 200 0v96H0z"/><ellipse cx="104" cy="130" rx="54" ry="6" fill="#459a48"/><path fill="#a4562c" d="M66 66h46c1 14 1 20 6 26 8 8 34 8 36 28v6H66c-4-20-3-40 0-60z"/><path fill="#7e3d1e" d="M66 104c18 8 60 6 88 12v10H66c-1-8-1-15 0-22z"/><path fill="#c97640" d="M72 74c-3 14-3 30-2 44h7c-1-16 0-30 2-44z"/><path fill="#4c2413" d="M62 124h94c1 5 0 9-3 9H66c-4 0-5-4-4-9z"/><path fill="#6b3318" d="M112 92c8 3 12 6 14 10l-10 8c-6-4-9-10-10-14z"/><path fill="none" stroke="#ffe08a" stroke-width="4" stroke-linecap="round" d="M96 78h16M97 87h17M101 96h17"/><ellipse cx="89" cy="66" rx="26" ry="7" fill="#c97640"/><ellipse cx="89" cy="66" rx="21" ry="4.800" fill="#43220f"/>
+      <path fill="none" stroke="#1f7a3f" stroke-width="5" stroke-linecap="round" d="M90 66c-3-16 1-28 2-38"/><path fill="#2f9a4c" d="M91 46c-26 2-34-12-34-24 18-2 34 4 34 24z"/><path fill="#1f7a3f" d="M91 46c-10-12-20-18-34-24 0 12 8 26 34 24z"/><path fill="#3bb35a" d="M92 38c2-20 16-26 34-24 0 16-12 26-34 24z"/><path fill="#1f7a3f" d="M92 38c14-6 24-14 34-24 0 16-12 26-34 24z"/><path fill="#2f9a4c" d="M90 60c4-12 14-14 24-11-2 10-12 14-24 11z"/><path fill="#e8343f" d="M140 118a8 8 0 0 1 16 0z"/><path fill="#2a1030" d="M154 118a4 4 0 0 1 7 0z"/><circle cx="146" cy="115" r="1.500" fill="#2a1030"/></g>
+    </symbol>
+    <symbol id="d-dance" viewBox="0 0 200 200"><!-- a record player from above -->
+      <path fill="#ffe9c2" d="M0 0h200v200H0z"/><path fill="#f8d79c" d="M0 118h200v82H0z"/><rect x="32" y="30" width="136" height="100" rx="12" fill="#c98f4e"/><rect x="32" y="24" width="136" height="98" rx="12" fill="#1d9a8b"/><rect x="38" y="30" width="124" height="86" rx="8" fill="#27b3a0"/><circle cx="86" cy="73" r="42" fill="#0f5f59"/><circle cx="85" cy="72" r="39" fill="#231a2c"/><g fill="none" stroke="#4a3c57" stroke-width="1.500"><circle cx="85" cy="72" r="33"/><circle cx="85" cy="72" r="27"/><circle cx="85" cy="72" r="21"/></g><path fill="#8d7ba0" opacity=".55" d="M85 72 62 41a39 39 0 0 1 14-7zM85 72l23 31a39 39 0 0 1-14 7z"/><circle cx="85" cy="72" r="14.500" fill="#ff5b4a"/><path fill="#ffcf45" d="M85 57.500a14.500 14.500 0 0 1 0 29z"/><circle cx="85" cy="72" r="3" fill="#ffe9c2"/>
+      <circle cx="147" cy="45" r="11" fill="#0f5f59"/><circle cx="147" cy="45" r="7" fill="#fff6e4"/><path fill="none" stroke="#fff6e4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M147 45v34l-24 18"/><path fill="#ff5b4a" d="m128 88 7 9-13 10-7-9z"/><circle cx="150" cy="105" r="5" fill="#ffcf45"/>
+    </symbol>
+      </svg>
+      <p class="ask">What shall we do on <b>Sunday?</b></p>
+      <div class="scene" id="scene" role="group"><canvas class="marks" id="marks" aria-hidden="true"></canvas></div>
+      <div class="key" aria-hidden="true">
+        <p class="cap" data-hb-caption><svg viewBox="0 0 30 18"><path d="M13 9H3M7 5 3 9l4 4M17 9h10M23 5l4 4-4 4" fill="none" stroke="#ffd45c" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>They touch: pushed apart</p>
+        <p class="cap" data-hb-caption><svg viewBox="0 0 30 18"><path d="M2 9h10M9 6l3 3-3 3" fill="none" stroke="#ff9fc6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 9h12M22 3v12" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></svg>All are pulled to the middle</p>
+        <p class="cap" data-hb-caption><svg viewBox="0 0 30 18"><circle cx="15" cy="9" r="7.500" fill="none" stroke="#3fd6c4" stroke-width="2.600" stroke-dasharray="4.700 3.150"/></svg>Size of the pressed one</p>
+      </div>
+      <i class="mid"></i>
+      <p class="cap half" aria-hidden="true" data-hb-caption>Covers the others</p>
+      <p class="cap half second" aria-hidden="true" data-hb-caption>Pushes the others</p>
+      <svg class="ptr" viewBox="0 0 22 26" aria-hidden="true"><path d="M3 2V20.500L7.600 16.400 10.700 23.500 14.200 22 11.200 15.100H17.400Z" fill="#fff" stroke="#14181c" stroke-width="1.600" stroke-linejoin="round"/></svg>
+      <svg class="ptr" viewBox="0 0 22 26" aria-hidden="true"><path d="M3 2V20.500L7.600 16.400 10.700 23.500 14.200 22 11.200 15.100H17.400Z" fill="#fff" stroke="#14181c" stroke-width="1.600" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <button class="hb-play" type="button" id="btn-reset" data-hb-reset><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, every bubble is pulled to the middle, and any two that come too close push each other apart. The dashed circle is the new size of a bubble you press.</p>
+      <p data-hb-for="compare" hidden>Covers the others: the big bubble lies over its neighbors; Pushes the others: they move aside, so nothing is hidden. Press a bubble, or press Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then press a bubble or Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="grow-lbl">How big it grows</p>
+        <div class="seg" id="grow-seg" role="group" aria-labelledby="grow-lbl">
+          <button type="button" data-v="1.3" aria-pressed="false">A little</button>
+          <button type="button" data-v="1.55" class="on" aria-pressed="true">Medium</button>
+          <button type="button" data-v="2" aria-pressed="false">Huge</button>
+        </div>
+        <p class="hb-hint">How much room the pressed bubble takes.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="feel-lbl">How the others move</p>
+        <div class="seg" id="feel-seg" role="group" aria-labelledby="feel-lbl">
+          <button type="button" data-v="soft" aria-pressed="false">Softly</button>
+          <button type="button" data-v="spring" class="on" aria-pressed="true">Springy</button>
+          <button type="button" data-v="heavy" aria-pressed="false">Heavily</button>
+        </div>
+        <p class="hb-hint">Springy ones swing past their place and back; heavy ones creep.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="many-lbl">How many can be big</p>
+        <div class="seg" id="many-seg" role="group" aria-labelledby="many-lbl">
+          <button type="button" data-v="0" class="on" aria-pressed="true">One at a time</button>
+          <button type="button" data-v="1" aria-pressed="false">As many as you like</button>
+        </div>
+        <p class="hb-hint">With many big ones, all get a little smaller to make room.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>The bubbles drift gently</span><input class="hb-switch" type="checkbox" role="switch" id="drift-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">So slow that you can still press them.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a bubble push to [the topics or choices you offer]. Show each choice as a round bubble with a small picture and one or two words, packed close together around the middle. When the visitor presses one, let it grow, show a little more, and push its neighbors aside, so no two bubbles ever overlap. Another press makes it small, and the others close in again. Move and scale only, so it stays smooth. The settings decide how far it grows, how the others move, how many can be big and whether all drift gently. Keep the words readable at both sizes, and make every bubble a real button for mouse, finger and keyboard. With reduced motion on, change sizes and places at once. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A bubble push shows a few choices as round bubbles packed close together. Pressing one makes it swell and show a little more, and it shoves its neighbors aside, who shove theirs, so no bubble ever covers another. A gentle pull toward the middle keeps the group together, and it closes up again as soon as there is room.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Picking topics</li><li>First steps in an app</li><li>Tag pages</li><li>Event programs</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Long lists</li><li>Prices and numbers</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../physics-2d/"><b>2D Physics</b><span>Balls that fall, bounce and pile up, with gravity instead of a pull to the middle</span></a><a class="hb-rel" href="../../04-micro-interactions/dock-zoom/"><b>Dock Zoom</b><span>Icons in a row swell under the pointer and make room for each other</span></a><a class="hb-rel" href="../../04-micro-interactions/dim-the-others/"><b>Dim the Others</b><span>The others step back by fading instead of moving</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+const $=id=>document.getElementById(id),stage=$('stage'),scene=$('scene'),marks=$('marks'),ctx=marks.getContext('2d'),slowTog=$('slow-tog'),ask=stage.querySelector('.ask'),key=stage.querySelector('.key'),ptrs=[...stage.querySelectorAll('.ptr')];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)'),phone=matchMedia('(max-width:600px),(max-height:500px)');
+const FRAME=1000/60,PI=Math.PI,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=k=>k*k*(3-2*k),FONT=getComputedStyle(stage).fontFamily;
+// Each idea: its picture, its word, its second line, how large it is beside the others, where it starts around the middle, and light words on a dark ground
+const IDEAS=[['swim','Swim','the lake','at four',1.06,-.42,-.35],['nap','Nap','the sofa','at two',1.05,.16,.12],['cook','Cook','soup for six','at seven',1.02,.55,-.5,1],
+  ['read','Read','the chair','till noon',1,-.2,.6],['climb','Climb','the crag','at nine',1.04,-.75,.35],['stars','Stars','the roof','at eleven',.98,.75,.05,1],
+  ['paint','Paint','the shed','after one',.95,.05,-.75],['plant','Plant','the balcony','at ten',.96,.4,.6],['dance','Dance','old records','at eight',.94,-.95,-.4]];
+// How the others move: the pull to the middle, how much speed is kept from step to step, the spring of the growing size, and after how many steps (t) the group begins to come to rest
+const FEEL={soft:{pull:.0032,keep:.86,s:.0125,d:.82,t:55},spring:{pull:.0062,keep:.952,s:.0145,d:.868,t:55},heavy:{pull:.0011,keep:.72,s:.0058,d:.875,t:130}};
+let grow=1.55,feel=FEEL.spring,many=false,drift=true,mode='normal';
+let W=0,H=0,N=0,base=50,dia=100,fitK=1,fitG=1,big=new Set(),order=1,kept=null,own=false;
+let raf=0,lastT=null,behind=0,age=0,calm=0,stuck=0,back=false,tick=1,packing=false,tiny=false,seen=true,grab=null,held=null,pressed=-1,run=null,alive=0,tapAt=-1e9;
+
+// A world is one box of bubbles. Compare has two: in the first ("cover") the bubbles only know their small size, so a big one lies over the rest
+const makeWorld=cover=>({cover,x:0,y:0,w:1,h:1,pass:0,slip:false,over:0,grip:1,els:[],push:new Float32Array(81),b:IDEAS.map((_,i)=>({i,x:0,y:0,ox:0,oy:0,vx:0,vy:0,r:1,or:1,rv:0,z:0}))});
+const real=makeWorld(false);let twin=null,worlds=[real];
+function buttons(w){
+  IDEAS.forEach(([id,name,place,when,,,,lit],i)=>{
+    const e=document.createElement('button');e.type='button';e.className='b'+(lit?' lit':'');e.dataset.i=i;
+    e.innerHTML=`<svg viewBox="0 0 200 200" aria-hidden="true"><use href="#d-${id}"/></svg><span class="n">${name}</span> <span class="l"><i>${place}, </i>${when}</span>`;
+    if(w.cover){e.inert=true;e.setAttribute('aria-hidden','true');e.tabIndex=-1;}else e.setAttribute('aria-pressed','false');
+    e.style.setProperty('--w',(7+i*13%5*.7)+'s');scene.insertBefore(e,marks);w.els.push(e);
+  });
+}
+buttons(real);
+
+const small=i=>base*IDEAS[i][4],goal=i=>tiny?small(i):small(i)*fitK*(big.has(i)?fitG:1); // the size a bubble is on its way to
+const gapNow=()=>Math.max(4.5,base*.085),now=new Float32Array(81); // how hard each pair was pushed in this step
+function step(w){
+  const {b,w:bw,h:bh}=w,cx=bw/2,cy=bh/2,f=packing||reduce.matches?FEEL.soft:feel,rest=packing?0:reduce.matches&&!grab?1:Math.max(w.pass,clamp((age-f.t)/f.t/.7,0,1));
+  if(!packing)w.pass=w.slip?1:Math.max(0,w.pass-.05);const slip=packing?0:w.pass;
+  // Packing (out of sight) pulls every bubble to the middle. In sight each is pulled to its place in that packed group, and a little further in
+  // for as long as things move; then the pull and the friction settle, so the group always comes to rest in the same places
+  const side=packing?Math.min(1,(bh/bw)**1.7):1,inward=packing?1:.22*(1-rest),pull=f.pull+(Math.max(f.pull,.006)-f.pull)*rest,keep=f.keep+(.86-f.keep)*rest;let fast=0;
+  for(let i=0;i<N;i++){
+    const o=b[i],p=held&&!packing&&held.i===i,t=goal(i)*(pressed===i?.93:1);
+    o.ox=o.x;o.oy=o.y;o.or=o.r;
+    o.rv=(o.rv+(t-o.r)*f.s)*f.d;o.r+=o.rv; // the size has a spring of its own
+    if(p){const k=.4*w.grip;o.vx=(clamp(held.x,o.r,bw-o.r)-o.x)*k;o.vy=(clamp(held.y,o.r,bh-o.r)-o.y)*k;}
+    else{o.vx=(o.vx+(o.hx+(cx-o.hx)*inward-o.x)*pull*side)*keep;o.vy=(o.vy+(o.hy+(cy-o.hy)*inward-o.y)*pull)*keep;}
+    o.qx=o.x;o.qy=o.y;o.x+=o.vx;o.y+=o.vy;fast=Math.max(fast,Math.abs(o.vx),Math.abs(o.vy),Math.abs(o.rv)*3);
+  }
+  // Pushes: two bubbles closer than their two sizes and a small gap move apart, the lighter one more. Sixteen passes let a push travel through the group
+  const gap=gapNow(),h=held&&!packing?held.i:-1;let over=0;now.fill(0);
+  for(let n=packing?10:h<0?16:26;n--;){
+    const g=n>19?.08:n>11?4:60; // the one held by the pointer hardly gives way at first, then it does, so it never crushes the others against the edge
+    for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){
+      const p=b[i],q=b[j],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||.01,rp=w.cover?small(i):p.r,rq=w.cover?small(j):q.r;let o=rp+rq+gap-d;
+      if(o<=0)continue;
+      o*=1-slip; // on the way back to the start nobody pushes: they pass through each other
+      now[i*9+j]+=o;if(!n)over=Math.max(over,o-gap*.6);
+      let hp=1/(rp*rp),hq=1/(rq*rq);if(h===i)hp=g*hq;else if(h===j)hq=g*hp;
+      const m=o/d/(hp+hq);p.x-=dx*m*hp;p.y-=dy*m*hp;q.x+=dx*m*hq;q.y+=dy*m*hq;
+    }
+    for(let i=0;i<N;i++){const o=b[i];o.x=clamp(o.x,o.r,bw-o.r);o.y=clamp(o.y,o.r,bh-o.r);}
+  }
+  for(let i=0;i<81;i++)w.push[i]+=(now[i]-w.push[i])*.2;
+  w.move=w.far=0;w.over=over-gap*.4; // how far two still lie over each other
+  for(let i=0;i<N;i++){const o=b[i];o.vx=o.x-o.qx;o.vy=o.y-o.qy;w.move=Math.max(w.move,Math.hypot(o.x-o.ox,o.y-o.oy));w.far=Math.max(w.far,Math.hypot(o.x-o.hx,o.y-o.hy));}
+  if(h>=0&&over>0)w.grip*=.8; // the pointer pulls less hard while the others have nowhere to go, and harder again as it moves on
+  if(!packing&&w.far<5)w.slip=false;
+  return fast;
+}
+// Out of sight the steps run at once until the group is packed around the middle. From the visitor's own arrangement (w.a: all small) come the
+// places for the sizes of the moment (hx, hy)
+function pack(w,from){
+  const {b,push}=w,was=b.map(o=>({...o}));packing=true;w.push=new Float32Array(81);
+  b.forEach((o,i)=>{o.x=o.hx=from[i].x;o.y=o.hy=from[i].y;o.r=goal(i);o.vx=o.vy=o.rv=0;});
+  for(let n=0;n<320;n++)step(w);
+  packing=false;const to=b.map(o=>({x:o.x,y:o.y}));w.push=push;b.forEach((o,i)=>Object.assign(o,was[i]));
+  return to;
+}
+function small0(w,from){tiny=true;const to=pack(w,from);tiny=false;return to;}
+function deal(){for(const w of worlds){w.a0=w.a=small0(w,IDEAS.map(d=>({x:w.w/2*(1+d[5]*.8),y:w.h/2*(1+d[6]*.8)})));for(const o of w.b)o.sharp=0;}}
+function homes(again){
+  for(const w of worlds){const to=pack(w,w.a);w.b.forEach((o,i)=>{o.hx=to[i].x;o.hy=to[i].y;});}
+  // A few orders have no room for big bubbles: then the group goes back to its first order
+  if(!again&&worlds.some(w=>w.over>1)){for(const w of worlds)w.a=w.a0;homes(true);for(const w of worlds)w.slip=crossed(w);}
+}
+function place(){ // every bubble exactly in its place, at its size
+  for(const w of worlds)w.slip=false,w.pass=0,w.b.forEach((o,i)=>{o.ox=o.x=o.hx;o.oy=o.y=o.hy;o.or=o.r=goal(i);o.vx=o.vy=o.rv=0;if(!big.has(i))w.els[i].style.zIndex=o.z=0;});
+}
+function rearrange(){const a=small0(real,real.b);for(const w of worlds){w.a=a;w.slip=w.cover;}} // the visitor moved a bubble: the group keeps the new order, in both halves alike
+
+// When many are big there is not room for all: every bubble gets a little smaller, then the big ones grow less far. The words stay 12px or more
+function fit(){
+  let a=0,b=0;for(let i=0;i<N;i++)if(big.has(i))b+=small(i)**2;else a+=small(i)**2;
+  const room=.58*real.w*real.h/PI;fitK=clamp(Math.sqrt(room/(a+b*grow*grow)),.8,1);
+  fitG=b?clamp(Math.sqrt(Math.max(0,room/fitK/fitK-a)/b),1.12/fitK,grow):grow;
+  // The second line shows the place and the time, or the time alone (for all alike) where a big bubble has no room for both
+  const wide=i=>(IDEAS[i][2]+IDEAS[i][3]).length+2,two=IDEAS.some((_,i)=>i<N&&big.has(i)&&goal(i)*2.72<wide(i)*12);
+  for(const w of worlds)w.els.forEach((e,i)=>{
+    const r=goal(i),up=dia/2/r,l=clamp(Math.min(r*.148,r*2.6/(two?11:wide(i))),12,17);
+    const o=w.b[i];if(big.has(i)||!o.line)o.line=(l*up).toFixed(1)+'px'; // a bubble that gets small keeps its second line as it is while it fades
+    const v=[up.toFixed(3),(Math.max(12,r*.27)*up).toFixed(1)+'px',o.line];
+    if(o.words!==v+''){o.words=v+'';o.sharp=0;e.style.willChange='';['--up','--n','--l'].forEach((k,n)=>e.style.setProperty(k,v[n]));}
+    if(big.has(i))e.classList.toggle('two',two);
+  });
+}
+// See inside and Compare never rest without a big bubble when no run follows: one is shown big for them
+function pose(){if(mode==='normal'||[...big].some(i=>i<N))return;big.clear();big.add(SHOW[1]);order++;for(const w of worlds)w.b[SHOW[1]].z=order;}
+function measure(){
+  const cmp=mode==='compare',t=!cmp&&W<820,side=cmp||t?0:248,was=[real.w,real.h,N]+'';stage.classList.toggle('top',t);
+  const head=cmp?34:t?(mode==='inside'?key.offsetHeight+12:ask.offsetHeight+4):0; // the words above the bubbles, as tall as they are
+  N=cmp?(phone.matches?5:W<760?7:9):phone.matches?7:9;
+  worlds.forEach((w,i)=>{w.w=(cmp?W/2:W-side)-16;w.h=H-head-16;w.x=(cmp&&w===real?W/2:side)+8;w.y=head+8;});
+  base=Math.min(74,Math.sqrt(.53*real.w*real.h/PI/(N-1+2.4)));
+  dia=Math.round(2*base*1.06*grow);fit();
+  stage.style.setProperty('--d',dia+'px');stage.style.setProperty('--own',(gapNow()*.4).toFixed(1)+'px');
+  for(const w of worlds)w.els.forEach((e,i)=>{e.hidden=i>=N;});
+  const dpr=Math.min(devicePixelRatio||1,2);marks.width=Math.round(W*dpr);marks.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  return was!==[real.w,real.h,N]+''; // whether the bubbles have another box now
+}
+
+function draw(a=1){
+  for(const w of worlds)for(let i=0;i<N;i++){
+    const o=w.b[i],x=w.x+o.ox+(o.x-o.ox)*a-dia/2,y=w.y+o.oy+(o.y-o.oy)*a-dia/2,r=o.or+(o.r-o.or)*a;o.px=x+dia/2-w.x;o.py=y+dia/2-w.y;o.pr=r;
+    w.els[i].style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${(r*2/dia).toFixed(4)})`;
+  }
+  if(mode==='inside')inside();
+}
+// While a bubble changes size the browser only stretches its picture, which is light; once the size is reached it is drawn anew, for sharp edges
+function sharpen(){
+  for(const w of worlds)for(let i=0;i<N;i++){
+    const o=w.b[i],s=w.els[i].style;
+    if(!o.sharp&&Math.abs(o.rv)<.12&&Math.abs(o.r/goal(i)-1)<.12){o.sharp=4;s.willChange='auto';}
+    else if(o.sharp>1&&--o.sharp===1)s.willChange='';
+  }
+}
+// See inside, from the same numbers the steps use: outlines and middles, a line between two that touch, arrows apart as long as the push of the
+// moment (at rest a short pair around a big bubble), arrows to the cross in the middle, longer where the pull is stronger, and a dashed circle at the size a pressed bubble is growing to
+function arrow(x,y,ux,uy,L,s){const ex=x+ux*L,ey=y+uy*L;ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.moveTo(ex-ux*s-uy*s*.75,ey-uy*s+ux*s*.75);ctx.lineTo(ex,ey);ctx.lineTo(ex-ux*s+uy*s*.75,ey-uy*s-ux*s*.75);}
+function stroke(c,w){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();}
+function inside(){
+  const w=real,cx=w.w/2,cy=w.h/2,b=w.b,u=base/64,near=gapNow()+1.5,far=.72*Math.sqrt(feel.pull/FEEL.spring.pull),calmest=.07+feel.pull*60; // the pushes the pull alone makes are left out
+  ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(w.x,w.y);ctx.lineCap=ctx.lineJoin='round';
+  ctx.beginPath();for(let i=0;i<N;i++){const o=b[i];ctx.moveTo(o.px+o.pr,o.py);ctx.arc(o.px,o.py,o.pr,0,PI*2);}stroke('rgba(255,255,255,.85)',1.5);
+  ctx.beginPath();for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const p=b[i],q=b[j];if(Math.hypot(q.px-p.px,q.py-p.py)-p.pr-q.pr<near){ctx.moveTo(p.px,p.py);ctx.lineTo(q.px,q.py);}}stroke('rgba(255,255,255,.42)',1.5);
+  ctx.beginPath();for(let i=0;i<N;i++){const o=b[i],d=Math.hypot(cx-o.px,cy-o.py);if(d>base*.45)arrow(o.px,o.py,(cx-o.px)/d,(cy-o.py)/d,Math.min(d*.42,o.pr*far),6*u);}stroke('#ff9fc6',2);
+  for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){
+    const p=b[i],q=b[j],dx=q.px-p.px,dy=q.py-p.py,d=Math.hypot(dx,dy)||1,v=w.push[i*9+j]/u-calmest,rest=big.has(i)!==big.has(j)&&d-p.pr-q.pr<near?.2:0;
+    const k=Math.max(rest,Math.min(.7,v*.5));if(k<.05)continue;
+    const ux=dx/d,uy=dy/d,x=p.px+ux*p.pr,y=p.py+uy*p.pr,L=base*k,s=Math.min(8*u,L*.5);
+    ctx.globalAlpha=clamp((k-.04)/.12,0,1);ctx.beginPath();arrow(x-ux*2,y-uy*2,-ux,-uy,L,s);arrow(x+ux*5,y+uy*5,ux,uy,L,s);
+    stroke('rgba(20,6,28,.75)',6.5*u);stroke('#ffd45c',3*u);
+  }
+  ctx.globalAlpha=1;
+  ctx.beginPath();ctx.setLineDash([9*u,7*u]);for(const i of big)if(i<N){const o=b[i],r=goal(i),x=clamp(o.px,r,w.w-r),y=clamp(o.py,r,w.h-r);ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,PI*2);}stroke('#3fd6c4',3.5);ctx.setLineDash([]);
+  ctx.beginPath();for(let i=0;i<N;i++){const o=b[i];ctx.moveTo(o.px+3,o.py);ctx.arc(o.px,o.py,3,0,PI*2);}ctx.fillStyle='#fff';ctx.fill();
+  ctx.beginPath();ctx.moveTo(cx-11,cy);ctx.lineTo(cx+11,cy);ctx.moveTo(cx,cy-11);ctx.lineTo(cx,cy+11);stroke('rgba(20,6,28,.8)',8);stroke('#fff',3.5);
+  // The names stand above every line and arrow; where the arrow to the middle points down, the name is over it
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fbf3f8';ctx.strokeStyle='rgba(36,12,48,.92)';ctx.lineWidth=5;
+  for(let i=0;i<N;i++){
+    const o=b[i],on=cy-o.py>(o.on?-5:5);if(on!==o.on){o.on=on;if(o.up==null||reduce.matches)o.up=+on;}
+    o.up+=(on-o.up)*(1-.84**tick);const y=o.py+o.pr*(.47-.93*ease(o.up)),name=IDEAS[i][1];
+    ctx.font='800 '+Math.max(12,o.pr*.27).toFixed(1)+'px '+FONT;ctx.strokeText(name,o.px,y);ctx.fillText(name,o.px,y);
+  }
+  ctx.restore();
+}
+
+// The loop runs as many steps of a 60th of a second as the time since the last frame holds (a third of it in slow motion) and draws between
+// the last two steps, so the movement is even on every screen. It stops when all is calm or the box is out of view
+function loop(ts){
+  raf=requestAnimationFrame(loop);
+  const ms=(lastT===null?0:Math.min(ts-lastT,50))*(slowTog.checked?1/3:1);lastT=ts;
+  if(run)guide(ms);
+  behind+=ms;tick=ms/FRAME;
+  while(behind>=FRAME){behind-=FRAME;age=grab?0:age+1;let f=0,m=0,far=0;for(const w of worlds){f=Math.max(f,step(w));m=Math.max(m,w.move);far=Math.max(far,w.far);}calm=f>.02?0:calm+1;stuck=far>3&&m<far*.02&&age>feel.t*1.7?stuck+1:0;}
+  // Jammed behind each other, away from their places: they stay where they stand (on the way back to the start, or lying over each other, they pass through each other once)
+  if(stuck>15&&!run&&!grab){stuck=0;for(const w of worlds)if(back||w.over>1)w.slip=true;else for(const o of w.b){o.hx=o.x;o.hy=o.y;}back=false;}
+  draw(behind/FRAME);sharpen();
+  if(!run&&!grab&&(!seen||reduce.matches||(calm>8&&age>feel.t*1.7))){
+    if(calm>8&&worlds.every(w=>w.b.every((o,i)=>i>=N||Math.hypot(o.x-o.hx,o.y-o.hy)<1.2))){place();draw();}
+    cancelAnimationFrame(raf);raf=0;
+  }
+}
+function wake(){calm=age=stuck=0;if(!raf&&seen){lastT=null;raf=requestAnimationFrame(loop);}}
+document.addEventListener('visibilitychange',()=>{lastT=null;});
+new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;if(seen&&!reduce.matches)wake();}).observe(stage);
+
+// A change of sizes: the springs carry it, or under reduced motion the new places show at once with a short fade
+const front=()=>{for(const i of big){order++;for(const w of worlds)w.b[i].z=order;}};
+const crossed=w=>w.b.some((p,i)=>i<N&&w.b.some((q,j)=>j>i&&j<N&&(q.x-p.x)*(q.hx-p.hx)+(q.y-p.y)*(q.hy-p.hy)<.4*Math.hypot(q.x-p.x,q.y-p.y)*Math.hypot(q.hx-p.hx,q.hy-p.hy))); // two stand on the wrong sides of each other: pushing, they could never get past
+function change(quick,slip){
+  fit();homes();back=!!slip;if(slip)for(const w of worlds)w.slip=crossed(w);
+  if([...big].some(i=>worlds.some(w=>!w.b[i].z)))front(); // a big one that comes back lies in front again
+  for(const w of worlds)w.els.forEach((e,i)=>{const on=big.has(i);e.classList.toggle('big',on);if(!w.cover)e.setAttribute('aria-pressed',String(on));e.style.zIndex=w.b[i].z;});
+  if(!reduce.matches&&!quick)return wake();
+  place();draw();
+  if(!quick)scene.animate([{opacity:.15},{opacity:1}],{duration:220,easing:'ease-out'});
+}
+function toggle(i,mine){
+  if(mine)own=true;
+  if(big.has(i))big.delete(i);
+  else{if(!many)big.clear();big.add(i);order++;for(const w of worlds)w.b[i].z=order;}
+  change();
+}
+
+// Mouse and finger: a press that stays in place is a press; one that moves takes the bubble along. Compare answers in both halves
+function hitAt(e){
+  const r=scene.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let hit=null;
+  for(const w of worlds)for(let i=0;i<N;i++){const o=w.b[i];if(Math.hypot(x-w.x-o.x,y-w.y-o.y)<=o.r&&(!hit||o.z>hit.w.b[hit.i].z))hit={w,i};}
+  return{hit,x,y};
+}
+scene.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button)return;
+  const at=e.target.closest('.b'),{hit:near,x,y}=hitAt(e),hit=at?{w:real,i:+at.dataset.i}:near;last=hit?hit.i:-1;if(!hit)return;
+  stopRun();const o=hit.w.b[hit.i];
+  grab={...hit,id:e.pointerId,x,y,dx:hit.w.x+o.x-x,dy:hit.w.y+o.y-y};pressed=reduce.matches?-1:hit.i;wake();
+  try{scene.setPointerCapture(e.pointerId);}catch(_){}
+});
+// The first half of Compare takes no focus, so its hand and its ring come from here
+let lit=-1,last=-1;
+function light(e){
+  const h=e&&twin&&mode==='compare'&&e.pointerType==='mouse'&&!grab?hitAt(e).hit:null,i=h&&h.w===twin?h.i:-1;
+  if(i!==lit){lit=i;scene.style.cursor=i<0?'':'pointer';twin.els.forEach((b,n)=>b.classList.toggle('hov',n===i));}
+}
+scene.addEventListener('pointermove',light);scene.addEventListener('pointerleave',()=>light());
+addEventListener('pointermove',e=>{
+  if(!grab||e.pointerId!==grab.id)return;
+  const r=scene.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,w=grab.w;
+  if(!held){if(Math.hypot(x-grab.x,y-grab.y)<8)return;held={i:grab.i,x:0,y:0};pressed=-1;order++;for(const v of worlds){v.slip=false;v.grip=1;v.b[grab.i].z=v.els[grab.i].style.zIndex=order;}}
+  const hx=x+grab.dx-w.x,hy=y+grab.dy-w.y,far=Math.hypot(hx-held.x,hy-held.y)/base;held.x=hx;held.y=hy;
+  for(const v of worlds)v.grip=Math.min(1,Math.max(.03,v.grip)+far*.4);wake();
+});
+function letGo(e,off){
+  if(!grab||(e&&e.pointerId!==grab.id))return;
+  const i=grab.i,moved=held;grab=held=null;pressed=-1;tapAt=performance.now();
+  if(!moved&&!off)return toggle(i,true);
+  if(moved){front();rearrange();change();}else wake();
+}
+addEventListener('pointerup',e=>letGo(e));addEventListener('pointercancel',e=>letGo(e,true));
+// Enter, Space and screen readers press the button itself; the arrow keys push the focused bubble a little, or the one pressed last where a press
+// gives no focus (Safari, the first half of Compare)
+addEventListener('pointerdown',e=>{if(!scene.contains(e.target))last=-1;});
+scene.addEventListener('click',e=>{const b=e.target.closest('.b');if(b&&performance.now()-tapAt>400){stopRun();toggle(+b.dataset.i,true);}});
+document.addEventListener('keydown',e=>{
+  const b=e.target.closest('.b')||(document.activeElement===document.body&&real.els[last]),d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!b||!d||e.altKey||e.ctrlKey||e.metaKey)return;
+  e.preventDefault();if(reduce.matches&&e.repeat)return;stopRun();const still=reduce.matches,k=base*(still?1.8:.75*(1-feel.keep));
+  for(const w of worlds){const o=w.b[+b.dataset.i];if(still){o.x+=d[0]*k;o.y+=d[1]*k;}else{o.vx=clamp(o.vx+d[0]*k,-base*.09,base*.09);o.vy=clamp(o.vy+d[1]*k,-base*.09,base*.09);}}
+  if(still){rearrange();change();}else wake();
+});
+
+// Show me: a drawn pointer presses one bubble, then another. The run follows the loop's own time, so slow motion reaches it at any moment
+const START=[1.5,1.25],SHOW=[0,1];
+const STOPS=[[0,()=>ptr(true)],[600,()=>down(SHOW[0])],[710,()=>up(SHOW[0])],[2120,()=>down(SHOW[1])],[2230,()=>up(SHOW[1])],[2850,()=>ptr(false)],[3050,()=>finish()]];
+const ptr=on=>ptrs.forEach((p,i)=>p.classList.toggle('on',on&&i<worlds.length));
+function down(i){pressed=reduce.matches?-1:i;ptrs.forEach(p=>p.classList.add('dn'));}
+function up(i){pressed=-1;ptrs.forEach(p=>p.classList.remove('dn'));if(!big.has(i))toggle(i);}
+// The run ends with the second bubble big; under reduced motion everything goes back to how it was
+function finish(){const back=run.was;stopRun();if(reduce.matches){big=back;change();}}
+function guide(ms){
+  run.t+=ms;while(run&&run.n<STOPS.length&&STOPS[run.n][0]<=run.t)STOPS[run.n++][1]();
+  if(!run)return;
+  const t=run.t,k1=ease(clamp((t-40)/530,0,1)),k2=ease(clamp((t-1480)/600,0,1)),still=reduce.matches;
+  worlds.forEach((w,i)=>{
+    const a=w.b[SHOW[0]],b=w.b[SHOW[1]],at=(o,p)=>p?o.x+base*.5:o.y+base*.04,g=v=>still?v>0?1:0:v,p=still?1:k1,q=g(k2);
+    let x=at(a,1)+base*START[0]*(1-p),y=at(a)+base*START[1]*(1-p);x+=(at(b,1)-x)*q;y+=(at(b)-y)*q;
+    ptrs[i].style.transform=`translate(${(w.x+x-3).toFixed(1)}px,${(w.y+y-2).toFixed(1)}px)`;
+  });
+}
+function stopRun(){if(!run)return;run=null;clearTimeout(alive);pressed=-1;ptr(false);ptrs.forEach(p=>p.classList.remove('dn'));}
+$('btn-demo').addEventListener('click',()=>{
+  stopRun();const was=new Set(big);if(many||big.has(SHOW[0])){big.clear();change();}
+  run={t:0,n:0,was};beat();wake();
+});
+function beat(){alive=setTimeout(beat,200);} // a timer waits along with the run, so the page counts as busy until it ends
+$('btn-reset').addEventListener('click',()=>{stopRun();own=true;big.clear();if(kept)kept.a=kept.a0;for(const w of worlds)w.a=w.a0;change(false,true);});
+document.addEventListener('hb:input',stopRun);
+
+const ASK='What shall we do on Sunday? Press a bubble to make it bigger',NAMES={normal:ASK,inside:ASK+'; inside, arrows show the pushes and the pull to the middle',compare:ASK+'; two boxes, a big bubble that covers the others and one that pushes them'};
+scene.setAttribute('aria-label',ASK);
+// The mode switch: Compare gives each half its own box, so the bubbles are packed anew there. Under reduced motion no run follows, so one bubble is shown big
+// Back in Normal the box shows what it showed before, unless the visitor pressed a bubble in between
+document.addEventListener('hb:mode',e=>{
+  const was=mode,cut=run;mode=e.detail.mode;stopRun();letGo(null,true);
+  if(was==='normal'&&mode!==was){own=false;kept={big:cut&&!reduce.matches?[SHOW[1]]:[...big],a:real.a,a0:real.a0,box:[real.w,real.h,N]+''};}
+  if(mode==='compare'&&!twin){twin=makeWorld(true);twin.b.forEach((o,i)=>{o.z=real.b[i].z;});buttons(twin);}
+  worlds=mode==='compare'?[real,twin]:[real];scene.setAttribute('aria-label',NAMES[mode]);if(twin)twin.els.forEach(b=>{b.style.display=mode==='compare'?'':'none';});
+  if(mode==='normal'&&was!==mode&&!own)big=new Set(many?kept.big:kept.big.slice(-1));
+  const other=measure()||(was!==mode&&(was==='compare'||mode==='compare'));if(reduce.matches)pose();
+  if(other)deal();
+  if(mode==='normal'&&was!==mode&&kept.box===[real.w,real.h,N]+'')({a:real.a,a0:real.a0}=kept);
+  if(other||was!==mode)change(other||reduce.matches,mode==='normal');
+  draw();wake();pace();
+});
+function resize(e){
+  const w=stage.clientWidth,h=stage.clientHeight;if(e&&w===W&&h===H)return;
+  W=w;H=h;letGo(null,true);const had=big.size;measure();if(had)pose();deal();change(true);wake();
+}
+function choices(id,pick){
+  const all=[...document.querySelectorAll('#'+id+' button')];
+  all.forEach(b=>b.addEventListener('click',()=>{all.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b));});pick(b.dataset.v);}));
+}
+choices('grow-seg',v=>{grow=+v;measure();draw();change();});
+// A new way to move shows at once: the group gets one push outward and comes back
+choices('feel-seg',v=>{
+  feel=FEEL[v];if(reduce.matches)return;
+  for(const w of worlds)for(let i=0;i<N;i++){const o=w.b[i],dx=o.x-w.w/2,dy=o.y-w.h/2,d=Math.hypot(dx,dy)||1;o.vx+=dx/d*base*.11;o.vy+=dy/d*base*.11;}
+  wake();
+});
+choices('many-seg',v=>{many=v==='1';if(!many&&big.size>1){big=new Set([[...big].pop()]);change();}});
+// The gentle drift is a slow sway of the whole group and a smaller one of each bubble, less than the gap between two. It begins when the visitor
+// comes to the box, or after a quiet moment, and goes on
+const pace=()=>stage.getAnimations({subtree:true}).forEach(a=>{if(a.effect.getComputedTiming().iterations===Infinity)a.playbackRate=slowTog.checked?1/3:1;});
+function sway(){if(drift&&!stage.classList.contains('adrift')){stage.classList.add('adrift');pace();}}
+stage.addEventListener('pointermove',sway);document.addEventListener('hb:input',sway);setTimeout(sway,16000);
+$('drift-tog').addEventListener('change',e=>{drift=e.target.checked;stage.classList.toggle('still',!drift);sway();});
+slowTog.addEventListener('change',()=>{stage.style.setProperty('--sp',slowTog.checked?3:1);pace();});
+reduce.addEventListener('change',()=>{stopRun();change(true);wake();});
+resize();addEventListener('resize',resize);document.fonts.ready.then(()=>{if(measure()){deal();change(true);}});
+</script>
+</body>
+</html>

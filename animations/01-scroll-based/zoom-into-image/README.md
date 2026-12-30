@@ -50,3 +50,4 @@ Clipping rather than scaling is the crucial choice: `clip-path` reveals more of 
 - [Cover Card to Fixed Header](../cover-card-to-fixed-header/) — a big cover changes shape as you scroll
 - [Parallax Depth-of-Field](../parallax-depth-of-field/) — layers move and blur for depth as you scroll
 - [Infinite Zoom](../../06-3d-advanced/infinite-zoom/) — the view keeps diving into pictures inside pictures on its own
+- [Zoom Through a Letter](../zoom-through-letter/) — the window is the hole in a letter, and you fly through it

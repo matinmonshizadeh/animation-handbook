@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elastic Line: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="A line bends like a guitar string when your pointer crosses it. Best for dividers. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/elastic-line/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Elastic Line: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="A line bends like a guitar string when your pointer crosses it. Best for dividers. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/elastic-line/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Elastic Line: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="A line bends like a guitar string when your pointer crosses it. Best for dividers. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Elastic Line", "name": "Elastic Line", "description": "A line bends like a guitar string when your pointer crosses it. Best for dividers. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/elastic-line/", "inLanguage": "en", "articleSection": "Micro-Interactions", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Micro-Interactions, Elastic Line"}</script>
+  <style>
+    :root{--ui-accent:#ff9d5c}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{--bg:#2a1023;--ink:#f8ecd8;--dim:#c9adb4;--red:#ff5b38;position:relative;overflow:hidden;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);background:radial-gradient(120% 130% at 12% 0,#3b1731,var(--bg) 58%,#210c1c);
+      color:var(--ink);font-family:var(--hb-font);-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    /* The set list: five songs over the canvas (a line swings behind the words), each with room for its line right under it, and as much under the last. --art: the room the drawing takes at the right */
+    .scene{position:relative;z-index:1;container-type:size;min-width:0;--art:min(27cqw,68cqh)}
+    .in{display:grid;grid-template-rows:auto minmax(0,5fr) minmax(0,1fr);height:100%;padding:0 calc(var(--art) + clamp(10px,2cqw,22px)) 3px clamp(16px,3.4cqw,36px)}
+    .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:clamp(9px,3.8cqh,16px) 0 0;font-size:14px;line-height:1.3;color:var(--dim);white-space:nowrap}.top b{font-weight:700;color:var(--red)}
+    .list{display:grid;grid-auto-rows:minmax(0,1fr);margin:3px -8px -6px;padding:0 8px 6px;border-radius:4px}
+    .song{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-width:0;padding-bottom:clamp(4px,1.9cqh,8px);white-space:nowrap;line-height:1}
+    .nm{font-size:min(9.6cqh,4.5cqw);font-weight:700;letter-spacing:-.03em}.mt{font-size:clamp(13px,4.2cqh,16px);color:var(--dim)}
+    .hb-page .stage .list:focus-visible{outline:2px solid var(--ink);outline-offset:0}
+    .told{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    .art{position:absolute;right:0;top:0;height:100%;width:var(--art);overflow:visible}
+    .art{transform:translateX(13%)}.pk{transform-box:fill-box;transform-origin:center;transform:translate(-24px,4px)}
+    #cvs{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+    /* The pretend pointer: Show me moves it; See inside and Compare keep it by the line */
+    .ptr{position:absolute;left:0;top:0;z-index:4;width:20px;height:26px;opacity:0;pointer-events:none;overflow:visible;transition:opacity .2s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));fill:#fff;stroke:#1c0a17;stroke-width:1.6;stroke-linejoin:round}.ptr.show{opacity:1}
+    .nt{position:absolute;left:0;top:0;z-index:2;width:23px;height:28px;opacity:0;pointer-events:none;fill:none;stroke:#ffc878;stroke-width:1.7;stroke-linecap:round}   /* a note that rises from a plucked line */
+    /* See inside and Compare */
+    .cap,.one,.twin{display:none}
+    .cap{position:absolute;left:0;top:0;z-index:3;padding:3px 8px;border-radius:6px;background:rgba(16,6,13,.94);color:#f8f1e6;font:600 13px/1.25 var(--hb-font);white-space:nowrap;pointer-events:none;transition:opacity .15s}
+    .stage[data-hb-mode="inside"] .cap.i,.stage[data-hb-mode="compare"] .cap.half{display:block}
+    /* See inside: one line alone, large; the list keeps its place for the keyboard */
+    .stage[data-hb-mode="inside"] :is(.top,.art,.song){visibility:hidden}.stage[data-hb-mode="inside"] .in.in{padding-right:clamp(16px,3.4cqw,36px);grid-template-rows:0 minmax(0,1fr) 0}.stage[data-hb-mode="inside"] .list{margin:5px -8px 2px}
+    .stage[data-hb-mode="inside"] .one{display:flex;justify-content:space-between;position:absolute;left:0;right:0;top:0;padding:clamp(7px,3cqh,13px) var(--pad,16px) 0;font-size:clamp(14px,5cqh,19px);font-weight:700;line-height:1.2;letter-spacing:-.01em}.one span+span{color:var(--dim);font-weight:500}
+    /* Compare: a copy of the list whose lines go straight back, beside the real one */
+    .stage[data-hb-mode="compare"] .twin{display:block}.stage[data-hb-mode="compare"]{grid-template-columns:repeat(2,minmax(0,1fr))}.stage[data-hb-mode="compare"] .scene+.scene{border-left:2px solid rgba(248,236,216,.4)}
+    .stage[data-hb-mode="compare"] .scene{--art:0px}.stage[data-hb-mode="compare"] .in{padding:0 clamp(12px,3.4cqw,22px) 3px}.stage[data-hb-mode="compare"] .art{display:none}
+    .stage[data-hb-mode="compare"] .top{visibility:hidden}.stage[data-hb-mode="compare"] .nm{font-size:min(8.4cqh,6.6cqw)}.cap.half{top:7px;left:8px}.cap.second{left:calc(50% + 9px)}
+    @media(max-width:600px){
+      .top{font-size:13px;padding-top:12px}.nm{font-size:min(8.6cqh,7cqw)}.mt{font-size:13px}.scene{--art:66px}.in{padding-right:calc(var(--art) + 8px)}.art{width:auto;transform:none;height:84%;top:8%;aspect-ratio:26/38;right:auto;left:calc(100% - var(--art) - 36px + max(0px,(343px - 100cqw)*.16))}.pk{transform:translate(calc(-61px - max(0px,(343px - 100cqw)*.26)),62px) scale(.66)}.cap{padding:2px 6px;font-size:12px}
+      .stage[data-hb-mode="compare"]{grid-template:repeat(2,minmax(0,1fr))/minmax(0,1fr)}
+      .stage[data-hb-mode="compare"] .scene+.scene{border-left:0;border-top:2px solid rgba(248,236,216,.4)}
+      .stage[data-hb-mode="compare"] .nm{font-size:18px}.stage[data-hb-mode="compare"] .top{height:15px;padding:0}
+      .stage[data-hb-mode="compare"] .song:nth-child(n+4){display:none}.stage[data-hb-mode="compare"] .in{grid-template-rows:auto minmax(0,3fr) minmax(0,1fr)}
+      .cap.half{top:0;left:0;padding:1px 8px;border-radius:0 0 6px}.cap.second{top:calc(50% + 2px);left:0}
+    }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../border-draw/" rel="prev" aria-label="Previous: Border Draw"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Border Draw</span></a><a href="../push-menu/" rel="next" aria-label="Next: Push Menu"><span><span class="hb-dir">Next: </span>Push Menu</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">04.58 · Micro-Interactions</p>
+    <h1>Elastic Line</h1>
+    <p class="hb-lede">A line bends like a guitar string when your pointer crosses it. Best for dividers.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Hover it</h2><p>Move across the lines, slowly or fast, tap them (or Tab to the list, then use the arrow keys and Enter), or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage">
+      <div class="scene" id="scene">
+        <svg class="art" viewBox="0 0 260 380" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><defs>
+          <linearGradient id="el-steel" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset=".38" stop-color="#d8c6bd"/><stop offset=".62" stop-color="#8d7278"/><stop offset="1" stop-color="#cbb6b0"/></linearGradient>
+          <linearGradient id="el-grip" x2="0" y2="1"><stop stop-color="#6a4058"/><stop offset=".45" stop-color="#3a1b30"/><stop offset="1" stop-color="#170812"/></linearGradient>
+          <linearGradient id="el-pick" x2="1" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#ecd3ae"/></linearGradient>
+          <!-- One turn of the cable: its dark edge, its body and the light along its upper left -->
+          <g id="el-turn" fill="none"><ellipse rx="88" ry="84" stroke="#6d1816" stroke-width="13.5"/><ellipse rx="88" ry="84" stroke="#e8482a" stroke-width="10"/><path d="M-90-8A90 86 0 0 1 24-83" stroke="#ff9a74" stroke-width="2.6" stroke-linecap="round"/><path d="M85 12A85 81 0 0 1-22 78" stroke="#b22d1e" stroke-width="2.6" stroke-linecap="round"/></g>
+          <path id="el-tail" d="M252 128C276 240 214 280 168 256S98 222 82 276"/>
+          <path id="el-shape" d="M0 46C-11 46-41 1-41-18-41-35-22-42 0-42S41-35 41-18C41 1 11 46 0 46z"/>
+        </defs>
+          <g opacity=".42" fill="none" stroke="#12050e"><ellipse cx="184" cy="152" rx="82" ry="80" stroke-width="42"/><use href="#el-tail" stroke-width="14" transform="translate(7 9)"/></g>
+          <g fill="none" stroke-linecap="round"><use href="#el-tail" stroke="#6d1816" stroke-width="13.5"/><use href="#el-tail" stroke="#e8482a" stroke-width="10"/><use href="#el-tail" stroke="#ff9a74" stroke-width="2.4" transform="translate(-2.4 -2.2)"/></g>
+          <use href="#el-turn" transform="translate(178 142) rotate(8) scale(1.08 1.06)"/><use href="#el-turn" transform="translate(172 136) rotate(64) scale(.98 1.05)"/>
+          <use href="#el-turn" transform="translate(180 146) rotate(-30) scale(.93 .98)"/><use href="#el-turn" transform="translate(172 144) rotate(30) scale(.86 .9)"/><use href="#el-turn" transform="translate(180 136) rotate(-6) scale(.82 .79)"/>
+          <!-- The strap that keeps the turns together -->
+          <g transform="translate(109 95) rotate(33) scale(.86 .95)"><path d="M-34-12h68q5 12 0 24h-68q-5-12 0-24z" fill="#12050e" opacity=".4" transform="translate(4 6)"/><path d="M-34-12h68q5 12 0 24h-68q-5-12 0-24z" fill="#f3e2c6"/><path d="M-34 5h70q0 4-2 7h-68q-2-4-2-7z" fill="#cdb08f"/><path d="M-28-6h56M-28 0h38" stroke="#b9977a" stroke-width="1.6" stroke-dasharray="4 3.4"/><path d="M12-12h22q5 12 0 24H12z" fill="#ff5b38"/><path d="M12 5h24q0 4-2 7H12z" fill="#c23a22"/></g>
+          <!-- The plug at the cable's end -->
+          <g transform="translate(82 274) rotate(105)"><path d="M0-9h52l3 5h36l6 4-6 4H55l-3 5H0z" fill="#12050e" opacity=".42" transform="translate(9 -7)"/><path d="M-9-6.5h12v13H-9z" fill="#1c0a17"/><path d="M0-10h34q4 10 0 20H0q-4-10 0-20z" fill="url(#el-grip)"/><path d="M7-10v20M13-10v20M19-10v20M25-10v20" stroke="#8a5f77" stroke-width="1.3" opacity=".8"/><path d="M34-8h12v16H34z" fill="url(#el-steel)"/><path d="M46-4.6h27v9.2H46zM76-4.6h9q8 1.6 9 4.6-1 3-9 4.6h-9z" fill="url(#el-steel)"/><path d="M73-4.6h3v9.2h-3z" fill="#1c0a17"/></g>
+          <!-- The band's pick, with their ferry on it -->
+          <g class="pk"><g transform="translate(178 292) rotate(17)"><use href="#el-shape" fill="#12050e" opacity=".48" transform="translate(6 9)"/><use href="#el-shape" fill="#b98f66" transform="translate(1.2 2.6)"/><use href="#el-shape" fill="url(#el-pick)"/><use href="#el-shape" fill="none" stroke="#d9b98f" stroke-width="1.6" transform="translate(0 -1.4) scale(.88)"/>
+            <path d="M-10-26h6v9h-6z" fill="#ff5b38"/><path d="M-10-26h6v3h-6z" fill="#2a1023"/><path d="M-16-18H8l5 8h-31z" fill="#5a2a4a"/><path d="M-12-15h4v3h-4zM-5-15h4v3h-4zM2-15h4v3H2z" fill="#ffd9a0"/><path d="M-24-10h48q-3 14-11 14h-26q-8 0-11-14z" fill="#ff5b38"/><path d="M-24-10h48l-1 4h-46z" fill="#2a1023"/><path d="M-20 9q5-5 10 0t10 0 10 0 10 0M-12 17q4-4 8 0t8 0 8 0" fill="none" stroke="#5a2a4a" stroke-width="2.6" stroke-linecap="round"/></g></g>
+        </svg>
+        <div class="in">
+          <p class="top" aria-hidden="true"><b>The Velvet Ferries</b><span>Tonight's set</span></p>
+          <div class="list" id="list" tabindex="0" role="group" aria-label="Set list with a line under every song: choose a line with the up and down arrow keys, pluck it with Enter">
+            <p class="song"><span class="nm">Slow Harbor</span> <span class="mt">3:41</span></p>
+            <p class="song"><span class="nm">Paper Moonshine</span> <span class="mt">4:05</span></p>
+            <p class="song"><span class="nm">The Last Tram</span> <span class="mt">2:58</span></p>
+            <p class="song"><span class="nm">Salt on the Radio</span> <span class="mt">5:12</span></p>
+            <p class="song"><span class="nm">Goodnight, Ferry</span> <span class="mt">3:20</span></p>
+          </div>
+          <span class="told" id="told" aria-live="polite"></span>
+        </div>
+        <p class="one" id="one" aria-hidden="true"><span></span><span></span></p>
+      </div>
+      <canvas id="cvs" aria-hidden="true"></canvas>
+      <span class="cap i" aria-hidden="true" data-hb-caption>Ends stay fixed</span><span class="cap i" aria-hidden="true" data-hb-caption>At rest</span><span class="cap i" aria-hidden="true" data-hb-caption>The pull</span><span class="cap i" aria-hidden="true" data-hb-caption>Over time, each swing is smaller</span><span class="cap half first" aria-hidden="true" data-hb-caption>Goes straight back</span><span class="cap half second" aria-hidden="true" data-hb-caption>Swings back</span>
+      <!-- The drawn pointers come last, so no label ever hides one -->
+      <svg class="ptr" viewBox="0 0 20 26" aria-hidden="true"><path id="el-arrow" d="M1 1V20.5L6.3 15.8L10 24.2L13.3 22.8L9.7 14.6H16.8Z"/></svg><svg class="ptr" viewBox="0 0 20 26" aria-hidden="true"><use href="#el-arrow"/></svg><svg class="nt" id="nt" viewBox="-6 -17 17 21" aria-hidden="true"><ellipse cx="-.6" rx="4.3" ry="3.2" transform="rotate(-20)" fill="#ffc878" stroke="none"/><path d="M2.8-1V-14Q4-9.5 8-7.5"/></svg>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, your pointer pulls one line away from its resting place, and the wave below draws every swing that follows, each one smaller. Cross the line, or press Show me.</p>
+      <p data-hb-for="compare" hidden>Goes straight back: the line returns to its place and stops; Swings back: after the same pull, it shoots past its place and swings until it is calm. Cross a line, or press Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then cross a line or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="bend-lbl">How far it bends</p>
+        <div class="seg" id="bend-seg" role="group" aria-labelledby="bend-lbl">
+          <button type="button" data-v="little" aria-pressed="false">A little</button>
+          <button type="button" data-v="medium" class="on" aria-pressed="true">Medium</button>
+          <button type="button" data-v="far" aria-pressed="false">Far</button>
+        </div>
+        <p class="hb-hint">How far you can pull a line before it slips off.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="last-lbl">How long it swings</p>
+        <div class="seg" id="last-seg" role="group" aria-labelledby="last-lbl">
+          <button type="button" data-v="short" aria-pressed="false">Short</button>
+          <button type="button" data-v="medium" class="on" aria-pressed="true">Medium</button>
+          <button type="button" data-v="long" aria-pressed="false">Long</button>
+        </div>
+        <p class="hb-hint">Short is calm again in about a second.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="tight-lbl">How tight it is</p>
+        <div class="seg" id="tight-seg" role="group" aria-labelledby="tight-lbl">
+          <button type="button" data-v="loose" aria-pressed="false">Loose</button>
+          <button type="button" data-v="tight" class="on" aria-pressed="true">Tight</button>
+        </div>
+        <p class="hb-hint">A tight line swings faster.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Every line plays a note</span><input class="hb-switch" type="checkbox" role="switch" id="note-tog" autocomplete="off"></label>
+          <p class="hb-hint">A soft plucked string. Sound starts only when you turn this on.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add an elastic line to [the thin lines between your headings or list items]. When the pointer crosses a line, let it catch and bend into one smooth curve, deepest at the pointer. Once pulled as far as the settings allow, or when the pointer moves away, let go: the line swings past its place and back, each swing smaller, until it lies straight. A quick pass makes a stronger swing. Check the pointer's whole path, so fast moves are not missed. Keep both ends fixed and the text still, the line behind it. A passing finger plucks it too; from the keyboard, the arrow keys choose a line and Enter plucks it. If the visitor has reduced motion turned on, only brighten the line. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>An elastic line is a thin dividing line that behaves like a guitar string. When the pointer crosses it, the line catches, bends into one smooth curve and slips off once it is pulled far enough; then it swings up and down, each swing smaller, until it lies straight again. The text around it never moves, so a plain divider becomes something to play with and the page stays easy to read.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Dividers</li><li>Headlines</li><li>Music and portfolio sites</li><li>Footers</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Tables of numbers</li><li>Long text</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../magnetic-button/"><b>Magnetic Button</b><span>A button that leans toward the pointer and springs back</span></a><a class="hb-rel" href="../../07-ambient-background/dot-grid-glow/"><b>Dot Grid Glow</b><span>A grid of dots that lights up along the pointer's path</span></a><a class="hb-rel" href="../hover-image-preview/"><b>Hover Image Preview</b><span>A list of names that shows a picture by the pointer</span></a><a class="hb-rel" href="../border-draw/"><b>Border Draw</b><span>A line that draws itself around a button or a card</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $=id=>document.getElementById(id),stage=$('stage'),scene=$('scene'),list=$('list'),cvs=$('cvs'),ctx=cvs.getContext('2d'),slowTog=$('slow-tog'),noteTog=$('note-tog');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),stacked=matchMedia('(max-width:600px)'),songs=[...list.children],ptrs=[...stage.querySelectorAll('.ptr')],caps=[...stage.querySelectorAll('.cap.i')];
+  const FRAME=1000/60,STEP=1/240,TAU=Math.PI*2,CREAM=[248,236,216],RED=[255,91,56],GOLD=[255,200,120],MIX=Array.from({length:33},(_,i)=>CREAM.map((c,k)=>Math.round(c+(RED[k]-c)*i/32)));   // from a calm line's color to a swinging one's
+  // How far a line can be pulled, as a share of the room between two lines; seconds until a swing is down to about a third; swings in a second
+  const BEND={little:.34,medium:.66,far:.95},LAST={short:.2,medium:.6,long:1.15},TIGHT={loose:2.3,tight:4.6};
+  let bend='medium',last='medium',tight='tight',mode='normal',W=0,H=0,worlds=[],twin=null,raf=0,lastT=null,acc=0,calmed=reduce.matches;
+  let mouse=null,own=false,finger=null,keyed=false,pick=-1,lit=-1;   // the visitor: the mouse (its place in the box), whether it has moved here, a finger, the keyboard's line, the bright line under reduced motion
+  let run=null,ghost={x:0,y:0,on:false},timer=0,guard=0,posed=false,tour=false;   // Show me, its drawn pointer, the still picture the two views rest on, Show me under reduced motion
+  const slow=()=>slowTog.checked?3:1,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),main=()=>worlds[worlds.length-1],ink=(a,c=CREAM)=>`rgba(${c},${a})`;
+
+  /* ---- One line: two fixed ends and one pull point at p, y away from its place, on a spring ---- */
+  // A step of a 240th of a second. plain: Compare's first half, where the line stops at its place instead of swinging past it.
+  function tick(l,plain){
+    const w=speedy();if(plain&&l.v*l.d<=0)l.back=true;
+    l.v+=(plain&&l.back?-32*l.v-256*l.y:-w*w*l.y-2/LAST[last]*l.v)*STEP;l.y+=l.v*STEP;
+    l.p+=((l.x0+l.x1)/2-l.p)*.006;l.q+=(.5-l.q)*.02;   // the bend wanders to the middle and gets rounder
+  }
+  const speedy=()=>TAU*TIGHT[tight],size=l=>Math.hypot(l.y,l.v/speedy());   // how far it still swings
+  const reach=(l,x)=>l.reach*Math.min(1,.3+.7*Math.min(x-l.x0,l.x1-x)/((l.x1-l.x0)*.12));   // near a fixed end it gives less
+  // Let go: it leaves its place with just the speed that carries it to the top of its first swing
+  function letGo(i,most=0,way=0){
+    worlds.forEach((w,k)=>{const l=w.lines[i],dir=way||Math.sign(l.y)||1;l.y+=l.e;const far=Math.min(l.room,Math.max(Math.abs(l.y),most));
+      l.held=false;l.free=true;l.back=false;l.e=0;l.d=dir;l.v=dir*speedy()*Math.sqrt(Math.max(0,far*far-l.y*l.y));l.t=0;if(k===0)sound(i,far/l.reach)});
+    if(mode==='inside')plan(main().lines[0]);wake();
+  }
+  const dropAll=()=>{if(!posed)main()?.lines.forEach((l,i)=>{if(l.held)letGo(i)})};   // the line that the still picture holds stays: only unpose lets it go
+  // A line that still swings goes on from where it is: its bend slides over to the new place (s is what is left of the distance)
+  const bendAt=(l,x)=>{l.s=l.free?l.s+l.p-x:0;l.p=x};
+  function pluck(i,x,dir,harder){
+    worlds.forEach(w=>{const l=w.lines[i];bendAt(l,clamp(x,l.x0+8,l.x1-8));if(!l.free){l.q=.7;l.y=0}});
+    letGo(i,reach(main().lines[i],main().lines[i].p)*(1+harder),dir);
+  }
+  // The pointer's whole way from a to b, never only where it is now: every line in between catches on it, and slips off once it is pulled too far.
+  // speed: pixels in a millisecond; a quick pass swings up to 45% further
+  function path(ax,ay,bx,by,speed){
+    const harder=.45*clamp((speed-.35)/1.6,0,1);
+    main().lines.forEach((l,i)=>{
+      const off=by-l.y0;let x=bx;
+      if(!l.held){
+        if((ay<l.y0)===(by<l.y0))return;
+        x=ax+(bx-ax)*(l.y0-ay)/(by-ay);if(x<l.x0+4||x>l.x1-4)return;
+        if(Math.abs(off)>reach(l,x))return pluck(i,x,Math.sign(off),harder);
+        worlds.forEach(w=>{const m=w.lines[i];bendAt(m,x);if(!m.free)m.q=.7;m.held=true;m.free=false;m.e=m.y-off;m.y=off;m.v=0});
+      }
+      const out=bx<l.x0+4||bx>l.x1-4;
+      if(out||Math.abs(off)>reach(l,bx))letGo(i,out?0:reach(l,bx)*(1+harder));
+      else worlds.forEach(w=>{const m=w.lines[i];m.p=bx;m.y=off});
+    });wake();
+  }
+  const near=y=>{const L=main().lines;return L.reduce((b,l,i)=>Math.abs(l.y0-y)<Math.abs(L[b].y0-y)?i:b,0)};
+  /* ---- The frame loop: runs only while something moves, by the time that passed (a third of it in Slow motion) ---- */
+  function wake(){if(!raf&&W){lastT=null;raf=requestAnimationFrame(frame)}}
+  function frame(ts){
+    if(reduce.matches!==calmed)return settle();
+    const dt=(lastT===null?FRAME:Math.min(ts-lastT,50))/slow();lastT=ts;let busy=false;
+    if(run){busy=true;moveRun(dt)}
+    acc=Math.min(acc+dt/1000,.06);const steps=Math.floor(acc/STEP);acc-=steps*STEP;
+    for(const w of worlds)for(const l of w.lines){
+      if(l.free&&!l.frozen)for(let i=0;i<steps;i++){tick(l,w.plain);l.t+=STEP;if(++l.n%3===0){l.trail.pop();l.trail.unshift(l.y)}}
+      if(l.free&&!l.frozen&&size(l)<.3){l.free=false;l.y=l.v=0}
+      if(l.held&&l.e){l.e*=Math.pow(.5,dt/FRAME);if(Math.abs(l.e)<.2)l.e=0;busy=true}   // caught or plucked in mid-swing: over to the new place in a few frames
+      if(l.held&&l.q<.695){l.q+=(.7-l.q)*(1-Math.pow(.7,dt/FRAME));busy=true}
+      if(l.s){l.s*=Math.pow(l.held?.5:.72,dt/FRAME);if(Math.abs(l.s)<.3)l.s=0;busy=true}
+      const to=l.held||l.frozen?1:l.free?Math.min(1,size(l)/7):0;l.heat+=(to-l.heat)*(1-Math.pow(to>l.heat?.5:.86,dt/FRAME));if(Math.abs(to-l.heat)<.01)l.heat=to;
+      if(l.free&&!l.frozen||l.heat!==to)busy=true;
+      if(!l.free||l.frozen)l.trail.fill(l.y);
+    }
+    if(posed&&mode==='compare'&&poseStep(dt))busy=true;
+    draw();raf=busy?requestAnimationFrame(frame):0;if(!raf)lastT=null;
+  }
+  document.addEventListener('visibilitychange',()=>{lastT=null});
+  /* ---- Drawing ---- */
+  function curve(l,y){
+    const Y=l.y0+y,p=l.p+l.s;ctx.beginPath();ctx.moveTo(l.x0,l.y0);ctx.quadraticCurveTo(l.x0+(p-l.x0)*l.q,Y,p,Y);ctx.quadraticCurveTo(l.x1-(l.x1-p)*l.q,Y,l.x1,l.y0);
+  }
+  function drawLine(l,i,thick=1){
+    const on=lit===i,h=on?1:l.heat,chosen=keyed&&pick===i||mode==='inside'&&!h&&keyed,y=l.y+l.e,mix=MIX[Math.round(h*32)],loud=noteTog.checked;
+    if(l.free&&!l.frozen&&l.heat>.05)l.trail.forEach((t,k)=>{curve(l,t);ctx.strokeStyle=ink((.34-.075*k)*l.heat,RED);ctx.lineWidth=1.5*thick;ctx.stroke()});
+    if(on){curve(l,y);ctx.strokeStyle=ink(.36,RED);ctx.lineWidth=9;ctx.stroke()}
+    curve(l,y);ctx.strokeStyle=ink(chosen?1:.42+.58*h,mix);ctx.lineWidth=thick*(chosen?2:1+1.4*h);ctx.stroke();
+    for(const x of [l.x0,l.x1]){
+      ctx.beginPath();ctx.arc(x,l.y0,(loud?4:chosen||h>.4?3.4:2.6)*thick,0,TAU);ctx.fillStyle=ink(1,loud?GOLD:chosen||h>.4?CREAM:[190,164,166]);ctx.fill();
+    }
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    worlds.forEach(w=>{
+      ctx.save();ctx.beginPath();ctx.rect(w.ox,w.oy,w.w,w.h);ctx.clip();ctx.translate(w.ox,w.oy);
+      if(mode==='inside')inside(w.lines[0]);else w.lines.forEach((l,i)=>{
+        if(l.frozen||l.ghost){curve({...l,p:l.px,q:.7},pose.A);ctx.setLineDash([5,5]);ctx.strokeStyle=ink(.75*pose.k);ctx.lineWidth=1.4;ctx.stroke();ctx.setLineDash([]);
+          if(!w.plain)for(let k=1;k<5;k++){curve({...l,q:.7-.03*k},pose.A+(l.y-pose.A)*k/5);ctx.strokeStyle=ink((.08+.07*k)*pose.k,RED);ctx.lineWidth=1.5;ctx.stroke()}}
+        drawLine(l,i)});
+      ctx.restore()});
+    ptrs.forEach((p,i)=>{const w=worlds[i],mine=mouse&&own&&!run&&!posed,show=!!w&&(ghost.on||mine&&mode==='compare'&&mouse.half!==i)&&(!w.oy||(ghost.on?ghost:mouse).y>-3),q=ghost.on?ghost:mouse;
+      p.classList.toggle('show',show);if(show)p.style.transform=`translate(${(w.ox+clamp(q.x,2,w.w-18)-1).toFixed(1)}px,${(w.oy+Math.min(q.y,w.h-(ghost.on&&q.y<0?0:24))-1).toFixed(1)}px)`});
+  }
+
+  /* ---- See inside: the line alone, its pull, and its swing drawn out in time ---- */
+  // The swing to come (or the one going on), worked out ahead with the page's own spring: the line's place for the seconds that the drawing holds, more of them for a long swing
+  const span=()=>Math.max(2.6,LAST[last]*3.65);let G=null,waveArt=null,rim=null,planned=0;const POSE=[.3,0,.96];
+  function plan(l){
+    const N=Math.round(span()/STEP),X=i=>G.x0+(G.x1-G.x0)*i/N,c={...l,y:size(l)<.3?l.reach:l.y+l.e},top=size(c);planned=l.y+l.e;waveArt=new Path2D();rim=new Path2D();
+    for(let i=0;i<=N;i++){if(i%2===0)waveArt.lineTo(X(i),G.y+c.y*G.k);tick(c)}
+    for(const d of [-1,1])for(let i=0;i<=N;i+=12)rim[i?'lineTo':'moveTo'](X(i),G.y+d*top*Math.exp(-i*STEP/LAST[last])*G.k);   // the swing's limits, closing in
+    // the label stands where the swing has become small, to the right of the drawn pointer
+    const [cw,ch]=G.last,x=X(N*clamp(LAST[last]*1.9/span(),stacked.matches?.76:.42,.82)),lx=clamp(Math.max(x-cw/2,G.x0+(W-2*G.x0)*POSE[0]+26),6,W-cw-6),ly=G.y-G.a-4;caps[3].style.transform=`translate(${lx.toFixed(1)}px,${ly.toFixed(1)}px)`;G.leads[2]=[x,ly+ch,G.y-7];
+  }
+  function inside(l){
+    const y=l.y+l.e,p=l.p+l.s;
+    ctx.setLineDash([6,6]);ctx.strokeStyle=ink(.62);ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(l.x0,l.y0);ctx.lineTo(l.x1,l.y0);ctx.stroke();ctx.setLineDash([]);
+    ctx.strokeStyle=ink(.5);ctx.lineWidth=1.2;for(const [x,a,b] of G.leads){ctx.beginPath();ctx.moveTo(x,a);ctx.lineTo(x,b);ctx.stroke()}
+    drawLine(l,0,1.45);
+    const pull=l.held&&Math.abs(y)>Math.max(13,l.reach*.5);   // the arrow from the resting place to the pointer
+    if(pull){const d=Math.sign(y),e=l.y0+y-d*8;ctx.strokeStyle=ctx.fillStyle=ink(1);ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(p,l.y0+d*2);ctx.lineTo(p,e-d*7);ctx.stroke();ctx.beginPath();ctx.moveTo(p,e);ctx.lineTo(p-5,e-d*9);ctx.lineTo(p+5,e-d*9);ctx.fill()}
+    caps[2].style.opacity=pull?1:0;
+    if(pull){const [cw,ch]=G.pull;caps[2].style.transform=`translate(${clamp(p-cw/2,6,W-cw-6).toFixed(1)}px,${(y>0?l.y0-ch-7:l.y0+7).toFixed(1)}px)`}
+    // the swing: time runs to the right; the part that is over is bright, and the dot is the line now
+    if(l.held&&Math.abs(y-planned)>=.5)plan(l);
+    ctx.strokeStyle=ink(.34);ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(G.x0,G.y);ctx.lineTo(G.x1+4,G.y);for(let t=1;t<span();t++){const x=G.x0+(G.x1-G.x0)*t/span();ctx.moveTo(x,G.y-4);ctx.lineTo(x,G.y+4)}ctx.stroke();ctx.beginPath();ctx.moveTo(G.x1+10,G.y);ctx.lineTo(G.x1+2,G.y-4.5);ctx.lineTo(G.x1+2,G.y+4.5);ctx.fillStyle=ink(.6);ctx.fill();
+    if(!waveArt)return;
+    const f=l.held?0:clamp(l.t/span(),0,1),x=G.x0+(G.x1-G.x0)*f;
+    ctx.setLineDash([2,5]);ctx.lineWidth=1.2;ctx.strokeStyle=ink(.5);ctx.stroke(rim);ctx.setLineDash([]);ctx.lineJoin='round';ctx.lineWidth=2;ctx.stroke(waveArt);
+    if(f){ctx.save();ctx.beginPath();ctx.rect(0,G.y-G.a-6,x,2*G.a+12);ctx.clip();ctx.strokeStyle=ink(1,RED);ctx.lineWidth=2.6;ctx.stroke(waveArt);ctx.restore()}
+    for(const [a,b] of [[x,G.y+y*G.k],[p,l.y0+y]]){ctx.beginPath();ctx.arc(a,b,6,0,TAU);ctx.fillStyle=ink(1,RED);ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=ink(1);ctx.stroke()}   // the same dot on the swing and on the line
+  }
+
+  /* ---- The box: where the lines are in each mode ---- */
+  const line=(x0,x1,y0,r,room)=>({x0,x1,y0,reach:r,room,p:(x0+x1)/2,px:(x0+x1)/2,q:.5,s:0,d:1,y:0,v:0,e:0,t:0,n:0,heat:0,held:false,free:false,back:false,frozen:false,ghost:false,trail:[0,0,0,0]});
+  const pullIn=room=>room*(.2+.72*BEND[bend]);   // See inside: the least pull still leaves room for its arrow
+  function layout(keep){
+    W=stage.clientWidth;H=stage.clientHeight;if(!W)return;
+    const dpr=Math.min(2,devicePixelRatio||1),old=worlds,small=stacked.matches;cvs.width=Math.round(W*dpr);cvs.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(mode==='inside'){
+      // From the top: the song, two labels, the line with room for its swing on both sides, then the swing in time
+      POSE[0]=small?.2:.3;const pad=small?18:Math.round(W*.045),sz=caps.map(c=>[c.offsetWidth,c.offsetHeight]),head=Math.round(clamp(H*.105,26,40)),room=Math.max(48,(H-head-24)*.265),y0=Math.round(head+room+(small?4:0))+.5,a=Math.min((H-y0-room*.86-14)/2,room*.9);
+      stage.style.setProperty('--pad',pad+'px');
+      G={x0:pad,x1:W-pad-10,y:Math.round(H-a-10)+.5,a,k:a/room,pull:sz[2],last:sz[3],leads:[],gap:[]};
+      worlds=[{ox:0,oy:0,w:W,h:H,lines:[line(pad,W-pad,y0,pullIn(room),room-3)]}];
+      const top=head+1,put=(c,x,y)=>{c.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`},rx=W-pad-sz[1][0]-(small?6:W*.1);
+      put(caps[0],pad-6,top);put(caps[1],rx,top);
+      G.leads=[[pad,top+sz[0][1],y0-5],[rx+sz[1][0]/2,top+sz[1][1],y0-2]];
+      G.gap=[pad+sz[0][0]+8,rx-16];waveArt=null;
+    }else worlds=(mode==='compare'?[twin,scene]:[scene]).map((el,k)=>{
+      const rows=[...el.querySelectorAll('.song')].filter(r=>r.offsetParent),x0=rows[0].offsetLeft,x1=x0+rows[0].offsetWidth,h=el.clientHeight,gap=rows[0].offsetHeight;
+      return{ox:el.offsetLeft+el.clientLeft,oy:el.offsetTop+el.clientTop,w:el.clientWidth,h,plain:mode==='compare'&&k===0,
+        lines:rows.map(r=>{const y=Math.round(r.offsetTop+r.offsetHeight)-.5,room=Math.min(y,h-y)-3;return line(x0,x1,y,Math.min(BEND[bend]*gap,room),room)})};
+    });
+    if(keep)worlds.forEach((w,k)=>w.lines.forEach((l,i)=>{const o=old[k]?.lines[i];if(!o)return;   // a new size keeps every swing and pull going
+      const f=l.reach/o.reach;Object.assign(l,{p:l.x0+(o.p-o.x0)/(o.x1-o.x0)*(l.x1-l.x0),q:o.q,y:o.y*f,v:o.v*f,t:o.t,heat:o.heat,held:o.held,free:o.free,back:o.back})}));
+    ghost.y0=null;mouse=null;if(mode==='inside')plan(main().lines[0])}
+
+  /* ---- The still picture the views rest on ---- */
+  // See inside: the drawn pointer holds the line, pulled nearly as far as it goes. Compare: one moment after the same pull (dashed): one line is back, the other has swung past.
+  const pose={A:0,y:0,k:0},pulled=()=>Math.max(0,main().lines.length-2);
+  function poseGoal(){
+    const l=main().lines[pulled()],c={...l,y:l.reach,v:0,p:0,q:.7,back:false};let i=0;while(i++<400&&!(c.v>0&&i>3))tick(c);
+    return[l.reach,c.y]}
+  function strike(snap){   // the pose; snap: there at once
+    stopRun();posed=mode!=='inside'||!!snap;
+    if(mode==='inside'){
+      const s=spot(POSE);if(snap){Object.assign(ghost,s,{on:true});const l=main().lines[0];Object.assign(l,{held:true,free:false,s:0,p:s.x,y:s.y-l.y0,q:.7,e:0,heat:1})}
+      else return start([[[POSE[0],0,-1.35],0],[[POSE[0],0,-1.3],160],[POSE,620]],()=>{posed=true});
+    }else{
+      const i=pulled(),l0=main().lines[i],x=l0.x0+(l0.x1-l0.x0)*.5,y=l0.y;
+      worlds.forEach(w=>{const l=w.lines[i];Object.assign(l,{p:x,px:x,q:.56,s:0,y:0,v:0,held:false,free:!w.plain,frozen:!w.plain,ghost:w.plain,heat:snap?+!w.plain:l.heat})});
+      pose.k=pose.A=0;pose.y=y;ghost.on=true;if(snap)poseStep(1e4);else poseStep(0);
+    }
+    draw();wake();
+  }
+  function poseStep(dt){
+    const i=pulled(),[A,y]=poseGoal(),f=1-Math.pow(.86,dt/FRAME);
+    pose.A+=(A-pose.A)*f;pose.y+=(y-pose.y)*f;pose.k+=(1-pose.k)*f;const l=main().lines[i],more=Math.abs(A-pose.A)+Math.abs(y-pose.y)>.3;if(!more){pose.A=A;pose.y=y;pose.k=1}
+    l.y=pose.y;l.v=0;ghost.x=l.px;ghost.y=l.y0+pose.A+4;return more;
+  }
+  function unpose(){
+    if(!posed)return;posed=false;ghost.on=false;
+    if(mode==='inside')dropAll();else worlds.forEach(w=>w.lines.forEach(l=>{l.frozen=l.ghost=false}));wake();
+  }
+  // Nobody here: the views go back to their still picture once the lines are calm
+  function rest(ms=0){
+    clearTimeout(timer);timer=0;if(run||posed||mode==='normal')return;
+    if(reduce.matches)return strike(true);
+    timer=setTimeout(()=>{timer=0;if(own||keyed||run)return;main().lines.some(l=>l.free&&size(l)>quiet()*1.1)?rest():strike()},ms+calmTime());
+  }
+  const quiet=()=>mode==='inside'?.3:2;
+  const calmTime=()=>1000*slow()*LAST[last]*Math.log(Math.max(2,Math.max(...main().lines.map(l=>l.free?size(l):1))/quiet()))+150;
+
+  /* ---- Show me ---- */
+  // A place of the run: how far across, which line (between two of them for halves, -1 above the first), and how far it is pulled; so it holds after a resize
+  function spot([u,i,k]){
+    const L=main().lines,a=L[clamp(Math.floor(i),0,L.length-1)],b=L[clamp(Math.floor(i)+1,0,L.length-1)],f=i-Math.floor(i);
+    return{x:a.x0+(a.x1-a.x0)*u,y:i<0?-28:a.y0+(b.y0-a.y0)*f+k*a.reach};
+  }
+  const place=(u,i)=>i<0||i%1?[u,i,0]:[u,i,1];
+  function start(legs,end){
+    stopRun();run={legs,k:1,t:0,end};Object.assign(ghost,spot(legs[0][0]),{on:true,y0:1});
+    clearTimeout(guard);guard=setTimeout(()=>{guard=0},(legs.reduce((a,l)=>a+l[1],0)+300)*slow());wake();   // the site's page check waits for timers, not for frames
+  }
+  function moveRun(dt){
+    const [to,ms,how]=run.legs[run.k],from=run.legs[run.k-1][0];run.t=Math.min(ms,run.t+dt);
+    const e=run.t/ms,s=how==='drop'?1-Math.pow(1-e,1.9):e*e*(3-2*e),a=spot(from),b=spot(to),x=a.x+(b.x-a.x)*s,y=a.y+(b.y-a.y)*s;
+    if(ghost.y0!==null)path(ghost.x,ghost.y,x,y,Math.hypot(x-ghost.x,y-ghost.y)/Math.max(1,dt));
+    ghost.x=x;ghost.y=y;ghost.y0=1;ghost.on=how!=='hide';
+    if(run.t>=ms){run.t=0;if(++run.k>=run.legs.length){const end=run.end;run=null;end()}}
+  }
+  function stopRun(){clearTimeout(timer);timer=0;clearTimeout(guard);guard=0;if(run){run=null;ghost.on=false;dropAll()}if(tour){tour=false;lit=-1;if(!posed)ghost.on=false;wake()}}
+  function demo(){
+    const from=posed&&mode==='inside',u=POSE[0],n=main().lines.length;stopRun();own=false;
+    if(reduce.matches){   // the lines it passes light up one after the other
+      const go=(list,k)=>{light(list[k]??-1);const l=main().lines[lit];tour=!!l;if(mode==='normal'){ghost.on=!!l;if(l){ghost.x=l.x0+(l.x1-l.x0)*.46;ghost.y=l.y0}}draw();if(l)timer=setTimeout(()=>go(list,k+1),k===list.length-1?1100:450);else timer=0};
+      return go(mode==='inside'?[0]:n>3?[0,1,2,3]:[0,1],0);
+    }
+    if(!from)unpose();posed=false;const end=()=>{ghost.on=false;rest(200);wake()};
+    if(mode==='inside')return start([from?[POSE,0]:[[u,0,-1.35],0],...(from?[]:[[[u,0,-1.3],160]]),[[u+.01,0,1.08],from?520:900],[[u+.01,0,1.09],2100]],end);
+    const i=n-2;
+    start([[[.3,-1,0],0],[[.42,i-.07,0],820,'drop'],[[.43,i-.07,0],300],[[.5,i,1.03],950],[[.505,i,1.035],900]],end);
+  }
+  let nudged=false;   // the press a mode sends goes through while the mouse is on the box; the press on arrival leaves the visitor alone
+  $('btn-demo').addEventListener('click',e=>{if(!e.isTrusted&&(mouse?.in||keyed)&&!nudged)return;demo()});
+  document.addEventListener('hb:input',()=>{if(run){stopRun();rest(400)}});
+
+  /* ---- The visitor: mouse, finger, keys ---- */
+  // Where a point of the window falls: in the box, and in Compare in its own half
+  function local(cx,cy){
+    const b=stage.getBoundingClientRect(),x=cx-b.left-stage.clientLeft,y=cy-b.top-stage.clientTop,k=Math.max(0,worlds.findLastIndex(w=>x>=w.ox&&y>=w.oy));
+    return{x:x-worlds[k].ox,y:y-worlds[k].oy,half:k,in:x>=0&&y>=0&&x<W&&y<H,cx,cy};
+  }
+  function moved(cx,cy,t){
+    if(!worlds.length)return;const a=mouse,b=local(cx,cy);b.t=t;mouse=b;if(!b.in&&!a?.in)return;
+    if(!own){own=true;stopRun();clearTimeout(timer);timer=0;if(!reduce.matches)unpose()}
+    if(reduce.matches)light(b.in?near(b.y):-1);
+    else if(a&&a.half===b.half)path(a.x,a.y,b.x,b.y,Math.hypot(b.x-a.x,b.y-a.y)/Math.max(4,t-a.t));else dropAll();
+    if(!b.in){own=false;dropAll();rest()}
+    wake();
+  }
+  addEventListener('pointermove',e=>{if(e.pointerType!=='touch')moved(e.clientX,e.clientY,e.timeStamp)},{passive:true});
+  document.documentElement.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&mouse?.in)moved(-999,mouse.cy,e.timeStamp)});
+  addEventListener('scroll',e=>{if(mouse?.in&&own&&!finger)moved(mouse.cx,mouse.cy,e.timeStamp)},{passive:true});   // the page moved under a still mouse: the lines pass the pointer
+  // A finger that swipes takes the page with it, so its way is counted from where the box was when it came down: the page scrolls and the lines still ring
+  stage.addEventListener('touchstart',e=>{const t=e.changedTouches[0];if(finger)return;finger={id:t.identifier,cx:t.clientX,cy:t.clientY,t:e.timeStamp,...local(t.clientX,t.clientY)};mouse=null;if(own){own=false;dropAll()}},{passive:true});
+  stage.addEventListener('touchmove',e=>{
+    const t=[...e.changedTouches].find(t=>t.identifier===finger?.id);if(!t)return;
+    const x=finger.x+t.clientX-finger.cx,y=finger.y+t.clientY-finger.cy;stopRun();
+    if(reduce.matches)light(near(y));else{unpose();path(finger.x,finger.y,x,y,Math.hypot(x-finger.x,y-finger.y)/Math.max(4,e.timeStamp-finger.t))}
+    Object.assign(finger,{x,y,cx:t.clientX,cy:t.clientY,t:e.timeStamp})},{passive:true});
+  ['touchend','touchcancel'].forEach(k=>addEventListener(k,e=>{if(finger&&[...e.changedTouches].some(t=>t.identifier===finger.id)){finger=null;if(!run)dropAll();if(reduce.matches)dim(500);else rest(600)}}));
+  const light=i=>{if(i!==lit){lit=i;if(i>=0)sound(i,.8)}draw()};   // under reduced motion: the bright line
+  let dimT=0;const dim=ms=>{clearTimeout(dimT);dimT=setTimeout(()=>{if(!mouse?.in&&!finger){lit=-1;draw()}},ms)};
+  // A tap or a press: the nearest line; one that is caught on the pointer is let go
+  stage.addEventListener('click',e=>{
+    if(!e.isTrusted||!worlds.length)return;const q=local(e.clientX,e.clientY),i=near(q.y);stopRun();
+    if(reduce.matches){lit=-1;light(i);if(!mouse?.in)dim(1200);return}
+    unpose();const held=main().lines.findIndex(l=>l.held);if(held>=0)letGo(held);else pluck(i,q.x,q.y<main().lines[i].y0?1:-1,.12);
+    if(!own)rest(900)});
+  // The keyboard: Tab lights a line, the up and down arrows choose one, Enter or Space plucks it, Escape puts the light out
+  function choose(i){
+    pick=i;keyed=i>=0;$('told').textContent=keyed?'Line under '+songs[i].firstElementChild.textContent:'';title();draw()}
+  const count=()=>songs.filter(s=>s.offsetParent).length;
+  const fit=()=>{if(keyed&&pick>=count())choose(count()-1)};   // a narrow box shows fewer songs
+  let pressed=false;['keydown','pointerdown'].forEach((k,i)=>addEventListener(k,()=>{pressed=!!i},true));   // a press on the list lights no line, a key does
+  list.addEventListener('focus',()=>{if(!pressed){stopRun();choose(Math.max(0,pick))}});
+  list.addEventListener('blur',()=>{if(keyed){choose(-1);if(!own)rest()}});
+  list.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;const d={ArrowDown:1,ArrowUp:-1,ArrowRight:0,ArrowLeft:0}[e.key],go=e.key==='Enter'||e.key===' ';
+    if(e.key==='Escape'){stopRun();choose(-1);if(!own)rest();return}
+    if(d===undefined&&!go)return;e.preventDefault();stopRun();
+    if(!go)return choose(keyed?clamp(pick+d,0,count()-1):0);
+    if(!keyed)choose(0);if(e.repeat)return;
+    const i=mode==='inside'?0:pick;if(reduce.matches){lit=-1;light(i);return dim(900)}
+    const l=main().lines[i],held=l.held;unpose();if(l.held)letGo(i);else if(!held)pluck(i,l.x0+(l.x1-l.x0)*.42,1,.12);
+  });
+  function title(){const s=songs[pick<0?2:pick].children,o=$('one').children;for(let k=0;k<2;k++)o[k].textContent=s[k].textContent}
+  /* ---- The notes: a plucked string worked out once for each line (a burst of noise that goes round and round, a little softer each time) ---- */
+  const clearNotes=()=>stage.querySelectorAll('.nt.up').forEach(n=>n.remove());   // a drawn note rises from the line, in front of the words
+  function rise(i){
+    worlds.forEach(w=>{
+      const l=w.lines[i],n=$('nt').cloneNode(true),x=w.ox+(mode==='inside'?clamp(l.p,...G.gap):clamp(l.p,14,w.w-20))-8,y=w.oy+l.y0-38,at=y=>`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+      n.removeAttribute('id');n.classList.add('up');stage.appendChild(n);
+      n.animate([{transform:at(y),opacity:0},{opacity:1,offset:.18},{opacity:1,offset:.75},{transform:at(Math.max(w.oy+3,y-40)),opacity:0}],{duration:1100*slow(),easing:'cubic-bezier(.2,.6,.4,1)'}).onfinish=()=>n.remove()})}
+  const TUNE=[440,392,329.6,293.7,220];let audio=null;
+  function sound(i,hard){
+    if(!noteTog.checked)return;if(!reduce.matches)rise(i);if(mode==='inside')i=pick<0?2:pick;
+    if(!audio)tuneUp();if(!audio)return;
+    const s=audio.ctx.createBufferSource(),g=audio.ctx.createGain();s.buffer=audio.tones[i];g.gain.value=.2*clamp(hard,.25,1.4);s.connect(g);g.connect(audio.out);s.start();
+  }
+  function tuneUp(){
+    const C=window.AudioContext||window.webkitAudioContext;if(!C||navigator.userActivation?.hasBeenActive===false)return;
+    const c=new C(),out=c.createBiquadFilter(),r=c.sampleRate;out.type='lowpass';out.frequency.value=2200;out.connect(c.destination);
+    audio={ctx:c,out,tones:TUNE.map(f=>{
+      const b=c.createBuffer(1,Math.round(r*1.8),r),d=b.getChannelData(0),n=Math.round(r/f);let soft=0;
+      for(let i=0;i<n;i++){soft+=(Math.random()*2-1-soft)*.35;d[i]=soft}
+      for(let i=n;i<d.length;i++)d[i]=.4985*(d[i-n]+d[i-n+1]);
+      for(let i=0;i<d.length;i++)d[i]*=Math.min(1,(d.length-i)/(r*.3));
+      return b})}}
+
+  /* ---- Settings, the mode switch, the box ---- */
+  // A setting shows at once: the middle line is plucked with it, and the views draw their picture again
+  function poke(redo){
+    worlds.forEach(w=>w.lines.forEach((l,i)=>{const n=redo&&redo[i];if(n)l.reach=n}));
+    if(reduce.matches){if(mode!=='normal')strike(true);else draw();return}
+    if(run||keyed||own)return wake();
+    if(mode==='inside'){if(!posed)return rest();posed=false;return start([[POSE,0],[POSE,60]],()=>{posed=true})}
+    unpose();const i=mode==='normal'?2:pulled(),l=main().lines[i];pluck(i,l.x0+(l.x1-l.x0)*.45,1,0);rest(200)}
+  function choices(id,set){
+    const buttons=document.querySelectorAll('#'+id+' button');buttons.forEach(b=>b.addEventListener('click',()=>{if(b.classList.contains('on'))return;
+      buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});set(b.dataset.v)}))}
+  const gapOf=()=>songs[0].offsetHeight;
+  choices('bend-seg',v=>{const lines=main().lines;bend=v;poke(lines.map(l=>mode==='inside'?pullIn(l.room+3):Math.min(l.room,BEND[v]*gapOf())))});
+  choices('last-seg',v=>{last=v;if(waveArt)plan(main().lines[0]);poke()});
+  choices('tight-seg',v=>{tight=v;if(waveArt)plan(main().lines[0]);poke()});
+  noteTog.addEventListener('change',()=>{
+    if(noteTog.checked){if(!audio)tuneUp();audio?.ctx.resume();poke()}else{audio?.ctx.suspend();clearNotes()}draw()});
+  const NOTE={},STILL={inside:'Inside, shown still: the pointer pulls the line away from its resting place, and the wave below shows the swings that would follow, each one smaller.',
+    compare:'Shown still, right after the same pull (dashed). Goes straight back: the line is in its place again; Swings back: it has shot past it and would swing on.'};
+  function words(){for(const k in STILL){const p=document.querySelector(`[data-hb-for="${k}"]`);NOTE[k]??=p.textContent;const t=reduce.matches?STILL[k]:NOTE[k];if(p.textContent!==t)p.textContent=t}}
+  // Compare's first half: a copy of the list, made once, with no ids, focus or name
+  function makeTwin(){
+    twin=scene.cloneNode(true);twin.classList.add('twin');twin.querySelector('.art').remove();twin.querySelector('#told').remove();[twin,...twin.querySelectorAll('*')].forEach(x=>['id','role','tabindex','aria-label','aria-live'].forEach(a=>x.removeAttribute(a)));
+    twin.inert=true;twin.setAttribute('aria-hidden','true');stage.insertBefore(twin,scene);
+  }
+  function settle(){   // everything calm, in the picture this mode rests on
+    calmed=reduce.matches;cancelAnimationFrame(raf);raf=0;stopRun();posed=own=false;ghost.on=false;lit=-1;clearNotes();words();title();layout();if(!W)return;
+    if(mode==='normal')draw();else strike(true);
+    fit();ptrs.forEach(p=>{p.style.transition='none';p.getBoundingClientRect();p.style.transition=''});
+  }
+  document.addEventListener('hb:mode',e=>{
+    stopRun();mode=e.detail.mode;nudged=true;Promise.resolve().then(()=>nudged=false);
+    if(mode==='compare'&&!twin)makeTwin();settle();
+  });
+  reduce.addEventListener('change',settle);
+  new ResizeObserver(()=>{
+    if(!W||reduce.matches)return settle();const was=posed,gone=own;if(own){own=false;dropAll()}layout(true);fit();
+    if(was){posed=false;worlds.forEach(w=>w.lines.forEach(l=>{l.held=l.free=false;l.y=0}));strike(true)}else{draw();wake();if(gone)rest()}
+  }).observe(stage);
+  document.fonts.ready.then(()=>{if(!run)settle()});
+</script>
+</body>
+</html>

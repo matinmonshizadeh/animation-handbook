@@ -62,3 +62,4 @@ Each card also takes keyboard focus (`tabindex="0"`), and `:focus-visible` sits 
 - [Click / Tap Ripple](../click-ripple/) — a ripple spreads from the spot you press
 - [Spotlight Hover Glow](../spotlight-hover/) — a soft light follows the pointer across a grid of cards
 - [Screenshot Scroll](../screenshot-scroll/) — a card whose long page scrolls by as you point
+- [Direction-Aware Hover](../direction-aware-hover/) — the color comes in from the side your pointer came from

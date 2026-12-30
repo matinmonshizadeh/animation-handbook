@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Push Menu: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="A side menu opens and pushes the whole page aside. Best for apps. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/push-menu/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Push Menu: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="A side menu opens and pushes the whole page aside. Best for apps. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/push-menu/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Push Menu: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="A side menu opens and pushes the whole page aside. Best for apps. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Push Menu", "name": "Push Menu", "description": "A side menu opens and pushes the whole page aside. Best for apps. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/push-menu/", "inLanguage": "en", "articleSection": "Micro-Interactions", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Micro-Interactions, Push Menu"}</script>
+  <style>
+    :root{--ui-accent:#ff9d5c;--cobalt:#2340b8;--night:#0d1338;--cream:#fff3df;--peach:#ffb995}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{--dur:600ms;--ease:cubic-bezier(.34,.5,.12,1);--dark:.26;position:relative;overflow:hidden;overflow:clip;background:var(--night) padding-box}
+    /* --p says how far the menu is open, from 0 to 1; everything that moves is worked out from it. --sg is 1 for a menu at the left, -1 at the right */
+    .scene{--p:0;--sg:1;position:absolute;inset:0;overflow:hidden;overflow:clip;container-type:size;background:var(--night);color:var(--cream);font:500 14px/1.3 var(--hb-font);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+    .scene.right{--sg:-1} .page,.menu{--mw:32cqw;--turn:0deg;--less:0;position:absolute;inset:0}
+    .page{z-index:2;transform-origin:calc(50% - 50%*var(--sg)) 50%;transition:transform var(--dur) var(--ease);will-change:transform;
+      transform:perspective(190cqw) translateX(calc(var(--p)*var(--sg)*var(--mw))) rotateY(calc(var(--p)*var(--sg)*var(--turn))) scale(calc(1 - var(--p)*var(--less)))}
+    .shrinks .page{--less:.16} .door .page{--turn:31deg;--less:.05} .open .page{cursor:pointer;touch-action:pan-y}
+    .menu{z-index:1;right:auto;width:var(--mw);display:flex;flex-direction:column;justify-content:center;background:var(--night);transform:translateX(calc((var(--p) - 1)*var(--sg)*100%));transition:transform var(--dur) var(--ease);will-change:transform;touch-action:pan-y}
+    .right .menu{left:auto;right:0} .menu svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .menu .halo{position:absolute;right:1%;bottom:0;width:min(48cqh,78%);aspect-ratio:1;transform:translateY(25%);stroke:none;clip-path:inset(0 0 25% 0)}
+    .word{position:relative;display:flex;align-items:center;gap:15px;height:min(58px,max(17.4cqh,min(44px,19.4cqh)));padding:0 14px 0 30px;border:0;background:none;color:var(--cream);font:700 clamp(25px,3.5cqw,33px)/1 var(--hb-font);letter-spacing:-.02em;text-align:left;cursor:pointer}
+    .word svg{flex:none;width:27px;height:27px;color:var(--peach)} .word span{position:relative;transition:translate .25s}
+    .word[aria-current] span::after{content:"";position:absolute;left:calc(100% + 11px);top:42%;width:9px;height:9px;border-radius:50%;background:#ff7d4d}
+    .word:active{color:#fff;background:#1a2562} @media(hover:hover){.word:hover{color:#fff}.word:hover span{translate:5px}}
+    /* The words follow the menu one after another; when it closes they ride out with it and are put back once it is gone */
+    .word{transition:opacity 0s var(--dur),transform 0s var(--dur)} .one .word{opacity:0;transform:translateX(calc(var(--sg)*-28px))}
+    .open .word{opacity:1;transform:none;transition:opacity calc(var(--dur)*.6) calc(var(--dur)*(.1 + var(--i)*.13)),transform calc(var(--dur)*.95) calc(var(--dur)*(.1 + var(--i)*.13)) cubic-bezier(.2,.7,.2,1)}
+    .shade,.dim,.square,.sheet{position:absolute;inset:0;border-radius:20px} .dim{pointer-events:none}
+    .shade,.dim,.word{will-change:opacity}
+    .shade{box-shadow:0 0 46px 4px rgba(2,4,18,.85);opacity:var(--p);transition:opacity var(--dur) var(--ease)}
+    .square{border-radius:11px;background:var(--cobalt);transition:opacity .12s calc(var(--dur)*.85)} .open .square{opacity:0;transition:none}
+    .dim{background:#080c28;opacity:calc(var(--p)*var(--dark));transition:opacity var(--dur) var(--ease)}
+    /* The radio's page */
+    .sheet{overflow:hidden;background:var(--cobalt)}
+    .btn{position:absolute;z-index:1;left:18px;top:14px;width:44px;height:44px;border:0;border-radius:50%;background:var(--cream);cursor:pointer;transition:transform .16s} .right .btn{left:auto;right:18px} .btn.hit{transform:scale(.86)}
+    .btn i{position:absolute;left:13px;top:21px;width:18px;height:2.4px;border-radius:2px;background:#16267c;transition:transform var(--dur) var(--ease),opacity calc(var(--dur)*.4)}
+    .btn i:nth-child(1){transform:translateY(-6px)} .btn i:nth-child(3){transform:translateY(6px)}
+    .open .btn i:nth-child(1){transform:rotate(45deg)} .open .btn i:nth-child(2){opacity:0;transform:scaleX(.2)} .open .btn i:nth-child(3){transform:rotate(-45deg)}
+    .brand{position:absolute;left:74px;top:14px;height:44px;display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap} .right .brand{left:auto;right:74px} .brand svg{width:22px;height:22px}
+    .txt{position:absolute;left:26px;top:58px;bottom:18px;width:38%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start} .right .txt{left:auto;right:18px;width:34%}
+    .kick{display:flex;align-items:center;gap:7px;color:#ffdcc6;font-weight:600;white-space:nowrap} .kick::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff7d4d}
+    .name{margin:5px 0 7px;font-size:clamp(34px,6.4cqw,60px);line-height:.95;font-weight:800;letter-spacing:-.035em} .by{max-width:225px;color:#eaeeff}
+    .hear{display:flex;align-items:center;gap:9px;height:44px;margin-top:16px;padding:0 18px 0 15px;border:0;border-radius:22px;background:#ff8f5e;color:#120a22;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer;transition:background-color .16s} .hear svg{width:18px;height:18px;fill:currentColor} .hear span{min-width:5.6em;text-align:left}
+    .hear.on{background:var(--cream)} .hear path+path,.hear.on path{display:none} .hear.on path+path{display:block}
+    .studio{position:absolute;left:36.5%;top:0;bottom:0;margin:auto 0;height:min(93%,40cqw);aspect-ratio:1;overflow:visible} .right .studio{left:auto;right:36.5%}
+    .list{position:absolute;right:20px;top:58px;bottom:18px;width:19%;display:flex;flex-direction:column;justify-content:center;gap:16px;list-style:none} .right .list{right:auto;left:26px}
+    .list li{display:flex;align-items:center;gap:11px;line-height:1.25;white-space:nowrap} .list small{display:block;color:#ffdcc6;font-size:12px;font-weight:600} .list b{font-weight:600}
+    .disc{flex:none;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,var(--night) 0 6%,var(--c) 7% 38%,transparent 39%),repeating-radial-gradient(circle,#0c1130 0 1.5px,#1c2660 2.5px 3px)}
+    @container (max-width:790px){.studio{left:35.5%;height:min(93%,44cqw)}.right .studio{right:35.5%}.right .txt{right:8px;width:33.5%}.disc{display:none}.list{width:auto}}
+    @container (max-width:700px){
+      .page,.menu{--mw:58cqw} .word{font-size:clamp(22px,6.6cqw,30px);padding-left:20px;gap:12px} .word svg{width:24px;height:24px}
+      .btn{left:10px;top:8px}.right .btn{right:10px} .brand{left:62px;top:8px;font-size:15px}.right .brand{right:62px}
+      .txt,.right .txt{left:16px;right:auto;top:54px;bottom:62px;width:50%} .right .txt{left:auto;right:10px;width:calc(42% - 20px)} .by{display:none} .name{margin:4px 0 0;font-size:clamp(32px,11cqw,50px)} .hear{margin-top:14px}
+      .studio{left:auto;right:-3%;top:auto;margin:0;bottom:44px;height:min(100cqh - 92px,62cqw)} .right .studio{left:-3%;right:auto}
+      .list,.right .list{left:0;right:0;top:auto;bottom:0;width:auto;height:52px;padding:0 14px;flex-direction:row;justify-content:space-between;align-items:center;gap:6px;background:#1a339c} .disc{display:none} .square{background:linear-gradient(var(--cobalt) calc(100% - 52px),#1a339c 0)}
+    }
+    @container (max-width:610px){.name{width:min-content;font-size:clamp(34px,12cqw,54px)}}
+    @container (max-width:430px){.studio{right:-14%}.right .studio{left:-14%} .hear{padding:0 13px 0 10px;gap:6px;font-size:13px} .kick{font-size:12.5px} .list b{font-size:13px}}
+    @container (max-width:320px){.studio{right:-17%}.kick{font-size:12px;gap:6px}.hear{padding:0 11px 0 9px;font-size:12.5px}}
+    /* A slim box (half a phone): the page is drawn like a phone's */
+    @container (max-width:250px){
+      .page,.menu{--mw:56cqw} .word{font-size:clamp(14px,10cqw,18px);padding:0 0 0 8px;gap:6px}.word svg{width:15px;height:15px} .word[aria-current] span::after{display:none}
+      .brand,.kick,.hear,.list{display:none} .square{background:var(--cobalt)}
+      .txt,.right .txt{left:8px;right:8px;top:62px;bottom:auto;width:auto} .right .txt{align-items:flex-end;text-align:right} .name{margin:0;font-size:13.4cqw}
+      .studio,.right .studio{left:-6%;right:auto;top:auto;bottom:-16%;width:112%;height:auto}
+    }
+    /* A low box */
+    @container (max-height:250px){.list{display:none}.square{background:var(--cobalt)}.txt,.right .txt{bottom:10px;top:50px}.studio{top:26px;bottom:auto;height:calc(100% - 20px)} .name{font-size:34px}.hear{height:38px;margin-top:9px}}
+    .hb-page .stage .word:focus-visible{outline-color:var(--peach)} .hb-page .stage :is(.btn,.hear):focus-visible{outline:3px solid var(--cream);outline-offset:3px} .hb-page .stage.byhand :is(.btn,.hear,.word):focus-visible{outline:none}
+    .still *,.still,.quick .word{transition:none!important} .drag .page,.drag .menu,.drag .shade,.drag .dim{transition:none}
+    @media(prefers-reduced-motion:reduce){.scene *{transition:none!important}.one .word{opacity:1;transform:none}}
+    /* See inside and Compare: nothing of this shows in Normal, and every rule that follows names the stage's mode */
+    .twin,.frame,.spot,.arrows,.cap{display:none} .ghost{z-index:5;pointer-events:none}
+    .cap{position:absolute;z-index:8;padding:3px 9px;border-radius:7px;background:#0c1030;color:#fff6e8;font:600 13px/1.3 var(--hb-font);white-space:nowrap;text-align:center;pointer-events:none}
+    .stage[data-hb-mode="inside"] .cap.in,.stage[data-hb-mode="inside"] .frame,.stage[data-hb-mode="inside"] .spot,.stage[data-hb-mode="inside"] .arrows,.stage[data-hb-mode="compare"] .cap.half{display:block}
+    .stage[data-hb-mode="inside"]{--ground:#98a4dc;background:var(--ground) padding-box}
+    .stage[data-hb-mode="inside"] .scene{transform:translate(var(--vx),var(--vy)) scale(var(--vs));transform-origin:0 0;overflow:visible;background:none}
+    /* The waiting menu shows its words. When it sets off they slip away, still outside, and come one by one as in Normal */
+    .stage[data-hb-mode="inside"] .one .word{opacity:1;transform:none;transition:none} .stage[data-hb-mode="inside"] .page{cursor:pointer}
+    @media(prefers-reduced-motion:no-preference){.stage[data-hb-mode="inside"] .one.open .word{--late:calc(var(--dur)*(.16 + var(--i)*.13));animation:slip 90ms forwards,come calc(var(--dur)*.8) var(--late) cubic-bezier(.2,.7,.2,1) forwards}}
+    .ghost .word{animation:none!important} @keyframes slip{to{opacity:0;transform:translateX(calc(var(--sg)*-14px))}} @keyframes come{from{opacity:0;transform:translateX(calc(var(--sg)*-14px))}to{opacity:1;transform:none}}
+    .cap.two{white-space:normal;width:max-content;max-width:98px}
+    .frame,.spot,.arrows{position:absolute;pointer-events:none}
+    /* The box itself: bright inside its frame, and what lies outside it fades into the ground */
+    .frame{z-index:6;border:4px solid #fff;border-radius:14px;box-shadow:0 0 0 1200px rgb(152 164 220 / .38),0 0 0 2px #0c1030} .spot{border:2px dashed #2a3680;border-radius:8px} .spot+.spot{border-color:#1f3fc4}
+    .arrows{inset:0;z-index:7;width:100%;height:100%} .arrows path{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke:#0c1030} .arrows path+path{stroke:#1f3fc4}
+    .stage[data-hb-mode="compare"]{background:#0b0b0d padding-box;touch-action:pan-y} .stage[data-hb-mode="compare"] .scene{top:32px;left:calc(50% + 2px)}
+    .stage[data-hb-mode="compare"] .twin{display:block;left:0;right:calc(50% + 2px)}
+    .twin .page{transform:none;transition:none} .twin .shade,.twin .square{display:none} .twin .sheet,.twin .dim{border-radius:0} .twin .menu{z-index:3}
+    .twin .menu::before{content:"";position:absolute;inset:0;z-index:-1;box-shadow:0 0 40px 6px rgba(2,4,18,.8);opacity:var(--p);transition:opacity var(--dur) var(--ease)}
+    .cap.half{top:4px}.cap.first{left:8px}.cap.second{left:calc(50% + 10px)}
+    @media(max-width:600px),(max-height:500px){.cap{padding:2px 7px;font-size:12.4px}}
+    @media(max-width:600px){.stage[data-hb-mode="compare"] .scene{top:28px} .cap.half{padding:2px 5px}.cap.first{left:3px}.cap.second{left:calc(50% + 5px)}}
+    @media(max-width:350px){.cap.half{padding:2px 3px;font-size:12.4px;letter-spacing:-.025em}.cap.second{left:calc(50% + 3px)}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../elastic-line/" rel="prev" aria-label="Previous: Elastic Line"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Elastic Line</span></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">04.59 · Micro-Interactions</p>
+    <h1>Push Menu</h1>
+    <p class="hb-lede">A side menu opens and pushes the whole page aside. Best for apps.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Click it</h2><p>Press the round menu button, then press the page or drag it back. Or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+        <symbol id="moon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1530a0"/><path d="M12 1a11 11 0 0 1 0 22z" fill="#ffd9b8"/></symbol>
+        <symbol id="disc" viewBox="-41 -41 88 88"><circle r="39" fill="#7d3524" opacity=".28" cx="3" cy="5"/><circle r="38" fill="#12183f"/><g fill="none" stroke="#2c376f" stroke-width="1.2"><circle r="33"/><circle r="28"/><circle r="23"/><circle r="18.5"/></g><path d="M0 0-24-29A38 38 0 0 1-9-37zM0 0 24 29A38 38 0 0 1 9 37z" fill="#fff" opacity=".13"/><circle r="13.5" fill="currentColor"/><path d="M-7-3.5H7M-5 5H5" stroke="#12183f" stroke-width="1.6" opacity=".6"/><circle r="2.2" fill="#fff3df"/></symbol>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a5c"/><stop offset=".62" stop-color="#2a45b8"/><stop offset="1" stop-color="#6f7fe0"/></linearGradient>
+        <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc09a"/><stop offset="1" stop-color="#ee8a62"/></linearGradient>
+        <clipPath id="round"><circle cx="200" cy="200" r="190"/></clipPath><clipPath id="glass"><path d="M53 246V128a77 77 0 0 1 154 0V246z"/></clipPath>
+        <symbol id="studio" viewBox="0 0 400 400">
+          <circle cx="200" cy="200" r="198" fill="#172d94"/>
+          <g clip-path="url(#round)">
+            <path fill="url(#wall)" d="M0 0H400V400H0z"/>
+            <path fill="#ffd3b0" opacity=".6" d="M250-10 90 330H400V120z"/>
+            <!-- The window: the town at night, with the last bus going by -->
+            <path d="M45 254V128a85 85 0 0 1 170 0V254z" fill="#fff3df"/><path d="M215 254V128a85 85 0 0 0-85-85 77 85 0 0 1 77 85V254z" fill="#e9c9a8"/>
+            <g clip-path="url(#glass)"><path fill="url(#sky)" d="M40 40H220V260H40z"/>
+              <path d="M95 76a21 21 0 1 0 25 25 24 24 0 0 1-25-25z" fill="#ffe9c4"/><g fill="#fff3df"><circle cx="150" cy="84" r="1.8"/><circle cx="172" cy="112" r="1.5"/><circle cx="72" cy="134" r="1.5"/><circle cx="136" cy="126" r="1.4"/><circle cx="133" cy="66" r="1.3"/><circle cx="190" cy="94" r="1.3"/></g>
+              <path fill="#22379f" d="M40 196h16v-16h14v10h12v-28l9-9 9 9v26h14v-14h20v18h14v-26h18v18h14v-12h40v90H40z"/>
+              <path fill="#121c5e" d="M40 214h10l13-12 13 12h8v-12h22v18h12l12-11 12 11h12v-20h20v14h40v60H40z"/>
+              <path fill="#ffd27a" d="M89 170h5v7h-5zM62 188h4v5h-4zM121 184h4v5h-4zM131 184h4v5h-4zM152 176h4v5h-4zM60 214h6v7h-6zM89 209h5v6h-5zM97 209h5v6h-5zM127 221h6v6h-6zM161 208h5v6h-5zM89 220h5v6h-5z"/>
+              <path fill="#0c1344" d="M40 236h180v26H40z"/><path d="M57 219h45a5 5 0 0 1 5 5v14H53v-15a4 4 0 0 1 4-4z" fill="#ff7d4d"/><path d="M58 223h8v7h-8zM69 223h8v7h-8zM80 223h8v7h-8zM91 223h11v7H91z" fill="#ffe9c4"/><circle cx="64" cy="239" r="4" fill="#0a0f33"/><circle cx="95" cy="239" r="4" fill="#0a0f33"/><path d="M107 232l30 8h-30z" fill="#ffe9c4" opacity=".5"/>
+              <path d="M40 40 130 40 60 260H40z" fill="#fff" opacity=".07"/>
+            </g>
+            <path d="M36 252h188v11H36z" fill="#fff3df"/><path d="M36 263h188v5H36z" fill="#d97f58" opacity=".55"/>
+            <!-- Records on the wall -->
+            <svg x="262" y="52" width="78" height="78" color="#ffd27a"><use href="#disc"/></svg><svg x="318" y="124" width="70" height="70" color="#ff7d4d"><use href="#disc"/></svg><svg x="330" y="206" width="62" height="62" color="#8ea2ff"><use href="#disc"/></svg>
+            <!-- The host -->
+            <path d="M150 340c-2-46 12-70 44-78l28-8 30 8c34 9 50 34 52 78z" fill="#2c4fd6"/><path d="M252 262c34 9 50 34 52 78h-48c4-30 2-56-4-78z" fill="#1c37a8"/><path d="M193 262c4 20 50 24 60 1l-9-5h-42z" fill="#fff3df"/>
+            <path d="M176 150c-8-30 14-56 48-56 40 0 62 28 58 66-2 22 4 34 0 52-4 20-24 26-40 20l-44-50z" fill="#1a1846"/><circle cx="246" cy="88" r="22" fill="#1a1846"/><path d="M232 78a18 18 0 0 1 22-6" stroke="#3a3a86" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M205 214h38l2 45c-9 13-34 13-43 0z" fill="#b0654a"/><path d="M204 226c20 12 34 4 40-8l1 41c-6 9-19 12-30 9-1-16 1-26-11-34z" fill="#8a4a35"/>
+            <path d="M182 168c0-26 16-40 38-40s36 16 36 42c0 34-14 62-40 62-20 0-34-28-34-64z" fill="#b0654a"/><path d="M256 170c0 34-14 62-40 62-5 0-10-2-14-5 26-4 36-30 36-60 0-12-2-22-7-31 16 5 25 16 25 34z" fill="#96533c"/>
+            <path d="M179.5 157c4-28 19-39 42.5-39s40 14 42 44c-14-2-26-10-34-22-10 12-26 19-48 18z" fill="#1a1846"/>
+            <path d="M190 180q7 6 14 0M217 180q8 6 16 0" stroke="#2a1430" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M188 168q7-5 14-2M217 166q8-4 16 1" stroke="#2a1430" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M208 182q-7 12-1 15 3 1 6 0" stroke="#7a3d2c" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M196 207q12 11 26 0-3 14-14 14-9 0-12-14z" fill="#fff3df"/><circle cx="234" cy="200" r="8" fill="#ff7d4d" opacity=".35"/><circle cx="190" cy="198" r="5" fill="#ff7d4d" opacity=".35"/>
+            <path d="M190 128c10-32 72-36 76 44" stroke="#fff3df" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <rect x="248" y="162" width="30" height="46" rx="14" fill="#ff7d4d"/><rect x="258" y="162" width="20" height="46" rx="10" fill="#d9552b"/>
+            <!-- Her arm, up to the headphones -->
+            <path d="M288 322 322 268 292 226" stroke="#2443c0" stroke-width="32" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M296 232 284 215" stroke="#fff3df" stroke-width="30"/><path d="M286 222 274 198" stroke="#96533c" stroke-width="19" stroke-linecap="round"/><path d="M276 196l-6-13M282 194l-4-14M287 196l-2-12" stroke="#96533c" stroke-width="7" stroke-linecap="round"/>
+            <!-- The microphone on its arm -->
+            <path d="M62 330 88 268 134 232" stroke="#fff3df" stroke-width="7" fill="none" stroke-linejoin="round"/><path d="M66 330 92 270 136 235" stroke="#cfae90" stroke-width="2.5" fill="none"/><circle cx="89" cy="268" r="8" fill="#ff7d4d"/>
+            <g transform="rotate(-14 150 222)"><rect x="120" y="205" width="40" height="34" rx="8" fill="#fff3df"/><path d="M120 226h40v5a8 8 0 0 1-8 8h-24a8 8 0 0 1-8-8z" fill="#d9b896"/><path d="M131 205h6v34h-6z" fill="#ff7d4d"/><rect x="154" y="202" width="30" height="40" rx="15" fill="#2b2f66"/><path d="M162 208v28M169 205v34M176 208v28" stroke="#6470b8" stroke-width="2.2" stroke-linecap="round"/></g>
+            <!-- The desk -->
+            <path d="M0 318Q200 298 400 318V400H0z" fill="#7a2f45"/><path d="M0 318Q200 298 400 318v14Q200 312 0 332z" fill="#ffe0bf"/>
+            <g transform="translate(12)"><path d="M128 304h150l16 40H112z" fill="#1a2260"/><path d="M112 344h182v9H112z" fill="#0d1338"/><path d="M138 312v22M154 312v22M170 312v22M186 312v22M202 312v22" stroke="#4a57a8" stroke-width="3" stroke-linecap="round"/><path d="M133 326h10M149 317h10M165 330h10M181 321h10M197 328h10" stroke="#ffb995" stroke-width="6" stroke-linecap="round"/><g fill="#ffd27a"><circle cx="224" cy="314" r="4"/><circle cx="238" cy="314" r="4"/><circle cx="252" cy="314" r="4"/></g><g fill="#8ea2ff"><circle cx="227" cy="330" r="5"/><circle cx="244" cy="330" r="5"/><circle cx="261" cy="330" r="5"/></g></g>
+            <path d="M113 330c11-3 12 13 0 11" stroke="#e8946f" stroke-width="4.5" fill="none"/><path d="M89 325h25v17a8 8 0 0 1-8 8h-9a8 8 0 0 1-8-8z" fill="#ffb995"/><path d="M106 325h8v17a8 8 0 0 1-8 8h-3c3-6 3-16 3-25z" fill="#e8946f"/><ellipse cx="101.5" cy="325" rx="12.5" ry="3.6" fill="#ffe0bf"/><ellipse cx="101.5" cy="325.3" rx="9.6" ry="2.3" fill="#4a1626"/>
+            <rect x="196" y="18" width="62" height="24" rx="6" fill="#c83a22"/><rect x="199" y="21" width="56" height="18" rx="4" fill="#ff6a3d"/><text x="227" y="34.6" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff3df" letter-spacing=".5">ON AIR</text>
+          </g>
+        </symbol>
+        <symbol id="i0" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5.5a1.5 1.5 0 0 1-1.5-1.5zM20 14h-3v6h1.5a1.5 1.5 0 0 0 1.5-1.5z"/></symbol>
+        <symbol id="i1" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10.5h16M8.5 3v4M15.5 3v4M8.5 15h3"/></symbol>
+        <symbol id="i2" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.5-6 6-6s6 2 6 6M16 4.9a3.5 3.5 0 0 1 0 6.200M18 14.6c2 .9 3 2.700 3 5.400"/></symbol>
+        <symbol id="i3" viewBox="0 0 24 24"><path d="M5.5 8h13l1 12.5h-15zM9 11V7a3 3 0 0 1 6 0v4"/></symbol>
+        <symbol id="i4" viewBox="0 0 24 24"><path d="M12 21.5c4.5-4.6 7-8 7-11.5a7 7 0 0 0-14 0c0 3.5 2.5 6.9 7 11.5z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+      </defs></svg>
+      <div class="scene one" id="scene">
+        <div class="page">
+          <i class="shade"></i><i class="square"></i>
+          <button class="btn" type="button" id="btn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+          <div class="sheet">
+            <svg class="studio" aria-hidden="true"><use href="#studio"/></svg>
+            <p class="brand"><svg aria-hidden="true"><use href="#moon"/></svg><span>Halfmoon Radio</span></p>
+            <div class="txt"><p class="kick">On air until 2:00</p><p class="name">Night Bus</p><p class="by">Slow songs for the last ride home.</p><button class="hear" type="button"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.6v12.8L15.5 9z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3.5 2h4v14h-4zM10.5 2h4v14h-4z"/></svg><span>Listen live</span></button></div>
+            <ul class="list"><li><i class="disc" style="--c:#8ea2ff"></i><span><small>2:00</small><b>Slow Tide</b></span></li><li><i class="disc" style="--c:#ffd27a"></i><span><small>6:00</small><b>Bread &amp; News</b></span></li><li><i class="disc" style="--c:#ff7d4d"></i><span><small>9:00</small><b>Attic Vinyl</b></span></li></ul>
+          </div>
+          <i class="dim"></i>
+        </div>
+        <nav class="menu" id="menu" aria-label="Halfmoon Radio" inert>
+          <svg class="halo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#121a4a"/><path d="M12 0a12 12 0 0 1 0 24z" fill="#1a2562"/></svg>
+          <button class="word" type="button" style="--i:0" aria-current="page"><svg aria-hidden="true"><use href="#i0"/></svg><span>Listen</span></button>
+          <button class="word" type="button" style="--i:1"><svg aria-hidden="true"><use href="#i1"/></svg><span>Shows</span></button>
+          <button class="word" type="button" style="--i:2"><svg aria-hidden="true"><use href="#i2"/></svg><span>People</span></button>
+          <button class="word" type="button" style="--i:3"><svg aria-hidden="true"><use href="#i3"/></svg><span>Shop</span></button>
+          <button class="word" type="button" style="--i:4"><svg aria-hidden="true"><use href="#i4"/></svg><span>Visit</span></button>
+        </nav>
+      </div>
+      <i class="spot"></i><i class="spot"></i><i class="frame"></i>
+      <svg class="arrows" aria-hidden="true"><path/><path/></svg>
+      <p class="cap in" data-hb-caption aria-hidden="true">Menu: starts outside</p>
+      <p class="cap in" data-hb-caption aria-hidden="true">The box: what you see</p>
+      <p class="cap in" data-hb-caption aria-hidden="true">Both move the same distance</p>
+      <p class="cap half first" data-hb-caption aria-hidden="true">Lies over the page</p>
+      <p class="cap half second" data-hb-caption aria-hidden="true">Pushes the page aside</p>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo="css" autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the box is a window onto a longer strip: the menu starts outside, then menu and page move as far as the two equal arrows show. Press the menu button, or Show me.</p>
+      <p data-hb-for="compare" hidden>Lies over the page: the menu covers the page's first words; Pushes the page aside: the page moves over and those words stay in view. Press the round button, or Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then try it again or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="look-lbl">What the page does</p>
+        <div class="seg" id="look-seg" role="group" aria-labelledby="look-lbl">
+          <button type="button" data-v="slides" class="on" aria-pressed="true">Slides aside</button>
+          <button type="button" data-v="shrinks" aria-pressed="false">Slides and shrinks</button>
+          <button type="button" data-v="door" aria-pressed="false">Turns like a door</button>
+        </div>
+        <p class="hb-hint">How the page makes room for the menu.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="side-lbl">Which side</p>
+        <div class="seg" id="side-seg" role="group" aria-labelledby="side-lbl">
+          <button type="button" data-v="left" class="on" aria-pressed="true">Left</button>
+          <button type="button" data-v="right" aria-pressed="false">Right</button>
+        </div>
+        <p class="hb-hint">The edge the menu comes in from.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="speed-lbl">Speed</p>
+        <div class="seg" id="speed-seg" role="group" aria-labelledby="speed-lbl">
+          <button type="button" data-v="950" aria-pressed="false">Slow</button>
+          <button type="button" data-v="600" class="on" aria-pressed="true">Normal</button>
+          <button type="button" data-v="360" aria-pressed="false">Fast</button>
+        </div>
+        <p class="hb-hint">How long the menu and the page take to move.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>The page goes darker</span><input class="hb-switch" type="checkbox" role="switch" id="dark-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">So the open menu stands out from the page.</p>
+        </div>
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>The words come one by one</span><input class="hb-switch" type="checkbox" role="switch" id="one-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">When off, they come in together with the menu.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a push menu to [your site or app]. When a menu button in the corner is pressed, bring a side menu in and move the whole page aside with it, as if both were one long sheet, so the menu covers nothing and a strip of the page stays in view. Start at once and slow down softly. The settings say whether the page also shrinks or turns. Pressing the strip, the button or Escape closes it, and so does a sideways swipe on touch screens. Move everything with transforms, as one piece. Move the keyboard focus into the menu on opening and back to the button on closing. If the visitor has reduced motion turned on, fade the menu in without sliding. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A push menu is a side menu that moves the whole page over to make room for itself. The menu and the page travel together, as if they were one long sheet seen through the screen, so the menu covers nothing and a strip of the page stays in view. A press on that strip brings the page back.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Phone and tablet apps</li><li>Dashboards</li><li>Portfolios</li><li>Media sites</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Sites with only three links</li><li>Very wide tables</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../drawer-slide/"><b>Drawer / Panel Slide</b><span>A panel that lies over the page instead of moving it</span></a><a class="hb-rel" href="../hamburger-menu-toggle/"><b>Hamburger Menu Toggle</b><span>The three lines that turn into a cross</span></a><a class="hb-rel" href="../mega-menu/"><b>Mega Menu</b><span>A wide panel under the words of a menu bar</span></a><a class="hb-rel" href="../modal-expand/"><b>Modal Expand</b><span>A window that grows out of the button you pressed</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $=(s,el=document)=>el.querySelector(s);
+  const stage=$('#stage'),scene=$('#scene'),menu=$('#menu'),btn=$('#btn'),hear=$('.hear'),slowTog=$('#slow-tog'),words=[...menu.querySelectorAll('.word')];
+  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+  const SAYS=[['On air until 2:00','Night Bus','Slow songs for the last ride home.'],['From 2:00 on','Up Next','Soft songs, then news, then vinyl.'],['Behind the mic','The Crew','Eight voices and one old kettle.'],
+    ['Mugs and more','The Shop','Cups, caps and tote bags.'],['Open Sundays','Say Hello','Ring twice, we have headphones on.']];
+  let open=false,own=false,right=false,look='slides',dur=600,mode='normal',kept=false,fresh=false;
+
+  // Compare's first half: a copy whose menu lies over the page. It has no ids, no names and nothing to reach
+  const copy=()=>{
+    const c=scene.cloneNode(true);c.inert=true;c.setAttribute('aria-hidden','true');
+    [c,...c.querySelectorAll('*')].forEach(e=>['id','aria-label','aria-expanded','aria-controls'].forEach(a=>e.removeAttribute(a)));return c;
+  };
+  const twin=copy();twin.classList.add('twin');scene.before(twin);const both=[scene,twin];
+
+  // ── Opening and closing: one number, --p, and the page, the menu and the shadow glide to where it puts them ──
+  const put=p=>both.forEach(s=>s.style.setProperty('--p',p));
+  function set(on){
+    open=on;put(+on);both.forEach(s=>s.classList.toggle('open',on));
+    btn.setAttribute('aria-expanded',String(on));menu.inert=!on;hear.inert=on;
+  }
+  function still(fn,c='still'){stage.classList.add(c);fn();void stage.offsetWidth;stage.classList.remove(c)}   // at once, without gliding
+  // The new picture fades in over the old one and nothing slides: reduced motion, and a menu that changes sides
+  function fade(fn){
+    clearFade();
+    both.forEach(s=>{
+      if(!s.offsetWidth)return;
+      const old=s===scene?copy():s.cloneNode(true),now=['.page','.menu'].map(q=>getComputedStyle($(q,s)).transform);
+      ['.page','.menu'].forEach((q,i)=>$(q,old).style.transform=now[i]);old.classList.add('ghost');s.after(old);
+      old.animate({opacity:[1,0]},260).onfinish=()=>old.remove();
+    });
+    still(fn);
+  }
+  const clearFade=()=>stage.querySelectorAll('.ghost').forEach(g=>g.remove());
+  function go(on,by){
+    if(on===open)return;
+    hold=null;stage.classList.remove('drag');
+    const at=document.activeElement,mine=menu.contains(at)||at===btn||own&&at===document.body;
+    reduced.matches?fade(()=>set(on)):set(on);
+    // The visitor's own press moves the focus into the menu, and back to the button; Show me never does
+    if(on&&by)words[0].focus({preventScroll:true});else if(!on&&mine)btn.focus({preventScroll:true});
+    own=on&&!!by;
+  }
+  btn.addEventListener('click',()=>go(!open,true));
+  words.forEach((w,i)=>w.addEventListener('click',()=>{
+    both.forEach(s=>{
+      s.querySelectorAll('.word').forEach((x,n)=>n===i?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
+      ['.kick','.name','.by'].forEach((q,n)=>{const e=$(q,s);if(e.textContent!==SAYS[i][n]){e.textContent=SAYS[i][n];e.animate({opacity:[.35,1]},300)}});
+    });
+    go(false,true);
+  }));
+  // Only the keyboard gets a ring around what has the focus
+  ['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>stage.classList.toggle('byhand',t==='pointerdown'),true));
+  hear.addEventListener('click',()=>both.forEach(s=>{const h=$('.hear',s);$('span',h).textContent=h.classList.toggle('on')?'Playing now':'Listen live'}));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){stopRun();go(false,true)}});
+  scene.addEventListener('keydown',e=>{
+    if(!open)return;
+    const all=[btn,...words],i=all.indexOf(document.activeElement),by={ArrowDown:1,ArrowUp:-1}[e.key];
+    if(by||e.key==='Home'||e.key==='End'){   // the words, up and down
+      e.preventDefault();const n=by?(i?i-1+by:by<0?4:0):e.key==='Home'?0:4;words[e.repeat?Math.max(0,Math.min(4,n)):(n+5)%5].focus({preventScroll:true});
+    }else if(e.key==='Tab'&&(own||mode!=='compare')){e.preventDefault();all[(i+(e.shiftKey?5:1))%6].focus({preventScroll:true})}   // Tab stays in the open menu and its button
+  });
+
+  // ── A press on the page's strip closes the menu; a sideways drag takes the page along ──
+  let hold=null,dragged=false,finger=null;
+  const scale=()=>mode==='inside'?scene.getBoundingClientRect().width/scene.offsetWidth:1;
+  stage.addEventListener('mousedown',e=>{if(!e.target.closest('button'))e.preventDefault()});   // the focus stays where it is
+  stage.addEventListener('pointerdown',e=>{
+    dragged=false;if(e.pointerType==='mouse')stopRun();else finger=e.pointerId;if(!open||hold||e.button)return;
+    hold={id:e.pointerId,x:e.clientX,y:e.clientY,at:e.clientX,t:e.timeStamp,v:0,p:1,on:false};
+  });
+  addEventListener('pointermove',e=>{
+    if(!hold||e.pointerId!==hold.id)return;
+    const h=hold,to=right?1:-1,dx=e.clientX-h.x;
+    if(!h.on){
+      if(Math.hypot(dx,e.clientY-h.y)<7)return;
+      if(Math.abs(dx)<Math.abs(e.clientY-h.y)){hold=null;return}
+      h.on=dragged=true;stopRun();h.x+=Math.sign(dx)*7;if(!reduced.matches)stage.classList.add('drag');
+    }
+    const p=1-(e.clientX-h.x)*to/(menu.offsetWidth*scale()),dt=e.timeStamp-h.t;
+    if(dt>0){h.v+=((e.clientX-h.at)*to/dt-h.v)*Math.min(1,dt/40);h.at=e.clientX;h.t=e.timeStamp}
+    h.p=Math.max(0,Math.min(p>1?1+(p-1)*.12:p,1.05));if(!reduced.matches)put(h.p.toFixed(4));   // past its end it only gives a little
+  });
+  function release(e){
+    if(e&&e.pointerId===finger){finger=null;if(e.type==='pointerup')stopRun()}   // a finger that only scrolls the page past leaves Show me alone
+    const h=hold;if(!h||e&&e.pointerId!==h.id)return;
+    hold=null;if(!h.on)return;setTimeout(()=>dragged=false,60);   // the click that ends a drag comes at once, or never
+   
+    stage.classList.remove('drag');const away=e&&e.type==='pointerup'&&(h.v>.35||h.p<.55&&h.v>-.35);
+    if(away)go(false,true);else if(open)put(1);
+  }
+  addEventListener('pointerup',release);addEventListener('pointercancel',release);
+  // Compare's first half is a copy: a press on its button, or on its page beside the open menu, goes to the real one
+  const twinHit=e=>{
+    const on=s=>{const q=$(s,twin).getBoundingClientRect();return e.clientX>q.left&&e.clientX<q.right&&e.clientY>q.top&&e.clientY<q.bottom};
+    return mode==='compare'&&on('.page')&&(open?!on('.menu'):on('.btn'));
+  };
+  stage.addEventListener('pointermove',e=>{if(mode==='compare')stage.style.cursor=twinHit(e)?'pointer':''});
+  stage.addEventListener('click',e=>{
+    if(dragged&&e.detail){dragged=false;e.stopPropagation();e.preventDefault();return}
+    if(e.target.closest('.page')&&!btn.contains(e.target)){
+      if(open)go(false,true);else if(mode==='inside'&&e.detail){e.stopPropagation();go(true,true)}   // the small page is all one button there, big enough for a finger
+    }
+    else if(twinHit(e))go(!open,true);
+  },true);
+
+  // ── Show me: a wait has a move, which Slow motion stretches (also when it is switched in the middle), and a hold, which it does not ──
+  const waits=new Set(),k=()=>slowTog.checked?3:1;
+  function arm(w){w.k=k();w.at=performance.now();w.id=setTimeout(()=>{waits.delete(w);w.fn()},w.move*w.k+w.hold)}
+  const wait=(fn,move,hold=0)=>{const w={fn,move,hold};waits.add(w);arm(w)};
+  slowTog.addEventListener('change',()=>waits.forEach(w=>{
+    const t=performance.now()-w.at,m=Math.min(t,w.move*w.k);clearTimeout(w.id);w.move-=m/w.k;w.hold-=t-m;arm(w);
+  }));
+  function stopRun(){waits.forEach(w=>clearTimeout(w.id));waits.clear();btn.classList.remove('hit');twin.querySelector('.btn').classList.remove('hit')}
+  // The button goes down, comes up, and the menu moves
+  function press(on,then,after){
+    const bs=both.map(s=>$('.btn',s));bs.forEach(b=>b.classList.add('hit'));
+    wait(()=>{bs.forEach(b=>b.classList.remove('hit'));go(on);wait(then,reduced.matches?260:dur,after)},0,140);
+  }
+  $('#btn-demo').addEventListener('click',()=>{
+    stopRun();release();
+    if(fresh)still(()=>set(false));
+    const end=()=>{},run=()=>press(true,()=>press(false,()=>mode==='compare'?press(true,end,0):end(),350),mode==='compare'?1000:1900);   // Compare rests on the open menu, where the halves differ
+    if(open){go(false);wait(run,dur,150)}else run();
+  });
+  document.addEventListener('hb:input',e=>{if(/key|click/.test(e.detail.type))stopRun()});   // mouse and finger: see pointerdown and release
+  stage.addEventListener('focusin',e=>{if(e.isTrusted&&waits.size&&!own)stopRun()});
+
+  // ── See inside: the box drawn smaller in a frame, with room at both sides for all that lies outside it ──
+  const frame=$('.frame'),[spot,room]=stage.querySelectorAll('.spot'),arrows=document.querySelectorAll('.arrows path'),[capMenu,capBox,capSame]=document.querySelectorAll('.cap.in');
+  const say=(el,t)=>{if(el.textContent!==t)el.textContent=t};
+  function inside(){
+    const S=stage.clientWidth,C=stage.clientHeight,M=menu.offsetWidth,m=S<600?7:12,s=Math.min((S-2*m)/(S+2*M),(C-94)/C),w=S*s,h=C*s,x=(S-w)/2,y=Math.max((C-h)/2-2,37),d=M*s,sg=right?-1:1;
+    stage.style.setProperty('--vx',x+'px');stage.style.setProperty('--vy',y+'px');stage.style.setProperty('--vs',s);
+    const box=(e,l,t,a,b)=>Object.assign(e.style,{left:l+'px',top:t+'px',width:a+'px',height:b+'px'}),edge=right?x+w:x,out=right?x+w:x-d;
+    box(frame,x-3,y-3,w+6,h+6);box(spot,out,y,d,h);
+    // Where the page's far side comes to stand; a door's far side stays in the box
+    const far={slides:d,shrinks:d-w*.16,door:((M/S+.814)*.795-1)*w}[look],tall=h*{slides:1,shrinks:.84,door:.755}[look];
+    box(room,right?x-far:x+w,y+(h-tall)/2,Math.max(0,far),tall);room.style.visibility=far<12?'hidden':'';
+    // Two arrows of one length, head to tail: the menu's edge goes from the first one's start to its end, the page's along the second
+    const a=y+h+16,line=(from,to)=>`M${from+sg*3} ${a}H${to-sg*3}m${-sg*8} -6l${sg*8} 6 ${-sg*8} 6`;
+    arrows[0].setAttribute('d',line(edge-sg*d,edge));arrows[1].setAttribute('d',line(edge,edge+sg*d));
+    say(capSame,{slides:'Both move the same distance',shrinks:'Same distance; the page also shrinks',door:'Same distance; the page also turns'}[look]);
+    const at=(c,cx,t)=>{c.style.left='0px';const n=c.offsetWidth;c.style.left=Math.max(4,Math.min(cx-n/2,S-n-4))+'px';c.style.top=t+'px'};
+    const tight=d<130;capMenu.classList.toggle('two',tight);say(capBox,tight?'The box you see':'The box: what you see');at(capMenu,out+d/2,0);
+    const a0=capMenu.offsetLeft,a1=a0+capMenu.offsetWidth,half=(at(capBox,0,0),capBox.offsetWidth/2+5);at(capBox,right?Math.min(S/2,a0-half):Math.max(S/2,a1+half),0);   // clear of the menu's caption
+
+    capMenu.style.top=y-capMenu.offsetHeight-8+'px';capBox.style.top=y-capBox.offsetHeight-8+'px';
+    at(capSame,edge,a+12);
+  }
+  const NOTE={
+    move:'Inside, the box is a window onto a longer strip: the menu starts outside, then menu and page move as far as the two equal arrows show. Press the menu button, or Show me.',
+    fade:"Inside, nothing slides: the menu's place is outside the box, beside the page. With motion on, both would move as far as the two equal arrows show."
+  },noteIn=$('[data-hb-for="inside"]');
+  function refresh(){still(()=>{if(mode==='inside'){inside();say(noteIn,NOTE[reduced.matches?'fade':'move'])}})}
+  document.addEventListener('hb:mode',e=>{
+    const was=mode;mode=e.detail.mode;stage.style.cursor='';if(was===mode&&mode==='normal')return;
+    const ran=waits.size>0;stopRun();release();clearFade();
+    if(was==='normal')kept=open&&!ran;
+    fresh=mode!=='normal';queueMicrotask(()=>fresh=false);
+    still(()=>{set(mode==='normal'?kept:mode==='compare'||kept);if(mode==='inside')refresh()});
+    own=mode==='normal'&&kept&&own;
+  });
+  addEventListener('resize',refresh);document.fonts.ready.then(refresh);
+  function choices(id,pick){
+    const buttons=document.querySelectorAll('#'+id+' button');
+    buttons.forEach(b=>b.addEventListener('click',()=>{
+      buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});pick(b.dataset.v);
+    }));
+  }
+  const turn=(c,on)=>both.forEach(s=>s.classList.toggle(c,on));
+  choices('look-seg',v=>{
+    const change=()=>{look=v;turn('shrinks',v==='shrinks');turn('door',v==='door')};
+    reduced.matches?fade(change):change();if(mode==='inside')inside();
+  });
+  choices('side-seg',v=>{if(right!==(v==='right'))fade(()=>{right=!right;turn('right',right);if(mode==='inside')inside()})});
+  choices('speed-seg',v=>stage.style.setProperty('--dur',(dur=+v)+'ms'));
+  $('#dark-tog').addEventListener('change',e=>stage.style.setProperty('--dark',e.target.checked?.26:0));
+  $('#one-tog').addEventListener('change',e=>still(()=>turn('one',e.target.checked),'quick'));
+  refresh();
+</script>
+</body>
+</html>

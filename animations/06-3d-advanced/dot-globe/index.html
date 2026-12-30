@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dot Globe: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="A globe made of dots turns, and you can spin it. Best for company pages. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/dot-globe/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Dot Globe: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="A globe made of dots turns, and you can spin it. Best for company pages. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/dot-globe/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dot Globe: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="A globe made of dots turns, and you can spin it. Best for company pages. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dot Globe", "name": "Dot Globe", "description": "A globe made of dots turns, and you can spin it. Best for company pages. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/06-3d-advanced/dot-globe/", "inLanguage": "en", "articleSection": "3D & Advanced", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, 3D & Advanced, Dot Globe"}</script>
+  <style>
+    :root{--ui-accent:#3fd6c4;--coral:#ff8061;--cream:#f8f0df;--pill:rgba(4,20,16,.92)}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{--ring:#ffd36b;--hb-stage-h-phone:400px;position:relative;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;
+      background:radial-gradient(90% 120% at 74% 40%,#17483d,#0d2f28 55%,#081f1a)}
+    .stage.held{cursor:grabbing}
+    .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit}
+    .stage #marks{display:none}.stage[data-hb-mode="inside"] #marks{display:block}
+    #cvs:focus-visible{outline:3px solid var(--ui-accent);outline-offset:-4px}
+    /* The night mail beside the globe (above it on phones) */
+    .mail{position:absolute;left:clamp(24px,5.4vw,60px);top:50%;transform:translateY(-50%);width:42%;color:var(--cream);pointer-events:none}
+    .brand{display:flex;align-items:center;gap:12px;font:600 15px/1.2 var(--hb-font)}
+    .stamp{width:40px;height:48px;flex:none}
+    .mail h3{margin:18px 0 16px;font:700 clamp(22px,3.1vw,38px)/1.1 var(--hb-font);letter-spacing:-.02em}
+    .mail h3 span{display:block;white-space:nowrap}
+    .route{font:500 15px/1.3 var(--hb-font);color:#c3dacf;white-space:nowrap}
+    .route i{display:inline-block;width:8px;height:8px;margin-right:9px;border-radius:50%;background:var(--coral);vertical-align:1px}
+    /* See inside and Compare: plain words over the picture */
+    .cap{display:none;position:absolute;left:0;top:0;padding:4px 9px;border-radius:6px;background:var(--pill);color:var(--cream);font:600 13px/1.25 var(--hb-font);white-space:nowrap;pointer-events:none}
+    .cap.in span{color:var(--ring)}.cap.far{color:#9cc8ff}
+    .stage[data-hb-mode="inside"] .mail,.stage[data-hb-mode="compare"] .mail{display:none}
+    .stage[data-hb-mode="inside"] .in,.stage[data-hb-mode="compare"] .half{display:block}
+    .half.first{left:10px;top:10px}.half.second{left:calc(50% + 10px);top:10px}
+    @media(max-width:600px){
+      .mail{left:20px;right:16px;top:18px;transform:none;width:auto}
+      .brand{gap:9px;font-size:13px}.stamp{width:25px;height:30px}
+      .mail h3{margin:10px 0 7px;font-size:clamp(20px,6.4vw,25px)}
+      .mail h3 span{display:inline}
+      .route{position:absolute;right:0;top:7px;font-size:clamp(12px,3.6vw,13px)}.route i{margin-right:6px}
+      .cap{font-size:12px;padding:3px 7px}.num{display:none!important}
+      .half span{display:block}
+      .half.second{left:10px;top:calc(50% + 10px)}
+    }
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="loop">
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../bubble-push/" rel="prev" aria-label="Previous: Bubble Push"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Bubble Push</span></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">06.33 · 3D &amp; Advanced</p>
+    <h1>Dot Globe</h1>
+    <p class="hb-lede">A globe made of dots turns, and you can spin it. Best for company pages.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Watch it</h2><p>It turns by itself. Drag it sideways to spin it, or click it and use the arrow keys.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="bg" aria-hidden="true"></canvas>
+      <canvas id="dots" aria-hidden="true"></canvas>
+      <canvas id="marks" class="in" aria-hidden="true"></canvas>
+      <canvas id="cvs" tabindex="0" role="group" aria-roledescription="globe" aria-label="A globe of small dots"></canvas>
+      <div class="mail">
+        <p class="brand"><svg class="stamp" viewBox="0 0 40 48" aria-hidden="true"><rect x="2" y="2" width="36" height="44" fill="#f8f0df"/><path d="M2 2h36M2 46h36M2 2v44M38 2v44" fill="none" stroke="#0f352d" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="0 5.14"/><path d="M6 6h28v36H6z" fill="#ff8061"/><path d="M6 32c8-6 18-6 28-1v11H6z" fill="#c9503a"/><circle cx="26" cy="14.5" r="5.5" fill="#ffd9a0"/><path d="M8 21c5-1 8 .5 10.600 3.200C21 19 26 17 32.500 17.800c-4.500 2.200-7.500 5.500-9.300 9.700l4.300 6.500-6.600-3.300c-1.800.2-3.300-.2-4.500-1.300C14.300 25.800 11.700 23 8 21z" fill="#123b32"/></svg>Nightjar Mail</p>
+        <h3><span>Posted tonight,</span> <span>there by breakfast.</span></h3>
+        <p class="route" aria-hidden="true"><i></i><span id="route"></span></p>
+      </div>
+      <p class="cap in" id="c-axis" aria-hidden="true" data-hb-caption>Axis: all turns around it</p>
+      <p class="cap in" id="c-pole" aria-hidden="true" data-hb-caption>Few dots near the pole: <span></span></p>
+      <p class="cap in" id="c-mid" aria-hidden="true" data-hb-caption>Many around the middle: <span></span></p>
+      <p class="cap in" id="c-far" aria-hidden="true" data-hb-caption>Far side: smaller and dimmer</p>
+      <p class="cap num in" id="c-num" aria-hidden="true" data-hb-caption>Halfway: <span></span></p>
+      <p class="cap half first" aria-hidden="true" data-hb-caption><span>Same number</span> <span>in every ring</span></p>
+      <p class="cap half second" aria-hidden="true" data-hb-caption><span>Same space</span> <span>between dots</span></p>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-pause" data-hb-pause data-state="playing"><svg class="hb-ic hb-i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><svg class="hb-ic hb-i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l14 9-14 9z"/></svg><span class="hb-pause-label">Pause</span></button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the dots stand evenly over the whole ball, so a ring near the pole holds few and one around the middle many. Sea dots are left out, but three rings still show them, dimly.</p>
+      <p data-hb-for="compare" hidden>Same number in every ring puts as many dots in the short rings as in the long ones, so they crowd at the pole. Same space between dots looks even everywhere.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting and see the difference as it moves.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="show-lbl">What the dots show</p>
+        <div class="seg" id="show-seg" role="group" aria-labelledby="show-lbl">
+          <button type="button" data-show="land" class="on" aria-pressed="true">Land</button>
+          <button type="button" data-show="ball" aria-pressed="false">The whole ball</button>
+        </div>
+        <p class="hb-hint">The whole ball puts dots on the sea too.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="turn-lbl">How fast it turns</p>
+        <div class="seg" id="turn-seg" role="group" aria-labelledby="turn-lbl">
+          <button type="button" data-turn="4" aria-pressed="false">Slowly</button>
+          <button type="button" data-turn="9" class="on" aria-pressed="true">Normal</button>
+          <button type="button" data-turn="24" aria-pressed="false">Fast</button>
+        </div>
+        <p class="hb-hint">Its own turn, not the speed you give it by dragging.</p>
+      </div>
+      <div class="hb-setting">
+        <label class="hb-switch-row"><span>Lines between cities</span><input class="hb-switch" type="checkbox" role="switch" id="line-tog" checked autocomplete="off"></label>
+        <p class="hb-hint">Curved lines rise and land one after another.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <p class="hb-setting-name" id="color-lbl">Color</p>
+          <div class="swatches" id="color-sw" role="group" aria-labelledby="color-lbl">
+            <button type="button" class="on" aria-pressed="true" aria-label="Mint" data-color="mint" style="background:#a4f2cf"></button>
+            <button type="button" aria-pressed="false" aria-label="Sand" data-color="sand" style="background:#f4cf97"></button>
+            <button type="button" aria-pressed="false" aria-label="White" data-color="white" style="background:#ffffff"></button>
+          </div>
+          <p class="hb-hint">The color of the dots.</p>
+        </div>
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>The far side shines through</span><input class="hb-switch" type="checkbox" role="switch" id="far-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">Off, the globe is solid and hides the dots behind it.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a dot globe to [the section about where you work or ship to]. Draw a ball of small dots on one canvas, evenly apart, also near the poles; the settings decide what they show. Turn it slowly around a leaning axis. Make near dots large and bright, far ones small and dim, so it looks round. If the settings ask for lines, raise curved lines between cities and send a small light along each. Let a sideways drag or the arrow keys spin it, keep some swing, then return to the slow turn; a finger moving up or down scrolls the page. Use fewer dots on phones. Add a pause button. With reduced motion on, keep it still until it is dragged. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A dot globe is a ball drawn with thousands of small dots that stand evenly apart and form the land. It turns slowly around a leaning axis by itself, and curved lines can rise from one city and land in another, each with a small light running along it. Drag it sideways and it spins with your hand, keeps some of the swing, then goes back to its slow turn.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Company pages</li><li>Travel and shipping sites</li><li>Network pages</li><li>Dashboards</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Small boxes</li><li>Maps people must read</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../3d-model-orbit/"><b>3D Model Orbit</b><span>A lit shape that spins by itself or turns to face your pointer</span></a><a class="hb-rel" href="../carousel-3d/"><b>3D Carousel</b><span>A ring of cards you drag around with some swing left</span></a><a class="hb-rel" href="../../07-ambient-background/particle-constellation/"><b>Particle Constellation</b><span>Drifting dots joined by thin lines</span></a><a class="hb-rel" href="../../07-ambient-background/dot-wave/"><b>Dot Wave</b><span>A flat field of dots that rises and falls</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $=id=>document.getElementById(id),stage=$('stage'),cvs=$('cvs'),ctx=cvs.getContext('2d'),bg=$('bg').getContext('2d'),dctx=$('dots').getContext('2d'),mk=$('marks').getContext('2d');
+  const slowTog=$('slow-tog'),lineTog=$('line-tog'),farTog=$('far-tog'),routeEl=$('route');
+  const reduceMQ=matchMedia('(prefers-reduced-motion: reduce)'),phoneMQ=matchMedia('(max-width:600px),(max-height:500px)'),narrowMQ=matchMedia('(max-width:600px)');
+  const D=Math.PI/180,TAU=Math.PI*2;
+  // The land as a flat map of 216 by 83 squares, from 83 degrees north to 55 south, one bit each (made once from Natural Earth)
+  const MAP=atob('AAAAAAAAAP/+AP/+AAAAAAAAAAAAAAAAAAAAAAAAAAAAG//n////4AAAAAAAAAAOAAAAAAAAAAAAAAAAD34P////AAAfAAAAAAAHQAAAAAAAAAAAAAQAEfgf////AAAOAAAAAAAAIAAAAAAAAAAAAAO7jAAA////AAAAAAAB4AAP/wADwAAAAAAAAHwAAAAAP//+AAAAAAAGAAD//AAAAAAAAAAAAHf50/QAH//6AAAAAAAYBw////+A4AAAAA6AAAf8O//AB//+AAAAHAAMD////////+ABAD//v/n+fmPwB//4AAAB/4AA5/////////+/4H///////uL4D/8AAAAH//p//3//////////ff///////wHkD/gD4AAf34//////////////AB///////uD4B/AB4AA/v//////////////+AH//////+CQwA8AAAAH+f/////////////39AH//////4AfAAMAAAAH+f////////////4PgAB8Af///4AfMAAAAAAH+P///////////wYwAAAWAD///8AP+AAAAAOAcX///////////ADwAABgAB////wP/AAAAAGBYf//////////8AHgAAAAAA////+f/wAAAAzB3///////////9QHAAAAAAAf///+f/4AAAA3n/////////////wCAAAAAAAP//////gAAAAHf/////////////QAAAAAAAAL/////qcAAAAB//////////////YAAAAAAAAF/////4AAAAAD/////////////+QAAAAAAAAD/////8AAAAAB///J+P///////+AAAAAAAAAD/////oAAAAAB+3+B8////////4QAAAAAAAAH/////AAAAAAfxZ+AeP///////gwAAAAAAAAH////+AAAAAAfBO5//H///////AgAAAAAAAAD////4AAAAAA/AAz//P/////+EAgAAAAAAAAD////4AAAAAAeAAT//P/////+iBgAAAAAAAAB////4AAAAAAA/AAD////////DDAAAAAAAAAA////gAAAAAAP/AAH////////A8AAAAAAAAAAP///AAAAAAA//4wH////////ggAAAAAAAAAAL//+AAAAAAA//+//////////gAAAAAAAAAAAF/5CAAAAAAA/////+///////gAAAAAAAAAAAG/wDAAAAAAD////3/P//////AAAAAAAAAAAAA/wBAAAAAAH////7/D//////AAAAAAAAAAAABPgAAAAAAAH////5/sD////+gAAAAAAAAAAAAPgAAAAAAAP////9//A//f/4gAAAAAAAAAAAAHwwYAAAAAP////8/+Av8f8AAAAAAAAAAAAAAHxgDAAAAAP////8f+AP4P4AAAAAAAAAAAAAAB/gAAAAAAP////+f4APwH8AgAAAAAAAAAAAAADoAAAAAAP/////PgAPAB+AgAAAAAAAAAAAAAB8AAAAAAP/////uAAHAB+AwAAAAAAAAAAAAAAMAAAAAAP/////wAAHABfAAAAAAAAAAAAAAAAEHgAAAAH/////zgADABOAAAAAAAAAAAAAAAACv/AAAAD//////AACgBEAEAAAAAAAAAAAAAABf/gAAAD//////AAAgAAAcAAAAAAAAAAAAAAAP/4AAAA/H///+AAAAAwCAAAAAAAAAAAAAAAAP/+AAAAAB///+AAAACwOAAAAAAAAAAAAAAAAf//AAAAAA///8AAAABQeAAAAAAAAAAAAAAAA///AAAAAA///wAAAABx+4AAAAAAAAAAAAAAA///wAAAAB///gAAAAAw8QQAAAAAAAAAAAAAA///4AAAAA///AAAAAAY9gLAAAAAAAAAAAAAB////gAAAAf//AAAAAAMAQH4AAAAAAAAAAAAB////4AAAAf/+AAAAAAAAAB9gAAAAAAAAAAAA////4AAAAP//AAAAAADwAB8AAAAAAAAAAAAAf///4AAAAP//AAAAAAAAAATAAAAAAAAAAAAAf///wAAAAP//AAAAAAAAAAQAAAAAAAAAAAAAP///gAAAAP//BAAAAAAAA8QAAAAAAAAAAAAAP///gAAAAf//BAAAAAAAC4QAAAAAAAAAAAAAH///gAAAAf//HAAAAAAAH8YAAAAAAAAAAAAAB///AAAAAf/+PAAAAAAAf/8AAAAAAAAAAAAAA///AAAAAP/4GAAAAAAAf/8AAAAAAAAAAAAAA///AAAAAP/4OAAAAAAD//+AAAAAAAAAAAAAA//+AAAAAH/4OAAAAAAP///AAAAAAAAAAAAAA//wAAAAAH/4MAAAAAAP///gAAAAAAAAAAAAA//gAAAAAH/wAAAAAAAH///wAAAAAAAAAAAAB//gAAAAAH/wAAAAAAAP///wAAAAAAAAAAAAB//AAAAAAD/gAAAAAAAH///wAAAAAAAAAAAAB//AAAAAAB/AAAAAAAAH///wAAAAAAAAAAAAB/+AAAAAAB+AAAAAAAAH4P/gAAAAAAAAAAAAB/8AAAAAABgAAAAAAAAHAH/gAAAAAAAAAAAAD/wAAAAAAAAAAAAAAAAAAA/AAIAAAAAAAAAAD/wAAAAAAAAAAAAAAAAAAA/AAEAAAAAAAAAAD+AAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAD+AAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAH8AAAAAAAAAAAAAAAAAAAAGAAQAAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAHwAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAA');
+  const isLand=(lat,lon)=>{const y=Math.floor((90-lat)*.6)-4,x=Math.floor((lon+180)*.6)%216;if(y<0||y>82)return 0;const i=y*216+x;return MAP.charCodeAt(i>>3)>>(7-(i&7))&1};
+  const CITIES=[['Lisbon',38.7,-9.1],['Nairobi',-1.3,36.8],['Lima',-12,-77],['Osaka',34.7,135.5],['Toronto',43.7,-79.4],['Mumbai',19.1,72.9],['Sydney',-33.9,151.2],['Reykjavik',64.1,-21.9]]
+    .map(([name,lat,lon])=>({name,p:unit(lat,lon)}));
+  const ROUTES=['01','40','47','42','20','15','53','56','36','34','43','71','57','32','21','07','35'];
+  const COLORS={mint:'#a4f2cf',sand:'#f4cf97',white:'#ffffff'},LANDS={land:[10400,5400],ball:[3600,2000]};
+  function unit(lat,lon){const c=Math.cos(lat*D);return[c*Math.sin(lon*D),Math.sin(lat*D),c*Math.cos(lon*D)]}
+
+  let W=0,H=0,K=1,DK=1,mode='normal',show='land',turn=9,color='mint',paused=false,held=false,keyDir=0,drag=null;
+  let angle=22*D,speed=0,clock=0,nextAt=0,raf=0,lastT=null,small=phoneMQ.matches,views=[],flights=[],recent=[],shown=null;
+
+  // Dots spread over a ball. Even: each dot stands a little lower and 137.5 degrees further around than the last, so all have the
+  // same space. In rings (Compare's first half): the same number in every ring. Dots on land come first, then the sea's dots in See inside's three counted rings.
+  const sets={};
+  function dots(kind,even){
+    const n=LANDS[kind][small?1:0],key=kind+even+n;
+    if(sets[key])return sets[key];
+    const M=Math.round(Math.sqrt(n/2)),all=[],AROUND=180*(3-Math.sqrt(5));
+    for(let i=0;i<n;i++){
+      const lat=even?Math.asin(1-2*(i+.5)/n)/D:90-(Math.floor(i/(2*M))+.5)*180/M,lon=even?(i*AROUND)%360-180:(i%(2*M))*180/M-180;
+      const ring=Math.min(7,Math.floor((90-lat)/22.5));
+      if(lat>-90)all.push([lat,lon,isLand(lat,lon)?2:ring&1||ring>4?0:1,ring]);
+    }
+    all.sort((a,b)=>b[2]-a[2]);
+    const s={n:all.length,land:all.filter(d=>d[2]>1).length,main:all.filter(d=>d[2]).length,p:new Float32Array(all.length*3),ring:new Uint8Array(all.length),count:Array(8).fill(0)};
+    all.forEach(([lat,lon,,ring],i)=>{s.p.set(unit(lat,lon),i*3);s.ring[i]=ring;s.count[ring]++});
+    return sets[key]=s;
+  }
+
+  // Where the globes stand: right of the words (under them on phones), in the middle in See inside, one in each half in Compare.
+  // pitch leans the north pole toward the visitor, roll leans it to the right.
+  function layout(){
+    const phone=narrowMQ.matches;
+    // the lines rise a fifth of the radius above the ball, so that much room is left around it
+    if(mode==='normal'){const R=phone?Math.min(W*.4,(H-128)/2.26):Math.min(H*.42,W*.24);
+      views=[{cx:phone?W/2:Math.min(Math.max(W-H*.62,W*.69),W*.76),cy:phone?(H+104)/2+R*.13:H*.53,R,pitch:16,roll:17}]}
+    else if(mode==='inside')views=[phone?{cx:W/2,cy:H*.5,R:Math.min(W*.36,H*.31),pitch:26,roll:17}:{cx:W*.47,cy:H*.525,R:Math.min(H*.385,W*.25),pitch:26,roll:17}];
+    else{const R=phone?Math.min(W*.31,H*.29):Math.min(H*.39,W*.19),v={R,pitch:52,roll:12},cx=W-R*1.22-2,cy=R*1.17+4;
+      views=phone?[{...v,cx,cy,half:[0,0,W,H/2],rings:true},{...v,cx,cy:H/2+cy,half:[0,H/2,W,H/2]}]
+        :[{...v,cx:W*.25,cy:H*.55,half:[0,0,W/2,H],rings:true},{...v,cx:W*.75,cy:H*.55,half:[W/2,0,W/2,H]}]}
+    for(const v of views){const cp=Math.cos(v.pitch*D),sp=Math.sin(v.pitch*D),cr=Math.cos(v.roll*D),sr=Math.sin(v.roll*D);Object.assign(v,{cp,sp,cr,sr});
+      const ox=Math.floor((v.cx-v.R)*DK)-4,oy=Math.floor((v.cy-v.R)*DK)-4,side=Math.ceil(2*v.R*DK)+8,h=v.half?Math.min(side,Math.floor((v.half[1]+v.half[3])*DK)-oy):side,img=dctx.createImageData(side,h);
+      Object.assign(v,{ox,oy,w:side,h,img,buf:new Uint32Array(img.data.buffer)})}
+    // the still part (the ball, its lit edge and a few stars) is painted once, on the canvas behind
+    bg.clearRect(0,0,W,H);dctx.clearRect(0,0,W,H);
+    if(mode==='normal')for(let i=0;i<46;i++){const x=(i*.618034%1)*W,y=(i*.754878%1)*H;bg.fillStyle=`rgba(248,240,223,${.1+.24*((i*7)%5)/5})`;bg.beginPath();bg.arc(x,y,i%9?.7:1.2,0,TAU);bg.fill()}
+    for(const v of views){
+      bg.save();clip(bg,v);
+      const {cx,cy,R}=v,at=(r,x,y,r0,stops)=>{const g=bg.createRadialGradient(cx+x*R,cy+y*R,r0*R,cx,cy,r*R);stops.forEach(([o,c])=>g.addColorStop(o,c));return g};
+      const disc=(r,fill)=>{bg.fillStyle=fill;bg.beginPath();bg.arc(cx,cy,r*R,0,TAU);bg.fill()};
+      bg.save();bg.translate(-.09*R,-.09*R);disc(1.3,at(1.3,0,0,.9,[[0,'rgba(150,244,208,.4)'],[.3,'rgba(120,226,190,.14)'],[1,'rgba(120,226,190,0)']]));bg.restore();
+      disc(1,'#0a2822');
+      disc(1,at(1.5,-.55,-.6,0,[[0,'#2b7564'],[.4,'#154a3f'],[.8,'#0a2b24'],[1,'#08221d']]));
+      if(!farTog.checked)disc(1,'rgba(3,20,16,.4)'); // a solid ball is darker
+      // the lit edge: a thin crescent at the upper left
+      bg.save();bg.beginPath();bg.arc(cx,cy,R,0,TAU);bg.clip();bg.fillStyle=(()=>{const g=bg.createRadialGradient(cx+.1*R,cy+.11*R,.72*R,cx+.1*R,cy+.11*R,1.15*R);g.addColorStop(0,'rgba(196,255,230,0)');g.addColorStop(.45,'rgba(196,255,230,.07)');g.addColorStop(.75,'rgba(196,255,230,.24)');g.addColorStop(1,'rgba(196,255,230,.6)');return g})();bg.fillRect(cx-R,cy-R,2*R,2*R);bg.restore();bg.restore();
+    }
+    if(mode==='compare'){bg.fillStyle='rgba(248,240,223,.16)';phone?bg.fillRect(0,H/2-.5,W,1):bg.fillRect(W/2-.5,0,1,H)}
+    if(mode==='inside'){place();drawMarks(views[0])}
+  }
+
+  // In Compare nothing leaves its half; stacked halves (phones) show the top of a larger ball
+  function clip(g,v){if(v.half){g.beginPath();g.rect(...v.half);g.clip()}}
+
+  // A point of the turning ball in the box: turned around the axis, then leaned toward the visitor and to the side
+  function matrix(v){
+    const s=Math.sin(angle),c=Math.cos(angle),{cp,sp,cr,sr}=v;
+    // x1=x*c+z*s, z1=z*c-x*s; y2=y*cp-z1*sp, z2=y*sp+z1*cp; X=x1*cr+y2*sr, Y=y2*cr-x1*sr
+    return[c*cr+s*sp*sr,cp*sr,s*cr-c*sp*sr, s*sp*cr-c*sr,cp*cr,-c*sp*cr-s*sr, -s*cp,sp,c*cp];
+  }
+  // The dots of a ball are written straight into a small picture, pixel by pixel, which costs far less than thousands of drawn
+  // circles. A dot is larger and brighter the nearer it is and the more light it catches; the far side is small and dim.
+  const rgb=h=>parseInt(h.slice(5,7)+h.slice(3,5)+h.slice(1,3),16),BLUE=rgb('#62aaff');
+  const ringColor=()=>color==='sand'?'#7ff0c0':'#ffd36b'; // beside sand dots a gold ring would be lost
+  function drawBall(v,s,m){
+    const inside=mode==='inside',whole=show==='ball',see=farTog.checked,n=whole?s.n:inside?s.main:s.land,{p,ring}=s,{buf,w,h}=v;
+    const R=v.R*DK,cx=v.cx*DK-v.ox,cy=v.cy*DK-v.oy,base=Math.max(1,v.R*(whole?.0135:small?.0128:.0112))*DK,own=rgb(COLORS[color]),GOLD=rgb(ringColor());
+    buf.fill(0);
+    for(let i=0,j=0;i<n;i++,j+=3){
+      const x=p[j],y=p[j+1],z=p[j+2],Z=m[6]*x+m[7]*y+m[8]*z,far=Z<0,sea=i>=s.land,main=inside&&!(ring[i]&1)&&ring[i]<5;
+      if(far&&!see)continue;
+      const X=m[0]*x+m[1]*y+m[2]*z,Y=m[3]*x+m[4]*y+m[5]*z;
+      let a=far?.5+.2*Z:Math.min(1,.36+.76*Math.max(0,.62*Z+.3*(Y-X)+.2)),r=base*(far?.72+.2*Z:.62+.5*Z);
+      if(inside&&far)a*=1.5;
+      if(sea&&!(whole&&main)){a*=far?.85:.5;r*=.75}
+      // a round dot with a soft edge; where two dots meet, the brighter one stays
+      const color=inside&&far?BLUE:main?GOLD:own,dx=cx+X*R,dy=cy-Y*R,e=r+.5,full=r>.5?(r-.5)*(r-.5):0,x0=Math.max(0,Math.ceil(dx-e)),x1=Math.min(w-1,Math.floor(dx+e)),y0=Math.max(0,Math.ceil(dy-e)),y1=Math.min(h-1,Math.floor(dy+e));
+      for(let q=y0;q<=y1;q++)for(let u=x0,o=q*w+x0;u<=x1;u++,o++){
+        const d=(u-dx)*(u-dx)+(q-dy)*(q-dy),l=d<full?a*255|0:d<e*e?a*(e-Math.sqrt(d))*255|0:0;
+        if(l>buf[o]>>>24)buf[o]=l<<24|color;
+      }
+    }
+    dctx.putImageData(v.img,v.ox,v.oy);
+  }
+  // Over the dots: the lines and cities
+  function drawOver(v,m){
+    const see=farTog.checked,on=lineTog.checked;
+    if(on&&see)flights.forEach(f=>drawFlight(f,v,m,false));
+    drawCities(v,m);
+    if(on)flights.forEach(f=>drawFlight(f,v,m,true));
+    ctx.globalAlpha=1;
+  }
+  const spot=(v,m,p,k=1)=>[v.cx+(m[0]*p[0]+m[1]*p[1]+m[2]*p[2])*v.R*k,v.cy-(m[3]*p[0]+m[4]*p[1]+m[5]*p[2])*v.R*k,m[6]*p[0]+m[7]*p[1]+m[8]*p[2]];
+  function drawCities(v,m){
+    const r=Math.max(1.8,v.R*.018);
+    for(const c of CITIES){const [x,y,z]=spot(v,m,c.p);if(z<.02)continue;ctx.globalAlpha=Math.min(1,z*5);
+      ctx.fillStyle='#0b2a24';ctx.beginPath();ctx.arc(x,y,r*1.9,0,TAU);ctx.fill();ctx.fillStyle='#ffd9b8';ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()}
+    ctx.globalAlpha=1;
+  }
+
+  // A flight is a curved line between two cities, lifted most halfway. Its light runs from 0 to FLY, its tail follows and
+  // comes in at DOWN, and a ring opens where it lands.
+  const EVERY=2400,FLY=1900,DOWN=2900,RING=1500,SEG=48,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  const span=(a,b)=>Math.acos(a[0]*b[0]+a[1]*b[1]+a[2]*b[2]),lift=w=>Math.min(.21,.09+.14*w);
+  function launch(at){
+    // The pair of cities that faces the visitor best and has not flown lately, so there is always a line to see. A long line that
+    // is seen to curve comes first: one straight across the middle of the ball looks like a ruler's line.
+    const m=matrix(views[0]),seen=p=>[0,3,6].map(i=>m[i]*p[0]+m[i+1]*p[1]+m[i+2]*p[2]);let best=null,top=-9;
+    for(const r of ROUTES){const a=CITIES[+r[0]].p,b=CITIES[+r[1]].p,p=seen(a),q=seen(b),w=span(a,b),long=Math.hypot(p[0]-q[0],p[1]-q[1]),
+        curve=((1+lift(w))/(2*Math.cos(w/2))-.5)*Math.hypot(p[0]+q[0],p[1]+q[1]),
+        busy=recent.some(o=>o===r||o===r[1]+r[0])?1.6:recent.slice(-1).some(o=>o[0]===r[0]||o[1]===r[1])?.3:0,
+        score=Math.min(p[2],q[2])+.5*(p[2]+q[2])+.8*Math.min(1,long)+3*Math.min(.3,curve)-busy;
+      if(score>top){top=score;best=r}}
+    recent.push(best);if(recent.length>4)recent.shift();
+    const A=CITIES[+best[0]],B=CITIES[+best[1]],w=span(A.p,B.p),path=new Float32Array((SEG+1)*3);
+    for(let i=0;i<=SEG;i++){const t=i/SEG,ka=Math.sin((1-t)*w)/Math.sin(w),kb=Math.sin(t*w)/Math.sin(w),h=1+lift(w)*4*t*(1-t);for(let q=0;q<3;q++)path[i*3+q]=(A.p[q]*ka+B.p[q]*kb)*h}
+    flights.push({at,A,B,path});
+  }
+  function drawFlight(f,v,m,front){
+    const t=clock-f.at,head=ease(Math.min(1,t/FLY)),tail=ease(Math.max(0,Math.min(1,(t-950)/(DOWN-950)))),w=Math.max(1.6,v.R*.016);
+    const hidden=(x,y,z)=>z<0&&(x-v.cx)**2+(y-v.cy)**2<v.R*v.R;
+    if(t<0)return;
+    if(tail<1){
+      ctx.lineWidth=w;ctx.lineJoin='round';ctx.strokeStyle='#ff8061';
+      const n=12,step=(head-tail)/n,point=u=>{const i=Math.min(SEG-1,Math.floor(u*SEG)),k=u*SEG-i,q=i*3,P=f.path;return spot(v,m,[P[q]+(P[q+3]-P[q])*k,P[q+1]+(P[q+4]-P[q+1])*k,P[q+2]+(P[q+5]-P[q+2])*k])};
+      let last=point(tail);
+      for(let c=0;c<n;c++){
+        ctx.globalAlpha=(front?1:.3)*(.3+.7*Math.pow((c+1)/n,1.5));ctx.beginPath();let on=false;
+        for(let j=1;j<=4;j++){const p=point(tail+step*(c+j/4)),h=hidden(...p);if(h!==front){if(!on)ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);on=true}else on=false;last=p}
+        ctx.stroke();
+      }
+      const [x,y,z]=last;
+      if(head<1&&hidden(x,y,z)!==front){ctx.globalAlpha=front?1:.4;ctx.drawImage(glow,x-w*4.5,y-w*4.5,w*9,w*9)}
+    }
+    // the ring lies on the ball, so it is drawn as seen from the side: a circle of points around the city, turned with it
+    const r=(t-FLY+60)/RING;
+    if(r>0&&r<1){const c=f.B.p,rho=.17*(1-Math.pow(1-r,3)),[,,z]=spot(v,m,c);
+      if(z>0===front){const u=norm([-c[2],0,c[0]]),q=[c[1]*u[2]-c[2]*u[1],c[2]*u[0]-c[0]*u[2],c[0]*u[1]-c[1]*u[0]],a=Math.cos(rho),b=Math.sin(rho);
+        ctx.globalAlpha=(1-r)*(front?1:.3);ctx.lineWidth=w*1.15;ctx.strokeStyle='#ffc2a4';ctx.beginPath();
+        for(let i=0;i<=28;i++){const s=Math.sin(i/28*TAU)*b,k=Math.cos(i/28*TAU)*b,p=spot(v,m,[c[0]*a+u[0]*k+q[0]*s,c[1]*a+u[1]*k+q[1]*s,c[2]*a+u[2]*k+q[2]*s]);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}
+        ctx.stroke()}}
+  }
+  const norm=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};
+  const glow=document.createElement('canvas');glow.width=glow.height=64;
+  {const g=glow.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fffaf0');r.addColorStop(.2,'#ffe6cd');r.addColorStop(.34,'rgba(255,140,104,.6)');r.addColorStop(1,'rgba(255,128,97,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}
+
+  // See inside: the leaning axis with its turning arrow, and eight rings of latitude drawn through the dots
+  const still=(v,lat,lon,k=1)=>{const p=unit(lat,lon),{cx,cy,R,cp,sp,cr,sr}=v,y=p[1]*cp-p[2]*sp,z=p[1]*sp+p[2]*cp;return[cx+(p[0]*cr+y*sr)*R*k,cy-(y*cr-p[0]*sr)*R*k,z]};
+  // They stand still while the dots turn through them, so they are drawn once, on a canvas of their own.
+  function drawMarks(v){
+    const see=farTog.checked,line=(a,b)=>{mk.moveTo(a[0],a[1]);mk.lineTo(b[0],b[1])};
+    const pen=(color,alpha,width)=>{mk.strokeStyle=mk.fillStyle=color;mk.globalAlpha=alpha;mk.lineWidth=width;mk.beginPath()};
+    mk.clearRect(0,0,W,H);
+    for(const front of see?[false,true]:[true])for(let r=0;r<8;r++){
+      const main=!(r&1)&&r<5;let on=false;
+      pen(!front?'#62aaff':main?ringColor():'#f8f0df',front?(main?.95:.4):main?.75:.3,main&&front?1.6:1);
+      for(let i=0;i<=72;i++){const p=still(v,78.75-r*22.5,i*5);if(p[2]>=0===front){on?mk.lineTo(p[0],p[1]):mk.moveTo(p[0],p[1]);on=true}else on=false}
+      mk.stroke();
+    }
+    pen('#f8f0df',.6,2);line(still(v,-90,0),still(v,-90,0,1.3));mk.stroke();
+    if(see){pen('#f8f0df',.6,2);mk.setLineDash([3,5]);line(still(v,90,0),still(v,-90,0));mk.stroke();mk.setLineDash([])}
+    pen('#f8f0df',1,2);line(still(v,90,0),still(v,90,0,1.3));for(let i=0;i<=20;i++){const p=still(v,82,-120+i*12,1.17);i?mk.lineTo(p[0],p[1]):mk.moveTo(p[0],p[1])}mk.stroke();
+    const e=still(v,82,120,1.17),d=still(v,82,108,1.17),g=Math.atan2(e[1]-d[1],e[0]-d[0]);mk.beginPath();for(const [k,q] of [[7,0],[6,2.2],[6,-2.2]])mk.lineTo(e[0]+k*Math.cos(g+q),e[1]+k*Math.sin(g+q));mk.fill();
+    // a thin line from each label to the thing it names
+    pen('#f8f0df',.75,1);for(const [a,b] of leads)line(a,b);mk.stroke();
+    if(see){const [a,b]=farLead;pen('#9cc8ff',.95,1.2);line(a,b);mk.stroke();mk.beginPath();mk.arc(b[0],b[1],3,0,TAU);mk.fill()}
+  }
+  // The labels stand beside the ring or part they name, at the right of the ball (above and below it on phones)
+  let leads=[],farLead=null;
+  const cap={axis:$('c-axis'),pole:$('c-pole'),mid:$('c-mid'),far:$('c-far'),num:$('c-num')};
+  function place(){
+    const v=views[0],s=dots(show,true),{cx,cy,R}=v,phone=narrowMQ.matches,box=(el,x,y)=>{el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`};
+    const put=(el,t)=>{if(el.textContent!==t)el.textContent=t},many=r=>s.count[r].toLocaleString('en-US');
+    put(cap.pole.firstElementChild,many(0));put(cap.num.firstElementChild,many(2));put(cap.mid.firstElementChild,many(4));
+    put(cap.far,farTog.checked?'Far side: smaller and dimmer':'Far side: hidden');cap.far.classList.toggle('far',farTog.checked);stage.style.setProperty('--ring',ringColor());
+    // the end of a ring at its right (or left) edge
+    const edge=(lat,side)=>{let best=null;for(let a=0;a<360;a+=5){const p=still(v,lat,a);if(p[2]>=0&&(!best||(p[0]-best[0])*side>0))best=p}return best};
+    const w=el=>el.offsetWidth,h=el=>el.offsetHeight,tip=still(v,90,0,1.3),far=still(v,...(phone?[-56.25,262]:[-11.25,236]));
+    if(phone){
+      const pw=w(cap.pole),mw=w(cap.mid),e0=edge(78.75,-1),e4=edge(-11.25,1),low=H-8-h(cap.far);
+      const ax=Math.min(W-8-w(cap.axis),tip[0]+6);box(cap.axis,ax,8);box(cap.pole,8,8+h(cap.axis)+8);
+      box(cap.far,8,low);box(cap.mid,W-8-mw,low-8-h(cap.mid));
+      leads=[[[tip[0]+14,8+h(cap.axis)],tip],[[8+pw*.6,16+2*h(cap.axis)],e0],[[W-40,low-8-h(cap.mid)],e4]];farLead=[[40,low],far];
+    }else{
+      const x=cx+R+Math.min(34,W*.03),e0=edge(78.75,1),e2=edge(33.75,1),e4=edge(-11.25,1),hh=h(cap.mid)/2,y0=Math.max(e0[1],tip[1]+hh*2+14);
+      box(cap.axis,tip[0]+18,tip[1]-hh+2);box(cap.pole,Math.min(x-8,W-8-w(cap.pole)),y0-hh);box(cap.num,x,e2[1]-h(cap.num)/2);
+      leads=[[[tip[0]+18,tip[1]+2],tip],[[Math.min(x-8,W-8-w(cap.pole)),y0],e0],[[x,e2[1]],e2]];
+      // beside the ball where there is room, else in the lower corners
+      const low=H-8-h(cap.far),fx=cx-R-w(cap.far)-24;
+      if(fx>=8){box(cap.far,fx,far[1]-hh);farLead=[[fx+w(cap.far),far[1]],far]}else{box(cap.far,8,low);farLead=[[40,low],still(v,-56.25,262)]}
+      if(x+w(cap.mid)<=W-8){box(cap.mid,x,e4[1]-hh);leads.push([[x,e4[1]],e4])}else{box(cap.mid,W-8-w(cap.mid),low);leads.push([[W-60,low],e4])}
+    }
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(const v of views){const m=matrix(v);drawBall(v,dots(show,!v.rings),m);ctx.save();clip(ctx,v);drawOver(v,m);ctx.restore()}
+    const f=flights[flights.length-1];
+    if(!lineTog.checked){say('Eight cities, every night',1);return}
+    if(f){const t=clock-f.at;say(f.A.name+' to '+f.B.name,Math.max(0,Math.min(1,t/260,(EVERY-t)/200)))}
+  }
+  const say=(t,o)=>{if(shown!==t)routeEl.textContent=shown=t;o=o.toFixed(2);if(routeEl.style.opacity!==o)routeEl.style.opacity=o};
+
+  // One frame: the lines move on and the ball turns by the time that passed (a third of it in slow motion). After a drag the ball
+  // keeps its swing, which dies away into the slow turn (or into standing still while paused).
+  function frame(dt){
+    const d=dt/1000*(slowTog.checked?1/3:1);
+    if(!paused){clock+=d*1000;while(clock>=nextAt){launch(nextAt);nextAt+=EVERY}flights=flights.filter(f=>clock-f.at<FLY+RING)}
+    if(!drag){const to=keyDir?keyDir*1.5:paused?0:turn*D;speed+=(to-speed)*(1-Math.exp(-d/(keyDir?.3:.8)));angle=(angle+speed*d)%TAU}
+    draw();
+  }
+  const moving=()=>!paused||keyDir||(!drag&&Math.abs(speed)>.004);
+  function loop(ts){
+    raf=0;const dt=lastT===null?0:Math.min(ts-lastT,50);lastT=ts;frame(dt);
+    if(moving())raf=requestAnimationFrame(loop);else{speed=0;lastT=null}
+  }
+  function wake(){if(!raf&&W){lastT=null;raf=requestAnimationFrame(loop)}}
+  document.addEventListener('visibilitychange',()=>{lastT=null});
+
+  // Dragging: the front of the ball stays under the pointer; on release it keeps the speed of the last tenth of a second
+  stage.addEventListener('pointerdown',e=>{if(e.button||drag)return;drag={id:e.pointerId,x:e.clientX,pts:[[performance.now(),0]],sum:0};speed=0;stage.classList.add('held');try{stage.setPointerCapture(e.pointerId)}catch(err){/* a pointer that is already gone */}});
+  addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const a=(e.clientX-drag.x)/views[0].R;drag.x=e.clientX;angle+=a;drag.sum+=a;drag.pts.push([performance.now(),drag.sum]);if(drag.pts.length>12)drag.pts.shift();
+    if(!raf)draw();
+  });
+  const drop=e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const now=performance.now(),p=drag.pts.find(q=>now-q[0]<100),t=p?Math.max(16,now-p[0]):1;
+    speed=p&&!reduceMQ.matches?Math.max(-7,Math.min(7,(drag.sum-p[1])/t*1000)):0;drag=null;stage.classList.remove('held');wake();
+  };
+  addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+  // The arrow keys turn it while they are held; a short press gives it a push. Under reduced motion each press is one small step.
+  cvs.addEventListener('keydown',e=>{
+    const dir=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!dir||e.ctrlKey||e.metaKey||e.altKey)return;
+    e.preventDefault();
+    if(reduceMQ.matches&&paused){angle+=dir*8*D;draw();return}
+    // a push, never a brake: a faster swing the same way stays, one the other way turns around softly
+    if(!e.repeat&&speed*dir<.35&&Math.abs(speed)<.8)speed=dir*.35;
+    keyDir=dir;wake();
+  });
+  cvs.addEventListener('keyup',e=>{if(/^Arrow(Left|Right)$/.test(e.key))keyDir=0});
+  cvs.addEventListener('blur',()=>{keyDir=0});
+
+  // Registered at the top level: under reduced motion the shared script pauses the loop at once
+  document.addEventListener('hb:pause',e=>{paused=e.detail.paused;speed=0;words();if(paused){if(W)draw()}else wake()});
+  document.addEventListener('hb:mode',e=>{mode=e.detail.mode;words();if(W){layout();draw()}});
+  // The box's name and the notes follow the view and the settings
+  const insideEl=document.querySelector('[data-hb-for="inside"]'),said=insideEl.textContent;
+  function words(){
+    const t=show==='land'?said:'Inside, the dots stand evenly over the whole ball, so a ring near the pole holds few and one around the middle many. All of them turn around the leaning axis.';
+    if(insideEl.textContent!==t)insideEl.textContent=t;
+    const what=show==='land'?'small dots that form the land':'small dots spread over the whole ball',lines=lineTog.checked?', with curved lines between eight cities':', with eight cities marked';
+    const n=mode==='inside'?`The globe of ${what}, with its leaning axis, eight rings around it and the number of dots in three of them`
+      :mode==='compare'?`Two globes of ${what}: the same number of dots in every ring, where they crowd at the pole, and the same space between dots`:`A leaning globe of ${what}${lines}`;
+    cvs.setAttribute('aria-label',n+(paused?', held still':', turning slowly')+'. Drag sideways or press the left and right arrow keys to turn it.');
+  }
+  function resize(){
+    const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||(w===W&&h===H))return;W=w;H=h;small=phoneMQ.matches;
+    K=Math.min(devicePixelRatio||1,2);DK=small?Math.min(K,1.5):K;
+    for(const c of[ctx,bg,mk,dctx]){const k=c===dctx?DK:K;c.canvas.width=W*k;c.canvas.height=H*k;c.setTransform(k,0,0,k,0,0)}
+    if(!flights.length){layout();clock=1000;launch(0);nextAt=EVERY} // it opens with a line in mid-air
+    layout();draw();
+  }
+  phoneMQ.addEventListener('change',()=>{W=0;resize()});
+  // A setting shows at once, playing or paused
+  document.querySelectorAll('.hb-settings [role=group]').forEach(group=>group.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    group.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});
+    if(b.dataset.show)show=b.dataset.show;if(b.dataset.turn)turn=+b.dataset.turn;if(b.dataset.color)color=b.dataset.color;
+    words();layout();draw();
+  }));
+  for(const t of[lineTog,farTog])t.addEventListener('change',()=>{words();layout();draw()});
+  words();new ResizeObserver(resize).observe(stage);resize();wake();
+</script>
+</body>
+</html>

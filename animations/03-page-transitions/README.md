@@ -21,3 +21,4 @@ Full-page transitions between routes or views — crossfades, slides, portals, m
 - [Page Curl](page-curl/) — The page peels back from its corner like paper. Best for digital magazines.
 - [Cube Transition](cube-transition/) — The pages sit on a cube that turns to show the next. Best for photo stories.
 - [Pixelate Transition](pixelate-transition/) — The page breaks into big pixels, then sharpens into the next. Best for galleries.
+- [Split Transition](split-transition/) — The page opens in the middle like a door onto the next one. Best for bold sites.

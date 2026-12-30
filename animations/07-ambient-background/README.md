@@ -33,6 +33,8 @@ Passive, looping effects that hold visual interest without demanding attention. 
 | [Fire Effect](fire-effect/) | Flames flicker and rise as heat climbs and cools. Best for game and event pages. |
 | [Lightning](lightning/) | Jagged bolts strike from the clouds and light up the sky. Best for dramatic intros. |
 | [Dot Grid Glow](dot-grid-glow/) | Dots in a grid light up and swell around your pointer. Best for tech backgrounds. |
+| [Dot Wave](dot-wave/) | A field of dots moves like the sea. Best for tech backgrounds. |
+| [Cinemagraph](cinemagraph/) | A still picture in which one small thing keeps moving. Best for hero pictures. |
 
 ## The ambient mindset
 
@@ -53,7 +55,7 @@ Passive, looping effects that hold visual interest without demanding attention. 
 | Pure CSS keyframes | Animated gradient, mesh gradient, aurora, breathing glow, scanline, wave layers, Ken Burns (the script only sets each photo's start and end framing) |
 | CSS transition + JS timers | Light leak (random timing) |
 | JS moving elements with `transform` | Floating elements, grid parallax (pointer events and a slow drift) |
-| Canvas 2D | Grain (or an SVG noise filter), starfield, ambient ripple, abstract geometric, particle constellation, flow field, synthwave grid, matrix rain, plasma, snow and rain, fireworks, topographic lines, light rays, game of life, fire effect, lightning, dot grid glow |
+| Canvas 2D | Grain (or an SVG noise filter), starfield, ambient ripple, abstract geometric, particle constellation, flow field, synthwave grid, matrix rain, plasma, snow and rain, fireworks, topographic lines, light rays, game of life, fire effect, lightning, dot grid glow, dot wave, cinemagraph |
 
 ## See also
 - [06 — 3D & Advanced](../06-3d-advanced/) — GPU-intensive effects; WebGL shaders and particles

@@ -54,6 +54,17 @@ Short, user-triggered animations that provide feedback, confirm actions, and com
 | [X-Ray Lens](x-ray-lens/) | A round window follows your pointer and shows what is inside. Best for products. |
 | [Spotlight Tour](spotlight-tour/) | The page goes dark and a light shows each button in turn. Best for new users. |
 | [Screenshot Scroll](screenshot-scroll/) | Point at a card and the long page inside it scrolls by. Best for website galleries. |
+| [Swipe Actions](swipe-actions/) | Swipe a row to the side and its buttons appear. Best for lists on phones. |
+| [Direction-Aware Hover](direction-aware-hover/) | The color slides in from the side your pointer came from. Best for picture grids. |
+| [Dim the Others](dim-the-others/) | Point at one picture and all the others go darker. Best for galleries. |
+| [Counting Loader](counting-loader/) | A big number counts to 100, and then the page opens. Best for portfolio sites. |
+| [Dock Zoom](dock-zoom/) | Icons in a row swell like a wave as your pointer passes. Best for toolbars. |
+| [Mega Menu](mega-menu/) | A big panel opens under the menu when you point at a word. Best for shops. |
+| [Read-More Fade](read-more-fade/) | Long text fades out, and a button opens the rest. Best for articles. |
+| [Gray to Color](gray-to-color/) | A gray picture gets its colors when you point at it. Best for team pages. |
+| [Border Draw](border-draw/) | A line runs around the box when you point at it. Best for cards and buttons. |
+| [Elastic Line](elastic-line/) | A line bends like a guitar string when your pointer crosses it. Best for dividers. |
+| [Push Menu](push-menu/) | A side menu opens and pushes the whole page aside. Best for apps. |
 
 ## Key concepts
 

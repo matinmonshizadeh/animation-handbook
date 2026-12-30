@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Direction-Aware Hover: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="The color slides in from the side your pointer came from. Best for picture grids. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/direction-aware-hover/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Direction-Aware Hover: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="The color slides in from the side your pointer came from. Best for picture grids. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/direction-aware-hover/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Direction-Aware Hover: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="The color slides in from the side your pointer came from. Best for picture grids. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Direction-Aware Hover", "name": "Direction-Aware Hover", "description": "The color slides in from the side your pointer came from. Best for picture grids. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/direction-aware-hover/", "inLanguage": "en", "articleSection": "Micro-Interactions", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Micro-Interactions, Direction-Aware Hover"}</script>
+  <style>
+    :root{--ui-accent:#ff9d5c}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    /* On a card, --w: its plaster color, --c: its panel's color */
+    .stage{--bg:#17120e;--ink:#f7efe2;--dim:#b3a796;--gap:clamp(6px,1.1cqw,10px);position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);
+      background:var(--bg);color:var(--ink);font-family:var(--hb-font);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+    .defs{position:absolute;width:0;height:0;overflow:hidden}
+    .scene{position:relative;container-type:size;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+    .top{display:flex;justify-content:space-between;align-items:baseline;padding:9px clamp(10px,1.5cqw,14px) 7px;font-size:13px;line-height:1.25;color:var(--dim)}.top b{font-size:16px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+    .shelf{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:var(--gap);padding:0 clamp(10px,1.5cqw,14px) clamp(10px,1.5cqw,14px)}
+    /* A card: the picture, the panel over it, and the words in a layer of their own that moves with the panel */
+    .card{position:relative;min-width:0;border:0;border-radius:5px;overflow:hidden;background:var(--w);color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .hb-page .stage .card:focus-visible{outline:3px solid var(--ui-accent);outline-offset:2px;z-index:3}
+    .pic{position:absolute;inset:0;overflow:hidden;border-radius:inherit}.pic svg{display:block;width:100%;height:100%;overflow:visible}
+    .pan,.wd{position:absolute;inset:0;opacity:0}.pan{inset:-1px;overflow:hidden;background:var(--c);box-shadow:0 0 26px rgba(20,8,2,.4)}
+    .pan svg{position:absolute;right:6%;bottom:-16%;height:104%;width:62%;fill:currentColor;opacity:.07}.pan path{fill:none;stroke:currentColor;stroke-width:8.5}
+    .pan i{position:absolute;inset:0;background:#0c0502;opacity:0}.live :is(.pan,.wd){opacity:1}.pan{will-change:transform}
+    /* Half of the picture: the panel is half a card, on the side it came from */
+    .half0 :is(.pan,.wd){bottom:50%}.half1 :is(.pan,.wd){left:50%}.half2 :is(.pan,.wd){top:50%}.half3 :is(.pan,.wd){right:50%}.wd{container-type:size}
+    .in{display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:clamp(8px,min(8cqh,6cqw),18px) clamp(9px,6.4cqw,20px)}:is(.half1,.half3) .in{padding-inline:clamp(6px,9cqw,14px)}
+    .in b,.ln{display:block}.in b{font-size:clamp(16px,min(10.2cqw,20cqh),32px);font-weight:700;line-height:1.02;letter-spacing:-.03em}
+    .ln{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;padding-top:clamp(4px,3cqh,8px);border-top:1px solid rgba(247,239,226,.34);font-size:clamp(12.5px,5cqw,15px);line-height:1.35}
+    .ln i,.ln em{font-style:normal}@container (max-width:145px){.ln em{display:none}}
+    /* The pretend pointer: Show me moves it; See inside and Compare keep it at the edge it crossed */
+    .ptr{position:absolute;left:0;top:0;z-index:6;width:20px;height:26px;opacity:0;pointer-events:none;overflow:visible;transition:opacity .15s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));will-change:transform}
+    .ptr{fill:#fff;stroke:#17120e;stroke-width:1.6;stroke-linejoin:round}.ptr.show{opacity:1}.ptr path{display:none;stroke-width:6.4;stroke-linecap:round;stroke-dasharray:0 8}.ptr path+path{stroke:#fff;stroke-width:3.6}.ptr.from path{display:block}
+    /* See inside and Compare */
+    .mk,.wait,.dot,.cap{display:none}
+    .cap{position:absolute;left:0;top:0;z-index:5;width:max-content;padding:3px 8px;border-radius:6px;background:rgba(11,11,13,.92);color:#f4f4f2;font:600 13px/1.25 var(--hb-font);text-align:center;pointer-events:none}
+    /* Each label of See inside starts with a small key of what it names */
+    .cap.i::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1.5px}#c-in::before{border:3px solid var(--ui-accent);border-radius:50%;background:#fff}#c-wait::before{width:15px;height:11px;border:1.5px dashed var(--ui-accent);border-radius:2px}
+    #c-cut::before{background:linear-gradient(45deg,transparent 45%,#fff 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#fff 45% 55%,transparent 55%)}
+    .stage[data-hb-mode="inside"] .cap.i,.stage[data-hb-mode="compare"] .cap.half{display:block}
+    /* See inside: one row of smaller pieces with a free place on every side, where the panel is seen waiting */
+    .stage[data-hb-mode="inside"] .top,.stage[data-hb-mode="inside"] .card:nth-child(n+4){display:none}
+    .stage[data-hb-mode="inside"] .shelf{padding:0;gap:14px;place-content:center;grid-template-columns:repeat(3,19cqw);grid-auto-rows:32cqh}.stage[data-hb-mode="inside"].door .shelf{grid-template-columns:repeat(3,27cqw);grid-auto-rows:min(58cqh,100cqh - 132px)}.stage[data-hb-mode="inside"].halved:not(.door) .shelf{grid-template-columns:repeat(3,22cqw);grid-auto-rows:44cqh}
+    .stage[data-hb-mode="inside"] .card{overflow:visible}.stage[data-hb-mode="inside"] .card.last{z-index:2}
+    .stage[data-hb-mode="inside"] .pic::after{content:"";position:absolute;inset:0;background:rgba(23,18,14,.5)}
+    .stage[data-hb-mode="inside"] :is(.pan,.wd){transition:opacity .2s}.stage[data-hb-mode="inside"] .pan{box-shadow:none;border-radius:5px}.stage[data-hb-mode="inside"] .live .pan{opacity:.93}
+    .stage[data-hb-mode="inside"] .mk{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+    .stage[data-hb-mode="inside"] .live.going .wd{opacity:0}.stage[data-hb-mode="inside"] .live .x{opacity:.4}
+    .mk path{fill:none;stroke:none}.mk .x{stroke:#fff;stroke-width:1.6;opacity:.75;vector-effect:non-scaling-stroke}.mk .o{stroke:#f7efe2;stroke-width:1.5;stroke-dasharray:5 5;opacity:.24;vector-effect:non-scaling-stroke}
+    .last.s0 .t0,.last.s1 .t1,.last.s2 .t2,.last.s3 .t3{fill:rgba(255,157,92,.38);stroke:var(--ui-accent);stroke-width:2.5;vector-effect:non-scaling-stroke}
+    .stage[data-hb-mode="inside"] .wait{display:block;position:absolute;left:0;top:0;z-index:2;border:2px dashed var(--ui-accent);border-radius:5px;pointer-events:none}
+    .stage[data-hb-mode="inside"] .dot{display:block;position:absolute;left:-7px;top:-7px;z-index:4;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--ui-accent);box-shadow:0 0 0 2px var(--bg);pointer-events:none}
+    /* Compare: a copy of the shelf whose panels always come from below, beside the real one */
+    .twin{display:none}.stage[data-hb-mode="compare"] .twin{display:flex}
+    .stage[data-hb-mode="compare"]{grid-template-columns:repeat(2,minmax(0,1fr))}.stage[data-hb-mode="compare"] .scene+.scene{border-left:2px solid rgba(247,239,226,.4)}
+    .stage[data-hb-mode="compare"] .top{visibility:hidden}.stage[data-hb-mode="compare"] .shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.stage[data-hb-mode="compare"] .card:nth-child(n+5){display:none}
+    .cap.half{top:7px;left:8px}.cap.second{left:calc(50% + 9px)}
+    @media(max-width:600px){
+      .shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.card:nth-child(n+5){display:none}
+      .cap{padding:2px 6px;font-size:12px}
+      .stage[data-hb-mode="inside"] .shelf{gap:10px;grid-template-columns:repeat(2,23.4cqw)}.stage[data-hb-mode="inside"].door .shelf{grid-template-columns:repeat(2,38cqw);grid-auto-rows:48cqh}.stage[data-hb-mode="inside"].halved:not(.door) .shelf{grid-template-columns:repeat(2,29cqw)}.stage[data-hb-mode="inside"] .card:nth-child(n+3){display:none}
+      .stage[data-hb-mode="compare"]{grid-template:repeat(2,minmax(0,1fr))/minmax(0,1fr)}
+      .stage[data-hb-mode="compare"] .scene+.scene{border-left:0;border-top:2px solid rgba(247,239,226,.4)}.stage[data-hb-mode="compare"] .top{height:22px;padding:0}.stage[data-hb-mode="compare"] .card:nth-child(n+3){display:none}
+      .cap.half{top:0;left:0;padding:2px 8px;border-radius:0 0 6px}.cap.second{top:calc(50% + 2px);left:0}
+    }
+    @media(max-width:640px){.stage[data-hb-mode="inside"]:not(.door) .card[class*="half"] .wd{visibility:hidden}}@media(max-width:370px){.stage[data-hb-mode="inside"] .card[class*="half"] .wd{visibility:hidden}}   /* half a small piece is too narrow for words */
+    @media(max-width:430px){.door #c-wait{width:122px}}@media(max-width:370px){.stage:not(.door) #c-wait{width:94px}}@media(max-height:500px){.top{padding:6px 12px 5px}}
+    @media(prefers-reduced-motion:reduce){.stage *{transition:none!important}.stage :is(.pan,.wd){transition:opacity .25s!important}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../swipe-actions/" rel="prev" aria-label="Previous: Swipe Actions"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Swipe Actions</span></a><a href="../dim-the-others/" rel="next" aria-label="Next: Dim the Others"><span><span class="hb-dir">Next: </span>Dim the Others</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">04.50 · Micro-Interactions</p>
+    <h1>Direction-Aware Hover</h1>
+    <p class="hb-lede">The color slides in from the side your pointer came from. Best for picture grids.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Hover it</h2><p>Move over the pieces from any side, tap one (or Tab to them and use the arrow keys), or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage">
+      <svg class="defs" aria-hidden="true"><defs>
+        <!-- One light for every piece, from the upper left: d-body goes across a shape, d-gl is its shine, d-sh the shadow on the table -->
+        <linearGradient id="d-body"><stop stop-color="#1d0f08" stop-opacity=".2"/><stop offset=".2" stop-color="#fff" stop-opacity=".2"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".62" stop-color="#1d0f08" stop-opacity=".14"/><stop offset=".9" stop-color="#1d0f08" stop-opacity=".52"/><stop offset="1" stop-color="#1d0f08" stop-opacity=".34"/></linearGradient>
+        <linearGradient id="d-low" x2="0" y2="1"><stop offset=".55" stop-color="#1d0f08" stop-opacity="0"/><stop offset="1" stop-color="#1d0f08" stop-opacity=".34"/></linearGradient>
+        <radialGradient id="d-ball" cx=".34" cy=".36" r=".78"><stop stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#7a4a35" stop-opacity=".05"/><stop offset=".85" stop-color="#5a3020" stop-opacity=".42"/><stop offset="1" stop-color="#6b3f2c" stop-opacity=".3"/></radialGradient>
+        <radialGradient id="d-sh"><stop stop-color="#1d0f08" stop-opacity=".5"/><stop offset=".55" stop-color="#1d0f08" stop-opacity=".22"/><stop offset="1" stop-color="#1d0f08" stop-opacity="0"/></radialGradient>
+        <radialGradient id="d-lamp" gradientUnits="userSpaceOnUse" cx="52" cy="26" r="210"><stop stop-color="#fff" stop-opacity=".42"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1d0f08" stop-opacity=".2"/></radialGradient>
+        <linearGradient id="d-table" x2="0" y2="1"><stop stop-color="#1d0f08" stop-opacity=".16"/><stop offset=".12" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".3"/></linearGradient>
+        <!-- The plaster wall and the table, wide enough to be pushed a whole card aside -->
+        <g id="d-room"><path d="M-340-110H540V260H-340z" fill="var(--w)"/><path d="M-340-110H540V260H-340z" fill="url(#d-lamp)"/><path d="M52-110H87L38 260H-14zM100-110H132L86 260H51z" fill="#fff" opacity=".1"/><path d="M-340 116H540V260H-340z" fill="var(--w)"/><path d="M-340 116H540V176H-340z" fill="url(#d-table)"/><path d="M-340 176H540V260H-340z" fill="#fff" opacity=".3"/></g>
+        <path id="d-1" d="M90.5 33.5Q87.4 37.5 91.5 41.5Q87.7 45.2 91 49.0Q85.4 52.8 87 56.5Q79.9 60.5 80 64.5Q73.2 68.8 73.5 73.0Q68.2 77.5 70 82.0Q65.9 86.5 69 91.0Q66.2 95.5 70.5 100.0Q68.7 104.4 74 108.8Q72.7 113.1 78.5 117.4Q76.9 121.6 82.5 125.8Q79.9 129.9 84.5 134.0H115.5Q120.1 129.9 117.5 125.8Q123.1 121.6 121.5 117.4Q127.3 113.1 126 108.8Q131.3 104.4 129.5 100.0Q133.8 95.5 131 91.0Q134.1 86.5 130 82.0Q131.8 77.5 126.5 73.0Q126.8 68.8 120 64.5Q120.1 60.5 113 56.5Q114.6 52.8 109 49.0Q112.3 45.2 108.5 41.5Q112.6 37.5 109.5 33.5z"/><path id="d-1r" d="M91.5 41.5q8.5 1.7 17.0 0M91 49.0q9 1.8 18 0M87 56.5q13 2.6 26 0M80 64.5q20 4.0 40 0M73.5 73.0q26.5 5.3 53.0 0M70 82.0q30 6.0 60 0M69 91.0q31 6.2 62 0M70.5 100.0q29.5 5.9 59.0 0M74 108.8q26 5.2 52 0M78.5 117.4q21.5 4.3 43.0 0M82.5 125.8q17.5 3.5 35.0 0"/>
+        <path id="d-2" d="M70 23C76 31 81 37 81 47C81 63 62 73 62 98C62 119 74 134 98 134C122 134 134 119 134 98C134 73 116 63 116 47C116 38 117 32 119 26Q98 20 70 23z"/>
+        <path id="d-3" d="M81 27L83 38C57 43 45 63 45 85C45 111 65 128 81 131L80 134H121L120 131C137 128 155 111 155 86C155 64 144 43 118 38L120 27z"/>
+        <path id="d-4" d="M42 70C43 103 64 124 83 127L80 134H120L117 127C136 124 157 103 158 70z"/>
+        <path id="d-6" d="M53 80C45 100 52 124 76 131L74 134H126L124 131C148 124 155 100 147 80z"/><path id="d-6l" d="M50 78C52 57 77 47 100 47C123 47 148 57 150 78Q100 88 50 78z"/>
+        <clipPath id="d-c2"><use href="#d-2"/></clipPath><clipPath id="d-c4"><use href="#d-4"/></clipPath>
+        <!-- Ribbed vase, with one dry branch -->
+        <g id="d-vase"><ellipse cx="142" cy="133" rx="62" ry="7" fill="url(#d-sh)"/><ellipse cx="102" cy="134" rx="25" ry="4" fill="url(#d-sh)"/><g transform="translate(6 8) scale(.94)">
+          <path d="M99 34C98 23 104 14 116 5M101 23Q94 18 91 9M108 13Q118 15 127 11" fill="none" stroke="#5e4330" stroke-width="1.7" stroke-linecap="round"/><g fill="#b94f34"><circle cx="116" cy="5" r="4.2"/><circle cx="91" cy="8" r="3.8"/><circle cx="127" cy="11" r="3.5"/><circle cx="104" cy="13" r="2.8"/></g><path d="M114.6 3.6h0M89.7 6.7h0M125.8 9.8h0" stroke="#f2b394" stroke-width="2.2" stroke-linecap="round"/>
+          <use href="#d-1" fill="#669f91"/><use href="#d-1r" fill="none" stroke="#1c423b" stroke-width="1.5" opacity=".5"/><use href="#d-1r" y="1.7" fill="none" stroke="#dff6ec" stroke-width="1" opacity=".5"/><use href="#d-1" fill="url(#d-body)"/>
+          <ellipse cx="100" cy="33.5" rx="9.5" ry="2.4" fill="#17352f"/><path d="M90.6 33.5a9.4 2.4 0 0 0 18.8 0" fill="none" stroke="#b9ddd1" stroke-width="1.2"/><path d="M84 78q-4 5-3 9M79 90q-1 5 1 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"/></g></g>
+        <!-- Pitcher, dipped in blue as far as the drips -->
+        <g id="d-pitcher"><ellipse cx="146" cy="133" rx="70" ry="7.5" fill="url(#d-sh)"/><ellipse cx="100" cy="134" rx="42" ry="4.5" fill="url(#d-sh)"/>
+          <path d="M116 38C134 24 157 36 154 60C152 80 142 90 130 90" fill="none" stroke="#1d3a6e" stroke-width="9.5" stroke-linecap="round"/><path d="M119 36C134 25 153 36 151 58C149 74 143 83 134 87" fill="none" stroke="#7fa3da" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
+          <use href="#d-2" fill="#d7bd9a"/><g clip-path="url(#d-c2)"><path d="M50 10H150V96Q143 104 136 98T122 98Q119 100 118 108T112 108Q112 99 104 98T88 100Q84 101 83 115T77 115Q77 101 70 98T50 98z" fill="#2c559c"/><path d="M50 98Q63 95 70 98T77 115T83 115Q84 101 88 100T104 98T112 108T118 108Q119 100 122 98T136 98T150 96" fill="none" stroke="#8fb0e4" stroke-width="1.3" opacity=".7"/></g>
+          <use href="#d-2" fill="url(#d-body)"/><use href="#d-2" fill="url(#d-low)"/>
+          <path d="M70 23Q98 19.5 119 26Q102 32 86 31Q75 29 70 23z" fill="#142a52"/><path d="M70 23Q75 29 86 31Q102 32 119 26" fill="none" stroke="#a9c3ee" stroke-width="1.5" stroke-linecap="round"/><path d="M75 78Q68 87 68 97" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/><path d="M85 42Q86 53 81 61" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".5"/></g>
+        <!-- Moon jar: two bowls joined at the middle, so its outline is never a perfect circle -->
+        <g id="d-jar"><ellipse cx="156" cy="133" rx="78" ry="8.5" fill="url(#d-sh)"/><ellipse cx="101" cy="134" rx="32" ry="4.5" fill="url(#d-sh)"/>
+          <use href="#d-3" fill="#f4eee3"/><use href="#d-3" fill="url(#d-ball)"/>
+          <path d="M45.6 88Q100 99 154.6 89" fill="none" stroke="#a58d78" stroke-width="1.1" opacity=".55"/>
+          <ellipse cx="100.5" cy="27" rx="19.5" ry="3.8" fill="#8f7a68"/><path d="M81 27a19.5 3.8 0 0 0 39 0" fill="none" stroke="#fffdf8" stroke-width="2"/><path d="M83 38Q100 42 118 38" fill="none" stroke="#a58d78" stroke-width="1.2" opacity=".6"/><path d="M66 58Q56 68 55 82" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/></g>
+        <!-- Tea bowl, full of green tea -->
+        <g id="d-bowl"><ellipse cx="156" cy="133" rx="74" ry="8" fill="url(#d-sh)"/><ellipse cx="101" cy="134" rx="30" ry="4.5" fill="url(#d-sh)"/>
+          <use href="#d-4" fill="#a3603a"/><g clip-path="url(#d-c4)"><path d="M36 60H164V112Q152 116 143 112T126 113Q121 114 120 122T113 122Q112 114 104 114T86 113T70 113T36 104z" fill="#2c211d"/><path d="M36 60H164V80Q100 96 36 80z" fill="#8f4526"/><path d="M43 82Q100 97 157 82V88Q148 100 140 90T118 97T96 95T74 96T56 91T43 90z" fill="#5a2d1c"/></g>
+          <use href="#d-4" fill="url(#d-body)"/><ellipse cx="100" cy="70" rx="58" ry="13" fill="#b9693f"/><ellipse cx="100" cy="70.6" rx="54.5" ry="11" fill="#33231c"/><path d="M50.6 75.4Q60 69 100 69T149.4 75.4Q136 81.6 100 81.6T50.6 75.4z" fill="#8fa644"/><path d="M50.6 75.4Q60 69 100 69T149.4 75.4Q140 71.6 100 71.4T50.6 75.4z" fill="#64782b"/><path d="M76 76.5q8 2 18 1.6M106 74.6q7 .3 12 1.6" stroke="#cddc83" stroke-width="1.6" stroke-linecap="round" fill="none"/><path d="M42.6 73a58 13 0 0 0 56 10" fill="none" stroke="#eeb48c" stroke-width="1.4" stroke-linecap="round"/><path d="M55 94Q60 107 71 115" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".42"/></g>
+        <!-- Speckled plate on a small wooden stand -->
+        <g id="d-plate"><ellipse cx="150" cy="133" rx="72" ry="8" fill="url(#d-sh)"/><path d="M126 134L141 82H147L137 134z" fill="#54331c"/>
+          <ellipse cx="104" cy="72.5" rx="55" ry="57" fill="#8b7455"/><ellipse cx="99.5" cy="72" rx="55" ry="57" fill="#38658a"/><ellipse cx="99.5" cy="72" rx="51.6" ry="53.6" fill="#ece0c8"/><ellipse cx="99.5" cy="72" rx="37" ry="38.8" fill="#1d0f08" opacity=".17"/><ellipse cx="101" cy="73.4" rx="35.6" ry="37.4" fill="#f3e9d6"/>
+          <path d="M110 85h0M85 113h0M115 106h0M82 49h0M89 68h0M120 80h0M87 43h0M86 106h0M75 80h0M111 33h0M101 109h0M57 65h0M97 46h0M116 70h0M64 93h0M119 100h0M137 82h0M103 35h0M119 53h0M88 36h0M72 56h0M124 32h0M62 78h0M137 87h0M72 33h0M111 48h0M71 98h0M132 77h0M108 87h0M138 88h0M116 90h0M66 101h0M128 88h0M58 58h0M118 31h0M95 103h0M72 108h0M118 67h0M110 93h0M103 106h0M80 59h0M130 73h0M76 99h0M137 60h0M63 68h0M95 62h0M134 46h0M130 41h0M77 91h0M130 96h0M111 77h0M105 91h0M94 81h0M118 72h0M123 90h0M143 79h0M86 60h0M100 101h0M89 85h0M127 32h0M68 79h0M113 80h0" stroke="#6b4a2f" stroke-width="1.5" stroke-linecap="round" opacity=".75"/><path d="M92 89h0M93 61h0M72 65h0M131 84h0M130 80h0M113 78h0M62 92h0M116 88h0M68 38h0M74 58h0M110 70h0M116 52h0" stroke="#4c3322" stroke-width="2.6" stroke-linecap="round" opacity=".8"/><ellipse cx="99.5" cy="72" rx="55" ry="57" fill="url(#d-body)" opacity=".62"/><path d="M53 55Q61 33 80 24" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".85"/>
+          <path d="M58 134L66 112H74L69 126H122L117 112H125L133 134H124L122 131H70L68 134z" fill="#8a552f"/><path d="M66 112H69L61 134H58zM117 112H120L128 134H124zM69 126H122V127.6H69z" fill="#c78a56"/></g>
+        <!-- Lidded pot -->
+        <g id="d-pot"><ellipse cx="154" cy="133" rx="76" ry="8" fill="url(#d-sh)"/><ellipse cx="101" cy="134" rx="36" ry="4.5" fill="url(#d-sh)"/>
+          <path d="M55 92C36 86 36 110 53 108M145 92C164 86 164 110 147 108" fill="none" stroke="#6b1d1f" stroke-width="7.5" stroke-linecap="round"/><path d="M53 90.5C41 88 39.5 100 45 105" fill="none" stroke="#e58a7a" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>
+          <use href="#d-6" fill="#a13331"/><path d="M53 80Q100 92 147 80L148.5 86Q100 99 51 86z" fill="#1d0f08" opacity=".38"/><path d="M74.5 129.5Q100 134 125.5 129.5L126 134H74z" fill="#d7a57e"/><use href="#d-6" fill="url(#d-body)"/><use href="#d-6" fill="url(#d-low)"/>
+          <use href="#d-6l" fill="#ab3936"/><use href="#d-6l" fill="url(#d-body)"/><path d="M50 78Q100 88 150 78" fill="none" stroke="#f0a493" stroke-width="1.6" stroke-linecap="round" opacity=".75"/><path d="M61 74Q100 81 139 74" fill="none" stroke="#5f191b" stroke-width="1.2" opacity=".6"/>
+          <ellipse cx="100" cy="48" rx="11" ry="3.2" fill="#1d0f08" opacity=".4"/><path d="M94 48Q96 43 91 39Q88 30 100 29Q112 30 109 39Q104 43 106 48Q100 50 94 48z" fill="#ab3936"/><path d="M94 48Q96 43 91 39Q88 30 100 29Q112 30 109 39Q104 43 106 48Q100 50 94 48z" fill="url(#d-body)"/><path d="M94 35q2-2.6 5-2.8M66 66Q74 56 88 53M59 97Q58 109 65 118" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" opacity=".6"/></g>
+        <path id="d-arrow" d="M1 1V20.5L6.3 15.8L10 24.2L13.3 22.8L9.7 14.6H16.8Z"/>
+      </defs></svg>
+      <div class="scene" id="scene">
+        <p class="top" aria-hidden="true"><b>Clay &amp; Kin</b><span>New from the kiln</span></p>
+        <div class="shelf" role="group" aria-label="Pottery: move over a piece to see its name, or use the arrow keys">
+            <button class="card" type="button" style="--w:#dccab2;--c:#1f4b44"><span class="pic"><svg viewBox="0 0 200 150" aria-hidden="true"><use href="#d-room"/><use href="#d-vase"/></svg></span><span class="pan"><svg viewBox="64 9 72 115" preserveAspectRatio="xMaxYMid" aria-hidden="true"><use href="#d-1"/></svg><i></i></span><svg class="mk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="o"/><path class="t0" d="M0 0H100L50 50z"/><path class="t1" d="M100 0V100L50 50z"/><path class="t2" d="M0 100H100L50 50z"/><path class="t3" d="M0 0V100L50 50z"/><path class="x" d="M0 0L100 100M100 0L0 100"/></svg><span class="wd"><span class="in"><b>Ribbed vase</b> <span class="ln"><i>Celadon<em> glaze</em></i> <i>$140</i></span></span></span></button>
+            <button class="card" type="button" style="--w:#b9c4c6;--c:#213f6b"><span class="pic"><svg viewBox="0 0 200 150" aria-hidden="true"><use href="#d-room"/><use href="#d-pitcher"/></svg></span><span class="pan"><svg viewBox="42 20 120 115" aria-hidden="true"><use href="#d-2"/><path d="M116 38C134 24 157 36 154 60C152 80 142 90 130 90"/></svg><i></i></span><svg class="mk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="o"/><path class="t0" d="M0 0H100L50 50z"/><path class="t1" d="M100 0V100L50 50z"/><path class="t2" d="M0 100H100L50 50z"/><path class="t3" d="M0 0V100L50 50z"/><path class="x" d="M0 0L100 100M100 0L0 100"/></svg><span class="wd"><span class="in"><b>Pitcher</b> <span class="ln"><i>Cobalt<em> glaze</em></i> <i>$95</i></span></span></span></button>
+            <button class="card" type="button" style="--w:#cf9478;--c:#7a2f1f"><span class="pic"><svg viewBox="0 0 200 150" aria-hidden="true"><use href="#d-room"/><use href="#d-jar"/></svg></span><span class="pan"><svg viewBox="40 20 120 115" aria-hidden="true"><use href="#d-3"/></svg><i></i></span><svg class="mk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="o"/><path class="t0" d="M0 0H100L50 50z"/><path class="t1" d="M100 0V100L50 50z"/><path class="t2" d="M0 100H100L50 50z"/><path class="t3" d="M0 0V100L50 50z"/><path class="x" d="M0 0L100 100M100 0L0 100"/></svg><span class="wd"><span class="in"><b>Moon jar</b> <span class="ln"><i>Milk white<em> glaze</em></i> <i>$210</i></span></span></span></button>
+            <button class="card" type="button" style="--w:#aeb698;--c:#3c4527"><span class="pic"><svg viewBox="0 0 200 150" aria-hidden="true"><use href="#d-room"/><use href="#d-bowl"/></svg></span><span class="pan"><svg viewBox="40 20 120 115" aria-hidden="true"><use href="#d-4"/></svg><i></i></span><svg class="mk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="o"/><path class="t0" d="M0 0H100L50 50z"/><path class="t1" d="M100 0V100L50 50z"/><path class="t2" d="M0 100H100L50 50z"/><path class="t3" d="M0 0V100L50 50z"/><path class="x" d="M0 0L100 100M100 0L0 100"/></svg><span class="wd"><span class="in"><b>Tea bowl</b> <span class="ln"><i>Iron black<em> glaze</em></i> <i>$60</i></span></span></span></button>
+            <button class="card" type="button" style="--w:#d9ac5c;--c:#69430f"><span class="pic"><svg viewBox="0 0 200 150" aria-hidden="true"><use href="#d-room"/><use href="#d-plate"/></svg></span><span class="pan"><svg viewBox="37 10 126 120" aria-hidden="true"><path d="M44 74a56 56 0 1 0 112 0a56 56 0 1 0-112 0z"/><circle cx="100" cy="74" r="36"/></svg><i></i></span><svg class="mk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="o"/><path class="t0" d="M0 0H100L50 50z"/><path class="t1" d="M100 0V100L50 50z"/><path class="t2" d="M0 100H100L50 50z"/><path class="t3" d="M0 0V100L50 50z"/><path class="x" d="M0 0L100 100M100 0L0 100"/></svg><span class="wd"><span class="in"><b>Plate</b> <span class="ln"><i>Oat speckle<em> glaze</em></i> <i>$75</i></span></span></span></button>
+            <button class="card" type="button" style="--w:#c9b3a8;--c:#651f23"><span class="pic"><svg viewBox="0 0 200 150" aria-hidden="true"><use href="#d-room"/><use href="#d-pot"/></svg></span><span class="pan"><svg viewBox="34 20 132 115" aria-hidden="true"><path d="M55 92C36 86 36 110 53 108M145 92C164 86 164 110 147 108"/><use href="#d-6"/><use href="#d-6l"/><circle cx="100" cy="39" r="9.5"/></svg><i></i></span><svg class="mk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="o"/><path class="t0" d="M0 0H100L50 50z"/><path class="t1" d="M100 0V100L50 50z"/><path class="t2" d="M0 100H100L50 50z"/><path class="t3" d="M0 0V100L50 50z"/><path class="x" d="M0 0L100 100M100 0L0 100"/></svg><span class="wd"><span class="in"><b>Lidded pot</b> <span class="ln"><i>Oxblood<em> glaze</em></i> <i>$120</i></span></span></span></button>
+        </div>
+        <i class="wait" aria-hidden="true"></i><i class="dot" aria-hidden="true"></i>
+      </div>
+      <span class="cap i" id="c-in" aria-hidden="true" data-hb-caption>Came in here</span>
+      <span class="cap i" id="c-cut" aria-hidden="true" data-hb-caption>Two diagonals make four sides</span>
+      <span class="cap i" id="c-wait" aria-hidden="true" data-hb-caption>The panel waits outside</span>
+      <span class="cap half first" aria-hidden="true" data-hb-caption>Always from below</span>
+      <span class="cap half second" aria-hidden="true" data-hb-caption>From your side</span>
+      <!-- The drawn pointers come last, so no label ever hides one -->
+      <svg class="ptr" id="p-real" viewBox="0 0 20 26" aria-hidden="true"><path/><path/><use href="#d-arrow"/></svg><svg class="ptr" id="p-twin" viewBox="0 0 20 26" aria-hidden="true"><path/><path/><use href="#d-arrow"/></svg>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, two diagonals cut each piece into four sides, and the side your pointer comes through lights up. The panel starts just outside it: move over the pieces, or press Show me.</p>
+      <p data-hb-for="compare" hidden>Always from below: each panel comes from the bottom edge, wherever you come from; From your side: it comes from the edge your pointer crossed. Move over a piece, or press Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then move over the pieces or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="how-lbl">How it comes in</p>
+        <div class="seg" id="how-seg" role="group" aria-labelledby="how-lbl">
+          <button type="button" data-v="slide" class="on" aria-pressed="true">Slides over</button>
+          <button type="button" data-v="push" aria-pressed="false">Pushes the picture out</button>
+          <button type="button" data-v="door" aria-pressed="false">Swings like a door</button>
+        </div>
+        <p class="hb-hint">What the panel does at the edge you cross.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="cover-lbl">How much it covers</p>
+        <div class="seg" id="cover-seg" role="group" aria-labelledby="cover-lbl">
+          <button type="button" data-v="half" aria-pressed="false">Half of the picture</button>
+          <button type="button" data-v="all" class="on" aria-pressed="true">All of it</button>
+        </div>
+        <p class="hb-hint">Half stays on the side you came from.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="speed-lbl">Speed</p>
+        <div class="seg" id="speed-seg" role="group" aria-labelledby="speed-lbl">
+          <button type="button" data-v="slow" aria-pressed="false">Slow</button>
+          <button type="button" data-v="normal" class="on" aria-pressed="true">Normal</button>
+          <button type="button" data-v="fast" aria-pressed="false">Fast</button>
+        </div>
+        <p class="hb-hint">How long the panel takes to arrive and to leave.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>The words come a little later</span><input class="hb-switch" type="checkbox" role="switch" id="late-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">The panel comes first, then its words, one by one.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a direction-aware hover to [your grid of pictures]. When the pointer moves onto a picture, find which of its four sides it crossed, and bring in a colored panel with the name from there, hidden beyond the picture's edges. When the pointer leaves, take the panel out where it left. Tell the sides apart by the picture's two diagonals. Start at once, end softly, and if the pointer turns around halfway, so does the panel. Use transforms only and keep the words readable. On touch screens, a tap brings it in from the nearest side and the next tap takes it out; from the keyboard, it comes from where the focus was. If the visitor has reduced motion turned on, fade the panel in. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A direction-aware hover notices which side of a picture the pointer comes in through and brings a colored panel in from that very side. When the pointer leaves, the panel goes out where the pointer went. Moving over a grid of pictures, the panels run after the pointer from one picture to the next, so the grid seems to answer the hand.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Picture grids</li><li>Portfolios</li><li>Team pages</li><li>Shop categories</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Very small pictures</li><li>Text-heavy cards</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../hover-state/"><b>Hover State Animation</b><span>Cards that lift, glow or zoom when you point at them</span></a><a class="hb-rel" href="../hover-image-preview/"><b>Hover Image Preview</b><span>A picture that pops up beside the pointer</span></a><a class="hb-rel" href="../dim-the-others/"><b>Dim the Others</b><span>The card you point at stays bright while the rest step back</span></a><a class="hb-rel" href="../gray-to-color/"><b>Gray to Color</b><span>Pictures that get their color back under the pointer</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $=id=>document.getElementById(id),stage=$('stage'),scene=$('scene'),slowTog=$('slow-tog');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),stacked=matchMedia('(max-width:600px)');
+  const D=[[0,-1],[1,0],[0,1],[-1,0]],SPEED={slow:6.5,normal:12,fast:21};   // the four sides: 0 top, 1 right, 2 bottom, 3 left
+  const caps=['c-in','c-cut','c-wait'].map($),ptrs=[$('p-real'),$('p-twin')],waitBox=scene.querySelector('.wait'),dot=scene.querySelector('.dot');
+  const world=(el,below)=>({el,below,x:0,y:0,cards:[...el.querySelectorAll('.card')].map(c=>({el:c,pan:c.querySelector('.pan'),shade:c.querySelector('.pan i'),wd:c.querySelector('.wd'),pic:c.querySelector('.pic svg'),
+    lines:[...c.querySelectorAll('.in b,.ln')],gone:true,in:false,from:2,hinge:2,x:0,y:0,u:1,px:0,py:0,vx:0,vy:0,vu:0,vpx:0,vpy:0,tx:0,ty:0,tu:1,tpx:0,tpy:0,q:[0,0],t:0}))});
+  const real=world(scene,false);let twin=null;
+  const views=()=>mode!=='normal',slow=()=>slowTog.checked?3:1,running=()=>timer!==0||glideF!==0,worlds=()=>twin&&mode==='compare'?[real,twin]:[real];
+  // R: the place of each piece on show. cur: the one with its panel in (-1 none). mark: the last entry (which piece, which side, where on the edge).
+  let mode='normal',W=0,H=0,R=[],cols=3,cur=-1,mark={i:1,s:2,u:.5,v:1},how='slide',cover='all',speed='normal',late=true;
+  // posed: nobody is there and the box shows a waiting picture. over: the mouse. at0: its last place in the box. off: the piece Escape has closed
+  let posed=false,hovering=false,over=null,at0=null,where=real,off=-1,keyed=false,tapped=false,ending=false,touch=false;
+  let raf=0,lastT=null,guard=0,timer=0,restT=0,glideF=0,g={x:0,y:0},spotNow=[0,0,0],moved=false;   // moved: the box has a new size, so the last place no longer counts
+  // The two diagonals cut a piece into four sides: whichever way a point lies further from the middle, measured in widths and heights, is its side
+  function sideOf(i,p){
+    const r=R[i],u=(p.x-r.x)/r.w-.5,v=(p.y-r.y)/r.h-.5;
+    return Math.abs(u)>Math.abs(v)?u>0?1:3:v>0?2:0;
+  }
+  // ---- A panel comes in and goes out. Places are counted in panels: 0 0 is in place, -1 0 one panel to the left. ----
+  function goIn(w,i,side,stop){
+    const c=w.cards[i],s=w.below?2:side;
+    if(c.gone||!c.in&&Math.max(Math.abs(c.x),Math.abs(c.y),c.how==='door'?c.u:0)>.92){   // it was away: it starts just outside the side that was crossed
+      Object.assign(c,{gone:false,from:s,hinge:s,how,half:cover==='half',x:D[s][0],y:D[s][1],u:1,px:0,py:0,vx:0,vy:0,vu:0,vpx:0,vpy:0,t:0,q:late?[0,0]:[1,1],gx:-D[s][0],gy:-D[s][1]});
+      c.el.classList.remove('half0','half1','half2','half3');if(c.half)c.el.classList.add('half'+s);
+    }
+    c.in=true;c.stop=stop;c.tx=D[c.from][0]*stop;c.ty=D[c.from][1]*stop;c.tu=stop;
+    const p=(c.how==='push'?c.half?.5:1:c.how==='slide'?.06:0)*(reduce.matches&&!stop?0:1-stop);c.tpx=c.gx*p;c.tpy=c.gy*p;   // the picture is pushed out, or only leans aside
+    c.el.classList.add('live');c.el.classList.remove('going');
+  }
+  function goOut(w,i,side){
+    const c=w.cards[i],s=w.below?2:side;if(c.gone||!c.in)return;c.in=false;c.el.classList.add('going');
+    if(reduce.matches)return away(c);   // it fades where it is
+    const n=c.half&&s===(c.from+2)%4?2:1;c.tx=D[s][0]*n;c.ty=D[s][1]*n;c.tu=1;if(c.u<.06)c.hinge=s;
+    if(c.how==='push'&&!c.half&&Math.abs(c.x)+Math.abs(c.y)<.05){c.gx=c.px=-D[s][0];c.gy=c.py=-D[s][1];c.vpx=c.vpy=0}   // hidden behind the panel, the picture changes sides and follows it in
+    c.tpx=c.tpy=0;
+  }
+  const enter=(i,s,p,stop=ending&&i===1?rests():0)=>{
+    if(cur>=0&&cur!==i)leave(cur,sideOf(cur,p));
+    const r=R[i];cur=i;posed=stop>0;mark={i,s,u:Math.max(0,Math.min(1,(p.x-r.x)/r.w)),v:Math.max(0,Math.min(1,(p.y-r.y)/r.h))};
+    if(reduce.matches&&views())stop=rests();
+    for(const w of worlds())goIn(w,i,s,stop);marks();wake();
+  };
+  function leave(i,s){if(cur===i)cur=-1;posed=false;for(const w of worlds())goOut(w,i,s);wake()}
+  // ---- Every frame: springs that never overshoot. They keep their speed when the target changes, so a change of mind goes on from where the panel is. ----
+  const PAIRS=[['x','vx','tx'],['y','vy','ty'],['u','vu','tu'],['px','vpx','tpx'],['py','vpy','tpy']];
+  function step(ts){
+    const dt=(lastT===null?1000/60:Math.min(ts-lastT,50))/slow()/1000;lastT=ts;let moving=false;
+    for(const w of worlds())for(const c of w.cards)if(!c.gone&&spring(c,dt))moving=true;
+    if(moving&&!guard)guard=setTimeout(()=>{guard=0},200);   // so the site's page check knows that something still moves
+    raf=moving?requestAnimationFrame(step):0;if(!raf&&tapped)ghosts();
+  }
+  function spring(c,dt,jump){
+    const w=SPEED[speed],e=Math.exp(-w*dt);let far=0;
+    for(const [p,v,t] of PAIRS){
+      if(jump||reduce.matches){c[p]=c[t];c[v]=0;continue}
+      const d=c[p]-c[t],k=(c[v]+w*d)*dt;c[p]=c[t]+(d+k)*e;c[v]=(c[v]-w*k)*e;
+      if(Math.abs(c[p]-c[t])>.003||Math.abs(c[v])>.05)far=1;else{c[p]=c[t];c[v]=0}
+    }
+    // The words follow once the panel is well on its way, first the name, then the line below it
+    c.t+=w*dt;c.q=c.q.map((q,n)=>{
+      if(!late)return 1;if(jump||reduce.matches)return c.stop?0:1;if(!c.in||c.stop||q===1)return q;
+      if(c.t<2.1+n*1.1){far=1;return q}q+=(1-q)*(1-Math.exp(-w*.62*dt));if(q>.995)return 1;far=1;return q});
+    draw(c);c.wd.style.willChange=c.pic.style.willChange=far?'transform':'';if(!far&&!c.in)away(c);   // at rest the words and the picture are drawn anew, sharp on the pixels
+    return far;
+  }
+  function draw(c){
+    let m='translate('+(c.x*100).toFixed(2)+'%,'+(c.y*100).toFixed(2)+'%)';
+    if(c.how==='door'){
+      const h=c.hinge;m=`perspective(1100px) rotate${h%2?'Y':'X'}(${((h===1||h===0?90:-90)*c.u).toFixed(2)}deg)`;
+      c.pan.style.transformOrigin=c.wd.style.transformOrigin=['50% 0','100% 50%','50% 100%','0 50%'][h];
+    }
+    c.shade.style.opacity=c.how==='door'?(c.u*.6).toFixed(3):0;
+    c.pan.style.transform=c.wd.style.transform=m;
+    c.pic.style.transform=`translate(${(c.px*100).toFixed(2)}%,${(c.py*100).toFixed(2)}%)`;
+    const f=c.how==='door'?Math.max(0,Math.min(1,(.72-c.u)*3.5)):1;   // on a door the words are gone before it stands edge on
+    c.lines.forEach((l,n)=>{const q=1-c.q[n];l.style.opacity=(c.q[n]*f).toFixed(3);l.style.transform=q?`translate(${(D[c.from][0]*q*26).toFixed(2)}px,${(D[c.from][1]*q*18).toFixed(2)}px)`:''});
+  }
+  function wake(){if(!raf){lastT=null;raf=requestAnimationFrame(step)}}
+  function snap(){for(const w of worlds())for(const c of w.cards)if(!c.gone)spring(c,0,true)}
+  function clear(){cur=-1;for(const w of twin?[real,twin]:[real])w.cards.forEach(away)}
+  function away(c){c.gone=true;c.in=false;c.el.classList.remove('live');c.pic.style.transform=c.pic.style.willChange=c.wd.style.willChange=''}
+  // ---- The way of a pointer from a to b: every piece it crosses is entered and left at the very points where the line meets its edge ----
+  function clip(a,b,r){
+    let t0=0,t1=1;
+    for(const [p,d,lo,hi] of [[a.x,b.x-a.x,r.x,r.x+r.w],[a.y,b.y-a.y,r.y,r.y+r.h]]){
+      if(!d){if(p<lo||p>=hi)return null;continue}
+      const m=(lo-p)/d,n=(hi-p)/d;t0=Math.max(t0,Math.min(m,n));t1=Math.min(t1,Math.max(m,n));
+    }
+    return t0<t1?[t0,t1]:null;
+  }
+  function walk(a,b){
+    a=a||b;const ev=[];
+    R.forEach((r,i)=>{
+      const k=clip(a,b,r);if(i===off){if(!k||k[1]<1)off=-1;return}if(!k)return;
+      if(cur!==i||posed||k[0]>0)ev.push([k[0],1,i]);if(k[1]<1)ev.push([k[1],0,i]);
+    });
+    const at=t=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+    if(cur>=0&&!(R[cur]&&clip(a,b,R[cur])))leave(cur,R[cur]?sideOf(cur,b):2);
+    ev.sort((m,n)=>m[0]-n[0]||m[1]-n[1]).forEach(([t,on,i])=>on?enter(i,sideOf(i,at(t)),at(t)):leave(i,sideOf(i,at(t))));
+  }
+  // The visitor's mouse at a point of the window. In Compare the same spot counts in both halves.
+  function move(e){
+    const b=stage.getBoundingClientRect(),n={x:e.clientX-b.left-stage.clientLeft,y:e.clientY-b.top-stage.clientTop},from=(p,w)=>p&&{x:p.x-w.x,y:p.y-w.y};
+    const now=mode!=='compare'||!twin?real:n.x>=0&&n.y>=0&&(stacked.matches?n.y<real.y:n.x<real.x)?twin:real;
+    if(now!==where){if(at0)walk(from(at0,where),from(n,where));where=now}
+    walk(from(at0,where),g=from(n,where));at0=n;
+  }
+  document.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'||touch&&e.pointerType==='pen'&&e.buttons)return;
+    const within=stage.contains(e.target);
+    if(!within&&!hovering){const b=stage.getBoundingClientRect();at0={x:e.clientX-b.left-stage.clientLeft,y:e.clientY-b.top-stage.clientTop};return}
+    if(within){if(running()&&e.isTrusted)stopRun();clearTimeout(restT);keyed=tapped=false;hovering=true;over={clientX:e.clientX,clientY:e.clientY};if(posed&&views())leave(cur,mark.s);move(e);ghosts()}
+  });
+  stage.addEventListener('pointerleave',e=>{
+    if(e.pointerType==='touch'||!hovering)return;
+    move(e);if(cur>=0)leave(cur,sideOf(cur,g));hovering=false;over=null;rest();
+  });
+  addEventListener('scroll',()=>{if(hovering&&over&&!keyed&&!running()){move(over);ghosts()}},{passive:true});   // the page moved under a still mouse
+  // A tap brings the panel in from the side nearest to the finger; the next tap, there or elsewhere, takes it out
+  document.addEventListener('pointerdown',e=>{touch=e.pointerType==='touch'||e.pointerType==='pen'&&!hovering},true);   // a pen that cannot hover is a finger
+  document.querySelector('.hb-page').addEventListener('click',e=>{
+    if(!e.isTrusted)return;
+    const inside=stage.contains(e.target),card=e.target.closest('.card');
+    if(e.detail===0&&card){const i=real.cards.findIndex(c=>c.el===card);off=-1;if(cur===i&&!posed){leave(i,mark.s);if(hovering)off=i}else enter(i,mark.s,center(i));keyed=true;ghosts();return}   // Enter or Space
+    if(!touch){if(card&&document.activeElement!==card&&!card.closest('.twin'))card.focus({preventScroll:true});return}   // Safari does not focus a pressed button
+    if(!inside&&(!tapped||e.target.closest('button,a,input,label,summary')))return;
+    stopRun();clearTimeout(restT);
+    const b=stage.getBoundingClientRect(),n={x:e.clientX-b.left-stage.clientLeft,y:e.clientY-b.top-stage.clientTop},w=mode==='compare'&&twin&&(stacked.matches?n.y<real.y:n.x<real.x)?twin:real;
+    const p={x:n.x-w.x,y:n.y-w.y},i=inside?R.findIndex(r=>p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h):-1,open=cur===i&&!(posed&&views());
+    if(cur>=0&&(cur!==i||open))leave(cur,sideOf(cur,p));
+    tapped=i>=0&&!open;g=p;if(tapped)enter(i,sideOf(i,p),p);else rest();ghosts();
+  });
+  // The keyboard: the panel comes from the side the focus came from. Escape takes it out.
+  const center=i=>({x:R[i].x+R[i].w/2,y:R[i].y+R[i].h/2});
+  scene.addEventListener('focusin',e=>{
+    const i=real.cards.findIndex(c=>c.el===e.target);if(i<0||!R[i]||!e.target.matches(':focus-visible'))return;
+    stopRun();clearTimeout(restT);
+    // From the piece that had the focus, its panel open or not, or else from the piece under the mouse; from outside, from the left, or from the right on the way back
+    let from=real.cards.findIndex(c=>c.el===e.relatedTarget);if(from<0&&hovering)from=cur;
+    const r=R[i],b=center(i),back=e.relatedTarget&&stage.compareDocumentPosition(e.relatedTarget)&4,
+      a=from>=0&&from!==i&&R[from]?center(from):{x:back?r.x+r.w+9:r.x-9,y:b.y},k=clip(a,b,r)[0],q={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};
+    keyed=true;tapped=false;if(cur!==i||posed)enter(i,sideOf(i,a),q);
+    g={x:b.x+(q.x-b.x)*.45,y:b.y+(q.y-b.y)*.45};ghosts();
+  });
+  scene.addEventListener('focusout',e=>{if(keyed&&!scene.contains(e.relatedTarget)){keyed=false;if(cur>=0)leave(cur,mark.s);rest()}});
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    const i=real.cards.findIndex(c=>c.el===e.target);
+    if(e.key==='Escape'&&cur>=0&&(i>=0||hovering||tapped)){stopRun();if(hovering)off=cur;leave(cur,mark.s);ghosts();return}
+    const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols}[e.key];if(!d||i<0)return;
+    e.preventDefault();const to=i+d;
+    if(to>=0&&to<R.length&&(Math.abs(d)>1||cols===1||Math.floor(to/cols)===Math.floor(i/cols)))real.cards[to].el.focus({focusVisible:true,preventScroll:true});
+    else if(cur!==i&&!keyed){keyed=true;enter(i,e.key==='ArrowLeft'?1:e.key==='ArrowRight'?3:d<0?2:0,center(i))}
+  });
+  // ---- Nobody there. Normal shows one piece with its panel in; the views hold a panel on its way in ----
+  const rests=()=>mode==='inside'?.78:mode==='compare'?how==='door'?.7:.5:0;
+  function pose(jump){
+    if(!R.length)return;const s=mode==='inside'?0:mode==='compare'?3:2,r=R[1],e=[[.36,0],[1,.5],[.5,1],[0,.5]][s];
+    if(cur>=0&&cur!==1)leave(cur,s);for(const w of worlds())w.cards[1].gone=true;
+    enter(1,s,{x:r.x+r.w*e[0],y:r.y+r.h*e[1]},rests());posed=true;if(jump)snap();
+    const p=SPOT();g=spotAt(p);ghosts();
+  }
+  function rest(){clearTimeout(restT);ghosts();if(views())restT=setTimeout(()=>{if(!running()&&!hovering&&!keyed&&!tapped)pose()},5200/SPEED[speed]*slow())}
+  // ---- Show me: a drawn pointer moves through the pieces along soft curves. A spot is a piece and a place on it, so it holds after a resize. ----
+  const spotAt=([i,u,v])=>{const r=R[Math.min(i,R.length-1)];return{x:r.x+r.w*u,y:r.y+r.h*v}};
+  const SPOT=()=>mode==='inside'?[1,.42,.2]:mode==='compare'?[1,.24,.5]:[1,.56,.56];   // where the pointer stands at the end
+  // Each part of the run: where to, the two points that bend the way there, how long, how long it stays
+  function route(){
+    const c=cols,r=R[0],up=-Math.min(1.15,(r.y-4)/r.h*1.33+.16),dn=Math.min(2.1,(r.y-26)/r.h*1.33+1.16);   // how far the ways bend over and under the pieces: never out of the box
+    if(mode==='inside')return[[0,-.35,.5],[[0,.4,.52],[0,-.2,.5],[0,.1,.55],420,360],[[1,.52,.45],[0,.45,up],[1,.45,up],760,360],
+      ...(R.length>2?[[[2,.5,.55],[1,.55,dn],[2,.5,dn],760,420],[SPOT(),[2,.4,up],[1,.4,up],760,60]]:[[[0,.55,.5],[1,.5,dn],[0,.5,dn],760,420],[SPOT(),[0,.6,up],[1,.4,up],760,60]])];
+    if(mode==='compare'&&c===R.length)return[[0,-.06,.5],[[0,.52,.5],[0,.1,.5],[0,.35,.5],380,420],[[1,.45,.5],[0,.8,.45],[1,.1,.45],460,420],[[0,.6,.5],[1,.1,.6],[0,.9,.6],460,420],[SPOT(),[0,.9,.45],[1,0,.5],460,60]];
+    const run=[[0,-.06,.6],[[0,.52,.52],[0,.1,.6],[0,.4,.5],400,330],[[c,.55,.55],[0,.62,.8],[c,.5,.2],440,330],[[c+1,.5,.5],[c,.85,.62],[c+1,.2,.6],440,330],[SPOT(),[c+1,.62,.15],[1,.6,.9],460,mode==='compare'?380:120]];
+    if(mode==='compare')run.push([SPOT(),[0,.2,.5],[0,.2,.5],760,60]);
+    return run;
+  }
+  function glide(to,c1,c2,ms,done){
+    cancelAnimationFrame(glideF);const from=spotNow;let t=0,prev=null;
+    const go=k=>{const e=k*k*(3-2*k),n=1-e,q=[from,c1,c2,to].map(spotAt),m=[n*n*n,3*n*n*e,3*n*e*e,e*e*e],p={x:0,y:0};
+      q.forEach((s,j)=>{p.x+=s.x*m[j];p.y+=s.y*m[j]});walk(reduce.matches||moved?p:g,p);moved=false;g=p;drawPtrs()};
+    if(reduce.matches){glideF=0;spotNow=to;go(1);done();return}
+    glideF=requestAnimationFrame(function f(ts){
+      t+=(prev===null?1000/60:Math.min(ts-prev,50))/slow();prev=ts;const k=Math.min(1,t/ms);
+      go(k);if(!guard)guard=setTimeout(()=>{guard=0},200);
+      if(k<1)glideF=requestAnimationFrame(f);else{glideF=0;spotNow=to;done()}
+    });
+  }
+  function later(fn,ms){clearTimeout(timer);timer=setTimeout(()=>{timer=0;fn()},ms)}
+  function stopRun(){clearTimeout(timer);timer=0;cancelAnimationFrame(glideF);glideF=0;ending=false;ghosts()}
+  function demo(){
+    const seen=ptrs[0].classList.contains('show');stopRun();clearTimeout(restT);keyed=tapped=false;off=-1;
+    const [start,...parts]=route();
+    const done=()=>{ending=false;if(hovering&&over){move(over);ghosts()}else{posed=true;g=spotAt(spotNow);ghosts()}};
+    const next=n=>{if(n===parts.length)return done();const [to,c1,c2,ms,stop]=parts[n];ending=views()&&n===parts.length-1;glide(to,c1,c2,ms,()=>later(()=>next(n+1),stop))};
+    const go=()=>{spotNow=start;g=spotAt(start);if(cur>=0&&views())leave(cur,mark.s);later(()=>next(0),60);ghosts()};
+    if(seen&&!reduce.matches){ptrs.forEach(p=>p.classList.remove('show'));later(go,170)}else go();
+  }
+  let nudged=false;   // the press a mode sends goes through while the mouse or the keyboard is in the box; the press on arrival leaves the visitor alone
+  $('btn-demo').addEventListener('click',e=>{if(!e.isTrusted&&(hovering||keyed||tapped)&&!nudged)return;demo()});
+  document.addEventListener('hb:input',()=>{if(running()){stopRun();if(!hovering&&!keyed&&!tapped)rest()}});
+  // ---- See inside and Compare ----
+  // The drawn pointer: during Show me, and in the two views wherever the visitor's own mouse is not. After a tap it goes once the words are there to be read.
+  function ghosts(){
+    const on=running()||views()&&(posed||keyed&&cur>=0||tapped&&(raf||reduce.matches)),mouse=hovering&&!running()&&!keyed;
+    ptrs[0].classList.toggle('show',on||mouse&&mode==='compare'&&where===twin);
+    ptrs[1].classList.toggle('show',mode==='compare'&&(on||mouse&&where===real));drawPtrs();
+    // Compare at rest: a dotted trail from the edge the pointer crossed
+    for(const p of ptrs){p.classList.toggle('from',mode==='compare'&&posed&&!running());if(R[1])p.querySelectorAll('path').forEach(l=>l.setAttribute('d',`M${(R[1].x-g.x+5).toFixed(1)} 3H-5`))}
+  }
+  function drawPtrs(){[real,twin].forEach((w,i)=>{if(w)ptrs[i].style.transform=`translate(${w.x+Math.max(0,Math.min(g.x,W-17))}px,${w.y+Math.max(0,Math.min(g.y,H-24))}px)`})}
+  // See inside: the lit side, the point where the edge was crossed, the panel's waiting place and the three labels
+  function marks(){
+    if(mode!=='inside'||!R[mark.i])return;
+    const {i,s}=mark,r=R[i],odd=s%2,half=cover==='half'?.5:1,door=how==='door';
+    real.cards.forEach((c,n)=>{c.el.classList.toggle('last',n===i);for(let k=0;k<4;k++)c.el.classList.toggle('s'+k,n===i&&k===s)});
+    // Faint: every other place a panel could wait, as large as the panel is now
+    real.cards.forEach(({el},n)=>{const v=(door?12/r.h:half)*100,h=(door?12/r.w:half)*100;
+      el.querySelector('.o').setAttribute('d',`M0-2V${-v}H100V-2zM0 102V${100+v}H100V102z`+(n?'':`M-1 0H${-h}V100H-1z`)+(n===R.length-1?`M101 0H${100+h}V100H101z`:''))});
+    const p=[[mark.u,0],[1,mark.v],[mark.u,1],[0,mark.v]][s],px=r.x+r.w*p[0],py=r.y+r.h*p[1];
+    dot.style.transform=`translate(${px}px,${py}px)`;
+    const w=odd?door?12:r.w*half:r.w,h=odd?r.h:door?12:r.h*half,b={x:s===3?r.x-w-2:s===1?r.x+r.w+2:r.x,y:s===0?r.y-h-2:s===2?r.y+r.h+2:r.y,w,h};
+    Object.assign(waitBox.style,{width:w+'px',height:h+'px',transform:`translate(${b.x}px,${b.y}px)`});
+    // Each label takes the first of its places that is free: no label on a piece, on the waiting place or on another label
+    const taken=[b,...R],right=r.x+r.w+9;
+    const put=(cap,places)=>{
+      const m=cap.offsetWidth,n=cap.offsetHeight,list=places(m,n).map(([x,y])=>({x:Math.max(4,Math.min(W-m-4,x)),y:Math.max(4,Math.min(H-n-4,y)),w:m,h:n}));
+      const hit=q=>taken.reduce((sum,o)=>sum+Math.max(0,Math.min(q.x+m,o.x+o.w)-Math.max(q.x,o.x)+3)*Math.max(0,Math.min(q.y+n,o.y+o.h)-Math.max(q.y,o.y)+3),0);
+      let best=list[0],least=Infinity;for(const q of list){const a=hit(q);if(a<least){best=q;least=a}if(!a)break}
+      taken.push(best);cap.style.transform=`translate(${best.x}px,${best.y}px)`;
+    };
+    put(caps[0],(m,n)=>odd?[[px-m/2,r.y+r.h+9],[px-m/2,r.y-n-9]]:[s?r.y+r.h+3:r.y-n-3].flatMap(y=>[[right,y],[r.x-m-9,y]]));
+    put(caps[2],(m,n)=>odd?[[b.x+b.w/2-m/2,b.y-n-7],[b.x+b.w/2-m/2,b.y+b.h+7]]:door?[0,n+5].flatMap(k=>{const y=s?b.y+h+7+k:b.y-n-7-k;return[[b.x+w/2-m/2,y],[r.x+r.w-m,y],[r.x,y]]}):[b.y+(b.h-n)/2,b.y+(s?b.h-n:0),s?r.y+r.h+7+caps[0].offsetHeight:r.y-caps[0].offsetHeight-7-n].flatMap(y=>[[right,y],[r.x-m-9,y]]));
+    put(caps[1],(m,n)=>[...R.keys()].sort((a,c)=>(a===i)-(c===i)).flatMap(k=>[R[k].y+R[k].h+9,R[k].y-n-9,R[k].y+R[k].h+n+14].flatMap(y=>[0,24,-24,48,-48].map(x=>[R[k].x+R[k].w/2-m/2+x,y]))));
+  }
+  // Compare's first half: a copy of the shelf, made once, with no ids, focus or name; only the side its panels come from is different
+  function makeTwin(){
+    const el=scene.cloneNode(true);el.removeAttribute('id');el.classList.add('twin');el.inert=true;el.setAttribute('aria-hidden','true');
+    el.querySelectorAll('[role]').forEach(x=>{x.removeAttribute('role');x.removeAttribute('aria-label')});el.querySelectorAll('.wait,.dot').forEach(x=>x.remove());
+    stage.insertBefore(el,scene);twin=world(el,true);
+  }
+  const notes=['inside','compare'].map(m=>document.querySelector(`[data-hb-for="${m}"]`)),FIRST=notes.map(n=>n.textContent);
+  function words(){
+    const still=reduce.matches,door=how==='door';
+    const t=[still?'Shown still: two diagonals cut each piece into four sides, and the side the pointer came through is lit. The panel starts from there: move over a piece from another side.'
+      :door?FIRST[0].replace('starts just outside it','swings in from that edge'):FIRST[0],
+      still?'Shown still, halfway in: Always from below brings each panel from the bottom edge; From your side brings it from the edge the pointer crossed. Move over a piece from another side.':FIRST[1]];
+    notes.forEach((n,i)=>{if(n.textContent!==t[i])n.textContent=t[i]});
+    stage.classList.toggle('door',door);stage.classList.toggle('halved',cover==='half');caps[2].textContent=door?'The panel hangs on this edge':'The panel waits outside';
+  }
+  function measure(){
+    W=scene.clientWidth;H=scene.clientHeight;if(!W)return;
+    // Pieces of whole pixels, so their edges and their drawings stay sharp
+    for(const w of worlds()){const s=w.el.querySelector('.shelf').style;s.gridTemplateColumns=s.gridAutoRows='';
+      const b=w.cards[0].el.getBoundingClientRect(),n=w.cards.filter(c=>c.el.offsetTop===w.cards[0].el.offsetTop&&c.el.offsetParent).length;s.gridTemplateColumns=`repeat(${n},${Math.floor(b.width)}px)`;s.gridAutoRows=Math.floor(b.height)+'px'}
+    for(const w of twin?[real,twin]:[real]){w.x=w.el.offsetLeft+w.el.clientLeft;w.y=w.el.offsetTop+w.el.clientTop}
+    R=real.cards.filter(c=>c.el.offsetParent).map(({el})=>({x:el.offsetLeft,y:el.offsetTop,w:el.offsetWidth,h:el.offsetHeight}));
+    cols=R.filter(r=>r.y===R[0].y).length;at0=null;
+    if(cur>=R.length){clear();if(!running()&&!hovering&&!keyed)pose(true)}else if(running())moved=true;else if(posed)pose(true);else if(cur>=0&&(keyed||tapped))g=center(cur);
+    marks();ghosts();
+  }
+  document.addEventListener('hb:mode',e=>{
+    const same=e.detail.mode===mode;mode=e.detail.mode;nudged=true;Promise.resolve().then(()=>nudged=false);
+    if(same&&!views()){stopRun();if(cur<0&&!hovering)pose();else if(!hovering)posed=true;return}
+    if(mode==='compare'&&!twin)makeTwin();
+    stopRun();clearTimeout(restT);clear();tapped=false;off=-1;keyed=false;posed=false;where=real;measure();words();
+    if(hovering&&over){move(over);ghosts()}else pose(true);marks();
+  });
+  reduce.addEventListener('change',()=>{words();stopRun();clear();measure();pose(true)});
+  // A changed setting plays at once on the piece that is open
+  function again(){
+    words();measure();if(running())return marks();
+    const i=cur<0?1:cur;if(!R[i])return;if(cur<0||posed){clear();return pose(views())}
+    const m=mark,r=R[i];clear();stage.offsetWidth;enter(i,m.s,{x:r.x+r.w*m.u,y:r.y+r.h*m.v});
+  }
+  function choices(id,pick){
+    const buttons=document.querySelectorAll('#'+id+' button');
+    buttons.forEach(b=>b.addEventListener('click',()=>{
+      buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});
+      pick(b.dataset.v);again();
+    }));
+  }
+  choices('how-seg',v=>{how=v});choices('cover-seg',v=>{cover=v});choices('speed-seg',v=>{speed=v});
+  $('late-tog').addEventListener('change',e=>{late=e.target.checked;again()});
+  words();measure();pose(true);document.fonts.ready.then(measure);new ResizeObserver(measure).observe(stage);
+</script>
+</body>
+</html>

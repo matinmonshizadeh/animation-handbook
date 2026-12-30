@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dim the Others: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="Point at one picture and all the others go darker. Best for galleries. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/dim-the-others/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Dim the Others: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="Point at one picture and all the others go darker. Best for galleries. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/dim-the-others/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dim the Others: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="Point at one picture and all the others go darker. Best for galleries. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dim the Others", "name": "Dim the Others", "description": "Point at one picture and all the others go darker. Best for galleries. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/dim-the-others/", "inLanguage": "en", "articleSection": "Micro-Interactions", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Micro-Interactions, Dim the Others"}</script>
+  <style>
+    :root{--ui-accent:#ff9d5c}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    /* --d: how dark the others get; --t: how long the light takes to move on; --m: how long a board takes to move; --g: how long a price tag takes; --k: 3 in Slow motion */
+    .stage{--d:.6;--t:.55s;--m:.5s;--g:.34s;--k:1;--ink:#10232b;--cream:#fff3d8;--teal:#17424d;--ease:cubic-bezier(.25,.6,.3,1);position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden;
+      background:var(--ink);font-family:var(--hb-font);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+    .stage.once{--t:0s;--m:.3s;--g:.1s}.stage.slowly{--t:1.4s;--m:1s}
+    .defs{position:absolute;width:0;height:0;overflow:hidden}
+    /* The workshop: --n boards side by side, --top the room above them, --beam the painted beam that carries the names */
+    .scene{--n:7;--top:clamp(20px,9cqh,34px);--beam:clamp(48px,16cqh,60px);position:relative;overflow:hidden;container-type:size;min-width:0;cursor:default}
+    :is(.wall,.sand,.beam,.dusk){position:absolute;left:0;width:100%}.wall{top:0;height:100%}.sand{bottom:0;height:calc(var(--beam) + clamp(26px,12cqh,44px))}.beam{bottom:0;height:var(--beam)}
+    .pole{position:absolute;left:0;right:0;top:calc(var(--top) + (100% - var(--top) - var(--beam))*.42);height:13px;background:linear-gradient(#d9ac78 0 25%,#b98452 25% 78%,#7f5532 78%);box-shadow:0 7px 0 rgba(28,58,66,.16)}
+    .pole::after{content:"";position:absolute;inset:-4px calc(var(--pad) + (50% - var(--pad))/var(--n)) -5px;background:radial-gradient(circle at 48% 45%,#f0cd9c 0 3.5px,#a87345 4.2px 7px,#5f3d22 7.5px 9.5px,transparent 10.2px) 0 0/calc(100%/(var(--n) - 1)) 100% round no-repeat}
+    .sign{position:absolute;top:0;left:calc(var(--pad) + (100% - 2*var(--pad))*2.5/var(--n));width:clamp(66px,11cqw,92px);transform:translateX(-50%);overflow:visible}
+    .dusk{top:0;height:100%;background:#07141b;opacity:0}
+    .on .dusk{opacity:calc(var(--d)*.9)}
+    /* The rack is one area: every column is a button, and they touch each other, so there is no gap to fall into */
+    .scene{--pad:clamp(6px,1.6cqw,18px)}
+    .rack{position:absolute;inset:0 var(--pad);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+    .bd{position:relative;min-width:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:0}
+    .bd svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+    .bd :is(.fig,.cast){position:absolute;inset:var(--top) 3px calc(var(--beam) + 8px);transform-origin:50% 97%;will-change:transform;transition:transform calc(var(--m)*var(--k)) var(--ease)}
+    .fig{z-index:1}.cast{--curl:0;fill:#1c3a42;stroke:#1c3a42;opacity:.24;transform:translate(8px,3px)}
+    /* The light: a gray copy and a dark layer in the shape of the board, both only faded. .pool is the light that stays on the wall behind the board you point at */
+    .gray,.shade,.lit,.pool,.dusk{transition:opacity calc(var(--t)*var(--k)) ease}.gray,.shade,.lit,.pool{opacity:0;will-change:opacity}
+    /* The filters never change, and they sit on a whole svg: Safari leaves out a CSS filter on a part of one */
+    .gray,.lit{position:absolute;inset:0}.gray svg{filter:grayscale(1)}.shade{fill:#07141b;stroke:#07141b}.lit svg{filter:brightness(1.22) saturate(1.1)}
+    .pool{position:absolute;left:-42%;bottom:calc(var(--beam)*.2);width:184%;aspect-ratio:1/2.05;max-height:calc(100% - var(--beam)*.2);background:radial-gradient(closest-side,rgba(255,242,212,.72),rgba(255,242,212,.44) 42%,rgba(255,242,212,.13) 76%,transparent)}
+    .on .bd:not(.is) .shade{opacity:var(--d)}.on.fades .bd:not(.is) .gray{opacity:.74}.is .pool{opacity:1}
+    .is :is(.gray,.shade,.lit,.pool,.bar i){transition-duration:calc(var(--t)*.65*var(--k))}   /* the light comes sooner than the shade, so the two overlap */
+    .on .bd:not(.is) .fig{transform:scale(.955)}
+    .near .is .fig{transform:translateY(calc(-1*clamp(4px,2.2cqh,8px))) scale(1.075)}.near .is .cast{transform:translate(17px,9px)}
+    /* The names stay readable in the shade; the one you point at gets a paper tag with the price, which slides up over them from below the box */
+    .lab{position:absolute;inset:auto 0 0;height:var(--beam);display:grid;place-items:center;place-content:center;font-size:13px;line-height:1.35;white-space:nowrap;text-align:center}
+    .lab>*{grid-area:1/1}.lab b{display:block;font-size:clamp(13px,1.6cqw,15px);font-weight:700;letter-spacing:-.01em}
+    .base{z-index:2;color:var(--cream);transition:opacity calc(.2s*var(--k))}.on .base{opacity:.74}
+    .tag{z-index:3;padding:5px 11px 6px;border-radius:4px;background:#fff7e4;color:#1b2c32;box-shadow:0 5px 14px rgba(3,14,20,.45);transform:translateY(155%);transition:transform calc(var(--g)*var(--k)) var(--ease)}
+    .is .tag{transform:translateY(-2px)}
+    .stage .bd:focus-visible{outline:0}.bd:focus-visible::after{content:"";position:absolute;inset:6px 1px 3px;z-index:3;border:3px solid var(--ui-accent);border-radius:9px;box-shadow:0 0 0 1.5px var(--ink),inset 0 0 0 1.5px var(--ink)}
+    .stage[data-hb-mode="inside"] .bd:focus-visible::after,.stage[data-hb-mode="compare"] .bd:focus-visible::after{top:calc(var(--top) - 8px)}.stage[data-hb-mode="inside"] .bd:focus-visible::after{bottom:30px}
+    .now *{transition:none!important}
+    /* The pretend pointer: Show me moves it; See inside and Compare keep it on a board */
+    .ptr{position:absolute;left:0;top:0;z-index:4;width:22px;height:28px;opacity:0;pointer-events:none;overflow:visible;fill:#fff;stroke:#10232b;stroke-width:1.6;stroke-linejoin:round;transition:opacity .2s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));will-change:transform}
+    .ptr.show{opacity:1}
+    /* See inside and Compare */
+    .lit,.dash,.bar,.frame,.cap,.twin{display:none}
+    .cap{position:absolute;left:0;top:0;z-index:3;padding:3px 8px;border-radius:6px;background:rgba(9,15,19,.93);color:#f6f3ea;font:600 13px/1.25 var(--hb-font);white-space:nowrap;pointer-events:none}
+    .stage[data-hb-mode="inside"] .cap.i,.stage[data-hb-mode="compare"] .cap.half,.stage[data-hb-mode="inside"] .frame,.stage[data-hb-mode="inside"] .bar{display:block}
+    .stage[data-hb-mode="inside"] :is(.sign,.cast),.stage[data-hb-mode="compare"] .sign{display:none}
+    /* See inside: a light bar above each board, its dark layer drawn a little to the side, one frame around the whole rack */
+    .stage[data-hb-mode="inside"] .scene{--beam:36px;--top:84px}
+    .stage[data-hb-mode="inside"] .lab{opacity:0}
+    .stage[data-hb-mode="inside"] .dash{display:block;fill:none;stroke:var(--cream);stroke-width:2;stroke-dasharray:6 5}
+    .stage[data-hb-mode="inside"] :is(.shade,.dash){transform:translate(clamp(9px,1.7cqw,16px),-3px)}
+    .bar{position:absolute;left:50%;top:38px;width:14px;height:32px;margin-left:-7px;padding:2px;border-radius:4px;background:#0b171d;box-shadow:0 0 0 1.5px var(--cream)}
+    .bar i{display:block;height:100%;border-radius:2px;background:#ffd36b;transform-origin:50% 100%;transition:transform calc(var(--t)*var(--k)) ease}
+    .on .bd:not(.is) .bar i{transform:scaleY(calc(1 - var(--d)))}
+    .frame{position:absolute;inset:5px max(3px,var(--pad) - 4px) 14px;z-index:2;border:2px dashed var(--ui-accent);border-radius:8px;pointer-events:none}
+    #c-layer::before{content:"";display:inline-block;width:16px;height:12px;margin-right:7px;border:2px dashed var(--cream);border-radius:6px;vertical-align:-1px}
+    /* Compare: a copy of the rack where the board you point at only gets brighter */
+    .stage[data-hb-mode="compare"]{grid-template-columns:repeat(2,minmax(0,1fr))}.stage[data-hb-mode="compare"] .twin{display:block}.stage[data-hb-mode="compare"] .scene+.scene{border-left:3px solid var(--ink)}
+    .stage[data-hb-mode="compare"] .scene{--n:4;--top:40px}.stage[data-hb-mode="compare"] .bd:nth-child(n+5){display:none}
+    .twin :is(.dusk,.shade,.gray,.pool){display:none}.stage .twin .bd .fig:not(.is *){transform:none}.twin .base{opacity:1}
+    .stage[data-hb-mode="compare"] .twin .lit{display:block}.twin .is .lit{opacity:1}
+    .cap.half{top:8px;left:9px}.cap.second{left:calc(50% + 11px)}
+    @media(max-width:760px){.stage[data-hb-mode="compare"] .scene{--n:3}.stage[data-hb-mode="compare"] .bd:nth-child(n+4){display:none}.tag{padding:5px 7px 6px}}
+    @media(max-height:700px){.bar{height:24px}.stage[data-hb-mode="inside"] .scene{--top:76px;--beam:30px}}
+    @media(max-width:600px){
+      .scene{--n:4}.bd:nth-child(n+5){display:none}.lab{font-size:12.5px}.tag{padding:4px 7px 5px}
+      .cap{padding:2px 6px;font-size:12px}#c-layer::before{width:13px;height:10px;margin-right:5px;border-width:1.5px}.bar{height:24px}.stage[data-hb-mode="inside"] .scene{--top:83px;--beam:36px}
+      .stage[data-hb-mode="compare"] .scene{--top:36px;--pad:3px}
+      .stage[data-hb-mode="compare"] .base{display:none}.stage[data-hb-mode="compare"] .bd:nth-child(1) .lab{justify-content:start}.stage[data-hb-mode="compare"] .bd:nth-child(3) .lab{justify-content:end}
+      .stage[data-hb-mode="compare"] :is(.fig,.cast){left:-3px;right:-3px}.cap.half{left:4px}.cap.second{left:calc(50% + 6px)}
+    }
+    @media(max-width:350px){.lab,.lab b{font-size:12px}.tag{padding:4px 4px 5px}.cap.i{padding:2px 4px}}
+    @media(prefers-reduced-motion:reduce){.stage *{transition:none!important}.stage .bd .fig{transform:none!important}.stage .bd .cast{transform:translate(8px,3px)!important}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../direction-aware-hover/" rel="prev" aria-label="Previous: Direction-Aware Hover"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Direction-Aware Hover</span></a><a href="../counting-loader/" rel="next" aria-label="Next: Counting Loader"><span><span class="hb-dir">Next: </span>Counting Loader</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">04.51 · Micro-Interactions</p>
+    <h1>Dim the Others</h1>
+    <p class="hb-lede">Point at one picture and all the others go darker. Best for galleries.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Hover it</h2><p>Point at a board or tap one, use Tab and the arrow keys, or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage near fades" id="stage">
+      <svg class="defs" aria-hidden="true"><defs>
+        <path id="do-arrow" d="M1 1V20.5L6.3 15.8L10 24.2L13.3 22.8L9.7 14.6H16.8Z"/>
+        <pattern id="do-wall" width="560" height="184" patternUnits="userSpaceOnUse">
+          <path d="M0 0h560v46H0z" fill="#dce4de"/><path d="M0 46h560v46H0z" fill="#d0dbd7"/><path d="M0 92h560v46H0z" fill="#e3e8df"/><path d="M0 138h560v46H0z" fill="#d6dfda"/>
+          <path d="M0 1.5h560M0 47.5h560M0 93.5h560M0 139.5h560" stroke="#f5f6ef" stroke-width="2"/><path d="M0 45h560M0 91h560M0 137h560M0 183h560" stroke="#9db0b0" stroke-width="2"/>
+          <path d="M210 0v45M430 46v45M96 92v45M350 138v45" stroke="#9db0b0" stroke-width="2"/>
+          <path d="M20 14q70 5 150 0M60 30q60-4 120 1M236 20q90-6 180 2M300 34q80 4 190-2M10 62q90 6 170-2M210 78q90-6 190 0M452 66q50 4 96 0M118 106q80 6 170 0M160 124q100-5 220 1M400 112q70 5 140 0M20 154q80-5 160 1M60 172q120 4 260-1M372 158q90 6 170-1" fill="none" stroke="#b9c8c4" stroke-width="1.4"/>
+          <path d="M340 66q14-8 28 0q-14 8-28 0zM40 116q12-7 24 0q-12 7-24 0z" fill="none" stroke="#a9bab7" stroke-width="1.6"/>
+          <path d="M202 10h0M202 34h0M218 10h0M218 34h0M422 56h0M422 80h0M438 56h0M438 80h0M88 102h0M88 126h0M104 102h0M104 126h0M342 148h0M342 172h0M358 148h0M358 172h0" stroke="#7f9696" stroke-width="3.6" stroke-linecap="round"/>
+        </pattern>
+        <pattern id="do-sand" width="320" height="120" patternUnits="userSpaceOnUse">
+          <path d="M0 12Q80 0 160 10T320 12V120H0Z" fill="#f8e7c0"/><path d="M0 16Q80 5 160 15T320 16V120H0Z" fill="#edd29d"/>
+          <path d="M20 27q30-7 60 0t60-1M190 25q24-6 50 0t48 0M70 38q30-6 62 0M240 40q26-5 54 0" fill="none" stroke="#d9b87c" stroke-width="2" stroke-linecap="round"/><path d="M12 36h0M156 33h0M176 41h0M226 32h0M306 30h0" stroke="#c79f62" stroke-width="3" stroke-linecap="round"/>
+        </pattern>
+        <pattern id="do-beam" width="420" height="64" patternUnits="userSpaceOnUse">
+          <path d="M0 0h420v64H0z" fill="#17424d"/><path d="M0 0h420v5H0z" fill="#3b7683"/><path d="M0 34h420v2H0z" fill="#0f313a"/><path d="M0 36h420v1.5H0z" fill="#235864"/>
+          <path d="M30 16q60 5 130 0M200 24q70-4 160 0M20 50q90 4 190 0M260 46q60 4 130 0" fill="none" stroke="#1f505c" stroke-width="1.6"/>
+        </pattern>
+        <pattern id="do-check" width="26" height="26" x="50" y="140" patternUnits="userSpaceOnUse"><path d="M0 0h13v13H0zM13 13h13v13H13z" fill="#153f58"/></pattern>
+        <path id="do-o1" d="M50 66C62 84 87 132 87 190C87 236 78 272 69 297Q67 302 61 302H39Q33 302 31 297C22 272 13 236 13 190C13 132 38 84 50 66Z"/><clipPath id="do-c1"><use href="#do-o1"/></clipPath>
+        <path id="do-o2" d="M50 12C69 12 83 50 86 112C89 182 83 242 68 297Q66 302 60 302H40Q34 302 32 297C17 242 11 182 14 112C17 50 31 12 50 12Z"/><clipPath id="do-c2"><use href="#do-o2"/></clipPath>
+        <path id="do-o3" d="M50 80C73 84 91 134 91 192C91 242 79 278 66 297Q62 302 50 302Q38 302 34 297C21 278 9 242 9 192C9 134 27 84 50 80Z"/><clipPath id="do-c3"><use href="#do-o3"/></clipPath>
+        <path id="do-o4" d="M50 42C69 48 89 104 89 172C89 232 71 282 50 302C29 282 11 232 11 172C11 104 31 48 50 42Z"/><clipPath id="do-c4"><use href="#do-o4"/></clipPath>
+        <path id="do-o5" d="M50 30C71 34 87 84 88 150C89 214 81 262 71 302H29C19 262 11 214 12 150C13 84 29 34 50 30Z"/><clipPath id="do-c5"><use href="#do-o5"/></clipPath>
+        <path id="do-o6" d="M50 82C69 90 94 130 94 188C94 234 82 270 80 302C68 299 56 291 50 274C44 291 32 299 20 302C18 270 6 234 6 188C6 130 31 90 50 82Z"/><clipPath id="do-c6"><use href="#do-o6"/></clipPath>
+        <path id="do-o7" d="M50 4C71 4 85 42 88 106C91 182 84 246 66 297Q64 302 57 302H43Q36 302 34 297C16 246 9 182 12 106C15 42 29 4 50 4Z"/><clipPath id="do-c7"><use href="#do-o7"/></clipPath>
+        <g id="do-s1"><use href="#do-o1" stroke-width="2.2"/><path d="M23 262L13 288L27 290ZM77 262L87 288L73 290Z"/></g>
+        <symbol id="do-b1" viewBox="0 0 100 310" overflow="visible"><path fill="#10232b" d="M23 262L13 288L27 290ZM77 262L87 288L73 290Z"/><g clip-path="url(#do-c1)"><path d="M0 0h100v310H0z" fill="#f8bd3f"/><path d="M50 206L23.1 -32.5L76.9 -32.5ZM50 206L129.3 -20.5L177.7 2.8ZM50 206L219.7 36.3L253.2 78.3ZM50 206L276.5 126.7L288.5 179.1ZM50 206L288.5 232.9L276.5 285.3ZM50 206L253.2 333.7L219.7 375.7ZM50 206L177.7 409.2L129.3 432.5ZM50 206L76.9 444.5L23.1 444.5ZM50 206L-29.3 432.5L-77.7 409.2ZM50 206L-119.7 375.7L-153.2 333.7ZM50 206L-176.5 285.3L-188.5 232.9ZM50 206L-188.5 179.1L-176.5 126.7ZM50 206L-153.2 78.3L-119.7 36.3ZM50 206L-77.7 2.8L-29.3 -20.5Z" fill="#ea5735"/><circle cx="50" cy="206" r="27" fill="#fff1d2"/><circle cx="50" cy="206" r="20" fill="#ea5735"/><path d="M36 206h28M38.5 213h23M44 220h12" stroke="#fff1d2" stroke-width="2.4"/><path d="M50 0V310" stroke="#10232b" stroke-width="1" opacity="0.35"/><path d="M33 36C20 100 18 190 29 268C31 190 28 110 33 36Z" fill="#fff" opacity=".2"/><use href="#do-o1" fill="none" stroke="#06202b" stroke-width="13" opacity=".2" x="-4" y="-1"/><use href="#do-o1" fill="none" stroke="#fff" stroke-width="2.6" opacity=".6" x="4.5" y="4"/></g><use href="#do-o1" fill="none" stroke="#10232b" stroke-width="2.2"/></symbol>
+        <g id="do-s2"><use href="#do-o2" stroke-width="2.2"/><path d="M26 262Q50 272 78 258M25 270Q50 281 76 267" fill="none" stroke-width="4.5" stroke-linecap="round"/><path d="M76 262C94 262 94 284 80 284C72 284 74 274 83 274" fill="none" stroke-width="4.5" stroke-linecap="round" style="opacity:var(--curl,1)"/></g>
+        <symbol id="do-b2" viewBox="0 0 100 310" overflow="visible"><g clip-path="url(#do-c2)"><path d="M0 0h100v310H0z" fill="#fbeccd"/><path d="M14 0C-32 92 88 176 40 310H140V0Z" fill="#0e4a60"/><path d="M31 0C-15 92 105 176 57 310H140V0Z" fill="#1f8494"/><path d="M47 0C1 92 121 176 73 310H140V0Z" fill="#7cc8bf"/><path d="M61 0C15 92 135 176 87 310H140V0Z" fill="#f3b03c"/><path d="M74 0C28 92 148 176 100 310H140V0Z" fill="#e4603a"/><path d="M86 0C40 92 160 176 112 310H140V0Z" fill="#fbeccd"/><path d="M50 0V310" stroke="#10232b" stroke-width="1" opacity="0"/><path d="M33 36C20 100 18 190 29 268C31 190 28 110 33 36Z" fill="#fff" opacity=".2"/><use href="#do-o2" fill="none" stroke="#06202b" stroke-width="13" opacity=".2" x="-4" y="-1"/><use href="#do-o2" fill="none" stroke="#fff" stroke-width="2.6" opacity=".6" x="4.5" y="4"/></g><use href="#do-o2" fill="none" stroke="#10232b" stroke-width="2.2"/><path d="M26 262Q50 272 78 258M25 270Q50 281 76 267M76 262C94 262 94 284 80 284C72 284 74 274 83 274" fill="none" stroke-width="4.5" stroke-linecap="round" stroke="#10232b"/><path d="M26 262Q50 272 78 258M25 270Q50 281 76 267M76 262C94 262 94 284 80 284C72 284 74 274 83 274" fill="none" stroke-width="1.2" stroke-linecap="round" stroke="#4d6a72"/></symbol>
+        <g id="do-s3"><use href="#do-o3" stroke-width="2.2"/><path d="M23 262L13 288L27 290ZM77 262L87 288L73 290Z"/></g>
+        <symbol id="do-b3" viewBox="0 0 100 310" overflow="visible"><path fill="#10232b" d="M23 262L13 288L27 290ZM77 262L87 288L73 290Z"/><g clip-path="url(#do-c3)"><path d="M0 0h100v310H0z" fill="#fbeccd"/><path d="M0 128h100v182H0z" fill="url(#do-check)"/><path d="M0 0h100v128Q50 152 0 128z" fill="#fbeccd"/><path d="M0 0h100v122Q50 146 0 122z" fill="#1f8494"/><path d="M0 122Q50 146 100 122" fill="none" stroke="#fbeccd" stroke-width="5"/><path d="M0 127.5Q50 151.5 100 127.5" fill="none" stroke="#ea5735" stroke-width="3.5"/><path d="M0 284h100v26H0z" fill="#ea5735"/><path d="M0 283h100" stroke="#fbeccd" stroke-width="4"/><path d="M50 0V310" stroke="#10232b" stroke-width="1" opacity="0.35"/><path d="M33 36C20 100 18 190 29 268C31 190 28 110 33 36Z" fill="#fff" opacity=".2"/><use href="#do-o3" fill="none" stroke="#06202b" stroke-width="13" opacity=".2" x="-4" y="-1"/><use href="#do-o3" fill="none" stroke="#fff" stroke-width="2.6" opacity=".6" x="4.5" y="4"/></g><use href="#do-o3" fill="none" stroke="#10232b" stroke-width="2.2"/></symbol>
+        <g id="do-s4"><use href="#do-o4" stroke-width="2.2"/></g>
+        <symbol id="do-b4" viewBox="0 0 100 310" overflow="visible"><g clip-path="url(#do-c4)"><path d="M0 0h100v310H0z" fill="#153f58"/><path d="M0 214Q25 204 50 214T100 214V310H0z" fill="#0f3145"/><g fill="none" stroke="#5fb3b4" stroke-width="2"><circle cx="50" cy="66" r="4"/><circle cx="42" cy="78" r="2.6"/><circle cx="59" cy="77" r="2.2"/></g>
+        <g fill="none" stroke-linecap="round"><path d="M35 142C20 152 13 172 18 190C22 203 36 202 36 192C36 185 28 184 27 190" stroke="#112f42" stroke-width="11"/><path d="M35 142C20 152 13 172 18 190C22 203 36 202 36 192C36 185 28 184 27 190" stroke="#f0693f" stroke-width="7.6"/><path d="M41 146C31 166 25 196 31 222C35 238 48 237 48 226C48 218 39 217 38 224" stroke="#112f42" stroke-width="11"/><path d="M41 146C31 166 25 196 31 222C35 238 48 237 48 226C48 218 39 217 38 224" stroke="#f0693f" stroke-width="7.6"/><path d="M49 146C46 172 52 196 51 226C50 248 60 266 62 252C63 246 57 244 56 248" stroke="#112f42" stroke-width="11"/><path d="M49 146C46 172 52 196 51 226C50 248 60 266 62 252C63 246 57 244 56 248" stroke="#f0693f" stroke-width="7.6"/><path d="M65 142C80 152 87 172 82 190C78 203 64 202 64 192C64 185 72 184 73 190" stroke="#112f42" stroke-width="11"/><path d="M65 142C80 152 87 172 82 190C78 203 64 202 64 192C64 185 72 184 73 190" stroke="#f0693f" stroke-width="7.6"/><path d="M59 146C69 166 75 196 69 220C66 233 56 232 57 223C58 217 65 218 64 223" stroke="#112f42" stroke-width="11"/><path d="M59 146C69 166 75 196 69 220C66 233 56 232 57 223C58 217 65 218 64 223" stroke="#f0693f" stroke-width="7.6"/></g><g fill="none" stroke="#ffd9ae" stroke-linecap="round" stroke-width="2.6" stroke-dasharray="0 7.5"><path d="M35 142C20 152 13 172 18 190C22 203 36 202 36 192C36 185 28 184 27 190"/><path d="M41 146C31 166 25 196 31 222C35 238 48 237 48 226C48 218 39 217 38 224"/><path d="M49 146C46 172 52 196 51 226C50 248 60 266 62 252C63 246 57 244 56 248"/><path d="M65 142C80 152 87 172 82 190C78 203 64 202 64 192C64 185 72 184 73 190"/><path d="M59 146C69 166 75 196 69 220C66 233 56 232 57 223C58 217 65 218 64 223"/></g>
+        <path d="M50 86C70 86 78 103 75 121C73 132 69 137 71 148Q60 156 50 150Q40 156 29 148C31 137 27 132 25 121C22 103 30 86 50 86Z" fill="#f0693f"/><path d="M33 116C31 102 38 93 48 92" fill="none" stroke="#ff9b70" stroke-width="4" stroke-linecap="round"/><g fill="#d44d2a"><circle cx="62" cy="101" r="3"/><circle cx="67" cy="110" r="2"/><circle cx="57" cy="109" r="1.8"/></g>
+        <ellipse cx="40" cy="131" rx="7" ry="7.5" fill="#fff1d2"/><ellipse cx="60" cy="131" rx="7" ry="7.5" fill="#fff1d2"/><path d="M36 132h8M56 132h8" stroke="#10232b" stroke-width="4.6" stroke-linecap="round"/><path d="M46 143q4 3 8 0" fill="none" stroke="#a5371b" stroke-width="2" stroke-linecap="round"/><path d="M50 0V310" stroke="#10232b" stroke-width="1" opacity="0"/><path d="M33 36C20 100 18 190 29 268C31 190 28 110 33 36Z" fill="#fff" opacity=".2"/><use href="#do-o4" fill="none" stroke="#06202b" stroke-width="13" opacity=".2" x="-4" y="-1"/><use href="#do-o4" fill="none" stroke="#fff" stroke-width="2.6" opacity=".6" x="4.5" y="4"/></g><use href="#do-o4" fill="none" stroke="#10232b" stroke-width="2.2"/></symbol>
+        <g id="do-s5"><use href="#do-o5" stroke-width="2.2"/><path d="M23 262L13 288L27 290ZM77 262L87 288L73 290Z"/></g>
+        <symbol id="do-b5" viewBox="0 0 100 310" overflow="visible"><path fill="#10232b" d="M23 262L13 288L27 290ZM77 262L87 288L73 290Z"/><g clip-path="url(#do-c5)"><path d="M0 0h100v310H0z" fill="#fbdc84"/><path d="M0 82Q50 70 100 82V310H0Z" fill="#f7b851"/><path d="M0 112Q50 100 100 112V310H0Z" fill="#f08d43"/><path d="M0 142Q50 130 100 142V310H0Z" fill="#e2633c"/><circle cx="50" cy="150" r="27" fill="#fff1c9"/><path d="M0 172Q50 160 100 172V310H0Z" fill="#c0413f"/><path d="M20 146h60M20 156h60M20 165h60" stroke="#e2633c" stroke-width="3"/><path d="M0 196Q50 184 100 196V310H0Z" fill="#8c2f48"/><path d="M0 222Q50 210 100 222V310H0Z" fill="#5b2744"/><path d="M0 248Q50 236 100 248V310H0Z" fill="#33223d"/>
+        <path d="M36 186h28M28 208h20M54 208h18M34 234h32M30 260h16M54 262h14M40 284h20" stroke="#ffd98a" stroke-width="3" stroke-linecap="round"/><path d="M50 0V310" stroke="#10232b" stroke-width="1" opacity="0.35"/><path d="M33 36C20 100 18 190 29 268C31 190 28 110 33 36Z" fill="#fff" opacity=".2"/><use href="#do-o5" fill="none" stroke="#06202b" stroke-width="13" opacity=".2" x="-4" y="-1"/><use href="#do-o5" fill="none" stroke="#fff" stroke-width="2.6" opacity=".6" x="4.5" y="4"/></g><use href="#do-o5" fill="none" stroke="#10232b" stroke-width="2.2"/></symbol>
+        <g id="do-s6"><use href="#do-o6" stroke-width="2.2"/></g>
+        <symbol id="do-b6" viewBox="0 0 100 310" overflow="visible"><g clip-path="url(#do-c6)"><path d="M0 0h100v310H0z" fill="#2f9fa8"/><path d="M0 0h100v136Q50 176 0 136z" fill="#f3b03c"/><path d="M0 138Q50 178 100 138V150Q50 190 0 150z" fill="#fff1d2"/><path d="M2.5 168a8.5 9 0 0 0 17 0M19.5 168a8.5 9 0 0 0 17 0M36.5 168a8.5 9 0 0 0 17 0M53.5 168a8.5 9 0 0 0 17 0M70.5 168a8.5 9 0 0 0 17 0M87.5 168a8.5 9 0 0 0 17 0M-6 181a8.5 9 0 0 0 17 0M11 181a8.5 9 0 0 0 17 0M28 181a8.5 9 0 0 0 17 0M45 181a8.5 9 0 0 0 17 0M62 181a8.5 9 0 0 0 17 0M79 181a8.5 9 0 0 0 17 0M2.5 194a8.5 9 0 0 0 17 0M19.5 194a8.5 9 0 0 0 17 0M36.5 194a8.5 9 0 0 0 17 0M53.5 194a8.5 9 0 0 0 17 0M70.5 194a8.5 9 0 0 0 17 0M87.5 194a8.5 9 0 0 0 17 0M-6 207a8.5 9 0 0 0 17 0M11 207a8.5 9 0 0 0 17 0M28 207a8.5 9 0 0 0 17 0M45 207a8.5 9 0 0 0 17 0M62 207a8.5 9 0 0 0 17 0M79 207a8.5 9 0 0 0 17 0M2.5 220a8.5 9 0 0 0 17 0M19.5 220a8.5 9 0 0 0 17 0M36.5 220a8.5 9 0 0 0 17 0M53.5 220a8.5 9 0 0 0 17 0M70.5 220a8.5 9 0 0 0 17 0M87.5 220a8.5 9 0 0 0 17 0M-6 233a8.5 9 0 0 0 17 0M11 233a8.5 9 0 0 0 17 0M28 233a8.5 9 0 0 0 17 0M45 233a8.5 9 0 0 0 17 0M62 233a8.5 9 0 0 0 17 0M79 233a8.5 9 0 0 0 17 0M2.5 246a8.5 9 0 0 0 17 0M19.5 246a8.5 9 0 0 0 17 0M36.5 246a8.5 9 0 0 0 17 0M53.5 246a8.5 9 0 0 0 17 0M70.5 246a8.5 9 0 0 0 17 0M87.5 246a8.5 9 0 0 0 17 0M-6 259a8.5 9 0 0 0 17 0M11 259a8.5 9 0 0 0 17 0M28 259a8.5 9 0 0 0 17 0M45 259a8.5 9 0 0 0 17 0M62 259a8.5 9 0 0 0 17 0M79 259a8.5 9 0 0 0 17 0" fill="#7fd0c8" stroke="#176a78" stroke-width="2"/><path d="M0 0h100v136Q50 176 0 136z" fill="#f3b03c"/><path d="M0 137Q50 177 100 137V149Q50 189 0 149z" fill="#fff1d2"/>
+        <path d="M0 262Q50 236 100 262V310H0z" fill="#ea5735"/><path d="M22 262L20 300M34 256L30 296M45 254L42 284M55 254L58 284M66 256L70 296M78 262L80 300" stroke="#fbb088" stroke-width="2.6" stroke-linecap="round"/><path d="M0 262Q50 236 100 262" fill="none" stroke="#fff1d2" stroke-width="4"/>
+        <circle cx="64" cy="126" r="11" fill="#fff"/><circle cx="66" cy="124" r="6.5" fill="#10232b"/><circle cx="68.5" cy="121.5" r="2" fill="#fff"/><path d="M47 85Q47 101 35 108" fill="none" stroke="#a5501b" stroke-width="3" stroke-linecap="round"/><path d="M30 142Q24 128 36 124" fill="none" stroke="#d78a1d" stroke-width="3" stroke-linecap="round"/><g fill="#d78a1d"><circle cx="46" cy="120" r="2"/><circle cx="42" cy="130" r="1.7"/><circle cx="50" cy="132" r="1.7"/></g><path d="M50 0V310" stroke="#10232b" stroke-width="1" opacity="0"/><path d="M33 36C20 100 18 190 29 268C31 190 28 110 33 36Z" fill="#fff" opacity=".2"/><use href="#do-o6" fill="none" stroke="#06202b" stroke-width="13" opacity=".2" x="-4" y="-1"/><use href="#do-o6" fill="none" stroke="#fff" stroke-width="2.6" opacity=".6" x="4.5" y="4"/></g><use href="#do-o6" fill="none" stroke="#10232b" stroke-width="2.2"/></symbol>
+        <g id="do-s7"><use href="#do-o7" stroke-width="2.2"/><path d="M26 272Q50 281 77 268M29 280Q50 289 73 277" fill="none" stroke-width="4.5" stroke-linecap="round"/><path d="M75 272C92 274 90 294 78 292C71 290 74 282 82 284" fill="none" stroke-width="4.5" stroke-linecap="round" style="opacity:var(--curl,1)"/></g>
+        <symbol id="do-b7" viewBox="0 0 100 310" overflow="visible"><g clip-path="url(#do-c7)"><path d="M0 0h100v310H0z" fill="#e39a35"/><path d="M50 4C62 4 72 44 74 106C76 182 72 246 60 302H40C28 246 24 182 26 106C28 44 38 4 50 4Z" fill="#f0b757"/><path d="M43 0h14v310H43z" fill="#7b4523"/><path d="M46.5 0V310M50.5 0V90M50.5 100V310M54 0V180M54 188V310" stroke="#5d3115" stroke-width="1.2"/><path d="M41.5 0V310M58.5 0V310" stroke="#fff1d2" stroke-width="2.4"/>
+        <path d="M0 0h100v34Q50 58 0 34z" fill="#7b4523"/><path d="M0 34Q50 58 100 34" fill="none" stroke="#fff1d2" stroke-width="3"/><circle cx="50" cy="104" r="15" fill="#fff1d2"/><path d="M39 107q5.5-9 11-3t11-3M41 112.5q4.5-5 9-2t9-2" fill="none" stroke="#0e4a60" stroke-width="2.8" stroke-linecap="round"/><path d="M50 0V310" stroke="#10232b" stroke-width="1" opacity="0"/><path d="M33 36C20 100 18 190 29 268C31 190 28 110 33 36Z" fill="#fff" opacity=".2"/><use href="#do-o7" fill="none" stroke="#06202b" stroke-width="13" opacity=".2" x="-4" y="-1"/><use href="#do-o7" fill="none" stroke="#fff" stroke-width="2.6" opacity=".6" x="4.5" y="4"/></g><use href="#do-o7" fill="none" stroke="#10232b" stroke-width="2.2"/><path d="M26 272Q50 281 77 268M29 280Q50 289 73 277M75 272C92 274 90 294 78 292C71 290 74 282 82 284" fill="none" stroke-width="4.5" stroke-linecap="round" stroke="#10232b"/><path d="M26 272Q50 281 77 268M29 280Q50 289 73 277M75 272C92 274 90 294 78 292C71 290 74 282 82 284" fill="none" stroke-width="1.2" stroke-linecap="round" stroke="#4d6a72"/></symbol>
+      </defs></svg>
+      <div class="scene" id="scene">
+        <svg class="wall" aria-hidden="true"><rect width="100%" height="100%" fill="url(#do-wall)"/></svg>
+        <div class="pole"></div>
+        <svg class="sign" viewBox="0 0 92 46" aria-hidden="true"><path d="M24 0V16M68 0V16" stroke="#8b6a45" stroke-width="2.4"/><rect x="2" y="13" width="88" height="28" rx="14" fill="#ea5735" stroke="#10232b" stroke-width="2.2"/><rect x="6.5" y="17.5" width="79" height="19" rx="9.5" fill="none" stroke="#fff3d8" stroke-width="1.4"/><text x="46" y="32" text-anchor="middle" fill="#fff" font-size="14.5" font-weight="700">Saltline</text></svg>
+        <svg class="sand" aria-hidden="true"><rect width="100%" height="100%" fill="url(#do-sand)"/></svg>
+        <svg class="beam" aria-hidden="true"><rect width="100%" height="100%" fill="url(#do-beam)"/></svg>
+        <div class="dusk"></div>
+        <div class="rack" role="group" aria-label="Surfboards of the Saltline workshop: point at one to dim the others, or use the arrow keys">
+          <button class="bd" type="button"><span class="lab"><span class="base" aria-hidden="true"><b>Sunburst</b>6′4″</span><span class="tag"><b>Sunburst</b> 6′4″ · $640</span></span></button>
+          <button class="bd" type="button"><span class="lab"><span class="base" aria-hidden="true"><b>Long Swell</b>9′2″</span><span class="tag"><b>Long Swell</b> 9′2″ · $980</span></span></button>
+          <button class="bd" type="button"><span class="lab"><span class="base" aria-hidden="true"><b>Checkers</b>5′10″</span><span class="tag"><b>Checkers</b> 5′10″ · $590</span></span></button>
+          <button class="bd" type="button"><span class="lab"><span class="base" aria-hidden="true"><b>Inkwell</b>7′6″</span><span class="tag"><b>Inkwell</b> 7′6″ · $820</span></span></button>
+          <button class="bd" type="button"><span class="lab"><span class="base" aria-hidden="true"><b>Low Sun</b>8′0″</span><span class="tag"><b>Low Sun</b> 8′0″ · $860</span></span></button>
+          <button class="bd" type="button"><span class="lab"><span class="base" aria-hidden="true"><b>Big Fish</b>5′8″</span><span class="tag"><b>Big Fish</b> 5′8″ · $610</span></span></button>
+          <button class="bd" type="button"><span class="lab"><span class="base" aria-hidden="true"><b>Honey</b>9′6″</span><span class="tag"><b>Honey</b> 9′6″ · $1,150</span></span></button>
+        </div>
+        <i class="frame" aria-hidden="true"></i>
+      </div>
+      <span class="cap i" id="c-full" aria-hidden="true" data-hb-caption>Full light</span>
+      <span class="cap i" id="c-rest" aria-hidden="true" data-hb-caption>The rest: 40%</span>
+      <span class="cap i" id="c-area" aria-hidden="true" data-hb-caption>One area: the rack stays dim</span>
+      <span class="cap i" id="c-layer" aria-hidden="true" data-hb-caption>Dark layer</span>
+      <span class="cap half first" aria-hidden="true" data-hb-caption>Brightens one</span>
+      <span class="cap half second" aria-hidden="true" data-hb-caption>Dims the others</span>
+      <!-- The drawn pointers come last, so no label ever hides one -->
+      <svg class="ptr" id="p-real" viewBox="0 0 20 26" aria-hidden="true"><use href="#do-arrow"/></svg><svg class="ptr" id="p-twin" viewBox="0 0 20 26" aria-hidden="true"><use href="#do-arrow"/></svg>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, every board has a dark layer that clears only where you point; the bars show the light left. The dashed frame is one area, so the rack never lights up between two boards.</p>
+      <p data-hb-for="compare" hidden>Brightens one: the extra light hardly shows among bright neighbors; Dims the others: the board you point at is the only one in full light. Move over it, or press Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then point at a board or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="dark-lbl">How dark the others get</p>
+        <div class="seg" id="dark-seg" role="group" aria-labelledby="dark-lbl">
+          <button type="button" data-v="little" aria-pressed="false">A little</button>
+          <button type="button" data-v="medium" class="on" aria-pressed="true">Medium</button>
+          <button type="button" data-v="very" aria-pressed="false">Very</button>
+        </div>
+        <p class="hb-hint">Darker makes the one you point at stand out more.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="near-lbl">The one you point at</p>
+        <div class="seg" id="near-seg" role="group" aria-labelledby="near-lbl">
+          <button type="button" data-v="stay" aria-pressed="false">Stays as it is</button>
+          <button type="button" data-v="near" class="on" aria-pressed="true">Comes closer</button>
+        </div>
+        <p class="hb-hint">It rises off the wall a little.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="move-lbl">How the light moves on</p>
+        <div class="seg" id="move-seg" role="group" aria-labelledby="move-lbl">
+          <button type="button" data-v="once" aria-pressed="false">At once</button>
+          <button type="button" data-v="soft" class="on" aria-pressed="true">Softly</button>
+          <button type="button" data-v="slowly" aria-pressed="false">Slowly</button>
+        </div>
+        <p class="hb-hint">Slowly leaves a trail of light behind your pointer.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>The others lose their color</span><input class="hb-switch" type="checkbox" role="switch" id="color-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">They turn gray as well as dark.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a dim-the-others effect to [your row or grid of pictures]. When the visitor points at one picture, keep it in full light and darken all the others, which also shrink a little. Lay a dark layer over each picture and fade it to the chosen strength; the lit picture comes closer and the others lose color if the settings say so. When the pointer moves on, pass the light along without lighting them all up in between, and bring everything back when it leaves the group. Keep the names readable even in the shade. On touch screens, a tap picks one and a second tap lets go; the arrow keys move the light too. With reduced motion turned on, change the light at once. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>Dim the others is an effect for a row or a grid of pictures: point at one and it stays in full light while all the others sink into shade. The picture itself hardly has to change, because the dark around it does the work. Moving along passes the light on from picture to picture, and leaving the group lights everything up again.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Galleries</li><li>Team pages</li><li>Price plans</li><li>Menus with pictures</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Only two pictures</li><li>Text-heavy cards</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../gray-to-color/"><b>Gray to Color</b><span>Pictures wait in gray and get their colors back</span></a><a class="hb-rel" href="../direction-aware-hover/"><b>Direction-Aware Hover</b><span>A panel comes in from the side you came from</span></a><a class="hb-rel" href="../hover-image-preview/"><b>Hover Image Preview</b><span>Pointing at a name shows its picture</span></a><a class="hb-rel" href="../spotlight-tour/"><b>Spotlight Tour</b><span>Tips one after another, with the page dimmed</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $=id=>document.getElementById(id),stage=$('stage'),scene=$('scene'),slowTog=$('slow-tog');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),phone=matchMedia('(max-width:600px)'),narrow=matchMedia('(max-width:760px)');
+  const FRAME=1000/60,DARK={little:.3,medium:.6,very:.8},caps=['c-full','c-rest','c-area','c-layer'].map($),ptrs=[$('p-real'),$('p-twin')];
+  // The layers of each board: its shadow on the wall, the drawing, a gray copy and a dark layer in its shape. In Compare a light one, in See inside a dashed edge.
+  document.querySelectorAll('.bd').forEach((b,i)=>{
+    const art=(name,part)=>`<svg class="${name}" viewBox="0 0 100 310" preserveAspectRatio="xMidYMax" aria-hidden="true"><use href="#do-${part}${i+1}"/></svg>`;
+    b.insertAdjacentHTML('afterbegin',`<i class="pool"></i><span class="cast">${art('sh','s')}</span><span class="fig">${art('pic','b')}<span class="gray">${art('copy','b')}</span>${art('shade','s')}<span class="lit">${art('copy','b')}</span>${art('dash','o')}</span><span class="bar"><i></i></span>`);
+  });
+  const world=el=>({el,rack:el.querySelector('.rack'),boards:[...el.querySelectorAll('.bd')]});
+  const real=world(scene);let twin=null;
+  // n: the boards on show; cur: the one in the light (-1 none); u,v: the pointer, as shares of the rack's width and height, so it holds after a resize
+  let mode='normal',n=7,cur=-1,last=0,u=0,v=0,pin=false,posed=false,hovering=false,over=null,half=0,keyed=false,moved=false,timer=0,guard=0,glideF=0,goal=null,ghost=false;
+  const compare=()=>mode==='compare',slow=()=>slowTog.checked?3:1,center=i=>(i+.5)/n,worlds=()=>twin?[real,twin]:[real];
+  // ---- The light: one class on the stage dims the whole rack, one class on a board lifts it out. Moving on changes only the second. ----
+  function light(i){
+    if(i===cur)return;
+    cur=i;if(i>=0)last=i;
+    stage.classList.toggle('on',i>=0);worlds().forEach(w=>w.boards.forEach((b,k)=>b.classList.toggle('is',k===i)));
+    marks();
+  }
+  // The pointer at x,y of the rack. The columns touch, and the one in the light keeps a few pixels more, so a hand that shakes on a border does not flicker.
+  function aim(x,y){
+    u=x;v=y;pin=posed=false;
+    if(x<0||x>=1)return light(-1);
+    let i=Math.min(n-1,Math.floor(x*n));
+    if(cur>=0&&Math.abs(i-cur)===1&&Math.abs(x*n-Math.max(i,cur))<.035)i=cur;
+    light(i);
+  }
+  function hold(i){pin=true;posed=false;u=center(i);v=.56;light(i);ghosts()}   // a board with no pointer: the keyboard, a tap
+  function pose(){pin=keyed=false;posed=true;u=center(poseAt());v=.56;light(poseAt());ghosts()}   // See inside and Compare at rest: the pointer waits on one board
+  const poseAt=()=>mode==='inside'&&n>4?2:1;
+  function rest(){pin=keyed=false;if(mode==='normal')light(-1);else pose();ghosts()}
+  const settle=()=>{if(hovering&&over)aimAt(over);else rest()};
+  // ---- The visitor: a mouse or a pen in the air, a tap, the keyboard ----
+  const within=(el,e)=>{const b=el.getBoundingClientRect();return e.clientX>=b.left&&e.clientX<b.right&&e.clientY>=b.top&&e.clientY<b.bottom};
+  const spotOf=e=>{const w=twin&&compare()&&within(twin.el,e)?twin:real,b=w.rack.getBoundingClientRect();half=w===real?0:1;return[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]};
+  function aimAt(e){aim(...spotOf(e));if(cur<0&&mode!=='normal')pose();ghosts()}
+  stage.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch')return;
+    if(e.isTrusted&&running())stopRun();
+    hovering=moved=true;keyed=false;over={clientX:e.clientX,clientY:e.clientY};aimAt(over);
+  });
+  // The page can bring the rack back under a mouse that rests: it comes in without a move
+  stage.addEventListener('pointerenter',e=>{if(e.pointerType==='touch')return;hovering=true;over={clientX:e.clientX,clientY:e.clientY};if(!running()&&!pin)aimAt(over)});
+  stage.addEventListener('pointerleave',e=>{
+    if(e.pointerType==='touch')return;
+    hovering=moved=false;over=null;if(running()||pin)return;
+    const i=real.boards.findIndex(b=>b.matches(':focus-visible'));
+    if(i>=0&&i<n){hold(i);keyed=true}else rest();   // the light goes back to the board the keyboard is on
+  });
+  addEventListener('scroll',()=>{if(hovering&&over&&!pin&&!running()){if(within(stage,over))aimAt(over);else{hovering=false;rest()}}},{passive:true});   // the page moved under a still mouse
+  // A tap picks a board, a second tap or a tap elsewhere lets go. The page still scrolls under a finger.
+  let touch=false;
+  document.addEventListener('pointerdown',e=>{touch=e.pointerType==='touch'},true);
+  document.querySelector('.hb-page').addEventListener('click',e=>{
+    const inside=stage.contains(e.target);
+    if(!e.isTrusted||!inside&&(!touch||!pin||e.target.closest('button,a,input,label,summary')))return;
+    if(e.detail!==0&&!touch)return;
+    const x=inside&&e.detail?spotOf(e)[0]:-1,i=e.detail===0?real.boards.indexOf(e.target.closest('.bd')):x>=0&&x<1?Math.floor(x*n):-1;
+    stopRun();if(i<0||pin&&i===cur&&(touch||!e.detail))rest();else{hold(i);keyed=e.detail===0;ghosts()}
+  });
+  // Tab goes through the boards; the arrow keys move the light, also after a tap; Escape lets go
+  scene.addEventListener('focusin',e=>{const i=real.boards.indexOf(e.target);if(i<0||!e.target.matches(':focus-visible'))return;stopRun();hold(i);keyed=true;ghosts()});
+  scene.addEventListener('focusout',e=>{
+    if(!keyed||scene.contains(e.relatedTarget))return;
+    keyed=false;if(e.target.offsetWidth)settle();else measure();   // a board that a smaller window hides passes its light to the last one on show
+  });
+  document.addEventListener('keydown',e=>{
+    const i=real.boards.indexOf(e.target);
+    if(e.altKey||e.ctrlKey||e.metaKey||i<0&&(e.target!==document.body||!pin))return;
+    if(e.key==='Escape'){if(cur>=0){stopRun();rest()}return}
+    const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d||i<0&&/Up|Down/.test(e.key))return;
+    e.preventDefault();stopRun();
+    const to=Math.max(0,Math.min(n-1,(i<0||cur>=0?cur:i-d)+d));
+    if(i>=0&&to!==i)real.boards[to].focus();hold(to);keyed=i>=0;ghosts();
+  });
+  // ---- Show me: a drawn pointer strolls over the rack and rests on two boards. Its moves are three times as long in Slow motion, its stops are not. ----
+  // guard: a timer as long as the glide, so the site's page check knows that something still moves
+  // x is a function: the number of boards can change on the way, when the window does
+  function glide(x,y,ms,done){
+    goal=x;
+    cancelAnimationFrame(glideF);clearTimeout(guard);const a=u,b=v;let t=0,prev=null;
+    const go=k=>{const e=k*k*(3-2*k);aim(a+(x()-a)*e,b+(y-b)*e-Math.sin(Math.PI*k)*.05);drawPtrs()};
+    if(reduce.matches){glideF=0;go(1);done();return}
+    guard=setTimeout(()=>{},ms*slow()+100);
+    glideF=requestAnimationFrame(function f(ts){
+      t+=(prev===null?FRAME:Math.min(ts-prev,50))/slow();prev=ts;const k=Math.min(1,t/ms);
+      go(k);if(k<1)glideF=requestAnimationFrame(f);else{glideF=0;done()}
+    });
+  }
+  function later(fn,ms){clearTimeout(timer);timer=setTimeout(()=>{timer=0;fn()},ms)}
+  const running=()=>timer!==0||glideF!==0;
+  function stopRun(){clearTimeout(timer);clearTimeout(guard);timer=0;cancelAnimationFrame(glideF);glideF=0;ghosts()}
+  function demo(){
+    stopRun();pin=keyed=false;
+    const first=()=>center(Math.floor((n-1)*.34)),second=()=>center(Math.ceil((n-1)*.72));
+    if(mode==='normal'&&!(hovering&&cur>=0)){light(-1);u=-.05;v=.8}
+    glide(first,.55,850,()=>later(()=>glide(second,.6,900,()=>later(()=>{
+      if(mode==='normal')glide(()=>1.05,.78,520,()=>later(settle,30));else glide(()=>center(poseAt()),.56,650,()=>later(settle,30));
+    },720)),620));
+    ghosts();
+  }
+  let nudged=false;   // the press a mode sends goes through while the mouse or the keyboard is on the rack; the press on arrival leaves the visitor alone
+  $('btn-demo').addEventListener('click',e=>{if(!e.isTrusted&&(moved||keyed||pin)&&!nudged)return;demo()});
+  document.addEventListener('hb:input',()=>{if(running()){stopRun();if(!hovering&&!pin)rest()}});
+  // ---- See inside and Compare ----
+  // The drawn pointer: during Show me, and in the two views wherever the visitor's own mouse is not
+  function ghosts(){
+    ghost=running()||mode!=='normal'&&cur>=0;
+    const mouse=hovering&&cur>=0&&!posed&&!pin&&!running();
+    ptrs[0].classList.toggle('show',ghost&&!(mouse&&half===0));ptrs[1].classList.toggle('show',ghost&&compare()&&!(mouse&&half===1));drawPtrs();
+  }
+  let places=[];   // each rack's place in the box: left, top, width, height
+  function drawPtrs(){if(ghost)places.forEach((p,i)=>{ptrs[i].style.transform=`translate(${(p[0]+u*p[2]).toFixed(1)}px,${(p[1]+v*p[3]).toFixed(1)}px)`})}
+  // See inside: one label over the board in the light, one over a board at the far end, two on the lower edge of the frame
+  let size=[],far=-1,at=-1,hop=null;
+  function marks(){
+    if(mode!=='inside'||!places.length||cur<0)return;
+    const [L,T,W,H]=places[0],put=(k,x,y,at=.5)=>{caps[k].style.transform=`translate(${Math.max(L+5,Math.min(L+W-size[k][0]-5,x-size[k][0]*at)).toFixed(1)}px,${y.toFixed(1)}px)`},f=cur<n/2?n-1:0,gap=Math.min(W*.05,(W-size[2][0]-size[3][0]-6)/2);
+    const c=getComputedStyle(caps[0]),from={opacity:c.opacity,transform:c.transform},ms=parseFloat(getComputedStyle(stage).getPropertyValue('--t'))*650*slow();
+    put(0,L+center(cur)*W,T+11);put(1,L+center(f)*W,T+11);put(2,L+gap,H-14-size[2][1]/2,0);put(3,L+W-gap,H-14-size[3][1]/2,1);
+    if(far!==f&&far>=0&&!reduce.matches)caps[1].animate([{opacity:0},{opacity:1}],{duration:300});
+    // "Full light" moves on together with the light: it fades out over the last board and comes back over the next one as that one lights up
+    if(at!==cur){
+      if(hop)hop.cancel();
+      const transform=caps[0].style.transform;
+      hop=at>=0&&ms&&!reduce.matches?caps[0].animate([from,{opacity:0,transform:from.transform,offset:.3},{opacity:0,transform,offset:.3},{opacity:1,transform}],ms):null;
+    }
+    far=f;at=cur;
+  }
+  function measure(){
+    if(!scene.clientWidth)return;
+    n=compare()?narrow.matches?3:4:phone.matches?4:7;
+    const s=stage.getBoundingClientRect();
+    places=(compare()&&twin?[real,twin]:[real]).map(w=>{const r=w.rack.getBoundingClientRect();return[r.left-s.left-stage.clientLeft,r.top-s.top-stage.clientTop,r.width,r.height]});
+    size=caps.map(c=>[c.offsetWidth,c.offsetHeight]);
+    if(hop)hop.cancel();
+    if(running()){if(!glideF)aim(goal(),v)}else if(posed)pose();else if(pin)hold(Math.min(cur,n-1));else if(hovering&&over)aimAt(over);else if(cur>=n)light(n-1);
+    marks();drawPtrs();
+  }
+  // Compare's first half: a copy of the rack, made once, with no names for screen readers and no focus
+  function makeTwin(){
+    const el=scene.cloneNode(true);el.removeAttribute('id');el.classList.add('twin');el.inert=true;el.setAttribute('aria-hidden','true');
+    el.querySelectorAll('[role]').forEach(x=>{x.removeAttribute('role');x.removeAttribute('aria-label')});
+    stage.insertBefore(el,scene);twin=world(el);
+  }
+  document.addEventListener('hb:mode',e=>{
+    mode=e.detail.mode;at=-1;nudged=true;Promise.resolve().then(()=>nudged=false);
+    if(compare()&&!twin)makeTwin();
+    const live=running()||pin||hovering&&cur>=0&&!posed;
+    if(!live){stage.classList.add('now');posed=mode!=='normal';if(!posed)light(-1)}
+    measure();ghosts();
+    if(!live){stage.offsetWidth;stage.classList.remove('now')}
+  });
+  reduce.addEventListener('change',measure);
+  document.fonts.ready.then(measure);new ResizeObserver(measure).observe(stage);
+  function choices(id,pick){
+    const buttons=document.querySelectorAll('#'+id+' button');
+    buttons.forEach(b=>b.addEventListener('click',()=>{
+      buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});
+      pick(b.dataset.v);
+    }));
+  }
+  choices('dark-seg',d=>{stage.style.setProperty('--d',DARK[d]);$('c-rest').textContent=`The rest: ${Math.round(100-DARK[d]*100)}%`});
+  choices('near-seg',d=>stage.classList.toggle('near',d==='near'));
+  choices('move-seg',d=>{stage.classList.toggle('once',d==='once');stage.classList.toggle('slowly',d==='slowly')});
+  $('color-tog').addEventListener('change',e=>stage.classList.toggle('fades',e.target.checked));
+  slowTog.addEventListener('change',()=>stage.style.setProperty('--k',slow()));
+  measure();
+</script>
+</body>
+</html>

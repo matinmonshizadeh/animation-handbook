@@ -33,3 +33,8 @@ Animations driven by scroll position — parallax, sticky, scrub, snap, and stor
 - [Hide-on-Scroll Header](hide-on-scroll-header/) — Scrolling down hides the top bar; scrolling up shows it. Best for mobile pages.
 - [Stretchy Header](stretchy-header/) — Pull the page down and the top picture stretches like rubber. Best for profile pages.
 - [Solid Header](solid-header/) — A see-through menu bar turns solid as you scroll down. Best for hero pages.
+- [Scroll Tilt](scroll-tilt/) — A flat picture stands up to face you as you scroll to it. Best for app pages.
+- [Zoom Through a Letter](zoom-through-letter/) — You fly through the hole in a letter into the next picture. Best for page intros.
+- [Swirl to Clear](swirl-to-clear/) — A swirled picture turns clear as you scroll. Best for photo stories.
+- [Motion Path](motion-path/) — A small plane flies along a curved line as you scroll. Best for travel pages.
+- [Infinite Scroll](infinite-scroll/) — New cards keep coming as you near the end of the list. Best for feeds.

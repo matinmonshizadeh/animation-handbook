@@ -254,7 +254,7 @@ test('one typing slip still finds the card; words for never stopping mean endles
 // The handbook has no card for these yet, and an honest empty result offers Ask for it. When one of them gets its card, take it
 // out of this list.
 test('a word for something the handbook does not have, and small words alone, find nothing', () => {
-  for (const text of ['dock', 'zebra', 'the effect', 'how do I', '', '!!!', 'کارت']) assert.deepEqual(FULL.names(text), [], `"${text}"`);
+  for (const text of ['zebra', 'the effect', 'how do I', '', '!!!', 'کارت']) assert.deepEqual(FULL.names(text), [], `"${text}"`);
 });
 
 test('a typed word loses its ending by the rule in the page', () => {

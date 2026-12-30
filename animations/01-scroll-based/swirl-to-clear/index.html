@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Swirl to Clear: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="A swirled picture turns clear as you scroll. Best for photo stories. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/swirl-to-clear/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Swirl to Clear: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="A swirled picture turns clear as you scroll. Best for photo stories. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/swirl-to-clear/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Swirl to Clear: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="A swirled picture turns clear as you scroll. Best for photo stories. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Swirl to Clear", "name": "Swirl to Clear", "description": "A swirled picture turns clear as you scroll. Best for photo stories. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/swirl-to-clear/", "inLanguage": "en", "articleSection": "Scroll-Based", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Scroll-Based, Swirl to Clear"}</script>
+  <style>
+    :root{--ui-accent:#6ea8ff;--cream:#fbefdc}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{position:relative;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;background:#53120f}
+    .stage::-webkit-scrollbar{display:none}
+    .track{height:430%}
+    .scene{position:sticky;top:0;height:calc(100%/4.3);overflow:hidden;container-type:size}
+    .scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+    /* The words are page text over the picture, so they are never bent. A soft shade keeps them readable, whatever whirls by */
+    .words{position:absolute;left:0;bottom:0;padding:clamp(70px,27cqh,104px) clamp(90px,17cqw,170px) clamp(14px,5.5cqh,24px) clamp(14px,3cqw,30px);color:var(--cream);text-shadow:0 0 12px rgba(34,6,6,.9),0 1px 3px rgba(34,6,6,.7);background:radial-gradient(farthest-side at 0 100%,rgba(38,7,6,.86) 30%,rgba(38,7,6,.78) 66%,rgba(38,7,6,.4) 83%,transparent)}
+    .words b{display:block;font-size:clamp(19px,3.1cqw,30px);font-weight:760;line-height:1.05;letter-spacing:-.025em}
+    .words span{display:block;margin-top:.45em;font-size:clamp(13px,1.6cqw,15.5px);line-height:1.3}
+    @container (max-width:560px){.words{padding:64px 64px 14px 14px}.words b{width:4.2em}.words span{width:6.6em}}
+
+    /* See inside and Compare. Normal never shows any of this */
+    #marks,.cap,.stage[data-hb-mode="inside"] .words,.stage[data-hb-mode="compare"] .words{display:none}
+    .stage[data-hb-mode="inside"] #marks,.stage[data-hb-mode="inside"] .cap:not(.hname),.stage[data-hb-mode="compare"] .hname:not([hidden]){display:block}
+    .cap{position:absolute;left:0;top:0;width:max-content;padding:4px 9px;border-radius:9px;background:rgba(11,11,13,.92);border:1px solid rgba(244,244,242,.4);color:#f4f4f2;font:600 13px/1.25 var(--hb-font)}
+    .c-from,.c-to{padding:2px 5px;border:0;background:none}
+    .stage[data-hb-mode="compare"] .hname{top:8px;left:8px}
+    .stage[data-hb-mode="compare"] .hn2{left:calc(50% + 9px)}
+    .stage[data-hb-mode="compare"] .both{top:auto;bottom:8px;left:50%;transform:translateX(-50%);z-index:1}
+    .stage[data-hb-mode="compare"] .scene::after{content:"";position:absolute;left:calc(50% - 1px);top:0;width:2px;height:100%;background:#0b0b0d}
+    @container (max-width:560px){.cap{font-size:12px;padding:3px 7px}.stage[data-hb-mode="inside"] .cap:is(.c-title,.c-from,.c-to){display:none}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="scroll" data-hb-autoplay data-hb-motion-note="The swirl fades into the clear picture without turning">
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../zoom-through-letter/" rel="prev" aria-label="Previous: Zoom Through a Letter"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Zoom Through a Letter</span></a><a href="../motion-path/" rel="next" aria-label="Next: Motion Path"><span><span class="hb-dir">Next: </span>Motion Path</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">01.32 · Scroll-Based</p>
+    <h1>Swirl to Clear</h1>
+    <p class="hb-lede">A swirled picture turns clear as you scroll. Best for photo stories.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Scroll it</h2><p>Scroll inside the box, or press Play and it scrolls for you.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage" tabindex="0" role="region" aria-label="A bowl of noodle soup seen from above, swirled around its middle; the picture turns clear as you scroll">
+      <div class="track"><div class="scene" id="scene">
+        <canvas id="pic" aria-hidden="true"></canvas><canvas id="marks" aria-hidden="true"></canvas>
+        <div class="words"><b>Kettle &amp; Crane</b><span>Twelve hours in the pot.</span></div>
+        <!-- Shown only in See inside (the parts) and Compare (the names of the halves) -->
+        <div class="hud" aria-hidden="true">
+          <p class="cap c-mid" data-hb-caption>Middle: turned most</p><p class="cap c-edge" data-hb-caption>Edge: not turned</p>
+          <p class="cap c-arr" data-hb-caption>The arrows get shorter as you scroll</p><p class="cap c-title" data-hb-caption>How far each part is turned</p>
+          <p class="cap c-from" data-hb-caption>Middle</p><p class="cap c-to" data-hb-caption>Edge</p>
+          <p class="cap hname hn1" data-hb-caption>Turned as one piece</p><p class="cap hname hn2" data-hb-caption>Swirled</p>
+          <p class="cap hname both" data-hb-caption hidden>Both are clear now. Scroll up to compare.</p>
+        </div>
+      </div></div>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-scroll" data-hb-autoscroll><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>Play</button>
+      <button class="hb-play" type="button" id="btn-top" data-hb-top><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Back to top</button>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, each filled dot is a part of the picture as it is now, and its arrow leads back to where that part belongs. Scroll the box or press Play to watch.</p>
+      <p data-hb-for="compare" hidden>In Turned as one piece the whole picture is turned like a wheel; in Swirled the middle is turned just as far, the corners not at all. Both end clear: press Play to watch.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then scroll again or press Play.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="turn-lbl">How strong the swirl is</p>
+        <div class="seg" id="turn-seg" role="group" aria-labelledby="turn-lbl">
+          <button type="button" data-v="210" aria-pressed="false">Half a turn</button>
+          <button type="button" data-v="410" class="on" aria-pressed="true">One turn</button>
+          <button type="button" data-v="760" aria-pressed="false">Two turns</button>
+        </div>
+        <p class="hb-hint">More turns make a tighter whirl.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="reach-lbl">How far it reaches</p>
+        <div class="seg" id="reach-seg" role="group" aria-labelledby="reach-lbl">
+          <button type="button" data-v="0" aria-pressed="false">Only the middle</button>
+          <button type="button" data-v="1" class="on" aria-pressed="true">The whole picture</button>
+        </div>
+        <p class="hb-hint">Only the middle keeps the edges calm.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="next-lbl">After it is clear</p>
+        <div class="seg" id="next-seg" role="group" aria-labelledby="next-lbl">
+          <button type="button" data-v="0" class="on" aria-pressed="true">It stays clear</button>
+          <button type="button" data-v="1" aria-pressed="false">Swirls into the next picture</button>
+        </div>
+        <p class="hb-hint">Scroll on to see it.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Comes closer as it clears</span><input class="hb-switch" type="checkbox" role="switch" id="near-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">The bowl grows a little while it turns back.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a swirl to [your picture]. Pin the picture in place while the visitor scrolls. At first it is twisted around its middle, like water going down a drain: turn the middle the most and the edge not at all, with a smooth change between, so nothing tears. Scrolling turns it back until it is clear and keeps it clear for a while; scrolling back swirls it again. If a next picture follows, swap them while both are twisted. Let the graphics chip do the bending, and draw only when the scroll has moved. Keep text outside the picture. Where this is not supported, show the clear picture. If the visitor has reduced motion turned on, fade to the clear picture without turning. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A picture arrives twisted into a whirl, as if somebody had just stirred it, and the scroll turns it back until it lies clear. The middle is turned the most and the edge not at all, with a smooth change between, so the picture winds up like water going down a drain and nothing in it tears.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Photo stories</li><li>Food and drink sites</li><li>Album and book pages</li><li>Section openers</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Pictures with text</li><li>Pictures people must check closely</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../../06-3d-advanced/water-ripple/"><b>Water Ripple</b><span>Ripples bend the picture where you touch it</span></a><a class="hb-rel" href="../../06-3d-advanced/image-distortion-hover/"><b>Image Distortion on Hover</b><span>A picture bends around the pointer</span></a><a class="hb-rel" href="../zoom-into-image/"><b>Zoom Into Image</b><span>The scroll takes you closer into one picture</span></a><a class="hb-rel" href="../zoom-through-letter/"><b>Zoom Through a Letter</b><span>The scroll flies you through a letter into the picture behind</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $ = q => document.querySelector(q), stage = $('#stage'), scene = $('#scene'), old = $('#pic');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), PHONE = matchMedia('(max-width:600px),(max-height:500px)');
+  const clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b), soft = t => (t = clamp(t), t * t * (3 - 2 * t)), TAU = Math.PI * 2;
+
+  // ── The picture. One unit is a hundredth of the bowl's radius and 0 0 is the middle of the bowl. The light comes from the top left
+  const CREAM = '#fbf1de', INK = '#27406b';
+  const SPOON = new Path2D('M-15 34C-17 14 -8 8 -6 -6L-5 -54Q0 -61 5 -54L6 -6C8 8 17 14 15 34 13 52 -13 52 -15 34Z');
+  const LEAF = new Path2D('M0 0C-13 -7 -19 -22 -12 -36 -8 -45 3 -50 9 -44 20 -37 17 -14 0 0Z'), HALF = new Path2D('M0 0C4 -14 7 -28 9 -44 20 -37 17 -14 0 0Z');
+  const CRANE = new Path2D('M-9 3C-13 -9 -22 -20 -37 -27 -31 -28 -27 -27 -23 -25 -26 -30 -29 -33 -33 -36 -25 -35 -19 -31 -14 -26 -16 -31 -18 -35 -21 -39 -9 -33 -1 -19 2 -6 9 -9 17 -15 25 -21 30 -24 35 -23 37 -19L47 -15 36 -15.5C33 -18 30 -18 27 -15.500 20 -8 13 1 3 6 -6 10 -14 11 -24 12L-46 20 -47 18.600 -26 9.500 -45 12.500 -45.500 11 -23 6.500C-18 5 -13 4 -9 3Z');
+  function picture(empty, ex, ey, unit, narrow) {
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = Math.round(ex * 2 * unit); c.height = Math.round(ey * 2 * unit);
+    g.setTransform(unit / 100, 0, 0, unit / 100, c.width / 2, c.height / 2);
+    g.lineCap = g.lineJoin = 'round';
+    let seed = 7;
+    const rnd = (a = 0, b = 1) => a + (b - a) * ((seed = seed * 16807 % 2147483647) / 2147483647);
+    const shade = (x0, y0, x1, y1, ...stops) => { const s = g.createLinearGradient(x0, y0, x1, y1); stops.forEach((v, i) => s.addColorStop(i / (stops.length - 1), v)); return s; };
+    const glow = (x, y, r0, r1, ...stops) => { const s = g.createRadialGradient(x, y, r0, x, y, r1); stops.forEach((v, i) => s.addColorStop(i / (stops.length - 1), v)); return s; };
+    const disc = (x, y, r, fill) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = fill; g.fill(); };
+    const ring = (x, y, r, w, color, a = 0, b = TAU) => { g.beginPath(); g.arc(x, y, r, a, b); g.lineWidth = w; g.strokeStyle = color; g.stroke(); };
+    const drop = (blur, dx, dy, color = 'rgba(30,6,4,.55)') => { const k = unit / 100; g.shadowBlur = blur * k; g.shadowOffsetX = dx * k; g.shadowOffsetY = dy * k; g.shadowColor = color; };
+    const at = (x, y, turn, fn, size = 1) => { g.save(); g.translate(x, y); g.rotate(turn); g.scale(size, size); fn(); g.restore(); };
+    const line = (pts, w, color) => { g.beginPath(); pts.forEach((p, i) => g.lineTo(p[0], p[1])); g.lineWidth = w; g.strokeStyle = color; g.stroke(); };
+    const X = ex * 100, Y = ey * 100;
+
+    // The lacquer table: three boards with a soft shine, and a striped runner
+    g.fillStyle = shade(-X, -Y, X, Y, '#8e231a', '#74190f', '#5a110d', '#460c0b'); g.fillRect(-X, -Y, X * 2, Y * 2);
+    for (let i = 0; i < 70; i++) { const x = rnd(-X, X), y = rnd(-Y, Y), l = rnd(30, 110); line([[x, y], [x + l, y + rnd(-1, 1)]], rnd(.3, .9), i % 3 ? 'rgba(30,4,4,.18)' : 'rgba(255,150,110,.1)'); }
+    for (const y of [-88, 88]) { g.fillStyle = 'rgba(28,4,4,.7)'; g.fillRect(-X, y, X * 2, 1.5); g.fillStyle = 'rgba(255,170,130,.28)'; g.fillRect(-X, y + 1.5, X * 2, .7); }
+    at(0, 0, .16, () => {
+      drop(9, 2, 4); g.fillStyle = shade(-X, 0, X, 0, '#31507f', '#27406b', '#1d3156'); g.fillRect(-X * 2, -43, X * 4, 86); drop(0, 0, 0);
+      g.fillStyle = 'rgba(251,241,222,.86)'; for (const y of [-37, 34.6]) g.fillRect(-X * 2, y, X * 4, 2.4);
+      g.fillStyle = 'rgba(251,241,222,.5)'; for (const y of [-32, 31]) g.fillRect(-X * 2, y, X * 4, .9);
+      g.strokeStyle = 'rgba(10,20,44,.2)'; g.lineWidth = .7; g.beginPath(); for (let x = -X * 1.2; x < X * 1.2; x += 3.2) { g.moveTo(x, -43); g.lineTo(x, 43); } g.stroke();
+    });
+    const stick = (x0, y0, x1, y1) => {                     // thick end first
+      const a = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0);
+      at(x0, y0, a, () => {
+        const body = new Path2D(`M2 -3.6L${len} -1.6Q${len + 1.6} 0 ${len} 1.6L2 3.6Q-1 0 2 -3.6Z`);
+        drop(5, 2.4, 4); g.fillStyle = shade(0, -3.6, 0, 3.6, '#f1cd8b', '#d9a45c', '#a56d33'); g.fill(body); drop(0, 0, 0);
+        g.save(); g.clip(body); g.fillStyle = shade(0, -4, 0, 4, '#4a6ba3', INK, '#17264a'); g.fillRect(-2, -5, 34, 10); g.fillStyle = '#f0cf8f'; g.fillRect(32, -5, 2, 10); g.fillRect(37, -5, 1.4, 10); g.restore();
+        line([[6, -1.7], [len - 6, -.8]], .7, 'rgba(255,246,220,.6)');
+      });
+    };
+    const rest = () => { drop(5, 2, 3.5); g.fillStyle = shade(-14, -5, 12, 6, '#fffaf0', '#dccbb0'); g.beginPath(); g.roundRect(-15, -5, 30, 10, 5); g.fill(); drop(0, 0, 0); ring(-7, 0, 2, .9, INK); ring(0, 0, 2, .9, INK); ring(7, 0, 2, .9, INK); };
+    const spoon = () => {
+      drop(8, 4, 6); g.fillStyle = shade(-14, -30, 14, 40, '#fffaf0', '#f3e6cd', '#cdb995'); g.fill(SPOON); drop(0, 0, 0);
+      g.beginPath(); g.ellipse(0, 31, 10.6, 14, 0, 0, TAU); g.fillStyle = shade(-9, 18, 9, 44, '#cbb593', '#f6ead3', '#fffaf0'); g.fill();
+      line([[0, 6], [0, -46]], 1.3, INK); ring(0, -52, 1.5, 1, INK); g.beginPath(); g.ellipse(4, 37, 2.4, 4, -.5, 0, TAU); g.fillStyle = 'rgba(255,255,255,.9)'; g.fill();
+    };
+    if (narrow) { at(-86, -104, -.72, rest); at(118, 116, -.9, spoon); if (!empty) { stick(-178, -8, -34, -136); stick(-168, 1, -22, -129); } }
+    else { at(160, -46, .12, rest); at(-162, -20, .2, spoon, 1.12); if (!empty) { stick(139, 96, 157, -96); stick(152, 97, 169, -96); } }
+
+    // The bowl: its shadow, the rim, the wall with its painted waves
+    drop(26, 12, 17, 'rgba(18,3,4,.75)'); disc(0, 0, 100, '#cdb692'); drop(0, 0, 0);
+    disc(0, 0, 100, shade(-70, -70, 70, 70, '#fffaf0', '#f2e4ca', '#c2a67c'));
+    ring(0, 0, 98.2, 1.5, INK); ring(-.6, -.6, 95.6, 1.2, 'rgba(255,255,255,.75)', Math.PI * .9, Math.PI * 1.65);
+    disc(0, 0, 94, shade(-66, -66, 66, 66, '#b59a72', '#e7d6b8', '#fff8ea'));
+    g.lineWidth = 1.15; g.strokeStyle = INK;
+    for (let i = 0; i < 44; i++) at(0, 0, i / 44 * TAU, () => { g.beginPath(); g.arc(0, -84.6, 6, Math.PI * 1.03, Math.PI * 1.97); g.moveTo(-3, -85); g.arc(0, -85, 3, Math.PI, 0); g.stroke(); });
+    ring(0, 0, 92.6, .8, INK); g.save(); g.beginPath(); g.arc(0, 0, 82, 0, TAU); g.clip();
+
+    if (!empty) {
+      // Broth, then noodles laid down hank by hank, then what lies on top
+      disc(0, 0, 82, glow(14, 16, 0, 98, '#e7a03c', '#d3832a', '#b4611c', '#8c4313'));
+      const noodles = (n, gap, ...p) => {
+        const curve = [], m = p.length - 1;
+        for (let i = 0; i <= 44; i++) { const f = i / 44 * m, j = Math.min(m - 1, f | 0), t = f - j, q = k => p[clamp(k, 0, m)], v = d => .5 * (2 * q(j)[d] + (q(j + 1)[d] - q(j - 1)[d]) * t + (2 * q(j - 1)[d] - 5 * q(j)[d] + 4 * q(j + 1)[d] - q(j + 2)[d]) * t * t + (3 * q(j)[d] - q(j - 1)[d] - 3 * q(j + 1)[d] + q(j + 2)[d]) * t ** 3); curve.push([v(0), v(1)]); }
+        for (let k = 0; k < n; k++) {
+          const o = (k - (n - 1) / 2) * gap, wob = rnd(0, 6), tone = rnd();
+          const s = curve.map((c, i) => { const a = curve[Math.max(0, i - 1)], b = curve[Math.min(44, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, d = o + Math.sin(i / 7 + wob) * .9; return [c[0] - (b[1] - a[1]) / l * d, c[1] + (b[0] - a[0]) / l * d]; });
+          line(s.map(q => [q[0] + .9, q[1] + 1.3]), 4.3, 'rgba(112,52,10,.62)'); line(s, 3.5, tone > .5 ? '#efc67a' : '#e8b966'); line(s, 2.3, tone > .5 ? '#f8dc9f' : '#f4d28e'); line(s.map(q => [q[0] - .5, q[1] - .6]), .8, 'rgba(255,248,220,.85)');
+        }
+      };
+      noodles(9, 4.1, [-90, 30], [-40, 50], [10, 34], [60, 62]);
+      noodles(10, 4.1, [-60, -80], [-36, -30], [-58, 20], [-20, 88]);
+      noodles(9, 4.1, [90, -30], [44, -44], [4, -20], [-44, -52]);
+      noodles(8, 4.1, [30, -90], [54, -36], [26, 6], [52, 50], [84, 60]);
+      noodles(9, 4.1, [-88, -14], [-44, 14], [-4, -8], [34, 16], [66, 0]);
+      disc(0, 0, 82, glow(0, 0, 40, 82, 'rgba(180,98,28,0)', 'rgba(176,94,26,.2)', 'rgba(150,72,18,.92)'));
+      // Rings of oil on the broth
+      for (const [x, y, r] of [[58, 40, 7], [45, 56, 5], [66, 24, 4], [30, 67, 6], [71, 7, 3], [14, 73, 3.6], [54, 53, 2.6], [-70, 28, 4], [-62, 42, 5.5], [-50, 57, 3.4], [-72, 10, 2.6], [40, 45, 3], [-38, 66, 4.4], [-8, 75, 2.6], [64, -34, 3.4], [22, -74, 3.6]]) {
+        disc(x, y, r, 'rgba(255,176,60,.26)'); ring(x, y, r, .75, 'rgba(255,214,128,.75)'); ring(x, y, r, 1.1, 'rgba(255,248,220,.95)', Math.PI * 1.05, Math.PI * 1.55); ring(x, y, r * .72, .7, 'rgba(255,236,180,.5)', .3, 1.4);
+      }
+      const leaf = (x, y, turn, size) => at(x, y, turn, () => { drop(4, 1.6, 2.6); g.fillStyle = shade(-14, -40, 14, 0, '#3d7a4a', '#1c4a31'); g.fill(LEAF); drop(0, 0, 0); g.fillStyle = 'rgba(9,40,26,.5)'; g.fill(HALF);
+        for (const [a, b, c, d] of [[2, -11, -8, -20], [4, -20, -8, -31], [6, -29, -3, -40], [2, -11, 11, -18], [4, -20, 14, -28]]) line([[a, b], [c, d]], .8, 'rgba(150,200,130,.6)');
+        g.beginPath(); g.moveTo(-2, 10); g.quadraticCurveTo(1, -18, 7, -39); g.lineWidth = 1.8; g.strokeStyle = '#b9d693'; g.stroke(); line([[-2.4, 12], [-.6, 1]], 3.4, '#dbe9bd'); }, size);
+      leaf(-17, -21, .12, 1.12); leaf(-22, -20, -1.72, 1.02); leaf(-20, -21, -.42, 1.2); leaf(-21, -18, -1.12, 1.12);
+      const egg = (x, y, turn) => at(x, y, turn, () => {
+        g.beginPath(); g.ellipse(0, 0, 24, 18.6, 0, 0, TAU); drop(6, 2.6, 4); g.fillStyle = '#c98f52'; g.fill(); drop(0, 0, 0);
+        g.beginPath(); g.ellipse(-.5, -.6, 22.4, 17, 0, 0, TAU); g.fillStyle = shade(-14, -14, 14, 14, '#fffef8', '#f1e4cb'); g.fill();
+        disc(3, .4, 11.8, '#e58a1c'); disc(3, 0, 11, glow(0, -2, 0, 13, '#ffc545', '#fba524', '#ec7d13')); g.beginPath(); g.ellipse(-1.6, -4.6, 4, 2.3, -.6, 0, TAU); g.fillStyle = 'rgba(255,248,214,.85)'; g.fill();
+      });
+      egg(-33, 30, .5); egg(-2, 44, -.35);
+      const cake = (x, y, turn) => at(x, y, turn, () => {
+        g.beginPath(); for (let a = 0; a <= 120; a++) { const f = a / 120 * TAU, r = 18.6 + Math.sin(f * 14) * 1.25; g.lineTo(Math.cos(f) * r, Math.sin(f) * r); }
+        drop(6, 2.6, 4); g.fillStyle = shade(-14, -14, 14, 14, '#ffffff', '#f3e6d6'); g.fill(); drop(0, 0, 0); g.lineWidth = .8; g.strokeStyle = '#dcc7ae'; g.stroke();
+        g.beginPath(); for (let a = 0; a <= 90; a++) { const f = a / 90, r = 1.6 + f * 11.8; g.lineTo(Math.cos(f * TAU * 2.35) * r, Math.sin(f * TAU * 2.35) * r); } g.lineWidth = 3.3; g.strokeStyle = '#e9577f'; g.stroke();
+      });
+      cake(26, -46, .3); cake(49, -20, 2.4);
+      for (let i = 0; i < 17; i++) { const a = rnd(0, TAU), r = rnd(2, 21), x = 16 + Math.cos(a) * r, y = 5 + Math.sin(a) * r * .8, s = rnd(2.3, 3.6); ring(x + .6, y + .9, s, 1.7, 'rgba(60,40,8,.5)'); ring(x, y, s, 1.7, i % 3 ? '#8cc152' : '#5fa03d'); ring(x, y, s + .4, .5, '#d8efa4', 3, 5); }
+      for (let i = 0; i < 34; i++) at(rnd(-20, 62), rnd(-30, 34), rnd(0, 3), () => { g.beginPath(); g.ellipse(.4, .6, 1.7, 1, 0, 0, TAU); g.fillStyle = 'rgba(90,44,10,.55)'; g.fill(); g.beginPath(); g.ellipse(0, 0, 1.6, .9, 0, 0, TAU); g.fillStyle = i % 4 ? '#fff4d6' : '#2b1a14'; g.fill(); });
+    } else {
+      // The empty bowl: the wall runs on down to a round floor with a painted crane, a little broth and one last noodle
+      disc(0, 0, 82, glow(14, 18, 0, 92, '#fffaf0', '#fbefdb', '#e8d6b6', '#c3a981'));
+      ring(0, 0, 80.5, 1.6, 'rgba(190,110,40,.45)'); ring(0, 0, 77.6, .7, 'rgba(190,110,40,.3)');
+      disc(3, 4, 47, 'rgba(160,120,70,.18)'); disc(0, 0, 46, glow(8, 10, 0, 50, '#fffbf2', '#f7ead2')); ring(0, 0, 46, .8, 'rgba(150,110,64,.5)');
+      at(-3, 1, -.1, () => { g.fillStyle = INK; g.fill(CRANE); disc(33, -21.4, 2.1, '#cf3f2e'); }, .84);
+      g.fillStyle = 'rgba(219,140,48,.62)'; g.fill(new Path2D('M-39 23C-28 24 -19 31 -6 30 10 29 22 20 42 17 38 36 20 45.500 0 45.500 -18 45.500 -33 37 -39 23Z')); g.fillStyle = 'rgba(255,214,130,.6)'; g.fill(new Path2D('M-27 32C-14 37 6 36 18 31 10 39 -14 42 -27 32Z'));
+      for (const [x, y, r] of [[24, 31, 3.4], [32, 24.5, 2], [15, 37, 1.9]]) { disc(x, y, r, 'rgba(255,200,96,.5)'); ring(x, y, r, .7, 'rgba(255,240,196,.95)'); }
+      const last = []; for (let i = 0; i <= 60; i++) { const f = i / 60; last.push([-60 + f * 66 + Math.sin(f * 9.5) * 12, 47 - f * 16 + Math.cos(f * 8.4) * 11]); }
+      line(last.map(p => [p[0] + 1.2, p[1] + 1.8]), 4, 'rgba(120,74,28,.4)'); line(last, 3.7, '#e8b966'); line(last, 2.5, '#f8dc9f'); line(last.map(p => [p[0] - .5, p[1] - .6]), .8, 'rgba(255,250,226,.9)');
+      for (const [x, y] of [[-46, -34], [-39, -42], [34, 52], [52, 30], [-60, 6]]) ring(x, y, 2.8, 1.6, '#7fb548'); for (let i = 0; i < 11; i++) disc(rnd(-54, 54), rnd(-54, 58), .95, i % 3 ? '#caa669' : '#33201a');
+    }
+    // The rim throws a soft shadow into the bowl on the side of the light
+    g.beginPath(); g.arc(0, 0, 120, 0, TAU); g.arc(5, 7, 82, 0, TAU, true); drop(12, 0, 0, 'rgba(60,20,4,.6)'); g.fillStyle = 'rgba(60,20,4,.18)'; g.fill(); drop(0, 0, 0);
+    g.restore(); ring(0, 0, 82, .8, 'rgba(70,30,10,.45)');
+    if (empty) { stick(48, -128, 74, 96); stick(104, -121, 34, 98); }
+    return c;
+  }
+
+  // ── The swirl. Every point is turned around the middle by the angle times this share: all of it in the middle, nothing at the edge
+  const share = t => t < 1 ? (1 - t) ** 2 : 0;
+  const VERT = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const FRAG = `#version 300 es
+  precision highp float;
+  uniform vec2 uMid,uSize,uTurn;uniform float uBowl,uReach,uMix,uDim;uniform bool uWhole,uDrain;uniform sampler2D uA,uB;out vec4 o;
+  vec3 look(sampler2D pic,vec2 p,float a){float s=sin(a),c=cos(a);return texture(pic,mat2(c,s,-s,c)*p/(2.*uSize)+.5).rgb;}
+  void main(){
+    vec2 p=(gl_FragCoord.xy-uMid)*vec2(1.,-1.)/uBowl;float r=length(p),near=max(0.,1.-r/uReach),k=uWhole?1.:near*near;
+    vec3 c=look(uA,p,uTurn.x*k);
+    if(uMix>0.)c=mix(c,look(uB,p,uTurn.y*k),uDrain?1.-smoothstep(uMix*.76,uMix,r):uMix);
+    o=vec4(c*uDim,1.);
+  }`;
+  let gl = null, U, flat = null;
+  function start() {
+    gl = old.getContext('webgl2', { alpha: false, antialias: false });
+    if (!gl) return;
+    const prog = gl.createProgram();
+    for (const [type, code] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); gl.attachShader(prog, s); }
+    gl.bindAttribLocation(prog, 0, 'a'); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return gl = null;
+    gl.useProgram(prog); gl.enable(gl.SCISSOR_TEST);
+    U = Object.fromEntries(['uMid', 'uSize', 'uTurn', 'uBowl', 'uReach', 'uMix', 'uDrain', 'uDim', 'uWhole', 'uA', 'uB'].map(n => [n, gl.getUniformLocation(prog, n)]));
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  }
+  // No graphics chip, or one that was taken away: a plain canvas on top, see flatView
+  function rings() { const c = old.cloneNode(false); c.removeAttribute('id'); old.after(c); flat = c.getContext('2d'); }
+  start(); if (!gl) rings();
+
+  // ── Sizes. The bowl stands in the middle; on narrow screens a little to the right, so that the words have their corner
+  let mode = 'normal', W = 0, H = 0, dpr = 1, views = [], sets = [], pics = null, full = 1;
+  const AIM = { turn: 410, wide: 1, near: 1, next: 0 }, now = { ...AIM };
+  const corner = (cx, cy, w, h) => Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy));
+  const FAR = .84;                                            // how much smaller the picture is while it is swirled, when it comes closer
+  let settling = 0;
+  function layout(resized) {
+    if (resized && W === scene.clientWidth && H === scene.clientHeight) return;
+    drawn = ''; W = scene.clientWidth; H = scene.clientHeight;
+    if (!W || !H) return;
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    const slim = W < 560, w = Math.round(W * dpr), h = Math.round(H * dpr);
+    for (const c of scene.querySelectorAll('canvas')) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const v = slim ? { x: 0, w: W, cx: W * .615, cy: H * .455, bowl: Math.min(W * .39, H * .44) } : { x: 0, w: W, cx: W * (W < 800 ? .565 : .5), cy: H * .5, bowl: Math.min(H * .475, W * .375) };
+    full = corner(v.cx, v.cy, W, H) * .96 / v.bowl;
+    if (mode === 'compare') {
+      // Under the names, and clear of the line at the bottom, which reaches in between the two bowls
+      const half = W / 2, top = 14 + $('.hn1').offsetHeight;
+      say(both, W < 700 ? 'Both clear now: scroll up' : 'Both are clear now. Scroll up to compare.'); both.hidden = false; // draw() hides it again
+      let end = H - (W < 900 ? 38 : 6), cy, bowl;
+      const fit = () => { cy = (top + end) / 2; bowl = Math.min((end - top) / 2, half * .47); return Math.hypot((half - both.offsetWidth) / 2, both.offsetTop - cy) - bowl; };
+      while (fit() < 8 && end > H - 38) end--;
+      views = [0, half].map((x, i) => ({ x, w: half, cx: x + half / 2, cy, bowl, whole: !i, reach: corner(half / 2, cy, half, H) * .96 / bowl }));
+    } else views = [v];
+    if (mode === 'inside') placeInside(v, slim);
+    clearTimeout(settling);
+    if (resized && pics) settling = setTimeout(() => { drawn = ''; makePictures(true); draw(); }, 140); else makePictures(); // not again and again while a window is dragged
+  }
+  // The picture is drawn once for a size, large enough that a turned point never reads past its edge, and at most 1600 points wide.
+  // The three modes keep theirs until the size changes, and share one that is large enough
+  function makePictures(anew) {
+    if (anew) { if (gl) sets.forEach(p => Object.values(p.tex).forEach(t => gl.deleteTexture(t))); sets = []; }
+    const v = views[views.length - 1], small = v.low || v.bowl, side = Math.max(v.cx - v.x, v.x + v.w - v.cx) / small / FAR;
+    const ex = clamp(side, 1.95, 7.5), ey = clamp(Math.max(v.cy, H - v.cy) / small / FAR, 1.95, 3), unit = Math.min(v.bowl * dpr, (PHONE.matches ? 560 : 800) / ex);
+    const narrow = (mode === 'inside' ? v.w / 2 : Math.min(v.cx - v.x, v.x + v.w - v.cx)) / v.bowl < 1.74; // no room beside the bowl: the spoon and the chopsticks lie in two corners
+    pics = sets.find(p => p.narrow === narrow && p.ex >= ex && p.ey >= ey && p.unit >= unit);
+    if (!pics) sets.push(pics = { ex, ey, unit, narrow, tex: {} });
+    need('full'); if (AIM.next || now.next || fades[1]) need('empty');
+  }
+  function need(name) {
+    if (!pics[name]) pics[name] = picture(name === 'empty', pics.ex, pics.ey, pics.unit, pics.narrow);
+    if (!gl) return;
+    gl.activeTexture(name === 'full' ? gl.TEXTURE0 : gl.TEXTURE1);
+    if (pics.tex[name]) return gl.bindTexture(gl.TEXTURE_2D, pics.tex[name]);
+    gl.bindTexture(gl.TEXTURE_2D, pics.tex[name] = gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, pics[name]);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    for (const p of ['WRAP_S', 'WRAP_T']) gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + p], gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    const fine = gl.getExtension('EXT_texture_filter_anisotropic'); // keeps tightly wound noodles sharp
+    if (fine) gl.texParameterf(gl.TEXTURE_2D, fine.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  }
+
+  // ── The scroll. "a" and "b" say how much of the turn is on the first and the second picture, "mix" how far the second has come in:
+  // a strength under reduced motion, else how far from the middle it has spread, in bowls
+  // Reduced motion: past a third of the scroll the still swirl fades to the clear picture, past two thirds to the next one. A jump does not fade
+  const fades = [0, 0]; let place = -1, ticking = 0, lastT = null;
+  function fade(s) {
+    const want = [+(s > .33), +(s > .67 && AIM.next)], jump = place < 0 || Math.abs(s - place) > .3;
+    place = s;
+    if (jump) { fades[0] = want[0]; fades[1] = want[1]; }
+    if (ticking || (fades[0] === want[0] && fades[1] === want[1])) return;
+    ticking = requestAnimationFrame(t => {
+      const d = lastT === null ? .04 : Math.min(t - lastT, 50) / 400, i = want[1] || !fades[1] ? (fades[0] === want[0] ? 1 : 0) : 1; // one after the other
+      fades[i] = clamp(fades[i] + (want[i] ? d : -d));
+      ticking = 0; lastT = t; draw();
+      if (!ticking) lastT = null;
+    });
+  }
+  const leg = (s, a, b) => clamp((s - a) / (b - a));
+  function moment(s) {
+    if (calm.matches) return fades[1] ? { a: 0, b: 0, mix: soft(fades[1]), pair: 'fe', arrows: 0 } : { a: 1, b: 0, mix: soft(fades[0]), pair: 'ff', arrows: 1 - fades[0] };
+    const once = (1 - leg(s, 0, .55)) ** 1.6, two = s < .58 ? (1 - leg(s, 0, .46)) ** 1.6 : s < .77 ? soft(leg(s, .58, .77)) : 1 - soft(leg(s, .77, .97));
+    const a = once + (two - once) * now.next;
+    return { a, b: a, mix: leg(s, .67, .87) ** 1.6 * 3.6 * now.next, pair: 'fe', arrows: 1, grows: now.next && s > .58 && s < .77 };
+  }
+  let drawn = '', finer = 0, fine = false;
+  const reachOf = v => .98 + ((v.reach || full) - .98) * now.wide;
+  function draw() {
+    if (!views.length) return;
+    const s = stage.scrollTop / Math.max(1, stage.scrollHeight - stage.clientHeight), T = now.turn / 360 * TAU;
+    if (calm.matches) fade(s); else place = -1;
+    const m = moment(s), key = [m.a, m.mix, m.pair, m.grows, T, now.wide, now.near].join();
+    if (key === drawn) return;                                // clear is clear: nothing is drawn again
+    drawn = key;
+    for (const v of views) {
+      if (v.fit) v.bowl = v.fit(reachOf(v));
+      const near = calm.matches ? 1 : 1 - (1 - FAR) * now.near * m.a;
+      (gl ? chipView : flatView)(v, m, T, v.bowl * near, reachOf(v));
+      if (mode === 'inside') drawMarks(v, m, T, v.bowl * near, reachOf(v));
+    }
+    both.hidden = mode !== 'compare' || m.a * m.arrows > .004;
+    clearTimeout(finer);
+    if (!gl && !fine && m.a) finer = setTimeout(() => { drawn = ''; fine = true; draw(); fine = false; }, 160); // rings at rest: finer ones
+  }
+  function chipView(v, m, T, bowl, reach) {
+    if (gl.isContextLost()) return;
+    const x = Math.round(v.x * dpr), w = Math.round((v.x + v.w) * dpr) - x;
+    gl.viewport(0, 0, old.width, old.height); gl.scissor(x, 0, w, old.height);
+    gl.uniform2f(U.uMid, v.cx * dpr, old.height - v.cy * dpr); gl.uniform2f(U.uSize, pics.ex, pics.ey); gl.uniform2f(U.uTurn, T * m.a, T * m.b);
+    gl.uniform1f(U.uBowl, bowl * dpr); gl.uniform1f(U.uReach, reach); gl.uniform1f(U.uMix, m.mix); gl.uniform1i(U.uDrain, m.pair === 'fe' && !calm.matches ? 1 : 0);
+    gl.uniform1f(U.uDim, mode === 'inside' ? .56 : 1); gl.uniform1i(U.uWhole, v.whole ? 1 : 0); gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, m.pair === 'fe' ? 1 : 0);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  // Without the graphics chip: the same picture as thin rings, drawn from the outside in, each turned by its own angle
+  function flatView(v, m, T, bowl, reach) {
+    const g = flat, k = bowl * dpr / pics.unit, first = pics.full, second = m.pair === 'fe' ? pics.empty : pics.full, still = !m.a && !m.b, n = v.whole || still ? 0 : Math.round((70 + 8 * T * m.a) * (fine ? 3 : 1));
+    g.save(); g.beginPath(); g.rect(v.x * dpr, 0, v.w * dpr, old.height); g.clip();
+    for (let i = n; i >= 0; i--) {
+      const r = i === n ? 9 : (i + 1) / n * reach, part = v.whole ? 1 : n ? share((i + .5) / n) : 0;
+      g.save(); g.translate(v.cx * dpr, v.cy * dpr);
+      if (n) { const px = reach / n * bowl * dpr; g.beginPath(); g.arc(0, 0, r * bowl * dpr, 0, TAU); if (i > 2) g.arc(0, 0, (i - 1.5) * px, 0, TAU, true); g.clip(); } // a little wider than its step, so no gap shows
+      const come = m.pair === 'ff' || calm.matches ? m.mix : soft((m.mix - r) / m.mix / .24);
+      for (const [pic, turn, alpha] of [[first, m.a, 1], [second, m.b, come]]) {
+        if (!alpha || !pic) continue;
+        g.save(); g.globalAlpha = alpha; g.rotate(-T * turn * part); g.scale(k, k); g.drawImage(pic, -pic.width / 2, -pic.height / 2); g.restore();
+      }
+      g.restore();
+    }
+    if (mode === 'inside') { g.fillStyle = 'rgba(8,3,3,.44)'; g.fillRect(0, 0, old.width, old.height); }
+    g.restore();
+  }
+
+  // ── See inside: six rings (four in a small box) on the dimmed picture. On each a hollow dot where that part belongs, a dot where it is, an arrow between
+  const marks = $('#marks'), pen = marks.getContext('2d'), both = $('.both');
+  const SIX = [[.16, '#ffd36b'], [.39, '#ffc27a'], [.55, '#f7b7a0'], [.71, '#d3b2d4'], [.86, '#a2adf0'], [1, '#6ea8ff']], FOUR = [[.24, '#ffd36b'], [.5, '#f7b7a0'], [.75, '#bdb2e4'], [1, '#6ea8ff']];
+  const cap = { mid: $('.c-mid'), edge: $('.c-edge'), arrows: $('.c-arr'), title: $('.c-title'), from: $('.c-from'), to: $('.c-to') };
+  let graph = null, RINGS = SIX;
+  function placeInside(v, slim) {
+    const room = slim ? H * .6 : H; RINGS = slim || H < 340 ? FOUR : SIX;
+    v.cx = slim ? W * .5 : W * .335; v.cy = slim ? room * .5 : H * .5;
+    v.fit = reach => { const wide = clamp((reach - .98) / (full - .98)), px = room * (.46 + .28 * wide); return Math.min(px, (slim ? W * .5 : W * .66 - v.cx) - 24) / reach; };
+    v.low = Math.min(v.fit(full), v.fit(.98)); v.bowl = Math.max(v.fit(full), v.fit(.98));
+    graph = slim ? { x: 18, y: H * .6 + 4, w: W - 36, h: H * .4 - 40, top: 4 } : { x: W * .7, y: H * .27, w: W * .27, h: H * .5, top: 10 };
+    graph.edge = cap.edge.offsetWidth; // beside the last dot when there is room, else below it
+    graph.title = Math.min(graph.x - 10, W - 8 - cap.title.offsetWidth);
+  }
+  function drawMarks(v, m, T, bowl, reach) {
+    const g = pen, R = reach * bowl, turn = T * m.a, P = (r, a) => [v.cx + Math.cos(a) * r, v.cy + Math.sin(a) * r];
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.lineCap = g.lineJoin = 'round';
+    const stroke = (w, color, under = 'rgba(12,5,5,.75)') => { g.lineWidth = w + 2.5; g.strokeStyle = under; g.stroke(); g.lineWidth = w; g.strokeStyle = color; g.stroke(); };
+    const dot = (x, y, r, fill, edge) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = fill; g.fill(); g.lineWidth = 2; g.strokeStyle = edge; g.stroke(); };
+    RINGS.forEach(([t]) => { g.beginPath(); g.arc(v.cx, v.cy, t * R, 0, TAU); g.lineWidth = 1.2; g.strokeStyle = 'rgba(255,255,255,.34)'; g.stroke(); });
+    g.beginPath(); g.moveTo(v.cx, v.cy); g.lineTo(v.cx + R, v.cy); g.setLineDash([3, 5]); g.lineWidth = 1.4; g.strokeStyle = 'rgba(255,255,255,.7)'; g.stroke(); g.setLineDash([]);
+    if (graph.w < W / 2) { const a = Math.atan2(36 - v.cy, 90 - v.cx); g.beginPath(); g.moveTo(90, 36); g.lineTo(...P(RINGS[0][0] * R + 7, a)); stroke(1.3, 'rgba(255,255,255,.8)', 'rgba(12,5,5,.5)'); }
+    let longest = 0;
+    g.globalAlpha = m.arrows;
+    RINGS.forEach(([t, hue]) => {
+      const a = turn * share(t), r = t * R, len = a * r;
+      longest = Math.max(longest, len);
+      if (len > 13) {
+        g.beginPath(); for (let j = 0; j <= 60; j++) { const f = j / 60, b = a > 5.6 ? Math.sin(f * Math.PI) * 5 : 0; g.lineTo(...P(r + b, -a * (1 - f) - f * 9 / r)); }
+        const [x, y] = P(r, -9 / r), d = Math.PI / 2 - 9 / r; g.moveTo(x - Math.cos(d - .55) * 8, y - Math.sin(d - .55) * 8); g.lineTo(x, y); g.lineTo(x - Math.cos(d + .55) * 8, y - Math.sin(d + .55) * 8);
+        stroke(2.6, hue);
+      }
+    });
+    g.globalAlpha = 1;
+    const big = RINGS === SIX ? 5 : 4;
+    RINGS.forEach(([t, hue]) => { const a = turn * share(t) * (m.arrows > .5 ? 1 : 0), r = t * R; dot(...P(r, 0), big - .5, '#1a0a0a', '#fff'); dot(...P(r, -a), big, hue, '#1a0a0a'); });
+    // The same as a curve: left is the middle of the picture, right its corner; the higher, the further it is turned
+    const { x, y, w, h } = graph, most = Math.max(reach, full), up = p => h * p * T / (760 / 360 * TAU);
+    const curve = k => { g.beginPath(); for (let j = 0; j <= 60; j++) g.lineTo(x + w * j / 60, y + h - up(share(j / 60 * most / reach) * k)); };
+    g.fillStyle = 'rgba(12,6,7,.9)'; g.beginPath(); g.roundRect(x - 10, y - graph.top, w + 20, h + graph.top + 32, 10); g.fill();
+    curve(m.a * m.arrows); g.lineTo(x + w, y + h); g.lineTo(x, y + h); g.fillStyle = 'rgba(110,168,255,.26)'; g.fill();
+    curve(1); g.setLineDash([2, 5]); g.lineWidth = 1.4; g.strokeStyle = 'rgba(255,255,255,.55)'; g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.moveTo(x, y + h); g.lineTo(x + w, y + h); g.lineWidth = 1.4; g.strokeStyle = 'rgba(255,255,255,.6)'; g.stroke();
+    curve(m.a * m.arrows); g.lineWidth = 2.4; g.strokeStyle = '#6ea8ff'; g.stroke();
+    RINGS.forEach(([t, hue]) => dot(x + w * t * reach / most, y + h - up(share(t) * m.a * m.arrows), 4.5, hue, '#1a0a0a'));
+    label(v, m, R, longest > 13);
+  }
+  const say = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+  function label(v, m, R, arrows) {
+    const slim = graph.w > W / 2, on = m.a * m.arrows > .004, { x, y, w, h } = graph;
+    say(cap.mid, on ? 'Middle: turned most' : 'Middle: back in place'); say(cap.edge, 'Edge: not turned');
+    say(cap.arrows, !on ? (calm.matches ? 'Every dot is back in place' : slim ? 'All dots are back. Scroll up.' : 'All dots are back. Scroll up to see them turn') : !arrows && !m.grows ? 'Every dot is almost back' : calm.matches ? (slim ? 'Arrows lead to the right place' : 'Each arrow leads to where that part belongs') : m.grows ? (slim ? 'Arrows grow as it swirls away' : 'The arrows grow as it swirls away') : slim ? 'Arrows shrink as you scroll' : 'The arrows get shorter as you scroll');
+    const put = (el, px, py, ax = 0, ay = 0) => { el.style.transform = `translate(${px}px,${py}px) translate(${ax * 100}%,${ay * 100}%)`; };
+    if (slim) { put(cap.mid, x - 6, y + h + 8); put(cap.edge, x + w + 6, y + h + 8, -1); put(cap.arrows, x + w + 6, y, -1); }
+    else { put(cap.mid, 14, 14); v.cx + R + 12 + graph.edge < x - 14 ? put(cap.edge, v.cx + R + 12, v.cy, 0, -.5) : put(cap.edge, v.cx + R + 8, v.cy + 14, -1); put(cap.arrows, 14, H - 14, 0, -1); put(cap.title, graph.title, y - 18, 0, -1); put(cap.from, x - 4, y + h + 7); put(cap.to, x + w + 4, y + h + 7, -1); }
+  }
+
+  // ── Settings glide to their new place; everything else is drawn only when the scroll has moved
+  let gliding = 0;
+  function glide() {
+    cancelAnimationFrame(gliding);
+    if (AIM.next) need('empty');
+    const from = { ...now }, t0 = performance.now();
+    if (calm.matches) { Object.assign(now, AIM); return draw(); }
+    gliding = requestAnimationFrame(function step(t) {
+      const k = 1 - (1 - clamp((t - t0) / 520)) ** 3;
+      for (const n in AIM) now[n] = from[n] + (AIM[n] - from[n]) * k;
+      draw();
+      if (k < 1) gliding = requestAnimationFrame(step);
+    });
+  }
+  const NAMES = { normal: stage.getAttribute('aria-label'), inside: 'The swirled bowl of soup, dimmed, with six rings: on each, an arrow from where that part of the picture is now to where it belongs, long near the middle and gone at the edge',
+    compare: 'The bowl of soup twice: turned whole like a wheel, and swirled around its middle' };
+  document.addEventListener('hb:mode', e => { mode = e.detail.mode; stage.setAttribute('aria-label', NAMES[mode]); layout(); draw(); });
+  stage.addEventListener('scroll', draw, { passive: true });
+  document.addEventListener('click', e => { if (e.target.closest('#btn-top,#btn-scroll')) draw(); }); // a jump shows its place at once
+  function choices(id, pick) {
+    const buttons = document.querySelectorAll(id + ' button');
+    buttons.forEach(b => b.addEventListener('click', () => {
+      buttons.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+      pick(b.dataset.v); glide();
+    }));
+  }
+  choices('#turn-seg', v => { AIM.turn = +v; });
+  choices('#reach-seg', v => { AIM.wide = +v; });
+  choices('#next-seg', v => { AIM.next = +v; });
+  $('#near-tog').addEventListener('change', e => { AIM.near = +e.target.checked; glide(); });
+  old.addEventListener('webglcontextlost', e => { e.preventDefault(); gl = null; sets.forEach(p => { p.tex = {}; }); if (!flat) rings(); drawn = ''; draw(); });
+  old.addEventListener('webglcontextrestored', () => { start(); if (!gl) return; flat.canvas.remove(); flat = null; need('full'); if (pics.empty) need('empty'); drawn = ''; draw(); });
+  calm.addEventListener('change', draw);
+  new ResizeObserver(() => { layout(true); draw(); }).observe(scene);
+  document.fonts.ready.then(() => { layout(); draw(); });
+  layout(); draw();
+</script>
+</body>
+</html>

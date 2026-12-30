@@ -106,3 +106,4 @@ for (let r = 0; r < ROWS; r++) {
 - [Noise-Based Motion](../noise-based-motion/) — natural movement from noise instead of physics
 - [Canvas Particle Effect](../canvas-particle-effect/) — simpler physics for loose particles
 - [2D Physics](../physics-2d/) — solid balls that fall, bounce and pile up
+- [Elastic Line](../../04-micro-interactions/elastic-line/) — a single line that bends with the pointer and swings back

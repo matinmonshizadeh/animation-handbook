@@ -52,3 +52,4 @@ Zooming in starts near the photo's middle and ends closer on its point of intere
 - [Aurora / Northern Lights](../aurora/) — a calm loop made of CSS keyframes
 - [Infinite Zoom](../../06-3d-advanced/infinite-zoom/) — an endless dive into pictures inside pictures
 - [Zoom Into Image](../../01-scroll-based/zoom-into-image/) — a picture that opens up as you scroll
+- [Cinemagraph](../cinemagraph/) — the photo stays still and only one small thing in it moves

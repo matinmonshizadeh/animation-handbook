@@ -75,3 +75,4 @@ The keyboard drives the same `pull()`: with the button focused, a pretend pointe
 - [Button Press Scale](../button-press-scale/) — the small shrink it also does when pressed
 - [Hover State Animation](../hover-state/) — simpler ways to react to the pointer
 - [Cursor Follower](../cursor-follower/) — a shape that follows the pointer around
+- [Dock Zoom](../dock-zoom/) — a row of icons that swell as the pointer passes

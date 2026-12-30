@@ -37,6 +37,8 @@ WebGL, shaders, particles, 3D transforms, simulations, and other heavier effects
 | [Spiral Gallery](spiral-gallery/) | Pictures climb a spiral, like a winding staircase, as you scroll. Best for portfolios. |
 | [Fly-Through](fly-through/) | You fly forward past floating pictures as you scroll. Best for stories. |
 | [Floating Pictures](floating-pictures/) | Pictures hang in space and turn as you move your pointer. Best for hero sections. |
+| [Bubble Push](bubble-push/) | One bubble grows and pushes the others away. Best for picking topics. |
+| [Dot Globe](dot-globe/) | A globe made of dots turns, and you can spin it. Best for company pages. |
 
 ## Key concepts
 

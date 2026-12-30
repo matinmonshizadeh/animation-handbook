@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zoom Through a Letter: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="You fly through the hole in a letter into the next picture. Best for page intros. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/zoom-through-letter/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Zoom Through a Letter: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="You fly through the hole in a letter into the next picture. Best for page intros. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/zoom-through-letter/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Zoom Through a Letter: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="You fly through the hole in a letter into the next picture. Best for page intros. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Zoom Through a Letter", "name": "Zoom Through a Letter", "description": "You fly through the hole in a letter into the next picture. Best for page intros. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/01-scroll-based/zoom-through-letter/", "inLanguage": "en", "articleSection": "Scroll-Based", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Scroll-Based, Zoom Through a Letter"}</script>
+  <style>
+    :root{--ui-accent:#6ea8ff;--paper:#f5ecdb;--ink:#9c1237}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{position:relative;overflow-y:auto;scrollbar-width:none;container-type:size;background:#111821}
+    .stage::-webkit-scrollbar{display:none}
+    .track{height:400cqh}                                     /* the box stays in view for three boxes of scroll */
+    .pin{position:sticky;top:0;height:100cqh;overflow:hidden}
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    /* One view: the valley, its snow and its line. The sheet with the word is the canvas over all of it */
+    .view{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;container-type:size;transform-origin:0 0;background:#c3d6e6}
+    .pic{position:absolute;will-change:transform}
+    .pic svg{display:block;width:100%;height:100%}
+    #sheet{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    .line{position:absolute;left:clamp(16px,4.5cqw,46px);top:clamp(26px,9cqh,38px);max-width:min(17em,72cqw);color:#14304d;font-weight:800;font-size:clamp(17px,min(3.7cqw + 5px,15cqh),40px);line-height:1.08;letter-spacing:-.02em}
+    .line span{display:inline-block;opacity:0;white-space:pre}
+    /* Snow at three depths: each depth is one layer of repeating dots that slides down by exactly one tile, near ones faster */
+    .snow{position:absolute;inset:0;transition:opacity .5s}
+    .snow i{--t:220px;position:absolute;inset:calc(var(--t) * -1) -20px 0;background-size:var(--w) var(--t);animation:fall var(--d) linear infinite,sway calc(var(--d) * .37) ease-in-out infinite alternate;will-change:transform}
+    .snow i:nth-child(1){--w:210px;--d:19s;opacity:.85;background-image:radial-gradient(circle at 12% 20%,#fff 1.7px,transparent 2.5px),radial-gradient(circle at 44% 66%,#fff 1.9px,transparent 2.7px),radial-gradient(circle at 71% 11%,#fff 1.6px,transparent 2.4px),radial-gradient(circle at 88% 78%,#fff 1.8px,transparent 2.6px),radial-gradient(circle at 30% 91%,#fff 1.5px,transparent 2.3px),radial-gradient(circle at 58% 38%,#fff 1.7px,transparent 2.5px),radial-gradient(circle at 5% 55%,#fff 1.8px,transparent 2.6px),radial-gradient(circle at 79% 49%,#fff 1.6px,transparent 2.4px)}
+    .snow i:nth-child(2){--w:410px;--t:260px;--d:14s;opacity:.95;background-image:radial-gradient(circle at 12% 31%,#fff 2.8px,transparent 4.0px),radial-gradient(circle at 41% 74%,#fff 3.2px,transparent 4.4px),radial-gradient(circle at 57% 18%,#fff 2.6px,transparent 3.8px),radial-gradient(circle at 29% 8%,#fff 2.9px,transparent 4.1px),radial-gradient(circle at 5% 83%,#fff 3px,transparent 4.2px),radial-gradient(circle at 70% 52%,#fff 2.7px,transparent 3.9px),radial-gradient(circle at 88% 66%,#fff 2.8px,transparent 4.0px),radial-gradient(circle at 80% 9%,#fff 2.7px,transparent 3.9px),radial-gradient(circle at 47% 41%,#fff 2.9px,transparent 4.1px),radial-gradient(circle at 93% 33%,#fff 2.6px,transparent 3.8px)}
+    .snow i:nth-child(3){--w:690px;--t:340px;--d:11s;background-image:radial-gradient(circle at 19% 58%,#fff 4.2px,transparent 7.2px),radial-gradient(circle at 46% 21%,#fff 5px,transparent 8.0px),radial-gradient(circle at 63% 86%,#fff 4.4px,transparent 7.4px),radial-gradient(circle at 8% 12%,#fff 4.6px,transparent 7.6px),radial-gradient(circle at 83% 47%,#fff 4.1px,transparent 7.1px),radial-gradient(circle at 94% 9%,#fff 4.8px,transparent 7.8px),radial-gradient(circle at 35% 79%,#fff 4px,transparent 7.0px)}
+    .no-snow .snow{opacity:0}
+    @keyframes fall{to{transform:translateY(var(--t))}}
+    @keyframes sway{from{translate:-9px 0}to{translate:9px 0}}
+    /* See inside: the valley drawn smaller at the back, the sheet in front of it, both flat. Compare: the same view twice */
+    .cap,.cut,.first{display:none}
+    .cap{position:absolute;left:0;top:0;width:max-content;padding:4px 9px;border-radius:12px;background:rgba(11,13,18,.92);color:#f4f4f2;font:600 13px/1.25 var(--hb-font);pointer-events:none}
+    .cut{position:absolute;background:#111821}
+    .stage[data-hb-mode="inside"] .view{outline:2px solid rgba(244,244,242,.75);outline-offset:0}
+    .stage[data-hb-mode="inside"] .in,.stage[data-hb-mode="compare"] :is(.half,.cut,.first),.stage[data-hb-mode="compare"] .lost.on{display:block}
+    .stage[data-hb-mode="compare"] .line{top:max(var(--below,44px),min(15cqh,48px));left:clamp(12px,4.5cqw,46px)}
+    @media (max-width:600px){.cap{font-size:12px;padding:3px 7px}.stage[data-hb-mode="compare"] .line{text-shadow:0 0 5px #dbe7f1,0 0 5px #dbe7f1}}
+    @media (prefers-reduced-motion:reduce){.snow{transition:none}.snow i{animation:none}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="scroll" data-hb-autoplay data-hb-motion-note="The sheet fades out over the picture instead of growing">
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../scroll-tilt/" rel="prev" aria-label="Previous: Scroll Tilt"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Scroll Tilt</span></a><a href="../swirl-to-clear/" rel="next" aria-label="Next: Swirl to Clear"><span><span class="hb-dir">Next: </span>Swirl to Clear</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">01.31 · Scroll-Based</p>
+    <h1>Zoom Through a Letter</h1>
+    <p class="hb-lede">You fly through the hole in a letter into the next picture. Best for page intros.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Scroll it</h2><p>Scroll inside the box, or press Play and it scrolls for you.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage" tabindex="0" role="region" aria-label="The word snow on a paper sheet; as you scroll you fly through the hole in its O into a winter valley">
+      <div class="track" id="track">
+        <div class="pin" id="pin">
+          <p class="sr">Snow</p>
+          <div class="view" id="view">
+            <div class="pic"><svg viewBox="0 -200 1600 1240" role="img" aria-label="A winter valley: a skater on a frozen lake, snowy pines and a red sled on the shore">
+<defs>
+<linearGradient id="zl-sky" gradientUnits="userSpaceOnUse" x1="0" y1="-200" x2="0" y2="420"><stop offset="0" stop-color="#84abce"/><stop offset=".32" stop-color="#93b7d6"/><stop offset=".7" stop-color="#cfdfe9"/><stop offset="1" stop-color="#f8e6cf"/></linearGradient>
+<radialGradient id="zl-sun"><stop offset="0" stop-color="#fff3d2" stop-opacity=".95"/><stop offset=".3" stop-color="#ffeccb" stop-opacity=".5"/><stop offset="1" stop-color="#ffeccb" stop-opacity="0"/></radialGradient>
+<linearGradient id="zl-ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9e4e6"/><stop offset=".45" stop-color="#a9c8dc"/><stop offset="1" stop-color="#7fa9c8"/></linearGradient>
+<linearGradient id="zl-bank" gradientUnits="userSpaceOnUse" x1="0" y1="414" x2="0" y2="800"><stop offset="0" stop-color="#fbfdff"/><stop offset=".5" stop-color="#e3edf6"/><stop offset="1" stop-color="#b3cae0"/></linearGradient>
+<linearGradient id="zl-far" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf0f5"/><stop offset="1" stop-color="#a9c1d9"/></linearGradient>
+<linearGradient id="zl-near" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfbf6"/><stop offset=".6" stop-color="#dbe7f1"/><stop offset="1" stop-color="#b2c9e0"/></linearGradient>
+<g id="zl-pineA"><path fill="#4b3a3a" d="M-8 0V-40H8V0Z"/><path fill="#1f474b" d="M0 -114Q33 -52 92 -10Q75 1 61 -16Q45 -3 31 -19Q16 -9 0 -20Q-18 -4 -31 -19Q-47 -5 -61 -16Q-74 1 -92 -10Q-33 -52 0 -114Z"/><path fill="#356a66" d="M4 -84Q33 -45 88 -10Q66 -1 37 -12Z"/><path fill="#b7cde2" d="M0 -118Q31 -58 83 -21Q71 -17 55 -33Q42 -24 28 -36Q15 -22 0 -37Q-14 -22 -28 -36Q-40 -24 -55 -33Q-67 -17 -83 -27Q-31 -58 0 -118Z"/><path fill="#fbfdff" d="M0 -118Q31 -58 83 -21Q66 -17 52 -28Q33 -18 18 -30Q2 -23 -17 -33Q-2 -67 0 -118Z"/><path fill="#1f474b" d="M0 -152Q28 -93 77 -54Q61 -46 46 -60Q33 -48 15 -63Q1 -47 -15 -63Q-30 -45 -46 -60Q-62 -41 -77 -54Q-28 -93 0 -152Z"/><path fill="#356a66" d="M4 -122Q28 -87 73 -54Q56 -45 31 -56Z"/><path fill="#b7cde2" d="M0 -156Q26 -99 70 -65Q55 -58 42 -77Q30 -68 14 -80Q-2 -69 -14 -80Q-25 -66 -42 -77Q-55 -62 -70 -71Q-26 -99 0 -156Z"/><path fill="#fbfdff" d="M0 -156Q26 -99 70 -65Q56 -61 43 -72Q28 -62 15 -74Q2 -67 -14 -77Q-2 -108 0 -156Z"/><path fill="#1f474b" d="M0 -188Q23 -132 63 -95Q50 -85 38 -101Q24 -88 13 -104Q1 -88 -13 -104Q-24 -86 -38 -101Q-48 -81 -63 -95Q-23 -132 0 -188Z"/><path fill="#356a66" d="M4 -158Q23 -126 59 -95Q45 -86 25 -97Z"/><path fill="#b7cde2" d="M0 -192Q21 -138 56 -106Q46 -104 34 -118Q25 -104 11 -121Q2 -108 -11 -121Q-21 -109 -34 -118Q-43 -102 -56 -112Q-21 -138 0 -192Z"/><path fill="#fbfdff" d="M0 -192Q21 -138 56 -106Q45 -102 35 -113Q23 -103 13 -115Q1 -108 -11 -118Q-1 -146 0 -192Z"/><path fill="#1f474b" d="M0 -223Q17 -170 48 -135Q35 -128 24 -142Q14 -127 0 -145Q-14 -128 -24 -142Q-36 -127 -48 -135Q-17 -170 0 -223Z"/><path fill="#356a66" d="M4 -193Q17 -165 44 -135Q34 -126 19 -137Z"/><path fill="#b7cde2" d="M0 -227Q16 -176 43 -146Q31 -141 22 -159Q13 -151 0 -162Q-10 -151 -22 -159Q-31 -144 -43 -152Q-16 -176 0 -227Z"/><path fill="#fbfdff" d="M0 -227Q16 -176 43 -146Q34 -142 27 -153Q17 -143 10 -155Q1 -148 -9 -158Q-1 -184 0 -227Z"/><path fill="#1f474b" d="M0 -258Q12 -208 33 -175Q27 -162 17 -182Q8 -167 0 -185Q-9 -173 -17 -182Q-24 -168 -33 -175Q-12 -208 0 -258Z"/><path fill="#356a66" d="M4 -228Q12 -203 29 -175Q24 -166 13 -177Z"/><path fill="#b7cde2" d="M0 -262Q11 -213 30 -186Q21 -183 15 -199Q8 -190 0 -202Q-10 -186 -15 -199Q-23 -180 -30 -192Q-11 -213 0 -262Z"/><path fill="#fbfdff" d="M0 -262Q11 -213 30 -186Q24 -182 19 -193Q12 -183 7 -195Q1 -188 -6 -198Q-1 -220 0 -262Z"/><path fill="#1f474b" d="M0 -300Q11 -257 18 -214Q15 -206 6 -223Q-0 -209 -6 -223Q-11 -204 -18 -214Q-11 -257 0 -300Z"/><path fill="#356a66" d="M4 -270Q7 -243 14 -214Q13 -205 7 -216Z"/><path fill="#b7cde2" d="M0 -304Q11 -262 17 -225Q11 -222 6 -240Q3 -227 -6 -240Q-11 -222 -17 -231Q-11 -262 0 -304Z"/><path fill="#fbfdff" d="M0 -304Q11 -262 17 -225Q13 -221 10 -232Q7 -222 4 -234Q0 -227 -3 -237Q-0 -261 0 -304Z"/></g><g id="zl-pineB"><path fill="#4b3a3a" d="M-8 0V-40H8V0Z"/><path fill="#1f474b" d="M0 -114Q30 -52 84 -10Q70 1 56 -16Q45 -4 28 -19Q14 -5 0 -20Q-16 -6 -28 -19Q-41 -2 -56 -16Q-72 -0 -84 -10Q-30 -52 0 -114Z"/><path fill="#356a66" d="M4 -84Q30 -45 80 -10Q60 -1 34 -12Z"/><path fill="#b7cde2" d="M0 -118Q29 -58 76 -21Q61 -15 50 -33Q39 -24 25 -36Q15 -21 0 -37Q-12 -23 -25 -36Q-40 -25 -50 -33Q-63 -20 -76 -27Q-29 -58 0 -118Z"/><path fill="#fbfdff" d="M0 -118Q29 -58 76 -21Q60 -17 47 -28Q30 -18 17 -30Q2 -23 -15 -33Q-2 -67 0 -118Z"/><path fill="#1f474b" d="M0 -146Q24 -87 67 -48Q52 -39 40 -54Q24 -43 13 -58Q-0 -42 -13 -58Q-27 -41 -40 -54Q-54 -37 -67 -48Q-24 -87 0 -146Z"/><path fill="#356a66" d="M4 -116Q24 -81 63 -48Q48 -39 27 -50Z"/><path fill="#b7cde2" d="M0 -150Q23 -93 60 -59Q48 -57 36 -71Q27 -57 12 -75Q2 -61 -12 -75Q-25 -62 -36 -71Q-50 -58 -60 -65Q-23 -93 0 -150Z"/><path fill="#fbfdff" d="M0 -150Q23 -93 60 -59Q48 -55 38 -66Q24 -56 13 -68Q1 -61 -12 -71Q-1 -102 0 -150Z"/><path fill="#1f474b" d="M0 -175Q18 -120 50 -84Q39 -75 25 -92Q15 -80 0 -94Q-10 -77 -25 -92Q-41 -76 -50 -84Q-18 -120 0 -175Z"/><path fill="#356a66" d="M4 -145Q18 -115 46 -84Q36 -75 20 -86Z"/><path fill="#b7cde2" d="M0 -179Q17 -126 45 -95Q36 -92 23 -109Q14 -98 0 -111Q-14 -96 -23 -109Q-32 -94 -45 -101Q-17 -126 0 -179Z"/><path fill="#fbfdff" d="M0 -179Q17 -126 45 -95Q36 -91 28 -102Q18 -92 10 -104Q1 -97 -9 -107Q-1 -134 0 -179Z"/><path fill="#1f474b" d="M0 -204Q12 -153 34 -119Q23 -110 17 -127Q11 -113 0 -129Q-11 -116 -17 -127Q-28 -112 -34 -119Q-12 -153 0 -204Z"/><path fill="#356a66" d="M4 -174Q12 -148 30 -119Q24 -110 13 -121Z"/><path fill="#b7cde2" d="M0 -208Q11 -158 30 -130Q24 -129 15 -144Q8 -133 0 -146Q-9 -131 -15 -144Q-25 -127 -30 -136Q-11 -158 0 -208Z"/><path fill="#fbfdff" d="M0 -208Q11 -158 30 -130Q24 -126 19 -137Q12 -127 7 -139Q1 -132 -6 -142Q-1 -166 0 -208Z"/><path fill="#1f474b" d="M0 -240Q10 -197 17 -154Q9 -145 6 -163Q-2 -151 -6 -163Q-8 -143 -17 -154Q-10 -197 0 -240Z"/><path fill="#356a66" d="M4 -210Q6 -183 13 -154Q12 -145 7 -156Z"/><path fill="#b7cde2" d="M0 -244Q10 -202 15 -165Q9 -161 5 -180Q-2 -168 -5 -180Q-8 -162 -15 -171Q-10 -202 0 -244Z"/><path fill="#fbfdff" d="M0 -244Q10 -202 15 -165Q12 -161 9 -172Q6 -162 3 -174Q0 -167 -3 -177Q-0 -201 0 -244Z"/></g></defs>
+<!-- The sky -->
+<g><rect y="-200" width="1600" height="620" fill="url(#zl-sky)"/><circle cx="1196" cy="212" r="190" fill="url(#zl-sun)"/><circle cx="1196" cy="212" r="33" fill="#fffaf0"/>
+<path fill="#fff" opacity=".5" d="M120 150Q190 118 260 142Q330 112 410 146Q470 142 500 160Q300 172 120 150ZM1330 118Q1400 96 1460 116Q1510 104 1560 124Q1450 138 1330 118Z"/></g>
+<!-- Hills -->
+<g><path fill="url(#zl-far)" d="M0 292Q90 236 170 224Q220 218 268 246Q340 288 392 262Q470 206 552 214Q640 226 700 268Q760 300 830 270Q900 238 968 246Q1040 256 1110 290Q1200 322 1290 278Q1380 226 1460 232Q1540 240 1600 268V360H0Z"/>
+<path fill="#f4f7fa" d="M552 214Q640 226 700 268Q724 281 748 285Q690 288 640 262Q600 238 552 214ZM170 224Q220 218 268 246Q300 265 330 271Q270 276 230 250Q205 234 170 224ZM968 246Q1040 256 1110 290Q1140 301 1165 304Q1100 312 1050 286Q1010 262 968 246ZM1460 232Q1540 240 1600 268V290Q1550 280 1520 262Q1490 244 1460 232Z"/>
+<path fill="#8fb0c9" opacity=".35" d="M0 312Q160 280 300 296T640 322T1000 310T1330 300T1600 296V340H0Z"/><path fill="url(#zl-near)" d="M0 330Q130 278 260 292Q400 306 520 326Q640 344 760 326Q900 300 1040 318Q1180 336 1300 312Q1440 284 1600 306V400H0Z"/></g>
+<!-- Woods on the far shore -->
+<g><path fill="#6f93a8" d="M-24 337Q-14 313 -10 292Q-6 313 4 337ZM-0 339Q10 311 15 288Q20 311 30 339ZM29 340Q40 313 44 291Q49 313 59 340ZM65 342Q71 328 73 317Q75 328 80 342ZM75 342Q87 311 92 286Q97 311 109 342ZM99 343Q110 313 115 288Q120 313 132 343ZM115 343Q124 321 127 303Q131 321 139 343ZM129 343Q138 320 142 301Q146 320 155 343ZM156 343Q161 329 163 318Q165 329 171 343ZM167 343Q174 324 177 309Q180 324 187 343ZM191 342Q201 314 206 292Q210 314 221 342ZM203 341Q214 313 219 290Q223 313 234 341ZM218 341Q227 316 231 296Q235 316 245 341ZM236 340Q241 327 243 316Q246 327 251 340ZM262 339Q268 322 271 308Q274 322 280 339ZM268 338Q280 306 285 280Q290 306 302 338ZM303 336Q310 318 313 303Q316 318 323 336ZM330 335Q339 312 342 293Q346 312 355 335ZM357 334Q363 317 366 303Q369 317 375 334ZM381 333Q391 307 395 286Q400 307 409 333ZM409 333Q420 303 425 279Q430 303 441 333ZM430 333Q437 313 441 297Q444 313 452 333ZM445 333Q451 317 454 304Q456 317 462 333ZM454 333Q461 315 465 299Q468 315 475 333ZM479 334Q484 321 487 310Q489 321 494 334ZM500 335Q507 316 510 300Q513 316 521 335ZM511 336Q522 307 526 284Q531 307 542 336ZM535 337Q543 318 546 302Q549 318 556 337Z"/><path fill="#e6eef5" d="M-10 292Q-6 313 -0 328Q-6 328 -9 318Q-11 319 -15 313ZM15 288Q20 311 26 329Q20 328 17 317Q13 318 10 311ZM44 291Q49 313 55 331Q49 330 46 320Q43 321 39 313ZM73 317Q75 328 78 337Q75 336 74 331Q72 332 70 328ZM92 286Q97 311 104 331Q97 330 94 319Q91 320 86 311ZM115 288Q120 313 127 332Q120 331 117 320Q114 321 110 313ZM127 303Q131 321 136 335Q131 334 128 326Q126 327 123 321ZM142 301Q146 320 151 335Q146 334 143 325Q141 326 137 320ZM163 318Q165 329 169 338Q165 337 164 333Q163 333 161 329ZM177 309Q180 324 185 336Q180 335 178 329Q176 329 174 324ZM206 292Q210 314 217 332Q210 331 207 321Q204 322 201 314ZM219 290Q223 313 230 331Q223 330 220 320Q217 321 214 313ZM231 296Q235 316 241 332Q235 331 233 322Q230 323 227 316ZM243 316Q246 327 249 335Q246 335 244 330Q243 330 241 327ZM271 308Q274 322 278 332Q274 332 272 326Q270 326 268 322ZM285 280Q290 306 297 326Q290 325 287 314Q283 315 279 306ZM313 303Q316 318 320 330Q316 329 314 322Q312 323 309 318ZM342 293Q346 312 352 326Q346 326 344 317Q341 318 338 312ZM366 303Q369 317 373 328Q369 327 367 321Q365 322 363 317ZM395 286Q400 307 405 324Q400 323 397 313Q394 314 390 307ZM425 279Q430 303 437 322Q430 321 427 310Q423 311 419 303ZM441 297Q444 313 449 326Q444 325 442 318Q440 319 437 313ZM454 304Q456 317 460 327Q456 327 455 321Q453 322 451 317ZM465 299Q468 315 472 327Q468 326 466 319Q463 320 461 315ZM487 310Q489 321 492 329Q489 329 487 324Q486 325 484 321ZM510 300Q513 316 518 328Q513 327 511 320Q509 321 507 316ZM526 284Q531 307 537 326Q531 324 528 314Q525 315 521 307ZM546 302Q549 318 553 330Q549 329 547 322Q545 323 542 318Z"/><path fill="#6f93a8" d="M1080 341Q1087 322 1090 306Q1093 322 1100 341ZM1109 339Q1115 322 1118 308Q1121 322 1127 339ZM1132 337Q1138 321 1141 308Q1144 321 1150 337ZM1136 336Q1149 301 1155 272Q1161 301 1174 336ZM1153 336Q1164 308 1168 285Q1173 308 1183 336ZM1173 335Q1182 312 1186 292Q1190 312 1199 335ZM1195 335Q1202 317 1205 302Q1208 317 1215 335ZM1222 335Q1228 319 1230 306Q1233 319 1239 335ZM1236 336Q1242 321 1244 309Q1246 321 1252 336ZM1246 336Q1255 313 1258 295Q1262 313 1271 336ZM1273 338Q1282 315 1285 297Q1289 315 1297 338ZM1286 338Q1293 319 1296 303Q1300 319 1307 338ZM1317 340Q1322 325 1325 312Q1328 325 1334 340ZM1334 342Q1343 320 1346 302Q1350 320 1358 342ZM1357 343Q1365 322 1368 304Q1372 322 1380 343ZM1378 344Q1387 320 1391 299Q1395 320 1405 344ZM1395 345Q1408 312 1413 285Q1418 312 1431 345ZM1424 345Q1431 328 1433 314Q1436 328 1443 345ZM1425 345Q1438 311 1444 283Q1449 311 1462 345ZM1452 344Q1459 326 1462 311Q1465 326 1472 344ZM1476 343Q1486 317 1490 295Q1494 317 1505 343ZM1496 342Q1508 309 1514 282Q1519 309 1531 342ZM1516 341Q1525 319 1528 301Q1532 319 1540 341ZM1545 339Q1552 322 1555 308Q1557 322 1564 339ZM1570 337Q1576 321 1579 308Q1581 321 1588 337ZM1586 336Q1597 307 1601 283Q1606 307 1617 336Z"/><path fill="#eef3f7" d="M1090 306Q1093 322 1097 334Q1093 333 1091 326Q1089 327 1086 322ZM1118 308Q1121 322 1125 333Q1121 332 1119 326Q1117 326 1115 322ZM1141 308Q1144 321 1147 331Q1144 331 1142 325Q1140 326 1138 321ZM1155 272Q1161 301 1169 324Q1161 322 1157 310Q1153 311 1148 301ZM1168 285Q1173 308 1179 326Q1173 325 1170 315Q1167 316 1163 308ZM1186 292Q1190 312 1195 327Q1190 326 1187 317Q1185 318 1182 312ZM1205 302Q1208 317 1212 328Q1208 328 1206 321Q1204 322 1202 317ZM1230 306Q1233 319 1237 329Q1233 329 1231 323Q1230 323 1227 319ZM1244 309Q1246 321 1250 330Q1246 330 1245 324Q1243 325 1241 321ZM1258 295Q1262 313 1267 328Q1262 327 1260 319Q1257 320 1254 313ZM1285 297Q1289 315 1294 330Q1289 329 1286 321Q1284 321 1281 315ZM1296 303Q1300 319 1304 331Q1300 331 1297 323Q1295 324 1293 319ZM1325 312Q1328 325 1331 335Q1328 334 1326 328Q1324 329 1322 325ZM1346 302Q1350 320 1355 334Q1350 333 1348 325Q1345 326 1342 320ZM1368 304Q1372 322 1377 335Q1372 335 1370 327Q1367 328 1364 322ZM1391 299Q1395 320 1401 335Q1395 334 1392 325Q1390 326 1387 320ZM1413 285Q1418 312 1426 333Q1418 332 1415 320Q1411 321 1407 312ZM1433 314Q1436 328 1440 339Q1436 338 1434 332Q1433 332 1430 328ZM1444 283Q1449 311 1457 333Q1449 331 1446 319Q1442 320 1437 311ZM1462 311Q1465 326 1470 338Q1465 337 1463 330Q1461 331 1459 326ZM1490 295Q1494 317 1501 334Q1494 333 1492 323Q1489 324 1485 317ZM1514 282Q1519 309 1526 330Q1519 329 1515 317Q1512 318 1508 309ZM1528 301Q1532 319 1537 333Q1532 332 1529 324Q1527 325 1524 319ZM1555 308Q1557 322 1561 333Q1557 332 1556 326Q1554 326 1551 322ZM1579 308Q1581 321 1585 331Q1581 331 1580 325Q1578 325 1576 321ZM1601 283Q1606 307 1613 326Q1606 325 1603 314Q1600 315 1596 307Z"/><path fill="#8aa9bc" d="M591 344Q597 328 600 315Q603 328 609 344ZM622 344Q625 336 626 329Q628 336 631 344ZM628 344Q634 329 636 317Q639 329 645 344ZM651 344Q656 330 659 319Q661 330 666 344ZM666 344Q671 331 673 320Q675 331 680 344ZM686 344Q691 331 693 321Q695 331 700 344ZM698 344Q702 333 704 323Q706 333 710 344ZM712 344Q718 330 720 318Q722 330 728 344ZM738 344Q744 328 747 315Q750 328 756 344ZM759 344Q764 332 766 323Q768 332 772 344ZM775 344Q778 336 779 329Q781 336 784 344ZM782 344Q786 332 788 323Q790 332 795 344ZM797 344Q801 333 803 324Q805 333 809 344ZM821 344Q826 332 828 322Q830 332 835 344ZM842 344Q845 334 847 326Q849 334 852 344ZM850 344Q854 333 856 325Q858 333 862 344Z"/><path fill="#eef3f7" d="M600 315Q603 328 606 338Q603 338 601 332Q599 332 597 328ZM626 329Q628 336 629 341Q628 341 627 338Q626 338 625 336ZM636 317Q639 329 642 339Q639 338 637 333Q635 333 634 329ZM659 319Q661 330 664 339Q661 339 659 334Q658 334 656 330ZM673 320Q675 331 678 339Q675 339 674 334Q672 335 670 331ZM693 321Q695 331 698 339Q695 339 693 334Q692 335 690 331ZM704 323Q706 333 709 340Q706 339 705 335Q704 336 702 333ZM720 318Q722 330 726 339Q722 338 721 333Q719 334 717 330ZM747 315Q750 328 753 338Q750 338 748 332Q746 332 744 328ZM766 323Q768 332 770 340Q768 339 766 335Q765 336 764 332ZM779 329Q781 336 782 341Q781 341 780 338Q779 338 778 336ZM788 323Q790 332 793 340Q790 339 789 335Q788 335 786 332ZM803 324Q805 333 807 340Q805 340 803 336Q802 336 801 333ZM828 322Q830 332 833 340Q830 339 829 335Q827 335 826 332ZM847 326Q849 334 851 340Q849 340 847 337Q846 337 845 334ZM856 325Q858 333 860 340Q858 340 856 336Q855 336 854 333Z"/></g>
+<!-- The lake -->
+<g><path fill="#c3d6e6" d="M0 352Q300 334 620 346Q900 354 1160 344Q1400 336 1600 350V620H0Z"/><path fill="#edf3f9" d="M0 372Q160 356 300 372Q250 400 262 470Q300 540 420 580L0 600ZM1600 372Q1500 356 1400 372Q1480 400 1470 470Q1430 540 1330 570L1600 600Z"/>
+<path fill="url(#zl-ice)" d="M250 420Q262 372 480 360Q800 346 1100 356Q1400 364 1452 404Q1500 470 1380 530Q1200 596 860 604Q480 606 330 530Q240 480 250 420Z"/>
+<path fill="none" stroke="#fdfeff" stroke-width="7" stroke-linecap="round" d="M300 396Q360 366 480 361Q800 346 1100 356Q1340 362 1424 392"/>
+<path fill="#fff4da" opacity=".6" d="M1130 366Q1200 360 1268 367Q1236 376 1250 388Q1222 398 1240 412Q1212 424 1222 442Q1196 456 1184 440Q1194 424 1166 412Q1182 398 1150 388Q1162 376 1130 366Z"/>
+<path fill="#fff" opacity=".34" d="M420 398Q560 380 700 392Q600 408 420 398ZM1004 556Q1120 520 1290 508Q1220 552 1004 556ZM420 500Q540 546 740 560Q580 578 420 500Z"/>
+<path fill="none" stroke="#e8f3fa" stroke-width="2" opacity=".75" d="M356 452L430 470L462 500M430 470L520 462M1296 446L1370 462L1398 494M1370 462L1424 450M1060 404L1116 412L1140 400"/></g>
+<!-- Pines on the far shore -->
+<g><ellipse cx="1277" cy="394" rx="37" ry="5" fill="#7fa2c4" opacity=".4"/><ellipse cx="1323" cy="406" rx="46" ry="6" fill="#7fa2c4" opacity=".4"/><ellipse cx="272" cy="426" rx="44" ry="6" fill="#7fa2c4" opacity=".4"/><ellipse cx="206" cy="448" rx="55" ry="7" fill="#7fa2c4" opacity=".4"/><use href="#zl-pineB" transform="translate(1300 392) scale(0.42)"/><use href="#zl-pineA" transform="translate(1352 404) scale(0.52)"/><use href="#zl-pineB" transform="translate(300 424) scale(0.5)"/><use href="#zl-pineA" transform="translate(240 446) scale(0.62)"/></g>
+<!-- The skater and the track -->
+<g><path fill="none" stroke="#6f9cbd" stroke-width="7" stroke-linecap="round" opacity=".45" d="M560 578Q470 520 560 466Q680 410 830 420Q980 434 960 486Q930 540 780 534Q640 524 660 482Q690 446 800 452Q850 455 906 460" transform="translate(-1 3)"/><path fill="none" stroke="#fbfeff" stroke-width="4.5" stroke-linecap="round" d="M560 578Q470 520 560 466Q680 410 830 420Q980 434 960 486Q930 540 780 534Q640 524 660 482Q690 446 800 452Q850 455 906 460"/><g class="skater" transform="translate(912 458)"><path fill="#5d8bae" opacity=".4" d="M-34 6Q0 0 44 5Q60 9 40 13Q0 18 -30 13Q-46 10 -34 6Z"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="#1b2d49" stroke-width="11" d="M-3 -52L-24 -39L-49 -43"/><path stroke="#5a3a2c" stroke-width="10" d="M-47 -44L-56 -47"/><path stroke="#eef6fb" stroke-width="3" d="M-60 -54L-63 -37"/>
+<path stroke="#c98a1c" stroke-width="9" d="M6 -80L-14 -72L-30 -80"/>
+<path stroke="#26406a" stroke-width="12" d="M0 -52L9 -29L2 -9"/><path stroke="#6d4736" stroke-width="10" d="M2 -9L7 -5"/><path stroke="#eef6fb" stroke-width="3" d="M-8 2H17Q21 1 21 -2"/></g>
+<path fill="#e2a32c" d="M-15 -50Q-10 -76 6 -88Q18 -92 22 -82Q22 -62 13 -44Q-2 -40 -15 -50Z"/><path fill="#f3c25a" d="M13 -89Q22 -90 22 -80Q22 -62 13 -44L6 -43Q17 -64 13 -89Z"/>
+<path fill="none" stroke="#e2a32c" stroke-width="9" stroke-linecap="round" d="M15 -80L33 -70L49 -77"/><circle cx="51" cy="-78" r="5.5" fill="#a3163b"/><circle cx="-32" cy="-81" r="5.5" fill="#a3163b"/>
+<circle cx="22" cy="-100" r="10.5" fill="#f4c6a4"/><path fill="#5a3526" d="M12 -98Q8 -92 12 -88Q18 -90 17 -99Z"/><path fill="#a3163b" d="M10 -100Q10 -116 23 -115Q34 -113 33 -103Q22 -107 10 -100Z"/><circle cx="19" cy="-118" r="4.5" fill="#fbeedd"/>
+<path fill="#c21f48" d="M10 -91Q18 -84 29 -89Q30 -83 24 -80Q12 -78 6 -84Q-8 -92 -20 -86Q-32 -80 -46 -90Q-38 -96 -28 -96Q-20 -96 -12 -98Q0 -100 10 -91Z"/><path fill="#8e1233" d="M6 -84Q-8 -92 -20 -86Q-32 -80 -46 -90Q-34 -88 -24 -92Q-8 -98 6 -84Z"/></g></g>
+<!-- The near shore -->
+<g><path fill="url(#zl-bank)" d="M0 470Q120 452 214 492Q300 540 430 566Q640 604 860 594Q1090 588 1240 548Q1400 500 1470 440Q1540 410 1600 414V1040H0Z"/>
+<path fill="#c2d5e7" opacity=".75" d="M0 560Q160 548 330 604Q560 676 820 668Q620 706 380 676Q160 648 0 662ZM1600 520Q1480 548 1380 604Q1230 672 1060 690Q1300 704 1440 650Q1540 610 1600 612Z"/>
+<path fill="#fff" d="M330 604Q560 676 820 668Q1000 664 1150 628Q1010 650 840 650Q570 652 330 604Z"/><path fill="#e4edf6" d="M0 812Q220 742 520 806Q860 872 1180 812Q1420 770 1600 806V1040H0Z"/><path fill="#cfdeec" d="M0 900Q300 846 640 906Q1010 968 1600 886V1040H0Z"/><g class="prints" fill="#9db9d3"><ellipse cx="706" cy="650" rx="7" ry="3.4" transform="rotate(-16 706 650)"/><ellipse cx="722" cy="636" rx="7" ry="3.4" transform="rotate(-30 722 636)"/><ellipse cx="744" cy="634" rx="7" ry="3.4" transform="rotate(-30 744 634)"/><ellipse cx="754" cy="618" rx="7" ry="3.4" transform="rotate(-34 754 618)"/><ellipse cx="776" cy="616" rx="7" ry="3.4" transform="rotate(-30 776 616)"/><ellipse cx="784" cy="602" rx="7" ry="3.4" transform="rotate(-30 784 602)"/></g><g class="ruts" fill="none"><path stroke="#9db9d3" stroke-width="5" d="M612 658Q480 690 380 800Q300 890 262 1090M640 664Q520 700 440 800Q362 896 330 1090"/><path stroke="#fff" stroke-width="2" d="M615 662Q485 694 386 800Q306 890 268 1090M643 668Q524 704 446 800Q368 896 336 1090"/></g></g>
+<!-- Sled, boots and robin -->
+<g><g class="sled" transform="translate(618 640)"><path fill="#86a8c7" opacity=".55" d="M-64 18Q0 8 84 18Q60 30 -20 28Q-60 27 -64 18Z"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="#7a1027" stroke-width="5" d="M-58 6H52Q78 4 74 -22Q68 -36 56 -28"/><path stroke="#7a1027" stroke-width="5" d="M-38 6V-14M26 6V-14"/>
+<path stroke="#d8293f" stroke-width="6" d="M-66 18H50Q86 16 82 -18Q76 -38 60 -28"/><path stroke="#d8293f" stroke-width="6" d="M-44 18L-40 -12M32 18L28 -12"/></g>
+<path fill="#e8394c" d="M-62 -20L52 -20Q64 -22 66 -28L72 -22Q70 -10 56 -9H-62Z"/><path fill="#f7656f" d="M-62 -20H52Q64 -22 66 -28L69 -25Q66 -16 54 -15H-62Z"/><path stroke="#a5162f" stroke-width="2" d="M-30 -20V-9M4 -20V-9M36 -20V-9"/>
+<path fill="#23618a" d="M-48 -20Q-52 -46 -26 -44Q-4 -46 -4 -20Z"/><path fill="#f3e3c0" d="M-41 -20Q-44 -45 -34 -44Q-30 -30 -32 -20ZM-22 -20Q-22 -34 -25 -44L-17 -43Q-13 -32 -13 -20Z"/><path fill="#17486a" d="M-9 -20Q-9 -36 -16 -43Q-4 -42 -4 -20Z"/>
+<rect x="6" y="-48" width="15" height="28" rx="4" fill="#2f6f5e"/><rect x="15" y="-48" width="6" height="28" rx="3" fill="#4f9a80"/><rect x="7" y="-55" width="13" height="9" rx="3" fill="#e9eef2"/>
+<path fill="none" stroke="#8a6234" stroke-width="3" stroke-linecap="round" d="M78 -16Q98 10 128 6Q156 0 150 20Q140 30 126 22"/></g><g class="boots"><g transform="translate(828 622)"><path fill="#86a8c7" opacity=".5" d="M-22 6Q6 0 34 7Q10 14 -22 6Z"/><path fill="#6d4736" d="M-14 -24H0V-6Q12 -4 12 4H-14Z"/><path fill="#8a5c45" d="M6 -20H20V-3Q32 -1 32 7H6Z"/><path fill="#f3e3c0" d="M-16 -28H2V-22H-16ZM4 -24H22V-18H4Z"/></g><g transform="translate(838 580)"><path stroke="#4b3a3a" stroke-width="2" d="M-2 8V14M4 8V14"/><path fill="#51606d" d="M-10 -10Q-4 -18 4 -14Q16 -10 15 2Q24 8 28 14Q14 12 6 10Q-8 10 -11 -2Z"/><path fill="#e9604c" d="M-11 -7Q-2 -8 1 2Q0 9 -4 9Q-13 4 -11 -7Z"/><path fill="#1c2732" d="M-10 -10Q-4 -18 4 -14Q2 -8 -11 -6L-17 -5Z"/></g></g></g>
+<!-- Pines close by -->
+<g><ellipse cx="389" cy="594" rx="49" ry="6" fill="#7fa2c4" opacity=".4"/><ellipse cx="1208" cy="562" rx="44" ry="6" fill="#7fa2c4" opacity=".4"/><use href="#zl-pineB" transform="translate(420 592) scale(0.56)"/><use href="#zl-pineB" transform="translate(1236 560) scale(0.5)"/><ellipse cx="68" cy="644" rx="99" ry="12" fill="#7fa2c4" opacity=".4"/><ellipse cx="221" cy="671" rx="76" ry="9" fill="#7fa2c4" opacity=".4"/><ellipse cx="1428" cy="655" rx="106" ry="13" fill="#7fa2c4" opacity=".4"/><ellipse cx="1346" cy="629" rx="63" ry="8" fill="#7fa2c4" opacity=".4"/><ellipse cx="-37" cy="724" rx="97" ry="12" fill="#7fa2c4" opacity=".4"/><use href="#zl-pineA" transform="translate(130 640) scale(1.12)"/><use href="#zl-pineB" transform="translate(268 668) scale(0.86)"/><use href="#zl-pineA" transform="translate(1494 650) scale(1.2)"/><use href="#zl-pineB" transform="translate(1386 626) scale(0.72)"/><use href="#zl-pineB" transform="translate(24 720) scale(1.1)"/></g>
+            </svg></div>
+            <div class="snow" aria-hidden="true"><i></i><i></i><i></i></div>
+            <p class="line"><span>The </span><span>quiet </span><span>half </span><span>of </span><span>the </span><span>year</span></p>
+          </div>
+          <canvas id="sheet" aria-hidden="true"></canvas>
+          <i class="cut" aria-hidden="true"></i>
+          <div aria-hidden="true">
+            <p class="cap in c-sheet" data-hb-caption>Sheet with the word: grows</p>
+            <p class="cap in c-pic" data-hb-caption>Picture: starts larger, settles</p>
+            <p class="cap in c-dot" data-hb-caption>This point never moves</p>
+            <p class="cap half h-a" data-hb-caption>Grows from the word’s middle</p>
+            <p class="cap half h-b" data-hb-caption>Grows from the hole</p>
+            <p class="cap lost" data-hb-caption>The hole slid away →</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-scroll" data-hb-autoscroll><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>Play</button>
+      <button class="hb-play" type="button" id="btn-top" data-hb-top><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Back to top</button>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, the sheet is pulled off the picture, and the dashed lines are the next sizes of its hole, which grows around one point. Scroll the box or press Play to watch.</p>
+      <p data-hb-for="compare" hidden>Grows from the word’s middle lets the hole slide out of the box and ends at a wall; Grows from the hole flies straight through. Scroll the box or press Play to watch.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then scroll again or press Play.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="look-lbl">What you look through</p>
+        <div class="seg" id="look-seg" role="group" aria-labelledby="look-lbl">
+          <button type="button" data-v="hole" class="on" aria-pressed="true">The hole in the O</button>
+          <button type="button" data-v="word" aria-pressed="false">The whole word</button>
+        </div>
+        <p class="hb-hint">The whole word shows the picture in every letter.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="fly-lbl">How you fly in</p>
+        <div class="seg" id="fly-seg" role="group" aria-labelledby="fly-lbl">
+          <button type="button" data-v="even" class="on" aria-pressed="true">Evenly</button>
+          <button type="button" data-v="fall" aria-pressed="false">Slowly, then fast</button>
+        </div>
+        <p class="hb-hint">Slowly, then fast feels like falling in.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>The picture settles as you arrive</span><input class="hb-switch" type="checkbox" role="switch" id="settle-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">It starts a little larger and comes to rest.</p>
+        </div>
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Snow keeps falling</span><input class="hb-switch" type="checkbox" role="switch" id="snow-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">Flakes drift down over the picture, near ones faster.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a zoom through a letter to [the opening of your page]. Cover the screen with a plain sheet carrying one short, very heavy word, and let the next picture show through it as the settings choose. Hold the section in view while the visitor scrolls, and enlarge sheet and word from one fixed point in the middle of the opening, by the same share at every step unless the settings ask for slow, then fast. Keep the letters sharp and stop drawing the sheet once the picture fills the screen. The settings also say how the picture arrives and whether snow falls. Scrolling back flies out again. Repeat the word as text for screen readers. With reduced motion, fade to the picture instead. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A plain sheet with one very heavy word covers the screen, and the next picture shows through a hole in one of its letters. As you scroll, the sheet and the word grow from the middle of that hole until the letters have slid off on all sides and the picture fills the screen. Scrolling back flies out again.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Page intros</li><li>Film and music sites</li><li>Product launches</li><li>Portfolios</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Pages people scan for facts</li><li>Long words on phones</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../zoom-into-image/"><b>Zoom Into Image</b><span>A small window opens to fill the box, with no word around it</span></a><a class="hb-rel" href="../../06-3d-advanced/fly-through/"><b>Fly-Through</b><span>The scroll flies you past many pictures, not through one hole</span></a><a class="hb-rel" href="../../03-page-transitions/portal-zoom/"><b>Portal / Tunnel Zoom</b><span>A round opening grows to carry you to the next page</span></a><a class="hb-rel" href="../../06-3d-advanced/infinite-zoom/"><b>Infinite Zoom</b><span>The view keeps diving into pictures inside pictures</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $ = q => document.querySelector(q), stage = $('#stage'), track = $('#track'), pin = $('#pin'), view = $('#view'), canvas = $('#sheet'), ctx = canvas.getContext('2d');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
+  const smooth = t => (t = clamp(t), t * t * (3 - 2 * t)), say = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+  const css = getComputedStyle(document.documentElement), PAPER = css.getPropertyValue('--paper').trim(), INK = css.getPropertyValue('--ink').trim();
+
+  // The word as shapes, not as type or a picture: S, N, the O, the hole in the O, W. Drawn again at each size, so the edges stay sharp
+  const [S, N, O, HOLE, WW] = [
+    'M168 228Q129 228 92 215Q56 201 31 171Q6 142 0 93L102 68Q104 100 120 113Q136 127 166 127Q188 127 199 121Q210 116 214 108Q217 100 217 93Q217 77 203 66Q189 56 168 52L140 47Q117 42 95 34Q73 25 55 11Q37 -4 26 -28Q16 -51 16 -85Q16 -129 34 -161Q52 -193 85 -211Q118 -228 164 -228Q203 -228 237 -214Q270 -200 294 -172Q316 -144 323 -103L224 -77Q221 -92 216 -103Q211 -114 201 -120Q190 -127 171 -127Q152 -127 142 -121Q132 -116 128 -108Q124 -100 124 -93Q124 -75 143 -66Q162 -58 188 -53L218 -47Q244 -42 269 -27Q294 -13 311 14Q327 41 327 84Q327 132 306 164Q285 196 249 212Q214 228 168 228Z',
+    'M359 220L359 -220L507 -220L607 67L607 -220L705 -220L705 220L557 220L456 -65L456 220Z',
+    'M915 228Q858 228 817 201Q776 173 754 122Q731 70 731 0Q731 -70 754 -122Q776 -173 817 -200Q858 -228 915 -228Q972 -228 1013 -200Q1054 -173 1076 -122Q1098 -71 1098 0Q1098 70 1076 122Q1054 173 1013 201Q971 228 915 228Z',
+    'M916 121Q939 121 954 107Q970 93 978 66Q986 39 986 0Q986 -39 978 -66Q970 -93 954 -107Q939 -121 916 -121Q894 -121 879 -107Q863 -93 855 -66Q847 -39 847 0Q847 39 855 66Q863 93 879 107Q894 121 916 121Z',
+    'M1169 220L1089 -220L1193 -220L1234 105L1276 -220L1396 -220L1438 105L1479 -220L1583 -220L1503 220L1376 220L1336 -99L1296 220Z'].map(d => ({
+    d: d.match(/[MLQ][^MLQZ]*/g).map(s => s.slice(1).trim().split(/ +/).map(Number)) }));
+  const WORD = 1583, MIDDLE = { x: WORD / 2, y: 0 }, IN_HOLE = { x: 916.5, y: 0 }, IN_N = { x: 390, y: -8 }, IN_O = { x: 1041, y: 0 };
+  for (const c of [S, N, O, HOLE, WW]) {                       // points along each edge, to measure with
+    c.at = []; let x = 0, y = 0;
+    for (const q of [...c.d, c.d[0]]) {
+      const [a, b] = q, [u, v] = q.slice(-2);
+      if (c.at.length) for (let i = 1; i <= 8; i++) { const t = i / 8, r = 1 - t; c.at.push(q.length > 2 ? [r * r * x + 2 * r * t * a + t * t * u, r * r * y + 2 * r * t * b + t * t * v] : [x + (u - x) * t, y + (v - y) * t]); }
+      else c.at.push([u, v]);
+      x = u; y = v;
+    }
+  }
+  function shape(c, x, y, k) {                                 // adds one edge to the path, k times its size
+    for (let i = 0; i < c.d.length; i++) {
+      const q = c.d[i];
+      if (!i) ctx.moveTo(x + q[0] * k, y + q[1] * k);
+      else if (q.length > 2) ctx.quadraticCurveTo(x + q[0] * k, y + q[1] * k, x + q[2] * k, y + q[3] * k);
+      else ctx.lineTo(x + q[0] * k, y + q[1] * k);
+    }
+    ctx.closePath();
+  }
+
+  let mode = 'normal', look = 'hole', fly = 'even', settles = true, W = 0, H = 0, boxes = [], full = 1, first = null, F, B;
+  const opening = () => look === 'hole' ? [HOLE] : [S, N, O, HOLE, WW], target = () => look === 'hole' ? IN_HOLE : IN_N;
+  // Where the word stands in a box, and where one of its points is on the screen
+  const place = (b, p) => { const k = Math.min(b.w * (mode === 'compare' && b.h < 180 ? .86 : .9) / WORD, b.h * .82 / 456); return { k, x: b.x + b.w / 2 + (p.x - WORD / 2) * k, y: b.y + b.h / 2 + p.y * k }; };
+  // How many times larger the opening must grow until every point of its edge has left the box
+  function sizeToPass(b) {
+    const p = target(), f = place(b, p); let most = 1;
+    for (const [x, y] of (look === 'hole' ? HOLE : N).at) {
+      const dx = (x - p.x) * f.k, dy = (y - p.y) * f.k;
+      most = Math.max(most, Math.min(dx > 0 ? (b.x + b.w - f.x) / dx : dx < 0 ? (b.x - f.x) / dx : 1e9, dy > 0 ? (b.y + b.h - f.y) / dy : dy < 0 ? (b.y - f.y) / dy : 1e9));
+    }
+    return most * 1.03;
+  }
+
+  // The sheet at z times its size, grown around the point p. Only the box b is painted
+  function drawSheet(b, p, z, dark) {
+    const f = place(b, p), k = f.k * z, x = f.x - p.x * k, y = f.y - p.y * k, hole = look === 'hole';
+    ctx.save();
+    ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip();
+    ctx.fillStyle = hole ? PAPER : INK; ctx.fillRect(b.x, b.y, b.w, b.h);
+    if (hole) { ctx.fillStyle = INK; ctx.beginPath(); for (const c of [S, N, O, WW]) shape(c, x, y, k); ctx.fill(); }
+    if (mode === 'normal' && z < 9 && (b.h - 456 * f.k) / 2 > 46) drawPrint(b, f, z, hole);
+    ctx.globalCompositeOperation = 'destination-out';          // a real hole: the picture behind shows through
+    ctx.beginPath(); for (const c of opening()) shape(c, x, y, k); ctx.fill('evenodd');
+    ctx.globalCompositeOperation = 'destination-over';
+    if (dark !== undefined) { ctx.fillStyle = `rgba(17,24,33,${dark})`; ctx.fillRect(b.x, b.y, b.w, b.h); }  // See inside: the opening's shape reads
+    else {                                                     // the soft shadow of the paper's edge on the picture
+      ctx.fillStyle = `rgba(20,38,66,${mode === 'normal' && hole ? .085 : .15})`;
+      for (const far of mode === 'normal' && hole ? [.8, 1.6, 2.4, 3.2, 4.2, 5.4] : [1.4, 2.8, 4.8]) { // the strip between the opening and the opening moved a little
+        const d = far * Math.min(1.5, Math.sqrt(z));
+        ctx.beginPath(); for (const c of opening()) { shape(c, x, y, k); shape(c, x - d * .5, y + d, k); } ctx.fill('evenodd');
+      }
+    }
+    ctx.restore();
+    return { ...f, k, ox: x, oy: y };
+  }
+  function drawPrint(b, f, z, hole) {                          // the small print on the sheet grows with it
+    const u = b.w < 600 ? 16 : 26;
+    ctx.save();
+    ctx.translate(f.x, f.y); ctx.scale(z, z); ctx.translate(-f.x, -f.y);
+    ctx.fillStyle = hole ? '#5c3038' : '#f8dfd6'; ctx.font = "600 13px 'Schibsted Grotesk',system-ui,sans-serif"; ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left'; ctx.fillText('Four short films', b.x + u, b.y + u + 10);
+    ctx.textAlign = 'right'; ctx.fillText('No. 4', b.x + b.w - u, b.y + u + 10);
+    ctx.textAlign = 'center'; ctx.fillText(calm.matches ? 'Scroll down ↓' : 'Scroll to fly in ↓', b.x + b.w / 2, b.y + b.h - u);
+    ctx.restore();
+  }
+
+  function layout() {
+    W = pin.clientWidth; H = pin.clientHeight;
+    if (!W || !H) return;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    const all = { x: 0, y: 0, w: W, h: H }, small = W < 560;
+    if (mode === 'compare') {
+      const a = small ? (H - 2) / 2 : (W - 2) / 2;
+      boxes = small ? [{ ...all, h: a }, { ...all, y: a + 2, h: a }] : [{ ...all, w: a }, { ...all, x: a + 2, w: a }];
+      $('.cut').style.cssText = small ? `left:0;top:${a}px;width:100%;height:2px` : `left:${a}px;top:0;width:2px;height:100%`;
+      fit(first, boxes[0]); fit(view, boxes[1]);
+    } else { boxes = [all]; fit(view, all); }
+    if (mode === 'inside') {
+      const k = small ? .6 : .56, m = small ? 8 : 14, w = W * k, h = H * k;
+      B = { x: W - w - m, y: m, w, h }; F = { x: m, y: H - h - (small ? 18 : 20), w, h };
+      view.style.transform = `translate(${B.x}px,${B.y}px) scale(${k})`;
+    }
+    full = sizeToPass(boxes[boxes.length - 1]);
+    if (mode === 'compare' && look === 'hole') full = Math.max(full, 1.05 * boxes[0].w / 2 / ((847 - MIDDLE.x) * place(boxes[0], MIDDLE).k)); // until the hole has left the first half too
+    words();
+  }
+  // The skater always stands behind an opening, the hole or the right side of the O, and is drawn small enough to be seen in it
+  function fit(el, b) {
+    el.style.cssText = `width:${b.w}px;height:${b.h}px;transform:translate(${b.x}px,${b.y}px)`;
+    const hole = look === 'hole', f = place({ ...b, x: 0, y: 0 }, hole ? IN_HOLE : IN_O), s = Math.max(b.h / 1200, f.x / 912, (b.w - f.x) / 688), pic = el.querySelector('.pic');
+    const a = Math.min(1, (hole ? 1.12 : .76) * f.k / s), y = 458 - 58 * a, up = clamp(672 - y - b.h / 2 / s, 0, 50), flat = 1 - up * .015;
+    const move = (q, t) => el.querySelector(q).setAttribute('transform', t);
+    move('.skater', `translate(912 458) scale(${a})`);         // in a low box the sled and the boots stand nearer to the ice, not cut
+    move('.sled', `translate(618 ${640 - up})`); move('.ruts', `translate(0 ${-up})`); move('.boots', `translate(0 ${hole || up ? -up * .45 : 26})`); move('.prints', `matrix(1 0 0 ${flat} 0 ${595 * (1 - flat)})`);
+    pic.style.cssText = `width:${1600 * s}px;height:${1240 * s}px;left:${f.x - 912 * s}px;top:${b.h / 2 - (y + 200) * s}px;transform-origin:${912 * s}px ${(y + 200) * s}px;transform:${pic.style.transform}`;
+  }
+
+  // The scroll sets everything: 0 at the top, 1 at the end. Equal steps of scroll enlarge by equal shares
+  function draw() {
+    if (!W || !H) return;
+    const p = clamp(stage.scrollTop / Math.max(1, track.offsetHeight - H)), still = calm.matches, posed = still && mode !== 'normal';
+    const t = clamp((p - .03) / .69), e = still ? (mode === 'compare' ? .7 : 0) : fly === 'fall' ? Math.pow(t, 2.2) : t, z = Math.pow(full, e);
+    const gone = still ? !posed && p >= .6 : e >= 1, size = settles && !still ? 1 + .14 * (1 - smooth((p - .15) / .68)) : 1;
+    const near = still && !posed ? smooth((p - .4) / .2) : smooth((z - 2.5) / 3), mid = W < 560 && !still ? smooth((z - 1.3) / 1.7) : 1;
+    for (const el of mode === 'compare' ? [first, view] : [view]) {
+      const [, m, n] = el.querySelector('.snow').children;     // large flakes wait until the opening has room for them
+      m.style.opacity = mid * .95; n.style.opacity = near;
+      el.querySelector('.pic').style.transform = `scale(${size})`;
+      el.querySelectorAll('.line span').forEach((w, i) => {
+        const a = posed ? 0 : smooth(still ? (p - .6) / .12 : (p - .735 - i * .02) / .1);
+        if (w.a === a) return;                                 // nothing is written while a word stays as it is
+        w.a = a; w.style.opacity = a; w.style.transform = still ? '' : `translateY(${(1 - a) * .55}em)`;
+      });
+    }
+    canvas.style.display = mode === 'normal' && gone ? 'none' : '';
+    canvas.style.opacity = still && !posed ? 1 - smooth((p - .4) / .2) : 1;
+    ctx.clearRect(0, 0, W, H);
+    if (mode === 'normal') { if (!gone) drawSheet(boxes[0], target(), z); }
+    else if (mode === 'compare') drawCompare(z, gone);
+    else drawInside(z, gone, size);
+  }
+  function drawCompare(z, gone) {
+    const wrong = look === 'hole' ? MIDDLE : IN_HOLE, a = drawSheet(boxes[0], wrong, z), b = boxes[0];
+    point(a.x, a.y);
+    if (!gone) { const c = drawSheet(boxes[1], target(), z); point(c.x, c.y); }
+    $('.lost').classList.toggle('on', look === 'hole' ? a.ox + 847 * a.k > b.x + b.w : a.k * 70 > b.w / 2);
+  }
+  function point(x, y) {
+    const r = mode === 'compare' && W < 560 ? 4 : 5.5;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#111821'; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, r * .4, 0, 7); ctx.fillStyle = '#111821'; ctx.fill();
+  }
+  function drawInside(z, gone, size) {
+    const p = target(), dx = B.x - F.x, dy = B.y - F.y, f = place(F, p), k = f.k * z, ox = f.x - p.x * k, oy = f.y - p.y * k, edge = look === 'hole' ? HOLE : N;
+    ctx.save();                                                // the part of the picture the sheet still hides is darker
+    ctx.beginPath(); ctx.rect(B.x, B.y, B.w, B.h); ctx.clip();
+    ctx.beginPath(); ctx.rect(B.x, B.y, B.w, B.h); for (const c of opening()) shape(c, ox + dx, oy + dy, k);
+    if (!gone) { ctx.fillStyle = 'rgba(12,24,44,.5)'; ctx.fill('evenodd'); ctx.beginPath(); for (const c of opening()) shape(c, ox + dx, oy + dy, k); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); }
+    ctx.restore();
+    if (!gone) {
+      drawSheet(F, p, z, .95);
+      ctx.save(); ctx.beginPath(); ctx.rect(F.x, F.y, F.w, F.h); ctx.clip();
+      for (const more of look === 'hole' ? [1.7, 2.9] : [1.45]) { // the opening's next sizes
+        if (z * more >= full) continue;                        // it lies outside the box already
+        ctx.beginPath(); shape(edge, f.x - p.x * k * more, f.y - p.y * k * more, k * more);
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(17,24,33,.55)'; ctx.stroke(); ctx.setLineDash([6, 5]); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.setLineDash([]);
+      }
+      ctx.restore();
+    } else {                                                   // past the box: a faint outline of the word as it started
+      ctx.fillStyle = 'rgba(17,24,33,.95)'; ctx.fillRect(F.x, F.y, F.w, F.h);
+      const start = list => { ctx.beginPath(); for (const c of list) shape(c, f.x - p.x * f.k, f.y - p.y * f.k, f.k); ctx.stroke(); };
+      ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(244,244,242,.4)'; start([S, N, O, HOLE, WW]); ctx.strokeStyle = 'rgba(244,244,242,.9)'; start([edge]);
+    }
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(244,244,242,.75)'; ctx.strokeRect(F.x - 1, F.y - 1, F.w + 2, F.h + 2);
+    // Two lines from the opening's outermost points to the same points on the picture
+    let lo = 1e9, hi = -1e9, a = [f.x, f.y], c = a;
+    if (!gone) for (const s of opening()) for (const [x, y] of s.at) {
+      const u = clamp(ox + x * k, F.x, F.x + F.w), v = clamp(oy + y * k, F.y, F.y + F.h), side = u * dy - v * dx;
+      if (side < lo) { lo = side; a = [u, v]; }
+      if (side > hi) { hi = side; c = [u, v]; }
+    }
+    for (const [w, tone] of [[3.5, 'rgba(17,24,33,.5)'], [1.5, '#fff']]) {
+      ctx.lineWidth = w; ctx.strokeStyle = tone; ctx.beginPath();
+      if (!gone) for (const [u, v] of [a, c]) { ctx.moveTo(u, v); ctx.lineTo(u + dx, v + dy); }
+      ctx.moveTo(f.x, f.y); ctx.lineTo(f.x, F.y + F.h - 6); ctx.stroke();
+    }
+    point(f.x, f.y);
+    const cap = $('.c-sheet'), text = gone ? 'Sheet: larger than the box' : 'Sheet with the word: ' + (calm.matches ? 'would grow' : 'grows');
+    if (cap.textContent !== text || !cap.style.top) { cap.textContent = text; cap.style.top = F.y - 7 - cap.offsetHeight + 'px'; }
+    say($('.c-pic'), !settles || calm.matches ? 'Picture: stays still' : size > 1.002 ? 'Picture: starts larger, settles' : 'Picture: at its own size');
+  }
+
+  // The captions, the notes and the names follow the mode and the settings
+  const notes = document.querySelector('.hb-mode-notes').children, NOTE = [...notes].map(n => n.textContent), GO = ' Scroll the box or press Play to watch.';
+  function words() {
+    const hole = look === 'hole', still = calm.matches, b = boxes[0], put = (q, x, y) => { const c = $(q); c.style.left = x + 'px'; c.style.top = y + 'px'; };
+    say($('.h-a'), hole ? 'Grows from the word’s middle' : 'Grows from the O’s middle'); say($('.h-b'), hole ? 'Grows from the hole' : 'Grows from a thick stroke');
+    say($('.lost'), hole ? 'The hole slid away →' : 'The middle of the O is solid');
+    say(notes[0], still ? `Shown still: the sheet is pulled off the picture, and the dashed ${hole ? 'lines are the next sizes of its hole' : 'line is the next size of the N'}, which would grow around one point as you scroll.`
+      : hole ? NOTE[0] : 'Inside, the sheet is pulled off the picture, and the dashed line is the next size of the N, which grows around one point in its thick stroke.' + GO);
+    say(notes[1], still ? (hole ? 'Shown still, halfway in: Grows from the word’s middle has pushed the hole to the side; Grows from the hole looks straight through it.'
+      : 'Shown still, halfway in: Grows from the O’s middle faces the solid part of the sheet; Grows from a thick stroke looks straight through the N.')
+      : hole ? NOTE[1] : 'Grows from the O’s middle ends at a wall, because that part of the sheet is solid; Grows from a thick stroke flies straight through.' + GO);
+    stage.setAttribute('aria-label', mode === 'inside' ? 'The sheet with the word snow pulled off the picture of a winter valley behind it'
+      : mode === 'compare' ? 'The word snow twice: growing from a wrong point, and growing from the opening you fly through'
+      : `The word snow on a sheet; as you scroll you fly through ${hole ? 'the hole in its O' : 'its N'} into a winter valley`);
+    if (mode === 'compare') {
+      const top = b.h < 180 ? 4 : 10;
+      put('.h-a', 8, top); put('.h-b', boxes[1].x + 8, boxes[1].y + top); pin.style.setProperty('--below', top + $('.h-a').offsetHeight + 10 + 'px');
+      $('.lost').classList.add('on'); put('.lost', (b.w - $('.lost').offsetWidth) / 2, b.h * .72 - 12); $('.lost').classList.remove('on');
+    }
+    if (mode === 'inside') {
+      const dot = place(F, target()).x, c = $('.c-dot'), q = $('.c-pic');
+      $('.c-sheet').style.maxWidth = B.x - F.x - 8 + 'px'; $('.c-sheet').style.left = F.x + 'px'; $('.c-sheet').style.top = '';
+      q.style.maxWidth = W - F.x - F.w - 13 + 'px'; q.style.left = 'auto'; q.style.right = W - B.x - B.w + 'px'; q.style.top = B.y + B.h + 7 + 'px';
+      put('.c-dot', 0, 0); put('.c-dot', clamp(dot - c.offsetWidth + 12, 6, W - c.offsetWidth - 6), F.y + F.h - 9);
+    }
+  }
+
+  function refresh() { layout(); draw(); }
+  document.addEventListener('hb:mode', e => {
+    mode = e.detail.mode;
+    if (mode === 'compare' && !first) {                        // a second view, made once; its gradients and pines are the first one's
+      first = view.cloneNode(true); first.classList.add('first'); first.inert = true; first.setAttribute('aria-hidden', 'true');
+      first.querySelector('defs').remove(); first.querySelectorAll('[id],[role]').forEach(n => { n.removeAttribute('id'); n.removeAttribute('role'); n.removeAttribute('aria-label'); }); first.removeAttribute('id');
+      view.before(first);
+    }
+    refresh();
+    if (mode === 'compare') {                                  // both halves show the same flakes at the same places
+      const falls = el => el.getAnimations({ subtree: true }).filter(a => a.animationName), a = falls(view);
+      falls(first).forEach((b, i) => { if (a[i]) b.startTime = a[i].startTime; });
+    }
+  });
+  stage.addEventListener('scroll', draw, { passive: true });
+  document.addEventListener('click', e => { if (e.target.closest('#btn-top,#btn-scroll')) draw(); }); // a jump shows its place at once
+  function choices(id, pick) {
+    const buttons = document.querySelectorAll(id + ' button');
+    buttons.forEach(b => b.addEventListener('click', () => {
+      buttons.forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+      pick(b.dataset.v); refresh();
+    }));
+  }
+  choices('#look-seg', v => { look = v; });
+  choices('#fly-seg', v => { fly = v; });
+  $('#settle-tog').addEventListener('change', e => { settles = e.target.checked; refresh(); });
+  $('#snow-tog').addEventListener('change', e => stage.classList.toggle('no-snow', !e.target.checked));
+  calm.addEventListener('change', refresh);
+  document.fonts.ready.then(refresh);
+  new ResizeObserver(refresh).observe(stage);
+  refresh();
+</script>
+</body>
+</html>

@@ -511,9 +511,9 @@ test("on phones the mode switch's own rule outranks the rule for choice buttons,
 // misses one is listed at once.
 const KEYBOARD_PAGES = {
   '01-scroll-based': ['stretchy-header'],
-  '04-micro-interactions': ['cursor-follower', 'hover-state', 'image-trail', 'spotlight-hover', 'magnetic-button', 'click-ripple', 'before-after-slider', 'magnifier-lens', 'card-deck-swipe', 'hover-image-preview', 'x-ray-lens', 'spotlight-tour', 'screenshot-scroll'],
+  '04-micro-interactions': ['cursor-follower', 'hover-state', 'image-trail', 'spotlight-hover', 'magnetic-button', 'click-ripple', 'before-after-slider', 'magnifier-lens', 'card-deck-swipe', 'hover-image-preview', 'x-ray-lens', 'spotlight-tour', 'screenshot-scroll', 'swipe-actions', 'direction-aware-hover', 'dim-the-others', 'dock-zoom', 'mega-menu', 'elastic-line'],
   '05-text-typography': ['text-particles'],
-  '06-3d-advanced': ['2-5d-pseudo-3d', 'depth-map-photo', 'holographic-card', 'image-distortion-hover', 'parallax-3d-tilt', 'water-ripple', 'floating-pictures'],
+  '06-3d-advanced': ['2-5d-pseudo-3d', 'depth-map-photo', 'holographic-card', 'image-distortion-hover', 'parallax-3d-tilt', 'water-ripple', 'floating-pictures', 'dot-globe'],
   '07-ambient-background': ['dot-grid-glow']
 };
 test('the do-it pages played with the pointer can be played from the keyboard', () => {

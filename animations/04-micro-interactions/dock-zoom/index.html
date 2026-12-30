@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dock Zoom: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="Icons in a row swell like a wave as your pointer passes. Best for toolbars. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/dock-zoom/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Dock Zoom: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="Icons in a row swell like a wave as your pointer passes. Best for toolbars. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/dock-zoom/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dock Zoom: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="Icons in a row swell like a wave as your pointer passes. Best for toolbars. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dock Zoom", "name": "Dock Zoom", "description": "Icons in a row swell like a wave as your pointer passes. Best for toolbars. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/04-micro-interactions/dock-zoom/", "inLanguage": "en", "articleSection": "Micro-Interactions", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Micro-Interactions, Dock Zoom"}</script>
+  <style>
+    :root{--ui-accent:#ff9d5c;--mat:#1d5146;--mat-line:rgba(214,240,222,.13);--paper:#f8efdc;--ink:#2b2a26;--coral:#e8694f;--sky:#8cc5d6;--sun:#f0b545}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{position:relative;overflow:hidden;background:var(--mat) padding-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+    /* The cutting mat: a fine grid, a bold line at every fifth, a printed border and the light of a window from the upper left */
+    .mat{position:absolute;inset:0;background:radial-gradient(120% 130% at 22% 0,rgba(255,255,255,.12),transparent 62%),linear-gradient(var(--mat-line) 1px,transparent 1px) 50% 10px/100px 100px,linear-gradient(90deg,var(--mat-line) 1px,transparent 1px) calc(50% + 50px) 0/100px 100px,linear-gradient(rgba(214,240,222,.055) 1px,transparent 1px) 50% 10px/20px 20px,linear-gradient(90deg,rgba(214,240,222,.055) 1px,transparent 1px) calc(50% + 50px) 0/20px 20px,var(--mat)}
+    .mat::after{content:"";position:absolute;inset:9px;border:1.5px solid rgba(214,240,222,.26);border-radius:5px}
+    .mat svg{position:absolute;overflow:visible}
+    .arc{left:10px;bottom:10px;width:150px;height:150px;fill:none;stroke:rgba(214,240,222,.17);stroke-width:1.2}
+    .bird{left:50%;top:3.6%;height:37.5%;aspect-ratio:470/210;transform:translateX(-47%)}
+    .sheet{left:3.4%;top:9%;height:44%;max-width:19%;aspect-ratio:200/170} .bits{right:5%;top:42%;height:30%;aspect-ratio:200/120}
+    /* What a tool adds to the bird: it is laid in place the first time that tool is picked; the pencil marks show where it goes */
+    .part{opacity:0;transform:translate(0,-9px) scale(1.12);transform-box:fill-box;transform-origin:center;transition:opacity calc(.25s*var(--slow,1)),transform calc(.45s*var(--slow,1)) cubic-bezier(.2,.75,.25,1)}
+    .made .part,.part.made{opacity:1;transform:none} .mark{transition:opacity calc(.25s*var(--slow,1));fill:none;stroke:#f3ead6;stroke-width:2;stroke-dasharray:6 5;stroke-linecap:round} .mark.made{opacity:0}
+    .wing{transform:translate(414px,34px) rotate(-68deg);transition:transform calc(.62s*var(--slow,1)) cubic-bezier(.3,.7,.2,1)} .wing.made{transform:translate(212px,92px)}
+    .slip{position:absolute;z-index:1;right:4.4%;top:8.5%;min-width:148px;padding:17px 16px 11px;background:var(--paper);color:var(--ink);font:500 14px/1.3 var(--hb-font);text-align:center;transform:rotate(2deg);box-shadow:0 3px 7px rgba(4,20,16,.32)}
+    .slip::before{content:"";position:absolute;left:50%;top:-8px;width:56px;height:17px;margin-left:-28px;background:rgba(240,181,69,.86);transform:rotate(-3deg)} .slip b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em}
+    /* The dock: a tray in three pieces (the ends move, the middle stretches), the tools between its back and its front board */
+    .dock{position:absolute;inset:0} .half{position:absolute;inset:0;overflow:hidden}
+    /* The room the wave needs is the control: one stop for Tab, and a finger may slide along it while up and down still scrolls the page */
+    .keys{position:absolute;touch-action:pan-y;border-radius:12px;z-index:5}
+    .tray i,.tool,.tag,.pt,#c-top,#c-curve{position:absolute;left:0;top:0;will-change:transform}
+    .tray i{height:100%;width:14px} .tray .m{width:100px;transform-origin:0 0} .tray{position:absolute;left:0;right:0;pointer-events:none}
+    .back{height:32px} .back i{background:linear-gradient(#a06a3b 0 2.5px,#4a2c18 2.5px,#6a4224)} .back .l{border-radius:7px 0 0 0} .back .r{border-radius:0 7px 0 0}
+    .lip{height:26px} .lip i{background:linear-gradient(#f4cd98 0 2px,#dca667 2px 31%,#cf9657 31% 35%,#d9a263 35% 58%,#c68b4e 58% 62%,#d09757 62% 81%,#a56d39 88%,#8c5a2d)} .lip .l{border-radius:3px 0 0 8px} .lip .r{border-radius:0 3px 8px 0}
+    .lip i::after{content:"";position:absolute;left:0;right:0;top:100%;height:11px;background:linear-gradient(rgba(4,20,16,.42),transparent)} .lip .l::after{right:1px;background:radial-gradient(100% 100% at 100% 0,rgba(4,20,16,.42),transparent)} .lip .r::after{left:1px;background:radial-gradient(100% 100% at 0 0,rgba(4,20,16,.42),transparent)}
+    /* The keyboard's focus: a light edge around the front board, which moves with it */
+    .hb-page .stage .keys:focus-visible{outline:none} .keys:focus-visible~.half .lip .m{box-shadow:0 -3px 0 #fff6e2,0 3px 0 #fff6e2}
+    .keys:focus-visible~.half .lip .l{box-shadow:0 -3px 0 #fff6e2,0 3px 0 #fff6e2,-3px 0 0 #fff6e2,-2px -2px 0 #fff6e2,-2px 2px 0 #fff6e2} .keys:focus-visible~.half .lip .r{box-shadow:0 -3px 0 #fff6e2,0 3px 0 #fff6e2,3px 0 0 #fff6e2,2px -2px 0 #fff6e2,2px 2px 0 #fff6e2}
+    .keys:focus-visible~.half .lip i::after{top:calc(100% + 3px)}
+    .tool{transform-origin:50% 100%;overflow:visible;pointer-events:none}
+    .tag{z-index:3;padding:3px 10px;border-radius:6px;background:var(--paper);color:var(--ink);font:650 14px/1.3 var(--hb-font);white-space:nowrap;opacity:0;pointer-events:none;box-shadow:0 2px 5px rgba(4,20,16,.35)}
+    .pt{z-index:7;width:20px;height:26px;opacity:0;transition:opacity .18s;pointer-events:none} .pt.on{opacity:1}
+    .low-names .tag{padding:1px 9px;font-size:13px;box-shadow:none}
+    @media(max-width:600px){
+      .arc,.sheet,.bits{display:none} .bird{top:34px;height:32%;transform:translateX(-50%)}
+      .slip{right:auto;left:50%;top:0;min-width:0;padding:5px 14px 6px;transform:translateX(-50%);white-space:nowrap;font-size:13.5px} .slip::before{display:none} .slip b{display:inline;font-size:13.5px}
+      .tag{font-size:13px;padding:2px 8px}
+    }
+    @media(min-width:601px) and (max-width:820px){.sheet{display:none}.bird{left:5%;width:50%;aspect-ratio:auto;transform:none}.bits{display:none}}
+    @media(prefers-reduced-motion:reduce){.part,.wing,.mark,.pt{transition:none}}
+    /* See inside and Compare: nothing of this shows in Normal, and every rule that follows names the stage's mode */
+    .twin,.cap,#ink{display:none} #ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+    .stage[data-hb-mode="inside"] :is(.bird,.sheet,.bits,.arc,.slip),.stage[data-hb-mode="compare"] :is(.bird,.sheet,.bits,.arc,.slip){display:none}
+    .stage[data-hb-mode="inside"]{--mat:#123730} .stage[data-hb-mode="inside"] #ink,.stage[data-hb-mode="inside"] .cap.in,.stage[data-hb-mode="compare"] .cap.name,.stage[data-hb-mode="compare"] .twin{display:block}
+    .cap{position:absolute;z-index:6;padding:3px 9px;border-radius:6px;background:#0c211c;color:#fbf5e6;font:600 13px/1.3 var(--hb-font);white-space:nowrap;pointer-events:none}
+    .cap.mid{left:50%;transform:translateX(-50%)} .cap.name{left:8px;top:8px}
+    .stage[data-hb-mode="compare"] .rule{display:block} .rule{display:none;pointer-events:none;position:absolute;z-index:6;background:#0c211c}
+    @media(max-width:600px){.cap .more{display:none} .cap{padding:2px 7px;font-size:12.4px} .cap.name{left:6px;top:6px}}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="do" data-hb-autoplay>
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../counting-loader/" rel="prev" aria-label="Previous: Counting Loader"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Counting Loader</span></a><a href="../mega-menu/" rel="next" aria-label="Next: Mega Menu"><span><span class="hb-dir">Next: </span>Mega Menu</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">04.53 · Micro-Interactions</p>
+    <h1>Dock Zoom</h1>
+    <p class="hb-lede">Icons in a row swell like a wave as your pointer passes. Best for toolbars.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Hover it</h2><p>Move your pointer or slide a finger along the tools and press one (or use Tab, the arrow keys and Enter), or press Show me.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage" id="stage">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+        <linearGradient id="steel" x2="1"><stop stop-color="#f4f7f6"/><stop offset=".5" stop-color="#c3ced0"/><stop offset="1" stop-color="#8d9ca1"/></linearGradient>
+        <linearGradient id="wood" x2="1"><stop stop-color="#efbf82"/><stop offset=".5" stop-color="#d69a59"/><stop offset="1" stop-color="#a86b36"/></linearGradient>
+        <linearGradient id="milk" x2="1"><stop stop-color="#ffffff"/><stop offset=".6" stop-color="#ece7da"/><stop offset="1" stop-color="#c5beac"/></linearGradient>
+        <linearGradient id="red" x2="1"><stop stop-color="#f58c72"/><stop offset=".5" stop-color="#e8694f"/><stop offset="1" stop-color="#b9452f"/></linearGradient>
+        <linearGradient id="bone" x2="1"><stop stop-color="#fffaf0"/><stop offset=".6" stop-color="#eadfc6"/><stop offset="1" stop-color="#c9b993"/></linearGradient>
+        <symbol id="t3" viewBox="0 0 56 120">
+          <path d="M31 58 23 66 26 120H31L34 68Z" fill="#93a2a7"/><path d="M25 58 33 66 31 120H27L22 68Z" fill="url(#steel)"/><path d="M27 68 28.500 118" stroke="#fff" stroke-width="1.200" opacity=".8"/>
+          <g fill="none" stroke-linecap="round"><path d="M32 63C35 53 37 48 39 43" stroke="#b9452f" stroke-width="9"/><ellipse cx="42" cy="24" rx="9.500" ry="17" transform="rotate(12 42 24)" stroke="#b9452f" stroke-width="7.500"/>
+          <path d="M24 63C21 53 19 48 17 43" stroke="#e8694f" stroke-width="9"/><ellipse cx="14" cy="24" rx="9.500" ry="17" transform="rotate(-12 14 24)" stroke="#e8694f" stroke-width="7.500"/>
+          <path d="M4.500 29C2 19 5 9 11 6.500M18 50 22 61" stroke="#fbb09c" stroke-width="2"/><path d="M33.500 20C34 13 38 7 42 6" stroke="#e8694f" stroke-width="2"/></g>
+          <circle cx="28" cy="65" r="4.600" fill="#b98127"/><circle cx="27.300" cy="64.300" r="3.400" fill="#f6cf74"/><path d="M25.500 66 29 62.500" stroke="#8a5d17" stroke-width="1.200"/></symbol>
+        <symbol id="t1" viewBox="0 0 24 120">
+          <path d="M9 30V13L17 3V30Z" fill="url(#steel)"/><path d="M9 13 17 3V8L11.500 15V30H9Z" fill="#fff" opacity=".85"/><path d="M8 28H17L18 40H7Z" fill="#7f8d92"/><path d="M8 28H11L10 40H7Z" fill="#c3ced0"/>
+          <path d="M5 40H20V58H5Z" fill="#33424a"/><path d="M5 40H9V58H5Z" fill="#5b6c75"/><path d="M5 44H20M5 48.500H20M5 53H20" stroke="#1d282e" stroke-width="1.600"/>
+          <path d="M6 58H19V120H6Z" fill="url(#steel)"/><path d="M8.500 60V120" stroke="#fff" stroke-width="1.600" opacity=".8"/><path d="M6 72H19V78H6Z" fill="#e8694f"/><path d="M6 72H9.500V78H6Z" fill="#f58c72"/></symbol>
+        <symbol id="t2" viewBox="0 0 46 120">
+          <path d="M20 32 21.500 24H25.500L27 32Z" fill="#fff"/><path d="M15 53 20 31H27L32 53Z" fill="url(#red)"/><path d="M12 52H35V61H12Z" fill="#d3553c"/><path d="M12 52H18V61H12Z" fill="#f58c72"/><path d="M21 53V60M25.500 53V60M30 53V60" stroke="#a63b27" stroke-width="1.500"/>
+          <path d="M11 61H36C42 65 44 70 44 76V120H3V76C3 70 5 65 11 61Z" fill="url(#milk)"/><path d="M3 80H44V110H3Z" fill="#3f8fa8"/><path d="M3 80H12V110H3Z" fill="#6fb6ca"/><path d="M37 80H44V110H37Z" fill="#2c6f85"/>
+          <path d="M23.500 83.500C27 89 31 92.500 31 97.500A7.500 7.500 0 0 1 16 97.500C16 92.500 20 89 23.500 83.500Z" fill="#fff9ea"/><path d="M20 98.500A3.800 3.800 0 0 0 23 102" fill="none" stroke="#8cc5d6" stroke-width="1.800" stroke-linecap="round"/><path d="M8 72C8 68 10 66 13 65" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></symbol>
+        <symbol id="t4" viewBox="0 0 26 120">
+          <path d="M7 41C3 30 4 20 13 3 22 17 24 29 19 41Z" fill="#7a4a2a"/><path d="M4.600 26C6 18 9 10 13 3 18 11 21 18 21.800 26 18 31 16 25 13 29 10 32 8 26 4.600 26Z" fill="#f0b545"/><path d="M7.500 23C8.500 17 10.500 12 13 7.500" fill="none" stroke="#ffe09a" stroke-width="1.800" stroke-linecap="round"/><path d="M10 40C9 36 9 33 10 30M16 40C17 36 17 33 16 30" stroke="#a87247" stroke-width="1.200" fill="none"/>
+          <path d="M6 40H20L18.500 62H7.500Z" fill="url(#steel)"/><path d="M6.200 45H19.800M6.800 56H19.200" stroke="#75868c" stroke-width="1.500"/><path d="M7.500 62H18.500C21 76 20 96 17.500 120H8.500C6 96 5 76 7.500 62Z" fill="url(#wood)"/><path d="M8.500 66C7.500 80 8 98 9.800 118" stroke="#ffe0b0" stroke-width="1.700" fill="none" stroke-linecap="round"/></symbol>
+        <symbol id="t0" viewBox="0 0 75 120">
+          <path d="M37 46A37 37 0 1 1 37 120A37 37 0 1 1 37 46Z" fill="#b57d1f"/><circle cx="33" cy="86" r="33" fill="#f0b545"/><path d="M33 53A33 33 0 0 0 0 86H7A26 26 0 0 1 33 60Z" fill="#ffd98a"/>
+          <g fill="none" stroke="#d89a2c" stroke-width="1.300"><circle cx="33" cy="86" r="28"/><circle cx="33" cy="86" r="23.500"/></g><circle cx="33" cy="86" r="19" fill="#caa06c"/><circle cx="33" cy="86" r="15" fill="#5b3a20"/><path d="M33 71A15 15 0 0 1 48 86 15 15 0 0 1 38 100.200 15 15 0 0 0 33 71Z" fill="#8d6239"/>
+          <path d="M34 53C46 51 58 53 66 60L70 53 67 50 69 46C58 40 46 41 34 46Z" fill="#ffd27a"/><path d="M34 46C46 41 58 40 69 46L68 48C57 43 46 45 34 49Z" fill="#fff0c4"/></symbol>
+        <symbol id="t5" viewBox="0 0 20 120">
+          <path d="M10 2 18 30H2Z" fill="#f2d3a4"/><path d="M10 2 5 19.500 2 30H8Z" fill="#fff0d2"/><path d="M10 2 13 12.500C11 14 9 14 7 12.500Z" fill="#2c3438"/><path d="M2 30Q4.500 25.500 7 30 10 25.500 13 30 15.500 25.500 18 30V120H2Z" fill="#3f9b82"/><path d="M2 30Q4.500 25.500 7 30V120H2Z" fill="#76c9ae"/><path d="M13 30Q15.500 25.500 18 30V120H13Z" fill="#27705d"/>
+          <path d="M8 50V92" stroke="#f8efdc" stroke-width="1.700" stroke-linecap="round" opacity=".75"/></symbol>
+        <symbol id="t6" viewBox="0 0 52 120">
+          <path d="M26 26C38 26 43 34 42 43 41 52 33 56 33 65 33 75 36 82 41 86H11C16 82 19 75 19 65 19 56 11 52 10 43 9 34 14 26 26 26Z" fill="url(#wood)"/><path d="M17 36C14 40 15 46 18.500 50" fill="none" stroke="#ffe7c2" stroke-width="3.400" stroke-linecap="round"/><path d="M19 62H33" stroke="#8c5a2d" stroke-width="1.800"/><path d="M31 30C37 33 39 38 38 44" fill="none" stroke="#a86b36" stroke-width="1.600" stroke-linecap="round" opacity=".7"/>
+          <path d="M4 86H48Q51 86 51 89V106H1V89Q1 86 4 86Z" fill="url(#wood)"/><path d="M4 86H48Q51 86 51 88.500H1Q1 86 4 86Z" fill="#ffdfae"/><path d="M1 96H51" stroke="#a86b36" stroke-width="1.200" opacity=".7"/><path d="M2.500 106H49.500V112H2.500Z" fill="#6d3a2e"/><path d="M5 112H47V119H5Z" fill="#c9462f"/></symbol>
+        <symbol id="t7" viewBox="0 0 24 120">
+          <path d="M12 8C19 8 21 15 21 23L19 120H5L3 23C3 15 5 8 12 8Z" fill="url(#bone)"/><path d="M12 8C8 8 6 12 6 22L7.600 120H5L3 23C3 15 5 8 12 8Z" fill="#fff"/><path d="M15.500 17C17 25 16.500 60 15.500 96" stroke="#b9a67c" stroke-width="1.500" fill="none" stroke-linecap="round" opacity=".7"/><circle cx="12" cy="98" r="3" fill="#8f7c55"/></symbol>
+        <path id="wing" d="M4 2C-10-20-48-31-84-19-113-9-135 9-152 35-139 38-129 37-119 32-115 42-104 45-94 41-88 50-75 51-65 45-55 52-39 48-29 39-10 34 8 20 4 2Z"/>
+        <path id="cut" fill-rule="evenodd" d="M10 14H190V152H10ZM166 72C152 50 114 39 78 51 49 61 27 79 22 105 30 108 33 107 43 102 47 112 58 115 68 111 74 120 87 121 97 115 107 122 123 118 133 109 152 104 170 90 166 72Z"/>
+        <path id="body" d="M74 122C100 78 148 52 206 54 224 28 262 20 288 38 308 52 312 78 298 98 284 142 236 176 178 172 132 168 96 152 74 122Z"/>
+        <path id="tail" d="M98 112 14 74 22 90 4 88 16 103 0 107 16 117 6 128 26 128 104 142Z"/><path id="crest" d="M236 36C228 22 216 15 202 13 208 20 209 24 210 28 203 26 196 26 189 28 199 33 207 40 214 46Z"/><path id="beak" d="M300 52 334 66 302 78Z"/><path id="leaf" d="M326 68C334 48 354 38 376 40 374 62 354 78 326 68Z"/>
+      </defs></svg>
+      <div class="mat" aria-hidden="true">
+        <svg class="arc" viewBox="0 0 150 150"><path d="M0 150 128 22M0 150 150 63M0 150 87 0M0 40A110 110 0 0 1 110 150M0 80A70 70 0 0 1 70 150"/></svg>
+        <svg class="sheet" viewBox="0 0 200 170"><g transform="rotate(-5 100 85)"><use href="#cut" transform="translate(3 6)" opacity=".34"/><use href="#cut" fill="var(--sky)"/><path d="M10 14H190V21H10Z" fill="#bfe3ec"/></g></svg>
+        <svg class="bits" viewBox="0 0 200 120"><g fill="#04140f" opacity=".3" transform="translate(2 4)"><path d="M20 70 62 44 70 86Z"/><path d="M96 24 128 18 120 48Z"/><path d="M140 78 188 66 176 104 150 100Z"/></g><path d="M20 70 62 44 70 86Z" fill="var(--sun)"/><path d="M62 44 70 86 56 63Z" fill="#ffd27a"/><path d="M96 24 128 18 120 48Z" fill="var(--coral)"/><path d="M140 78 188 66 176 104 150 100Z" fill="var(--paper)"/><path d="M140 78 188 66 160 84Z" fill="#fffaf0"/></svg>
+        <svg class="bird" id="bird" viewBox="0 0 470 210">
+          <use class="mark" data-k="0" href="#tail"/><g class="part" data-k="0"><use href="#tail" transform="translate(3 6)" opacity=".34"/><use href="#tail" fill="#c24b36"/><path d="M98 118 26 97M98 126 24 116" stroke="#e8694f" stroke-width="3"/></g>
+          <use class="mark" data-k="1" href="#crest"/><g class="part" data-k="1"><use href="#crest" transform="translate(2 5)" opacity=".34"/><use href="#crest" fill="var(--sun)"/></g>
+          <use class="mark" data-k="2" href="#beak"/><g class="part" data-k="2"><use href="#beak" transform="translate(2 5)" opacity=".34"/><use href="#beak" fill="var(--sun)"/><path d="M300 65 334 66 302 78Z" fill="#d08e22"/></g>
+          <use href="#body" transform="translate(3 7)" opacity=".34"/><use href="#body" fill="var(--coral)"/><path d="M74 122C100 78 148 52 206 54 224 28 262 20 288 38 262 28 232 38 214 64 158 62 108 84 74 122Z" fill="#f58c72"/>
+          <path d="M300 92C284 142 236 176 178 172 158 170 141 166 126 160 176 160 206 146 230 118 250 96 280 100 300 92Z" fill="#04140f" opacity=".2" transform="translate(-2 -4)"/><path d="M300 92C284 142 236 176 178 172 158 170 141 166 126 160 176 160 206 146 230 118 250 96 280 100 300 92Z" fill="var(--paper)"/>
+          <g class="part" data-k="6" fill="#c9462f"><circle cx="262" cy="118" r="4.500"/><circle cx="243" cy="135" r="4.500"/><circle cx="222" cy="150" r="4.500"/><circle cx="268" cy="135" r="3.600"/><circle cx="249" cy="152" r="3.600"/></g>
+          <ellipse class="part" data-k="4" cx="266" cy="82" rx="14" ry="10" fill="#ffc1a8"/>
+          <circle class="mark" data-k="5" cx="276" cy="60" r="7"/><g class="part" data-k="5"><circle cx="276" cy="60" r="7.500" fill="#23211f"/><circle cx="273.500" cy="57.500" r="2.400" fill="#fff"/></g>
+          <use class="mark" data-k="3" href="#wing" transform="translate(212 92)"/>
+          <g class="part" data-k="7"><use href="#leaf" transform="translate(2 5)" opacity=".34"/><use href="#leaf" fill="#a9c65a"/><path d="M326 68C344 58 360 48 376 40 374 62 354 78 326 68Z" fill="#7fa03b"/></g>
+          <g class="wing" data-k="3"><use href="#wing" transform="translate(2 6)" opacity=".34"/><use href="#wing" fill="var(--sky)"/><path d="M4 2C-10-20-48-31-84-19-94-15-103-11-112-5-78-19-34-12-8 14 0 16 6 12 4 2Z" fill="#bfe3ec"/><path d="M-119 32C-104 26-92 16-84 6M-94 41C-78 34-66 22-60 10M-65 45C-52 38-42 28-38 15" fill="none" stroke="#5a9db3" stroke-width="2.400" stroke-linecap="round"/></g>
+        </svg>
+        <p class="slip" id="slip"><b>Pick a tool</b></p>
+      </div>
+      <div class="keys" id="keys" tabindex="0" role="listbox" aria-orientation="horizontal" aria-label="Tools in a tray: use the arrow keys to move along it and Enter to pick one"></div>
+      <div class="half" id="real"></div>
+      <canvas id="ink" aria-hidden="true"></canvas>
+      <span class="cap in" data-hb-caption aria-hidden="true" id="c-curve">The curve: how big each gets</span>
+      <span class="cap in" data-hb-caption aria-hidden="true" id="c-top">Its top: follows you<span class="more">r pointer</span></span>
+      <span class="cap in mid" data-hb-caption aria-hidden="true" id="c-ticks">Ticks: where they stand at rest</span>
+      <i class="rule" id="rule"></i>
+      <span class="cap name" data-hb-caption aria-hidden="true">Only one grows</span>
+      <span class="cap name" data-hb-caption aria-hidden="true" id="n-two">A wave</span>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-demo" data-hb-demo><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Show me</button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, a soft curve stands over the row with its top above the pointer. It sets how big each tool gets; the arrows show how far each one moved aside to make room.</p>
+      <p data-hb-for="compare" hidden>Only one grows: the nearest tool is big and the rest stay small, so the size leaps as you move. A wave: the neighbors grow too; move along either row, or press Show me.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting, then try it again or press Show me.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="size-lbl">How big the nearest gets</p>
+        <div class="seg" id="size-seg" role="group" aria-labelledby="size-lbl">
+          <button type="button" data-v="little" aria-pressed="false">A little</button>
+          <button type="button" data-v="medium" class="on" aria-pressed="true">Medium</button>
+          <button type="button" data-v="big" aria-pressed="false">Very big</button>
+        </div>
+        <p class="hb-hint">The size of the tool right under your pointer.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="span-lbl">How far the wave reaches</p>
+        <div class="seg" id="span-seg" role="group" aria-labelledby="span-lbl">
+          <button type="button" data-v="next" aria-pressed="false">Its neighbors</button>
+          <button type="button" data-v="two" class="on" aria-pressed="true">Two on each side</button>
+          <button type="button" data-v="half" aria-pressed="false">Half the row</button>
+        </div>
+        <p class="hb-hint">How many tools grow along with the nearest one.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="follow-lbl">How it follows</p>
+        <div class="seg" id="follow-seg" role="group" aria-labelledby="follow-lbl">
+          <button type="button" data-v="right" aria-pressed="false">Right with you</button>
+          <button type="button" data-v="soft" class="on" aria-pressed="true">Softly behind</button>
+        </div>
+        <p class="hb-hint">Softly behind lets the wave trail your pointer a little.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>Shows names</span><input class="hb-switch" type="checkbox" role="switch" id="name-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">The nearest tool's name stands above it.</p>
+        </div>
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>A press makes it hop</span><input class="hb-switch" type="checkbox" role="switch" id="hop-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">The tool you press jumps out of the tray once.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a dock zoom to [your row of icons]. As the pointer moves, enlarge each icon by how close it is: the nearest most, its neighbors less, and far ones not at all, along a smooth curve, so the row swells like a wave. Icons grow upward and push neighbors aside instead of covering them. Measure from each icon's resting place, so nothing shakes. If the settings say so, show the nearest icon's name above it and let a pressed icon hop. When the pointer leaves, let the wave sink back. On touch screens, a finger slides along the row and letting go picks; the arrow keys move the wave and Enter picks. With reduced motion on, enlarge only the chosen icon, at once. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A dock zoom makes a row of icons swell under the pointer: the nearest icon grows most, its neighbors a little less, and those farther away stay as they are. As the pointer moves along, the swelling travels with it like a wave. The icons grow upward and push the others aside, so none of them covers another.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Toolbars</li><li>Personal sites</li><li>Drawing tools</li><li>App menus</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Rows of many icons on phones</li><li>Menus of long words</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../magnetic-button/"><b>Magnetic Button</b><span>One button leans toward the pointer</span></a><a class="hb-rel" href="../../07-ambient-background/dot-grid-glow/"><b>Dot Grid Glow</b><span>Dots swell by how close the pointer is</span></a><a class="hb-rel" href="../tooltip-reveal/"><b>Tooltip Reveal</b><span>A small name appears over an icon</span></a><a class="hb-rel" href="../dim-the-others/"><b>Dim the Others</b><span>The card you point at stays bright and the rest fade back</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const $=id=>document.getElementById(id),stage=$('stage'),keys=$('keys'),bird=$('bird'),slip=$('slip'),ink=$('ink'),pen=ink.getContext('2d'),slowTog=$('slow-tog'),nameTog=$('name-tog'),hopTog=$('hop-tog');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)'),NARROW=matchMedia('(max-width:600px)');
+  // The tools: name, what it is for, and the width and height of its drawing (a cell is 120 high)
+  const TOOLS=[['Tape','for the tail',75,80],['Craft knife','for the crest',24,117],['Glue','for the beak',46,96],['Scissors','for the wing',56,118],['Brush','for the cheek',26,117],['Pencil','for the eye',20,118],['Stamp','for the spots',52,94],['Bone folder','for the leaf',24,112]];
+  const FRAME=1000/60,TRAIL=.34,GROW={little:.4,medium:.8,big:1.3},HERO=3,TOP=1+GROW.big,PAD=9;   // GROW: what the nearest adds to its size; TOP: the biggest a tool gets
+  const SPAN={next:()=>2,two:()=>3,half:()=>n/2+1};   // how many places away the hill reaches the ground
+  let size='medium',span='two',soft=true,mode='normal',n=8,amp=GROW.medium,far=3;   // amp and far ease to the chosen size and reach
+  let side=1,slid=1;   // See inside: the side the curve's name stands on, and how far it has slid there
+  let G=null,docks=[],U=HERO,aim=HERO,on=0,catching=false,dip=0,hops=[],raf=0,lastT=null;   // U: where the top of the wave is, in places along the row; aim: where the pointer is; on: how high the wave stands, 0 to 1
+  let run=null,runTimer=0,mouse=null,finger=null,key=null,linger=null,lingerId=0,held=false,seen=null;   // who may hold the wave; seen: the mouse's last place in the window
+  let stay=reduce.matches,calm=stay;   // after a pretend run the wave keeps standing over the scissors, until the visitor's own first try
+  const REST={u:HERO},spot={u:0,up:0};
+  const made=new Set(),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),ease=x=>(x=clamp(x,0,1),x*x*(3-2*x));
+
+  /* ---- The dock ---- */
+  const SVG=(cls,box,use)=>`<svg class="${cls}" viewBox="${box}" aria-hidden="true">${use}</svg>`;
+  function makeDock(el,alone){
+    const tray=k=>`<div class="tray ${k}"><i class="m"></i><i class="l"></i><i class="r"></i></div>`;
+    el.innerHTML=tray('back')+TOOLS.map((t,i)=>SVG('tool',`0 0 ${t[2]} 120`,`<use href="#t${i}"/>`)).join('')+tray('lip')+TOOLS.map(t=>`<span class="tag">${t[0]}</span>`).join('')
+      +SVG('pt','0 0 20 26','<path d="M1.500 1.500v19l4.900-4.500 3.300 7.700 3.900-1.700-3.300-7.500h6.900z" fill="#fffdf8" stroke="#16130e" stroke-width="1.500" stroke-linejoin="round"/>');
+    const all=s=>[...el.querySelectorAll(s)],z=()=>new Float64Array(8);
+    return {el,alone,tools:all('.tool'),tags:all('.tag'),trays:all('.tray'),bits:['l','m','r'].map(k=>all('.'+k)),pt:el.querySelector('.pt'),s:z(),x:z(),pw:z(),left:z(),shown:z(),tw:z(),near:-1};
+  }
+  const real=makeDock($('real'),false);docks=[real];let twin=null;
+  TOOLS.forEach((t,i)=>{const o=document.createElement('span');o.id='opt'+i;o.setAttribute('role','option');o.setAttribute('aria-selected','false');o.setAttribute('aria-label',t[0]+', '+t[1]);keys.append(o);});
+  const hill=u=>u>=1?0:Math.pow(Math.cos(Math.PI*u/2),2);   // 1 at the pointer, softly down to 0
+
+  // The row at rest for a box of this size: the tools as high as the box allows, with gaps that leave room for the largest wave.
+  // Where room is short (a phone, Compare's halves) it is the largest wave of the chosen settings, so thin tools keep apart
+  function measure(glide){
+    const W=stage.clientWidth,H=stage.clientHeight;if(!W||!H)return;
+    const slim=NARROW.matches;n=slim||mode==='compare'?6:8;   // Compare's halves have room for six, as a phone has
+    const inside=mode==='inside',both=mode==='compare',beside=both&&W/H>2,tight=both&&!beside,w=beside?W/2-1:W,h=tight?H/2-1:H,own=slim||both;
+    const LIP=tight&&slim?22:26,foot=h-LIP-(inside?56:tight?2:h<300?6:10),room=(foot+3-(inside?66:tight&&slim?10:tight||beside?40:slim?34:28))/TOP;
+    const grow=own?GROW[size]:GROW.big,wide=TOOLS.slice(0,n).reduce((a,t)=>a+t[2],0)/120,span1=own?SPAN[span]():n/2+1;
+    let k=Math.min(h*(both?beside?.3:.36:slim?.235:h<300?.28:.26),room),reach=0,gap=0;
+    for(let u=-.5;u<n;u+=.25){let l=0,r=0;for(let i=0;i<n;i++){const g=TOOLS[i][2]*hill(Math.abs(i-u)/span1),f=clamp(u-i+.5,0,1);l+=g*f;r+=g*(1-f);}reach=Math.max(reach,l,r);}
+    if(both)reach=Math.max(reach,TOOLS[0][2]);   // the first half's lone tool
+    reach*=grow/120;
+    for(;;k*=.98){gap=(w-2*PAD-12-k*(wide+2*reach))/n;if(gap>=6&&(!own||gap+k/6>=(size==='big'?18:22))||k<20)break;}
+    gap=Math.min(gap,k*(own?.4:.3));
+    const sink=Math.round(clamp(k*.08,3,10)),old=glide&&G&&G.w===w&&G.to.length===n?{k:G.k,pitch:G.pitch}:null;   // sink: how deep the tools stand behind the front board
+    G={W,H,w,h,beside,LIP,lip:foot,base:foot+sink,K:k,k,to:TOOLS.slice(0,n).map(t=>t[2]/120*k+gap),old,mix:old?0:1,pitch:[],c:[],e:[],hx:beside?W/2+1:0,hy:tight?H/2+1:0};
+    lay();
+    stage.classList.toggle('low-names',mode!=='normal');
+    if(both&&!twin){const el=document.createElement('div');el.className='half twin';el.inert=true;el.setAttribute('aria-hidden','true');stage.insertBefore(el,real.el);twin=makeDock(el,true);}
+    docks=both?[twin,real]:[real];
+    const put=(el,x,y,w,h)=>Object.assign(el.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+    put(real.el,G.hx,G.hy,w,h);if(twin)put(twin.el,0,0,w,h);
+    put($('rule'),beside?W/2-1:0,beside?0:H/2-1,beside?2:W,beside?H:2);
+    if(both)Object.assign($('n-two').style,{left:beside?W/2+9+'px':'',top:beside?'':H/2+7+'px'});
+    const kw=Math.min(w-8,k*(wide+2*reach)+n*gap+20),kh=Math.min(h-6,k*(1+GROW[size])+30);put(keys,(w-kw)/2,h-3-kh,G.hx+kw,G.hy+kh);   // in Compare from the first row to the second
+    [...keys.children].forEach((o,i)=>o.hidden=i>=n);
+    for(const d of docks){
+      const rise=Math.min(24,.34*k);Object.assign(d.trays[0].style,{top:G.base-rise+'px',height:rise+6+'px'});Object.assign(d.trays[1].style,{top:G.lip+'px',height:LIP+'px'});
+      d.tools.forEach((t,i)=>{t.style.display=d.tags[i].style.display=i<n?'':'none';t.style.width=TOOLS[i][2]/120*k*TOP+'px';t.style.height=k*TOP+'px';d.tw[i]=d.tags[i].offsetWidth;});
+      d.th=d.tags[0].offsetHeight;
+    }
+    if(inside){const q=Math.min(2,devicePixelRatio||1);ink.width=W*q;ink.height=H*q;pen.setTransform(q,0,0,q,0,0);$('c-ticks').style.top=foot+LIP+30+'px';for(const [k,id] of [['top','c-top'],['cur','c-curve']]){const t=$(id);G[k]=[t.offsetWidth,t.offsetHeight];}}
+    if(mouse)mouse=over(mouse.cx,mouse.cy,true);
+    if(key>n-1)key=kept=n-1;
+  }
+  // The row's places, on their way from the old settings' row to the new one
+  function lay(){
+    const {old,to,K,pitch,c,e,w}=G,m=ease(G.mix);let sum=0;G.k=old?old.k+(K-old.k)*m:K;
+    for(let i=0;i<n;i++)sum+=pitch[i]=old?old.pitch[i]+(to[i]-old.pitch[i])*m:to[i];
+    e[0]=(w-sum)/2;for(let i=0;i<n;i++){c[i]=e[i]+pitch[i]/2;e[i+1]=e[i]+pitch[i];}
+  }
+  // Places along the row: 0 is the middle of the first tool, 1 of the second; and the same as pixels of the row at rest
+  const at=u=>{const i=clamp(Math.round(u),0,n-1);return G.c[i]+(u-i)*G.pitch[i]};
+  function placeOf(x){let i=0;while(i<n-1&&x>=G.e[i+1])i++;return clamp(i+(x-G.c[i])/G.pitch[i],-.5,n-.5);}
+  const single=d=>d.alone||reduce.matches&&mode==='normal';   // no wave: the nearest tool alone grows
+  // Every size from the distance to the tool's place at rest; then the places, added up from the pointer outward, so the spot under it stays put
+  function solve(d){
+    const p=clamp(at(U),G.e[0],G.e[n]),one=single(d),q=at(aim);let j=0;if(one)d.near=d.alone?real.near:clamp(Math.round(aim),0,n-1);   // both halves of Compare choose the same tool
+    for(let i=0;i<n;i++){d.s[i]=1+amp*on*(one?+(i===d.near):hill(Math.abs(i-U)/far));d.pw[i]=G.pitch[i]+TOOLS[i][2]/120*G.k*(d.s[i]-1);if(p>=G.e[i])j=i;}
+    d.left[j]=p-(p-G.e[j])/G.pitch[j]*d.pw[j];
+    for(let i=j+1;i<n;i++)d.left[i]=d.left[i-1]+d.pw[i-1];
+    for(let i=j-1;i>=0;i--)d.left[i]=d.left[i+1]-d.pw[i];
+    for(let i=0;i<n;i++)d.x[i]=d.left[i]+d.pw[i]/2;
+    if(!one)d.near=drawnAt(d,q);
+  }
+  // The tool drawn at this place of the box, wherever the wave has pushed it
+  function drawnAt(d,x){let i=0;while(i<n-1&&x>=d.left[i+1])i++;return i;}
+  // A hop: up and down once, then a small one
+  const HOP=560,lift=t=>t<=0||t>=HOP?0:t<360?1-Math.pow(t/180-1,2):.2*(1-Math.pow((t-360)/100-1,2));
+  function draw(){
+    const {k,K,base,w,lip,LIP}=G,hold=want(),z=k/K/TOP;
+    for(const d of docks){
+      solve(d);const a=d.left[0]-PAD,b=d.left[n-1]+d.pw[n-1]+PAD,lo=mode==='normal'?4:a+4,hi=mode==='normal'?w-4:b-4;   // the tray's ends; the names stay between lo and hi
+      for(let i=0;i<n;i++){
+        const up=lift(hops[i]||0)*k*.42,sq=1-(i===d.near?.07*dip:0),W=TOOLS[i][2]/120*K*TOP;
+        d.tools[i].style.transform=`translate3d(${(d.x[i]-W/2).toFixed(2)}px,${(base-K*TOP-up).toFixed(2)}px,0) scale(${(d.s[i]*z).toFixed(4)},${(d.s[i]*z*sq).toFixed(4)})`;
+        d.tags[i].style.opacity=d.shown[i].toFixed(2);
+        if(d.shown[i]){const y=mode==='normal'?base-k*d.s[i]*TOOLS[i][3]/120-up-d.th-6:lip+(LIP-d.th)/2;d.tags[i].style.transform=`translate3d(${clamp(d.x[i]-d.tw[i]/2,lo,hi-d.tw[i]).toFixed(0)}px,${Math.max(3,y).toFixed(0)}px,0)`;}   // on whole pixels, so the words stay crisp
+      }
+      d.bits[0].forEach(e=>{e.style.transform=`translate3d(${a.toFixed(2)}px,0,0)`});d.bits[2].forEach(e=>{e.style.transform=`translate3d(${(b-14).toFixed(2)}px,0,0)`});
+      d.bits[1].forEach(e=>{e.style.transform=`translate3d(${(a+13).toFixed(2)}px,0,0) scaleX(${((b-a-26)/100).toFixed(4)})`});
+      // The drawn pointer: in Show me and in the two views; in Compare also as the visitor's twin in the other half
+      const own=!run&&(finger||mouse),see=!!hold&&(run||mode!=='normal'&&!(own&&(mode==='inside'||own.half===docks.indexOf(d))));
+      d.pt.classList.toggle('on',!!see);if(see)d.pt.style.transform=`translate3d(${(clamp(at(hold.u),0,w-14)-1.5).toFixed(1)}px,${(base-Math.max(k*.42,40)-(hold.up||0)*k).toFixed(1)}px,0) scale(${1-.14*dip})`;
+    }
+    if(mode==='inside')drawInk(real);
+  }
+
+  /* ---- See inside: the hill over the row, and how far each tool was pushed ---- */
+  const high=s=>G.base-G.k*s-7,line=(a,b,x,y)=>{pen.beginPath();pen.moveTo(a,b);pen.lineTo(x,y);pen.stroke()},dot=(x,y,r)=>{pen.beginPath();pen.arc(x,y,r,0,7);pen.fill()};
+  const nameAt=(x,k)=>clamp(k>0?x-16:x-G.cur[0]+16,6,G.W-G.cur[0]-6);
+  // The curve goes through every dot and bends softly from one tool to the next, though a wide one has a thin neighbor
+  const arcX=new Float64Array(97),arcY=new Float64Array(97);
+  function bend(d,u){
+    const i=clamp(Math.round(u),0,n-1),v=u<i?-1:1,t=2*Math.abs(u-i),j=i+v,a=d.x[i],b=a+v*d.pw[i]/2,ma=v*d.pw[i]/2,mb=j<0||j>=n?ma:v*(d.pw[i]+d.pw[j])/4;
+    return a+t*ma+t*t*(3*(b-a)-2*ma-mb)+t*t*t*(2*(a-b)+ma+mb);
+  }
+  function drawInk(d){
+    const {k,base,W,H,c,lip,LIP}=G,q=pen;
+    q.clearRect(0,0,W,H);q.lineCap='round';
+    q.beginPath();
+    for(let i=0;i<=n*12;i++){const u=i/12-.5;q.lineTo(arcX[i]=bend(d,u),arcY[i]=high(1+amp*on*hill(Math.abs(u-U)/far)));}
+    q.strokeStyle='#ffd27a';q.lineWidth=2.5;q.stroke();
+    const x0=d.left[0],x1=d.left[n-1]+d.pw[n-1];q.lineTo(x1,high(1));q.lineTo(x0,high(1));q.closePath();q.fillStyle='rgba(255,210,122,.13)';q.fill();
+    q.setLineDash([3,5]);q.lineWidth=1.25;q.strokeStyle='rgba(255,210,122,.6)';line(x0,high(1),x1,high(1));q.setLineDash([]);
+    // from each tool a line up to its dot; under the tray the way from its place at rest to where it stands
+    const lo=lip+LIP+3,tick=lo+20;q.strokeStyle='rgba(255,157,127,.6)';q.lineWidth=1.25;line(c[0]-14,tick+4,c[n-1]+14,tick+4);
+    for(let i=0;i<n;i++){
+      const y=high(d.s[i]),t=base-k*d.s[i]*TOOLS[i][3]/120-3;q.strokeStyle='rgba(255,236,200,.7)';q.lineWidth=1.25;if(t-y>7)line(d.x[i],t,d.x[i],y);
+      q.fillStyle='#123730';dot(d.x[i],y,5.5);q.fillStyle='#ffd27a';dot(d.x[i],y,4);
+      q.strokeStyle=q.fillStyle='#ff9d7f';q.lineWidth=2;line(c[i],tick-1,c[i],tick+4);
+      const dx=d.x[i]-c[i],dy=lo-tick+5,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,X=d.x[i],Y=lo;q.lineWidth=1.6;line(c[i],tick-5,X-ux*5,Y-uy*5);
+      q.beginPath();q.moveTo(X,Y);q.lineTo(X-ux*7-uy*3.6,Y-uy*7+ux*3.6);q.lineTo(X-ux*7+uy*3.6,Y-uy*7-ux*3.6);q.closePath();q.fill();
+    }
+    // the captions' lines: straight up from the pointer to the top, and from the curve's name down to its slope
+    const px=bend(d,U),py=high(1+amp*on),[tw,th]=G.top,ch=G.cur[1],cx=clamp(px-tw/2,6,W-tw-6),cy=Math.max(ch+16,py-th-11);
+    $('c-top').style.transform=`translate(${Math.round(cx)}px,${Math.round(cy)}px)`;
+    q.strokeStyle=q.fillStyle='#fbf5e6';q.lineWidth=1.25;line(px,cy+th,px,py-5);
+    // the curve's name stands on the side with more room; when the pointer crosses the middle it slides over
+    const right=cx+tw+12,left=cx-12;
+    if(left<x0+4||px<W/2-24&&right<x1)side=1;else if(right>x1-4||px>W/2+24)side=-1;
+    const f=ease((slid+1)/2),lx=nameAt(left,-1)*(1-f)+nameAt(right,1)*f;
+    $('c-curve').style.transform=`translate(${Math.round(lx)}px,8px)`;
+    if(slid!==side)return;
+    const X=clamp(side>0?right:left,x0+2,x1-2);let i=1;while(i<n*12&&arcX[i]<X)i++;
+    const Y=arcY[i-1]+(arcY[i]-arcY[i-1])*(X-arcX[i-1])/(arcX[i]-arcX[i-1]);
+    line(X,8+ch,X,Y-3);dot(X,Y,2.6);
+  }
+
+  /* ---- The frame loop: runs only while something changes, by elapsed time ---- */
+  // Who holds the wave, and where: Show me, a finger, the mouse, the keys, a tap that lingers, or at rest the scissors
+  function want(){return run?run.at(run.t):finger||mouse||(key!==null?(spot.u=key,spot.up=0,spot):linger||(stay||mode!=='normal'?REST:null))}
+  let step=1,jump=false,busy=false;
+  function toward(v,to,a,eps){if(v===to)return v;v=jump?to:v+(to-v)*(1-Math.pow(1-a,step));busy=true;return Math.abs(to-v)<eps?to:v;}
+  function advance(ms,snap){
+    const red=reduce.matches;step=ms/FRAME;jump=snap||red;busy=false;
+    if(run&&run.dur){run.t+=ms;busy=true;if(run.press&&run.t>=run.press){run.press=0;pick(HERO,true);}if(run.t>=run.dur)endRun();}
+    const t=want();
+    if(t){
+      const to=aim=red?clamp(Math.round(t.u),0,n-1):clamp(t.u,-.5,n-.5);
+      if(on<.02)U=to,catching=false;                              // the wave rises where the pointer comes in
+      else{   // it trails by a third of a place at most; still up somewhere else, it hurries over instead of leaping
+        const off=Math.abs(to-U);if(off>1.2)catching=true;if(off<=TRAIL)catching=false;
+        U=toward(U,to,catching?.22:soft?.17:.6,.003);if(!catching)U=clamp(U,to-TRAIL,to+TRAIL);
+      }
+    }
+    if(G.mix<1){G.mix=jump?1:Math.min(1,G.mix+ms/240);lay();busy=true;}
+    on=toward(on,t?1:0,t?.17:.12,.002);amp=toward(amp,GROW[size],.16,.002);far=toward(far,SPAN[span](),.16,.005);dip=toward(dip,held||run&&run.hit&&run.t>run.hit-150&&run.t<run.hit?1:0,.4,.01);
+    if(mode==='inside'&&slid!==side){slid=jump?side:clamp(slid+(side-slid>0?1:-1)*ms/110,-1,1);busy=true;}
+    for(let i=0;i<8;i++)if(hops[i]){hops[i]+=ms;busy=true;if(hops[i]>=HOP||red)hops[i]=0;}
+    for(const d of docks){   // the names: only one at a time, and the next one takes over at the strength the last one had
+      solve(d);const see=t&&nameTog.checked&&on>.3,q=d.shown;
+      for(let i=0;i<n;i++)if(i!==d.near&&q[i]){if(see)q[d.near]=Math.max(q[d.near],q[i]);q[i]=see?0:toward(q[i],0,.34,.02);}
+      q[d.near]=toward(q[d.near],see?1:0,.34,.02);
+    }
+    return busy;
+  }
+  let calmed=reduce.matches;
+  function motion(){if(reduce.matches!==calmed){calmed=reduce.matches;endRun();settle();}}   // reduced motion switched on or off
+  function frame(ts){
+    motion();const ms=(lastT===null?FRAME:Math.min(ts-lastT,50))*(slowTog.checked?1/3:1);lastT=ts;
+    advance(ms,false);draw();raf=busy?requestAnimationFrame(frame):0;if(raf)return;lastT=null;
+    if(mouse&&!over(mouse.cx,mouse.cy,true)){mouse=null;held=false;stage.style.cursor='';wake();}   // the row got narrower and the mouse is beside it now
+  }
+  function wake(){if(!raf&&G){lastT=null;raf=requestAnimationFrame(frame);}}
+  function settle(){if(!G)return;advance(0,true);advance(0,true);draw();wake();}   // straight to where everything ends
+  document.addEventListener('visibilitychange',()=>{lastT=null});
+
+  /* ---- Picking a tool: it hops, and its piece goes onto the bird ---- */
+  function show(){
+    let last=null;for(const i of made)last=i;const now=run&&run.made!==undefined?run.made:last;
+    bird.querySelectorAll('[data-k]').forEach(p=>p.classList.toggle('made',made.has(+p.dataset.k)||now===+p.dataset.k));
+    slip.innerHTML=now===null?'<b>Pick a tool</b>':`<b>${TOOLS[now][0]}:</b> ${TOOLS[now][1]}`;
+    [...keys.children].forEach((o,i)=>o.setAttribute('aria-selected',String(i===last)));
+  }
+  function pick(i,pretend){
+    if(hopTog.checked&&!reduce.matches)hops[i]=1;
+    if(mode==='normal'){if(pretend)run.made=i;else{made.delete(i);made.add(i);}show();}
+    wake();
+  }
+
+  /* ---- The visitor: mouse, finger, keys ---- */
+  // Where a point of the window falls on the dock: its place along the row, or null outside the room of the row (as high as the wave stands)
+  function over(cx,cy,stay){
+    const b=stage.getBoundingClientRect(),X=cx-b.left-stage.clientLeft,Y=cy-b.top-stage.clientTop,half=mode==='compare'&&(G.beside?X>=G.W/2:Y>=G.H/2)?1:0,d=docks[half];
+    if(X<0||Y<0||X>G.W||Y>G.H)return null;
+    const x=X-(half?G.hx:0),y=Y-(half?G.hy:0),high=G.k*(stay?1+GROW[size]:1)+14,l=G.e[0]-PAD-10,r=G.e[n]+PAD+10,a=stay?Math.min(l,d.left[0]-PAD-10):l,z=stay?Math.max(r,d.left[n-1]+d.pw[n-1]+PAD+10):r;
+    return y<G.base-high||x<a||x>z?null:{u:placeOf(x),half,cx,cy};
+  }
+  function take(){if(run)endRun();clearTimeout(lingerId);linger=null;stay=false;}
+  const named=u=>on>.3?real.near:clamp(Math.round(u),0,n-1);   // a press picks the tool that is named
+  stage.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch'){if(finger&&e.pointerId===finger.id){const p=over(e.clientX,Math.max(e.clientY,0),true);if(p){if(Math.abs(p.cx-finger.x0)>10)finger.quick=-1;Object.assign(finger,p);wake();}}return;}
+    if(run&&!e.isTrusted)return;
+    const p=over(e.clientX,e.clientY,!!mouse);if(p){take();key=null;}else if(mouse)held=false;
+    if(p||mouse){mouse=p;stage.style.cursor=p?'pointer':'';wake();}
+  });
+  stage.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&mouse){mouse=null;held=false;wake();}});
+  stage.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'){if(finger)return;const p=over(e.clientX,e.clientY,on>.5);if(!p)return;
+      const d=docks[p.half],quick=on>.3?drawnAt(d,p.cx-stage.getBoundingClientRect().left-stage.clientLeft-(p.half?G.hx:0)):-1;   // a quick tap means the tool it hit, also while a wave stands elsewhere
+      take();key=mouse=null;finger={...p,id:e.pointerId,x0:p.cx,t0:e.timeStamp,quick};held=true;wake();return;}
+    if(e.button||!(mouse=over(e.clientX,e.clientY,!!mouse)))return;take();key=null;held=true;wake();
+  });
+  // Letting go picks the nearest tool. A tap keeps the wave up for a moment, so it is seen when the finger is gone
+  window.addEventListener('pointerup',e=>{
+    if(finger&&e.pointerId===finger.id){const i=finger.quick>=0&&e.timeStamp-finger.t0<250?finger.quick:named(finger.u);linger={u:i};finger=null;held=false;pick(i);clearTimeout(lingerId);lingerId=setTimeout(()=>{linger=null;wake()},1300);}
+    else if(held&&e.pointerType!=='touch'){held=false;if(mouse)pick(named(mouse.u));wake();}
+  });
+  window.addEventListener('pointercancel',e=>{if(finger&&e.pointerId===finger.id){finger=null;held=false;wake();}});
+  // The page scrolls under a still mouse: what lies under it now decides
+  window.addEventListener('pointermove',e=>{seen=e.pointerType==='touch'?null:{cx:e.clientX,cy:e.clientY}},{passive:true});
+  document.documentElement.addEventListener('mouseleave',()=>{seen=null});
+  window.addEventListener('scroll',()=>{
+    if(!seen||key!==null)return;const el=document.elementFromPoint(seen.cx,seen.cy),p=el&&stage.contains(el)?over(seen.cx,seen.cy,!!mouse):null;
+    if(p&&!mouse)take();if(p||mouse){mouse=p;if(!p)held=false;wake();}
+  },{passive:true});
+  document.addEventListener('hb:input',()=>{if(run){endRun();wake();}});
+  // The keyboard: Tab raises the wave at the last place, the arrow keys move it along, Enter or Space picks; Escape or leaving lets it sink
+  let kept=null;
+  function hold(i){take();mouse=null;key=kept=clamp(i,0,n-1);keys.setAttribute('aria-activedescendant','opt'+key);wake();}
+  const here=()=>key!==null?key:mouse||linger?real.near:stay?HERO:kept??HERO;
+  keys.addEventListener('focus',()=>{if(keys.matches(':focus-visible')&&!held)hold(here())});
+  keys.addEventListener('blur',()=>{key=null;wake()});
+  keys.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    const to={ArrowLeft:here()-1,ArrowRight:here()+1,Home:0,End:n-1}[e.key];
+    if(to!==undefined){e.preventDefault();hold(key===null&&!mouse&&!linger&&!stay?here():to);}
+    else if(e.key==='Enter'||e.key===' '){e.preventDefault();if(e.repeat)return;hold(here());pick(key);}
+    else if(e.key==='Escape'){key=null;take();wake();}
+  });
+
+  /* ---- Show me ---- */
+  function endRun(){clearTimeout(runTimer);if(!run)return;const had=run.made!==undefined;run=null;if(had)show();}
+  // The pretend pointer comes down onto the row, glides to its end and back to the scissors, presses them and leaves; the wave stays there
+  function showMe(){
+    take();stay=true;
+    if(reduce.matches){run={at:()=>REST};pick(HERO,true);runTimer=setTimeout(()=>{endRun();wake()},1600);return settle();}
+    run={t:0,dur:3500,press:2650,hit:2650,at:t=>{spot.u=t<1650?-.2+(n-1.1)*ease(t/1650):n-1.3-(n-1.3-HERO)*ease((t-1650)/750);spot.up=mode==='normal'?1.1*(1-ease(t/320))+1.1*ease((t-3250)/250):0;return spot;}};
+    wake();
+  }
+  $('btn-demo').addEventListener('click',showMe);
+  // A setting changed while nobody holds the wave: the pointer passes the middle of the row once, so the change shows
+  function poke(hop){
+    if(run&&run.dur>3000||finger||mouse||key!==null)return wake();
+    endRun();stay=true;
+    if(reduce.matches){run={at:()=>REST};runTimer=setTimeout(()=>{endRun();wake()},1200);return settle();}
+    run={t:0,dur:1700,press:hop?700:0,hit:hop?700:0,at:t=>{spot.u=hop?HERO:HERO-2.2*Math.pow(Math.sin(Math.PI*ease(t/1500)),2);spot.up=0;return spot;}};wake();
+  }
+
+  /* ---- Settings, the box and the mode switch ---- */
+  function choices(id,to){const all=document.querySelectorAll('#'+id+' button');
+    all.forEach(b=>b.addEventListener('click',()=>{if(b.classList.contains('on'))return;
+      all.forEach(o=>{o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',String(o===b))});to(b.dataset.v);measure(true);poke();}));}
+  choices('size-seg',v=>{size=v});choices('span-seg',v=>{span=v});choices('follow-seg',v=>{soft=v==='soft'});
+  slowTog.addEventListener('change',()=>bird.style.setProperty('--slow',slowTog.checked?3:1));   // the pieces of the bird land by transition
+  nameTog.addEventListener('change',()=>poke());hopTog.addEventListener('change',()=>poke(hopTog.checked));
+  const NAMES={normal:keys.getAttribute('aria-label'),inside:'Tools in a tray with the curve that sets their sizes drawn above them: use the arrow keys to move along it and Enter to pick one',compare:'The tray twice, once with only one tool growing and once with a wave: use the arrow keys to move along both and Enter to pick a tool'};
+  function deal(){measure();if(!run&&!finger&&!mouse&&key===null&&!linger&&!stay)on=0;docks.forEach(d=>d.pt.style.transition='none');settle();void stage.offsetWidth;docks.forEach(d=>d.pt.style.transition='');}   // the current state at once
+  document.addEventListener('hb:mode',e=>{
+    if(e.detail.mode===mode)return;
+    endRun();clearTimeout(lingerId);linger=null;hops=[];
+    if(mode==='normal')calm=stay;mode=e.detail.mode;if(mode==='normal')stay=calm;keys.setAttribute('aria-label',NAMES[mode]);deal();   // Normal comes back as it was left
+  });
+  new ResizeObserver(()=>{if(G&&stage.clientWidth===G.W&&stage.clientHeight===G.H)return;const was=n;measure();if(was!==n&&key!==null)hold(key);if(run)draw();else deal();}).observe(stage);
+  if(document.fonts)document.fonts.ready.then(deal);
+  reduce.addEventListener('change',motion);
+  show();deal();
+</script>
+</body>
+</html>

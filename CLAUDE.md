@@ -249,7 +249,7 @@ keeps the page still. A scroll the page makes by itself, after a press or a key,
 it, and under reduced motion it fades. Its line lies inside it: a shadow outside would cost its letters their fine edges. An animation
 page's own bar always stays.
 
-The home page ends with one question and one button: "186 so far. Which one is missing?" and Tell me, which opens the GitHub issue that
+The home page ends with one question and one button: "208 so far. Which one is missing?" and Tell me, which opens the GitHub issue that
 asks it. Between them a wall of previews goes by in two rows (`WALL` in the script; `.wall` says how many cards a window needs). It takes
 only previews that move by transform and opacity alone and never stand empty: one that has to be drawn again in every frame costs the whole
 wall its smooth way, so measure a new one, on a phone too. Under reduced motion the wall stands still.
@@ -300,7 +300,7 @@ inside an entry's "Production notes" section, never as their own entry.
    code library people name the technique by (aos) or a common misspelling: `'slug':'word word'`, lowercase single words. Such a
    word counts almost as much as the name. Only words that truly mean the card, never the name of a company or of something it
    sells; a card that needs none is left out. Two words that mean the same for every card belong in `SAME` instead.
-   `tests/search.test.js` checks the rows; when the new card is one of the things that test lists as finding nothing (dock), take
+   `tests/search.test.js` checks the rows; when the new card is one of the things that test lists as finding nothing, take
    it out there.
 7. Update `animations/<category>/README.md` (its list of pages, and any other table there that names pages, such
    as 07's Implementation summary) and the root `README.md` catalog (the card's name, linked to its live page

@@ -51,3 +51,4 @@ The panels move on the compositor while the swap runs on the main thread. A swap
 - [Section Wipe](../../01-scroll-based/section-wipe/) — sections slide over each other as you scroll
 - [Flash / Light Leak Transition](../flash-transition/) — a burst of light hides the change instead
 - [Slide Transition](../slide-transition/) — the pages themselves slide instead
+- [Split Transition](../split-transition/) — the page itself opens in the middle, with no panel

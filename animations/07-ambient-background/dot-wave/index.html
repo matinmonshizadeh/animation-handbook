@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dot Wave: Live Demo and AI Prompt — Animation Handbook</title>
+  <meta name="description" content="A field of dots moves like the sea. Best for tech backgrounds. Live demo, how it works and a ready AI prompt.">
+  <link rel="canonical" href="https://matinmonshizadeh.github.io/animation-handbook/animations/07-ambient-background/dot-wave/">
+  <link rel="icon" type="image/png" sizes="96x96" href="../../../favicon.png">
+  <link rel="icon" type="image/svg+xml" href="../../../favicon.svg">
+  <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Animation Handbook">
+  <meta property="og:title" content="Dot Wave: Live Demo and AI Prompt — Animation Handbook">
+  <meta property="og:description" content="A field of dots moves like the sea. Best for tech backgrounds. Live demo, how it works and a ready AI prompt.">
+  <meta property="og:url" content="https://matinmonshizadeh.github.io/animation-handbook/animations/07-ambient-background/dot-wave/">
+  <meta property="og:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dot Wave: Live Demo and AI Prompt — Animation Handbook">
+  <meta name="twitter:description" content="A field of dots moves like the sea. Best for tech backgrounds. Live demo, how it works and a ready AI prompt.">
+  <meta name="twitter:image" content="https://matinmonshizadeh.github.io/animation-handbook/og-image.png">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Dot Wave", "name": "Dot Wave", "description": "A field of dots moves like the sea. Best for tech backgrounds. Live demo, how it works and a ready AI prompt.", "url": "https://matinmonshizadeh.github.io/animation-handbook/animations/07-ambient-background/dot-wave/", "inLanguage": "en", "articleSection": "Ambient & Background", "isPartOf": {"@type": "WebSite", "name": "Animation Handbook", "url": "https://matinmonshizadeh.github.io/animation-handbook/"}, "author": {"@type": "Person", "name": "matinmonshizadeh"}, "keywords": "web animation, CSS animation, Ambient & Background, Dot Wave"}</script>
+  <style>
+    :root{--ui-accent:#ffce5a;--ground:#0b1013;--ink:#eef4f1;--soft:rgba(238,244,241,.8);--warm:#ffb98a}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    .stage{position:relative;overflow:hidden;background:var(--ground)}
+    #cvs{position:absolute;inset:0;width:100%;height:100%}
+    /* The top of a made-up record label's page. The soft shade behind it keeps the water calm under the words. */
+    .site{position:absolute;inset:0;padding:clamp(14px,2.2vw,22px) clamp(18px,3.2vw,34px);color:var(--ink);
+      --tx:30%;--shade:radial-gradient(var(--sx,48%) 92% at 4% 66%,rgba(11,16,19,.92) 24%,rgba(11,16,19,.66) 58%,rgba(11,16,19,0) 100%);
+      background:radial-gradient(var(--tx) 32% at 12% 4%,rgba(11,16,19,.88) 30%,rgba(11,16,19,0) 100%),var(--shade)}
+    .brand{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;line-height:1.2;color:var(--soft)}
+    .brand svg{width:20px;height:20px;color:var(--warm)}
+    .album{position:absolute;left:clamp(18px,3.2vw,34px);bottom:clamp(18px,3.4vw,34px)}
+    .album h2{font-size:clamp(36px,5.2vw,56px);font-weight:750;line-height:1;letter-spacing:-.035em}
+    .album p{margin:10px 0 18px;font-size:clamp(14px,1.6vw,17px);line-height:1.4;color:var(--soft)}
+    .listen{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 20px 0 16px;border-radius:22px;background:var(--ink);color:#10181a;font-size:15px;font-weight:650}
+    .listen svg{width:14px;height:14px}
+    /* See inside and Compare: the canvas draws both, these are the words over it */
+    .cap{display:none;position:absolute;left:0;top:0;padding:3px 9px;border-radius:6px;border:1px solid rgba(238,244,241,.2);background:rgba(9,13,16,.94);color:var(--ink);font:600 13px/1.3 var(--hb-font);white-space:nowrap}
+    .cap.warm{border-color:rgba(255,185,138,.6)}
+    .cap svg{display:inline-block;height:9px;margin-left:8px;overflow:visible}
+    .cap svg path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .cap.half{left:10px;top:10px}
+    .cap.two{left:calc(50% + 10px)}
+    .stage[data-hb-mode="inside"] .site,.stage[data-hb-mode="compare"] .site{display:none}
+    .stage[data-hb-mode="inside"] .cap.in,.stage[data-hb-mode="compare"] .cap.half{display:block}
+    /* A narrow box (the script decides, for the canvas and the words alike): the halves stack, the shade ends right after the words */
+    @media (max-width:720px){.site{--sx:320px}} /* never narrower than the line of text */
+    .narrow .site{--tx:72%;--shade:radial-gradient(275px 56% at 2% 74%,rgba(11,16,19,.93) 50%,rgba(11,16,19,.84) 72%,rgba(11,16,19,.4) 87%,rgba(11,16,19,0) 100%)}
+    .narrow .cap{padding:2px 7px;font-size:12.5px}.narrow .cap.half{left:7px;top:7px}.narrow .cap.two{top:calc(50% + 7px)}
+  </style>
+  <link rel="stylesheet" href="../../../assets/css/demo-page.css?v=16">
+  <script src="../../../assets/js/demo-page.js?v=16" defer></script>
+</head>
+<body class="hb" data-hb-kind="loop">
+<nav class="hb-bar" aria-label="Animation Handbook">
+  <a class="hb-home" href="../../../"><svg class="hb-mark" viewBox="0 0 32 32" aria-hidden="true"><g class="g"><circle cx="11.16" cy="20.84" r="6.1"/><circle cx="15.12" cy="16.88" r="6.1"/><circle cx="18.51" cy="13.49" r="6.1"/></g><circle class="b" cx="21.2" cy="10.8" r="6.6"/></svg><span>Animation Handbook</span></a>
+  <span class="hb-pager"><a href="../dot-grid-glow/" rel="prev" aria-label="Previous: Dot Grid Glow"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span><span class="hb-dir">Previous: </span>Dot Grid Glow</span></a><a href="../cinemagraph/" rel="next" aria-label="Next: Cinemagraph"><span><span class="hb-dir">Next: </span>Cinemagraph</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a></span>
+  <a class="hb-star" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener" aria-label="Star on GitHub"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg><span>Star on GitHub</span></a>
+</nav>
+<main class="hb-page">
+  <header class="hb-head">
+    <p class="hb-cat">07.28 · Ambient &amp; Background</p>
+    <h1>Dot Wave</h1>
+    <p class="hb-lede">A field of dots moves like the sea. Best for tech backgrounds.</p>
+  </header>
+
+  <section class="hb-step hb-watch" aria-labelledby="hb-watch-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">1</span>
+      <div><h2 id="hb-watch-title">Watch it</h2><p>It moves by itself. Pause it to look closely, or turn on slow motion to follow one wave.</p></div>
+    </div>
+    <div class="seg hb-modes" role="group" aria-label="What the box shows" data-hb-modes>
+      <button type="button" data-hb-mode="normal" class="on" aria-pressed="true">Normal</button>
+      <button type="button" data-hb-mode="inside" aria-pressed="false">See inside</button>
+      <button type="button" data-hb-mode="compare" aria-pressed="false">Compare</button>
+    </div>
+    <div class="stage">
+      <canvas id="cvs" role="img" aria-label="A night sea made of dots, with waves rolling through it, behind the top of a web page"></canvas>
+      <div class="site" aria-hidden="true">
+        <p class="brand"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="8.6"/><circle cx="10" cy="10" r="4.8" stroke-opacity=".6"/><circle cx="10" cy="10" r="1.6" fill="currentColor" stroke="none"/></svg>Pebble Room Records</p>
+        <div class="album">
+          <h2>Undertow</h2>
+          <p>Forty minutes of slow sound.</p>
+          <span class="listen"><svg viewBox="0 0 14 14" fill="currentColor"><path d="M2.5 1.200v11.600L12.5 7z"/></svg>Listen</span>
+        </div>
+      </div>
+      <span class="cap in" aria-hidden="true" data-hb-caption>One row, from the side</span>
+      <span class="cap in" aria-hidden="true" data-hb-caption>The wave runs on<svg><path/></svg></span>
+      <span class="cap in warm" aria-hidden="true" data-hb-caption>This dot only goes up and down</span>
+      <span class="cap half" aria-hidden="true" data-hb-caption>All together</span>
+      <span class="cap half two" aria-hidden="true" data-hb-caption>One after another</span>
+    </div>
+    <div class="hb-player">
+      <button class="hb-play" type="button" id="btn-pause" data-hb-pause data-state="playing"><svg class="hb-ic hb-i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg><svg class="hb-ic hb-i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l14 9-14 9z"/></svg><span class="hb-pause-label">Pause</span></button>
+      <label class="hb-toggle"><input class="hb-switch" type="checkbox" role="switch" id="slow-tog" data-hb-slowmo autocomplete="off"><span>Slow motion</span></label>
+    </div>
+    <div class="hb-mode-notes" aria-live="polite">
+      <p data-hb-for="inside" hidden>Inside, one row is lit and shown again below from the side. The marked dot only goes up and down; the next dot does the same a little later, so the wave runs on.</p>
+      <p data-hb-for="compare" hidden>All together lifts every dot at the same moment, so the sea moves like an elevator floor. One after another lets each dot rise a little later than its neighbor, so waves roll through.</p>
+    </div>
+  </section>
+
+  <section class="hb-step hb-try" aria-labelledby="hb-try-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">2</span>
+      <div><h2 id="hb-try-title">Try it</h2><p>Change a setting and see the difference as it moves.</p></div>
+    </div>
+    <div class="hb-settings">
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="high-lbl">How high the waves are</p>
+        <div class="seg" id="high-seg" role="group" aria-labelledby="high-lbl">
+          <button type="button" data-v="calm" aria-pressed="false">Calm</button>
+          <button type="button" data-v="medium" class="on" aria-pressed="true">Medium</button>
+          <button type="button" data-v="stormy" aria-pressed="false">Stormy</button>
+        </div>
+        <p class="hb-hint">How far each dot goes up and down.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="speed-lbl">How fast they roll</p>
+        <div class="seg" id="speed-seg" role="group" aria-labelledby="speed-lbl">
+          <button type="button" data-v="slow" aria-pressed="false">Slowly</button>
+          <button type="button" data-v="normal" class="on" aria-pressed="true">Normal</button>
+          <button type="button" data-v="fast" aria-pressed="false">Fast</button>
+        </div>
+        <p class="hb-hint">Slowly is best behind text.</p>
+      </div>
+      <div class="hb-setting">
+        <p class="hb-setting-name" id="view-lbl">Where you look from</p>
+        <div class="seg" id="view-seg" role="group" aria-labelledby="view-lbl">
+          <button type="button" data-v="low" class="on" aria-pressed="true">Low over the water</button>
+          <button type="button" data-v="above" aria-pressed="false">From above</button>
+        </div>
+        <p class="hb-hint">From above, dots fill the whole box.</p>
+      </div>
+    </div>
+    <details class="hb-options">
+      <summary><span class="hb-more-label">More options</span><span class="hb-less">Fewer options</span><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="hb-settings">
+        <div class="hb-setting">
+          <p class="hb-setting-name" id="color-lbl">Color</p>
+          <div class="swatches" id="color-sw" role="group" aria-labelledby="color-lbl">
+            <button type="button" class="on" aria-pressed="true" aria-label="Sea glass" data-v="glass" style="background:#7fd0bd"></button>
+            <button type="button" aria-pressed="false" aria-label="Sand" data-v="sand" style="background:#dcbb86"></button>
+            <button type="button" aria-pressed="false" aria-label="White" data-v="white" style="background:#f4f4f2"></button>
+          </div>
+          <p class="hb-hint">The color of the dots.</p>
+        </div>
+        <div class="hb-setting">
+          <label class="hb-switch-row"><span>The crests shine</span><input class="hb-switch" type="checkbox" role="switch" id="shine-tog" checked autocomplete="off"></label>
+          <p class="hb-hint">The top of each wave is brighter.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="hb-step hb-prompt-step" aria-labelledby="hb-prompt-title">
+    <div class="hb-step-head">
+      <span class="hb-num" aria-hidden="true">3</span>
+      <div><h2 id="hb-prompt-title">Copy the prompt</h2><p>Paste it into an AI assistant such as ChatGPT, Claude or Cursor to build this in your own project.</p></div>
+    </div>
+    <div class="hb-card">
+      <p class="hb-prompt">Add a dot wave to the background of [the section you want to bring to life]. Draw a wide field of small dots in even rows, seen from the height the settings choose, so near dots look large and far ones tiny. Move each dot only up and down, each a little later than its neighbor, so waves seem to roll through while no dot travels. Mix two waves from different directions, so the pattern never repeats. Make crests paler than valleys, hide dots that lie behind a crest, keep it calm behind text, and draw fewer dots on phones. Add a pause button, and stop drawing when it is out of view. If the visitor has reduced motion turned on, show one still wave. Match the settings listed below.</p>
+      <div class="hb-chips-box" hidden>
+        <p class="hb-chips-title">Your settings</p>
+        <ul class="hb-chips"></ul>
+      </div>
+      <div class="hb-copy-row">
+        <button class="hb-copy" type="button"><svg class="hb-ic hb-i-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="hb-ic hb-i-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hb-copy-label" aria-live="polite">Copy prompt</span></button>
+        <p class="hb-hint">Replace the words in brackets with your own element. Your settings are added at the end.</p>
+      </div>
+    </div>
+    <div class="hb-star-row"><p>Free and open source. If this helped, a star on GitHub helps other people find it.</p><a class="hb-star-btn" href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener"><svg class="hb-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Star on GitHub</a></div>
+  </section>
+
+  <section class="hb-about" aria-labelledby="hb-what-title">
+    <div class="hb-what">
+      <h2 id="hb-what-title">What it is</h2>
+      <div class="hb-what-text"><p>A dot wave is a wide field of small dots, drawn in rows that shrink toward a horizon, with waves rolling through it like the swell of a sea. No dot ever travels: each one only goes up and down, a little later than its neighbor, and the eye reads that delay as a wave on the move. Pale crests and dark valleys do the rest.</p></div>
+    </div>
+    <div class="hb-fit">
+      <h2>Good for</h2>
+      <ul class="hb-tags hb-good"><li>Tech sites</li><li>Music sites</li><li>Sign-up pages</li><li>Section backgrounds</li></ul>
+      <h3>Avoid on</h3>
+      <ul class="hb-tags hb-avoid"><li>Text-heavy pages</li><li>Photo backgrounds</li></ul>
+    </div>
+  </section>
+
+  <section class="hb-related" aria-labelledby="hb-related-title">
+    <h2 id="hb-related-title">Similar animations</h2>
+    <div class="hb-rel-list"><a class="hb-rel" href="../wave-layers/"><b>Wave Layers</b><span>The sea as a few flat strips that slide sideways</span></a><a class="hb-rel" href="../synthwave-grid/"><b>Synthwave Grid</b><span>Another floor that runs to a horizon, drawn with lines</span></a><a class="hb-rel" href="../dot-grid-glow/"><b>Dot Grid Glow</b><span>A flat field of dots that answers your pointer</span></a><a class="hb-rel" href="../topographic-lines/"><b>Topographic Lines</b><span>Hills and valleys that drift, seen as lines from above</span></a></div>
+  </section>
+</main>
+<footer class="hb-foot"><span>Animation Handbook</span><a href="https://github.com/matinmonshizadeh/animation-handbook" target="_blank" rel="noopener">Source on GitHub</a><a href="#top">Back to top ↑</a></footer>
+<script>
+  const stage=document.querySelector('.stage'),cvs=document.getElementById('cvs'),ctx=cvs.getContext('2d');
+  const slowTog=document.getElementById('slow-tog'),shineTog=document.getElementById('shine-tog');
+  const phoneMQ=matchMedia('(max-width:600px),(max-height:500px)'),reduceMQ=matchMedia('(prefers-reduced-motion: reduce)');
+  const FRAME=1000/60; // one step is what a 60 Hz frame adds, so a faster screen or a slow frame does not change the speed
+  const HIGH={calm:.13,medium:.3,stormy:.52},SPEED={slow:.45,normal:1,fast:2.1},ARROW={slow:12,normal:22,fast:34};
+  // From dark valley to pale crest, and the warm tone the dots take on near the glow
+  const COLORS={glass:['#1d3b3a','#6cc4b0','#eafff8'],sand:['#3b2f20','#d0ab72','#fff3da'],white:['#33373a','#b9bfc1','#ffffff']},WARM='#ffb98a';
+  let W=0,H=0,dpr=1,raf=0,lastT=null,mode='normal',paused=false,inView=true,color='glass',pace='normal';
+  // amp and view glide to their new values while the sea runs, and take them at once while it is still
+  let time=reduceMQ.matches?0:-2.2,amp=HIGH.medium,ampTo=amp,speed=1,view=0,viewTo=0;
+
+  const narrow=()=>W<600;
+  const mix=(a,b,k)=>a+(b-a)*k,clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,smooth=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v)};
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+
+  // Every dot belongs to one of a few groups: sixteen steps from dark to pale, each in five tones from cold to warm.
+  // A group is drawn together, so the color changes a few times in a frame and not once for every dot.
+  const LEVELS=16,WARMTHS=9,SHINY=12,HALO=32,groups=Array.from({length:LEVELS*WARMTHS},()=>({n:0,at:[],color:''}));
+  const halos=document.createElement('canvas');halos.width=LEVELS*WARMTHS*HALO;halos.height=HALO;
+  function paintDots(){
+    const a=halos.getContext('2d'),[lo,mid,hi]=COLORS[color].map(rgb),warm=rgb(WARM);
+    a.clearRect(0,0,halos.width,HALO);
+    groups.forEach((group,q)=>{
+      const u=q%LEVELS/(LEVELS-1),k=Math.floor(q/LEVELS)/(WARMTHS-1)*.85,x=(q+.5)*HALO;
+      const c=lo.map((_,i)=>Math.round(mix(u<.55?mix(lo[i],mid[i],u/.55):mix(mid[i],hi[i],(u-.55)/.45),warm[i]*mix(.55,1,u),k)));
+      group.color=`rgba(${c},${Math.min(1,.2+u*1.5)})`;
+      if(q%LEVELS<SHINY)return;
+      const g=a.createRadialGradient(x,HALO/2,HALO*.1,x,HALO/2,HALO/2); // the brightest dots carry a soft light around them
+      g.addColorStop(0,`rgba(${c},${(u-.72)*1.1})`);g.addColorStop(1,`rgba(${c},0)`);
+      a.fillStyle=g;a.fillRect(x-HALO/2,0,HALO,HALO);
+    });
+  }
+  // put() hands a dot to its group, inked() draws the groups. A dot of up to about three pixels is drawn as a square, which is quicker: nobody can tell.
+  function put(x,y,r,l,m){
+    const q=m*LEVELS+l,g=groups[q],i=g.n;
+    g.at[i]=x;g.at[i+1]=y;g.at[i+2]=r;g.n+=3;
+    if(l>=SHINY&&r>.8)ctx.drawImage(halos,q*HALO,0,HALO,HALO,x-r*3,y-r*3,r*6,r*6);
+  }
+  function inked(){
+    for(const g of groups){
+      if(!g.n)continue;
+      ctx.fillStyle=g.color;ctx.beginPath();
+      for(let i=0;i<g.n;i+=3){
+        const x=g.at[i],y=g.at[i+1],r=g.at[i+2];
+        if(r*dpr<1.6)ctx.fillRect(x-r*.89,y-r*.89,r*1.78,r*1.78);else{ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,6.2832)}
+      }
+      ctx.fill();g.n=0;
+    }
+  }
+  const glow=document.createElement('canvas');glow.width=256;glow.height=128;
+  {const g=glow.getContext('2d'),r=g.createRadialGradient(128,128,0,128,128,128);
+    [[0,.5],[.18,.3],[.42,.12],[.7,.035],[1,0]].forEach(([p,o])=>r.addColorStop(p,`rgba(255,170,118,${o})`));
+    g.fillStyle=r;g.fillRect(0,0,256,128)}
+
+  // The resting field for a picture of w by h, seen from above the point cx: the camera, then each row's distance, dot size and how many of its dots show
+  let geo=null;
+  function build(w,h,cx,view){
+    const small=phoneMQ.matches,gap=small?17:21,v=view*view*(3-2*view),f=h+.12*w,floor=h*.68;
+    const g={w,h,cx,view,v,f,sin:Math.sin(v*.72),cos:Math.cos(v*.72),eye:mix(1,3.3,v),mid:mix(h*.29,h*.5,v),dx:mix(gap/floor,small?.21:.165,v),rows:[]};
+    g.cam=5.4*g.dx; // the camera stands between two columns, so no column runs straight to the horizon
+    let near=.5*f/floor,far=1.2;
+    for(let j=0;j<64&&(near<64||v);j++){
+      const z=mix(near,far,v),deep=g.eye*g.sin+z*g.cos,px=g.f*g.dx/deep;
+      const y=g.mid-g.f*(z*g.sin-g.eye*g.cos)/deep;
+      const thin=Math.max(0,Math.log2(9/px)),part=thin%1; // too close together: every second dot fades out, then it is left out and the next halving begins
+      g.rows.push({z,deep,y,step:2**(Math.floor(thin)+(part>.7)),odd:part>.7?1:1-part/.7,r:Math.max(small?.62:.58,px*.125),
+        far:mix(smooth(60,12,near),1,v),fade:mix(mix(.62,1,smooth(60,10,near)),.8,v)});
+      near+=near<13?Math.min(.9*gap/floor*near,.85):near*.13;far+=small?.24:.185;
+    }
+    return g;
+  }
+
+  // Two long swells and a little chop, each from its own direction and with its own pace, so the picture never comes back; -1 is the deepest valley, 1 the highest crest
+  // For each: how high, how much a step to the right, a step away and a second turn it, and where it starts
+  const SWELLS=[[.56,-.42,1.12,.78,5.33],[.33,-1.5,.62,1.126,2.83],[.11,-1.9,3.1,1.73,5.62]];
+  const turn=([,kx,kz,w,start],x,z,t)=>kx*x+kz*z+w*t+start,wave=(x,z,t)=>SWELLS.reduce((sum,s)=>sum+s[0]*Math.sin(turn(s,x,z,t)),0);
+  const lift=n=>n+.3*(n*n-.3),HI=lift(1),LO=lift(-1); // crests a little sharper than valleys
+
+  const peak=new Float32Array(1024); // the highest water drawn so far in each narrow strip: what lies lower is behind a crest
+  // dim draws the whole field fainter; together gives every dot the height of one single place (See inside, Compare)
+  function field(g,t,dim=1,together=false){
+    const {w,h,cx,f,v}=g,shine=shineTog.checked,hx=w*.66,cut=4,same=wave(0,1.9,t),low=phoneMQ.matches?.34:.29; // low: how bright the deepest valley stays
+    if(v<1){ctx.globalAlpha=1-v;ctx.drawImage(glow,hx-w*.42,g.mid+f/62-f*g.sin/g.cos-h*.34,w*.84,h*.34);ctx.globalAlpha=1}
+    peak.fill(1e4);
+    for(const row of g.rows){
+      if(row.fade<=.02||row.y-f*amp*1.3/row.deep>h+8)continue;
+      const X=g.dx*row.step,far=row.deep/f,from=Math.floor((g.cam-cx*far)/X)-1,to=(g.cam+(w-cx)*far)/X+1,near=smooth(1.2,4,row.z);
+      // From one dot to the next each swell turns by a fixed angle, so its sine and cosine are turned along instead of worked out for every dot
+      const [[s1,c1],[s2,c2],[s3,c3]]=SWELLS.map(s=>[Math.sin(s[1]*X),Math.cos(s[1]*X)]);
+      let [[u1,v1],[u2,v2],[u3,v3]]=SWELLS.map(s=>{const q=turn(s,from*X,row.z,t);return[Math.sin(q),Math.cos(q)]}),px=0,py=0,k;
+      for(let i=from;i<=to;i++){
+        const x=i*X,a=together?same:.56*u1+.33*u2+.11*u3,slope=together?.4:.8*v1+.26*v2,y=lift(a)*amp*row.far;
+        k=u1*c1+v1*s1;v1=v1*c1-u1*s1;u1=k;k=u2*c2+v2*s2;v2=v2*c2-u2*s2;u2=k;k=u3*c3+v3*s3;v3=v3*c3-u3*s3;u3=k;
+        const deep=(g.eye-y)*g.sin+row.z*g.cos,sx=cx+f*(x-g.cam)/deep,sy=g.mid-f*((y-g.eye)*g.cos+row.z*g.sin)/deep;
+        const b=clamp(sx/cut|0,0,1023),seen=1-(sy-peak[b]-1)/4;
+        if(i>from)for(let q=Math.max(0,Math.ceil(px/cut)),e=Math.min(1023,sx/cut);q<=e;q++){const yy=py+(sy-py)*(q*cut-px)/(sx-px);if(yy<peak[q])peak[q]=yy}
+        px=sx;py=sy;
+        if(seen<=0||sy>h+8||sx<-6||sx>w+6)continue;
+        const u=together?.62+.1*a:(a+1)/2,crest=u>.6?smooth(.6,.92,u):0,shade=1-.45*clamp(slope);
+        let light=shine?low+.05*near+(.4*Math.pow(u,1.4)+(.27+.2*near)*crest)*shade:low+.01+.22*u;
+        light*=row.fade*Math.min(1,seen)*dim;
+        if(i&1)light*=row.odd;
+        const l=Math.min(LEVELS-1,Math.round(light*(LEVELS-1)));if(l<1)continue;
+        const d=(sx-hx)/(w*.2),m=v===1||d*d>5?0:Math.round((WARMTHS-1)*Math.exp(-d*d)*(1-v)*clamp(.06+row.z/13)*(.5+.5*u));
+        put(sx,sy,row.r*(1+.22*crest),l,m);
+      }
+    }
+    inked();
+  }
+
+  function camera(w,h,cx=w/2){if(!geo||geo.w!==w||geo.h!==h||geo.cx!==cx||geo.view!==view)geo=build(w,h,cx,view);return geo}
+  function draw(){
+    if(!W)return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+    if(mode==='inside')inside();else if(mode==='compare')compare();else field(camera(W,H),time);
+  }
+
+  // One dot of the followed row, in the field and in the side view alike
+  function dot(x,y,r,u,warm){
+    put(x,y,r,clamp(Math.round((.45+.55*smooth(.35,.9,u)*(shineTog.checked?1:.45))*(LEVELS-1)),1,LEVELS-1),warm?WARMTHS-1:0);
+  }
+  function stroke(color,width,dash,path){
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();path();ctx.stroke();ctx.setLineDash([]);
+  }
+  // An upright line from the highest to the lowest place a dot reaches, with a short bar at each end
+  function reach(x,hi,lo,c){
+    stroke(WARM,1.5,[],()=>{ctx.moveTo(x,hi);ctx.lineTo(x,lo);ctx.moveTo(x-c,hi);ctx.lineTo(x+c,hi);ctx.moveTo(x-c,lo);ctx.lineTo(x+c,lo)});
+  }
+
+  // See inside: the field above, dim except one row, and below it that row from the side, each dot right under its twin
+  function inside(){
+    const h1=seam(),cx=W*markAt(),g=camera(W,h1,cx); // the camera stands over the marked dot, so its line is upright from every height
+    ctx.save();ctx.beginPath();ctx.rect(0,0,W,h1);ctx.clip();
+    field(g,time,.42);
+    const row=g.rows[lit],z=row.z;
+    const at=(x,y)=>{const d=(g.eye-y)*g.sin+z*g.cos;return[cx+g.f*(x-g.cam)/d,g.mid-g.f*((y-g.eye)*g.cos+z*g.sin)/d]};
+    const px=g.f/row.deep,X=x=>cx+(x-g.cam)*px,n=Math.ceil(W/(px*g.dx))+6,m=5,r=Math.max(2,row.r*1.15);
+    const [xt,yt]=at(m*g.dx,HI*amp),[xb,yb]=at(m*g.dx,LO*amp);
+    for(let i=-n;i<=n;i++)if(i!==m){const a=wave(i*g.dx,z,time),p=at(i*g.dx,lift(a)*amp);dot(p[0],p[1],r,(a+1)/2)}
+    inked();ctx.restore();
+
+    ctx.fillStyle='#121a1e';ctx.fillRect(0,h1,W,H-h1);
+    ctx.fillStyle='rgba(238,244,241,.22)';ctx.fillRect(0,h1,W,1);
+    const hi=h1+capH+14,lo=H-(short()?16:capH+15),tall=(lo-hi)/((HI-LO)*HIGH.stormy),mid=hi+(lo-hi)*HI/(HI-LO),up=Math.pow(amp/HIGH.stormy,.6)*HIGH.stormy*tall;
+    const mx=X(m*g.dx),Y=a=>mid-lift(a)*up,r2=clamp(px*g.dx*.17,2.4,3.6);
+    stroke('rgba(255,185,138,.6)',1,[3,4],()=>{ctx.moveTo(xb,yb+3);ctx.lineTo(mx,mid-HI*up-3)});
+    stroke('rgba(238,244,241,.5)',1.5,[],()=>{for(let x=-4;x<=W+4;x+=4){const y=Y(wave(g.cam+(x-cx)/px,z,time));x<0?ctx.moveTo(x,y):ctx.lineTo(x,y)}});
+    for(let i=-n;i<=n;i++)if(i!==m){const a=wave(i*g.dx,z,time);dot(X(i*g.dx),Y(a),r2,(a+1)/2)}
+    inked();
+    const a=wave(m*g.dx,z,time),p=at(m*g.dx,lift(a)*amp);
+    reach((xt+xb)/2,yt,yb,3);dot(p[0],p[1],r+1.6,1,1);
+    reach(mx,mid-HI*up,mid-LO*up,5);dot(mx,Y(a),r2+2.2,1,1);inked();
+  }
+  // The captions stand clear of the marked dot: one on each side of it (in a very narrow box both at its right), one below it
+  const caps=[...document.querySelectorAll('.cap.in')];
+  let capH=24,lit=0; // lit: the row that is followed, the same one from both heights, so it never changes during a glide
+  const seam=()=>Math.round(H*(narrow()?.5:.54)),markAt=()=>W<330||W>=600?.36:.5,short=()=>W>=600&&H<320; // where the two pictures meet, where the marked dot stands
+  function place(){
+    if(mode!=='inside'||!W)return;
+    const long=ARROW[pace],[svg,path]=caps[1].querySelectorAll('svg,path'); // the faster the waves, the longer the arrow
+    svg.style.width=long+'px';path.setAttribute('d',`M1 4.5h${long-2}M${long-5} .8l4 3.7-4 3.7`);
+    caps.forEach(c=>{c.style.left=c.style.top='0'});
+    const s=caps.map(c=>[c.offsetWidth,c.offsetHeight]),h1=seam(),e=W<600?6:12;
+    capH=s[0][1];
+    const ends=[0,1].map(v=>build(W,h1,W*markAt(),v).rows.map(r=>Math.abs(r.y-h1*.6))),off=j=>Math.max(ends[0][j],ends[1][j]);
+    lit=0;for(let j=1;j<Math.min(ends[0].length,ends[1].length);j++)if(off(j)<off(lit))lit=j;
+    const put=(i,x,y)=>{caps[i].style.left=Math.round(x)+'px';caps[i].style.top=Math.round(y)+'px'};
+    const tight=W<330;put(0,tight?W-s[0][0]-e:e,h1+7);put(1,W-s[1][0]-e,tight?h1-s[1][1]-6:h1+7);
+    if(short())put(2,W*markAt()+14,h1+7);
+    else put(2,clamp(W*markAt()-s[2][0]/2,e,W-s[2][0]-e),H-s[2][1]-6);
+  }
+
+  // Compare: the same sea twice; in the first half every dot takes the height the wave has at one single place
+  function compare(){
+    const tall=narrow(),w=tall?W:W/2,h=tall?H/2:H,g=camera(w,h);
+    [0,1].forEach(i=>{
+      ctx.save();ctx.translate(tall?0:i*w,tall?i*h:0);ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
+      field(g,time,1,!i);ctx.restore();
+    });
+    ctx.fillStyle='rgba(238,244,241,.3)';ctx.fillRect(tall?0:w-.5,tall?h-.5:0,tall?W:1,tall?1:H);
+  }
+
+  function frame(ts){
+    raf=0;
+    const dt=lastT===null?0:Math.min(ts-lastT,50);lastT=ts;
+    time+=dt/1000*speed*(slowTog.checked?1/3:1);
+    const k=1-Math.pow(1-.055,dt/FRAME);
+    amp=Math.abs(ampTo-amp)<.001?ampTo:amp+(ampTo-amp)*k;
+    if(view!==viewTo)view=viewTo>view?Math.min(viewTo,view+dt/1100):Math.max(viewTo,view-dt/1100);
+    draw();run();
+  }
+  const run=()=>{if(!raf&&!paused&&inView)raf=requestAnimationFrame(frame)};
+  document.addEventListener('hb:mode',e=>{mode=e.detail.mode;describe();place();draw()});
+  function halt(){cancelAnimationFrame(raf);raf=0;lastT=null}
+  // The notes and the picture's name follow the mode; a still picture under reduced motion gets words that fit a still
+  const notes=[...document.querySelectorAll('[data-hb-for]')],moving=notes.map(n=>n.textContent);
+  const still=['Shown still: one row is lit and drawn again below from the side. Each dot only ever goes up and down; the marked one shows how far.',
+    'Shown still: in All together every dot has the same height, because they all move at once. In One after another each dot is a little later than its neighbor, and that makes the waves.'];
+  const NAMES={normal:cvs.getAttribute('aria-label'),inside:'The sea of dots with one row lit, and below it the same row from the side as a wave line; one marked dot moves only up and down',
+    compare:'Two seas of dots: in the first all dots rise and fall together, in the second one after another'};
+  function describe(){
+    notes.forEach((n,i)=>{const s=reduceMQ.matches&&paused?still[i]:moving[i];if(n.textContent!==s)n.textContent=s});
+    cvs.setAttribute('aria-label',NAMES[mode]);
+  }
+  reduceMQ.addEventListener('change',describe);
+  phoneMQ.addEventListener('change',()=>{geo=null;place();draw()});
+
+  // While the sea is still, a new setting shows at once
+  function settle(){if(paused||reduceMQ.matches){amp=ampTo;view=viewTo}}
+
+  // Registered at the top level: under reduced motion the shared script pauses the loop once while the page starts
+  document.addEventListener('hb:pause',e=>{paused=e.detail.paused;halt();describe();run()});
+  document.addEventListener('visibilitychange',()=>{lastT=null});
+  new IntersectionObserver(e=>{inView=e[e.length-1].isIntersecting;halt();run()}).observe(stage);
+
+  function choices(id,pick){
+    const buttons=document.querySelectorAll('#'+id+' button');
+    buttons.forEach(b=>b.addEventListener('click',()=>{
+      if(b.classList.contains('on'))return; // pressing the choice already made does nothing
+      buttons.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});
+      pick(b.dataset.v);draw();
+    }));
+  }
+  choices('high-seg',v=>{ampTo=HIGH[v];settle()});
+  choices('speed-seg',v=>{speed=SPEED[pace=v];place()});
+  choices('view-seg',v=>{viewTo=v==='above'?1:0;settle()});
+  choices('color-sw',v=>{color=v;paintDots()});
+  shineTog.addEventListener('change',draw);
+
+  function resize(){
+    const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(window.devicePixelRatio||1,2);
+    if(w===W&&h===H&&d===dpr)return;
+    W=w;H=h;dpr=d;stage.classList.toggle('narrow',narrow());cvs.width=Math.round(w*d);cvs.height=Math.round(h*d);geo=null;place();draw();
+  }
+  paintDots();resize();
+  new ResizeObserver(resize).observe(stage);
+  document.fonts.ready.then(()=>{place();draw()});
+  run();
+</script>
+</body>
+</html>

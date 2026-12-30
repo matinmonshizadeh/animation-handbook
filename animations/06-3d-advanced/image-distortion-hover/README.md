@@ -79,3 +79,4 @@ The picture also takes keyboard focus, and the keys stand in for the pointer: ke
 - [WebGL Shader Animation](../webgl-shader-animation/) — the same shader setup, painting patterns
 - [Parallax 3D Tilt](../parallax-3d-tilt/) — a card leans toward the pointer instead of bending
 - [Fluid / Liquid Simulation](../fluid-simulation/) — a liquid look that follows the pointer
+- [Swirl to Clear](../../01-scroll-based/swirl-to-clear/) — a swirled picture that turns clear as you scroll

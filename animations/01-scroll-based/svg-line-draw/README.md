@@ -71,3 +71,4 @@ The pop itself is CSS — `.on` transitions the waypoint from `scale(.6)` and `o
 - [Scrub Animation](../scrub-animation/) — a short pinned path moves as you scroll; here a long path lives in the content
 - [SVG Path Animation](../../06-3d-advanced/svg-path-animation/) — drawings trace themselves over time instead of with the scroll
 - [Scrollytelling](../scrollytelling/) — a picture beside the text changes as a story scrolls by
+- [Motion Path](../motion-path/) — a small plane flies along the line instead of drawing it

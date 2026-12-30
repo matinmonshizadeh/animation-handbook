@@ -57,3 +57,4 @@ The grid also takes keyboard focus (`tabindex="0"`), and the light then appears 
 - [Hover State Animation](../hover-state/) — simpler ways for a card to react
 - [Animated Gradient Border](../gradient-border/) — an edge with a band of colors that runs on its own
 - [Magnifier Lens](../magnifier-lens/) — a lens follows the pointer and shows the picture up close
+- [Dim the Others](../dim-the-others/) — the picture you point at stays bright and the others go darker

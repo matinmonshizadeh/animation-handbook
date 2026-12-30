@@ -85,3 +85,4 @@ function settle() { awake = true; calm = 0; for (let i = 0; i < 900 && awake; i+
 - [Cloth / Soft-Body Simulation](../cloth-simulation/) — physics in fixed steps, with points joined by links
 - [Bounce In](../../02-entrance-and-exit/bounce-in/) — one springy landing, made with keyframes instead of physics
 - [Flocking](../flocking/) — another simulation where a few simple rules make lifelike motion
+- [Bubble Push](../bubble-push/) — one bubble grows and pushes the others away, with no falling
